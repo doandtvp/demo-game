@@ -1,4 +1,4 @@
-import { AutoFarm, AutoPilot, Character, CmdName, Commands, DT, FarmOptions, farmOptions, Game, GameEvent, guide, Guide, nextPortal, noInput, NpcId, portalLock, runCommand, TILE, waypoint, Waypoint } from '@ctl/shared';
+import { AutoFarm, AutoPilot, Character, CmdName, Commands, DT, FarmOptions, farmOptions, Game, GameEvent, Guide, guideOf, nextPortal, noInput, NpcId, runCommand, TILE, waypoint, Waypoint } from '@ctl/shared';
 import { Audio2 } from './audio';
 import { Controls } from './input';
 import { Api, Link } from './online';
@@ -10,6 +10,7 @@ const KEY = 'ctl-save-1', SET = 'ctl-settings', FARM = 'ctl-farm', TITLE = docum
 const SERVER = import.meta.env.VITE_SERVER as string | undefined ?? (import.meta.env.DEV ? `${location.protocol}//${location.hostname}:2567` : location.origin);
 export const load = (): Character | null => { try { const c = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return c?.v === 1 ? c : null; } catch { return null; } };
 
+const FX_SOUND: Record<string, Parameters<Audio2['sound']>[0]> = { boom: 'boom', slam: 'boom', impact: 'boom', thunder: 'thunder', bolt: 'thunder', myBolt: 'thunder', field: 'thunder', ice: 'ice', swords: 'sword', domain: 'sword', sword: 'sword', blink: 'dash', smoke: 'dash', guard: 'clang', omen: 'omen', spike: 'stone', blood: 'blood' };
 type Auto = { kind: 'guide' } | { kind: 'npc'; npc: NpcId; x: number; y: number };
 /** Nối lõi game với hình, tiếng và giao diện. */
 export class App {
@@ -83,7 +84,7 @@ export class App {
     while (this.acc >= DT) { this.acc -= DT; const busy = this.ui.blocking || this.ui.social.typing; if (busy) this.keys.clear(); g.tick(busy ? noInput() : this.read(g)); this.handle(g.drain()); if (this.game !== g) return; }
     this.alpha = this.acc / DT; if ((this.gdT -= ms) <= 0) { this.gdT = 150; this.refreshGuide(); }
   }
-  refreshGuide() { const g = this.game; if (!g) return; this.gd = guide(g.c); this.way = g.trib ? null : waypoint(g, this.gd); }
+  refreshGuide() { const g = this.game; if (!g) return; this.gd = guideOf(g); this.way = g.trib ? null : waypoint(g, this.gd); }
 
   // ---------- Treo máy ----------
   toggleFarm() {
@@ -114,7 +115,7 @@ export class App {
     if (gd.act === 'ui' && gd.ui !== 'forge') return this.ui.open(gd.ui!);
     if (!this.way) {
       const p = gd.map && gd.map !== g.map.id ? nextPortal(g.c, gd.map) : null;
-      const lock = g.map.portals.map(k => portalLock(g.c, k)).find(Boolean);
+      const lock = g.map.portals.map(k => g.gate(k)).find(Boolean);
       return this.ui.toast(p ? 'Chưa tìm được đường' : lock ?? 'Không có điểm đến', 'warn');
     }
     this.auto = { kind: 'guide' }; this.pilot = new AutoPilot();
@@ -134,20 +135,21 @@ export class App {
     const fail = this.pilot.failed > 0;
     if (fail) { this.auto = null; this.ui.toast('Đoạn này phải tự tìm đường. Thử leo từ chỗ khác xem!', 'warn'); return null; }
     if (w.portal) return { ...noInput(), interact: true };
-    const many = w.prop && (w.prop.kind === 'ring' || w.prop.kind === 'bell' || w.prop.kind === 'herb');
+    const many = w.prop && (w.prop.kind === 'ring' || w.prop.kind === 'bell' || w.prop.kind === 'herb' || w.prop.kind === 'cocoon');
     if (!many) this.auto = null;
     return { ...noInput(), interact: true };
   }
 
-  private handle(ev: GameEvent[]) { this.farm?.note(ev); for (const e of ev) { if (!this.bg) { this.scene.on(e); this.sound(e); } this.ui.on(e); } if (ev.some(e => ['reward', 'level', 'secret', 'accept', 'map'].includes(e.t))) { this.refreshGuide(); this.save(); } }
+  private handle(ev: GameEvent[]) { this.farm?.note(ev); for (const e of ev) { if (!this.bg) { this.scene.on(e); this.sound(e); } this.ui.on(e); } if (ev.some(e => ['reward', 'level', 'secret', 'accept', 'map', 'dun'].includes(e.t))) { this.refreshGuide(); this.save(); } }
   private sound(e: GameEvent) {
     const s = this.audio;
     switch (e.t) {
       case 'dmg': s.sound(!e.mine ? 'hurt' : e.crit ? 'crit' : 'hit'); break;
       case 'motion': if (e.m !== 'drop') s.sound(e.m); break;
       case 'swing': s.sound('swing'); break;
-      case 'cast': s.sound(this.game!.c.cls === 'phap' ? (['fire', 'ice', 'thunder'] as const)[e.skill] : 'sword'); break;
-      case 'fx': if (e.k === 'boom' || e.k === 'slam') s.sound('boom'); else if (e.k === 'thunder' || e.k === 'bolt') s.sound('thunder'); else if (e.k === 'ice') s.sound('ice'); else if (e.k === 'swords') s.sound('sword'); break;
+      case 'cast': s.sound(this.game!.c.cls === 'phap' ? (['fire', 'ice', 'thunder', 'wind', 'dash', 'fire'] as const)[e.skill] : e.skill === 3 ? 'dash' : 'sword'); break;
+      case 'fx': { const k = FX_SOUND[e.k]; if (k) s.sound(k); break; }
+      case 'spawnLead': s.sound('roar'); break; case 'dun': if (e.k === 'clear') s.sound('level'); else if (e.k === 'open') s.sound('bell'); else if (e.k === 'room' || e.k === 'wave') s.sound('omen'); else if (e.k === 'late') s.sound('fail'); break;
       case 'die': s.sound('die'); break; case 'loot': s.sound(e.k === 'gold' ? 'coin' : 'item'); break; case 'level': s.sound('level'); break;
       case 'reward': case 'bounty': s.sound('quest'); break; case 'accept': s.sound('accept'); break; case 'secret': s.sound('secret'); break;
       case 'prop': s.sound(e.prop.kind === 'bell' || e.prop.kind === 'ring' ? 'bell' : 'item'); break; case 'map': s.sound('portal'); s.mood = this.game!.map.theme; break;

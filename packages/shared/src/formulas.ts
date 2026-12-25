@@ -1,9 +1,9 @@
 import { CLASSES, ELEMENTS, MOBS, POTS, QUALITIES, SLOT_INFO } from './content/defs';
 import type { Rng } from './rng';
-import type { Character, Element, Item, MobId, PotKey, Slot, StatKey } from './types';
+import type { Character, Element, Item, MobId, PotKey, Rank, Slot, StatKey } from './types';
 import { SLOTS } from './types';
 
-export const LEVEL_CAP = 12;
+export const LEVEL_CAP = 20;
 export const REALMS = ['Luyện Khí', 'Trúc Cơ'];
 export function realmName(level: number): string {
   return level <= 10 ? `Luyện Khí tầng ${level}` : `Trúc Cơ tầng ${level - 10}`;
@@ -12,7 +12,9 @@ export function realmName(level: number): string {
 export const mobExp = (l: number) => Math.round(9 + 4 * l + 0.6 * l * l);
 /** Số quái cùng cấp cần hạ để lên cấp nếu không làm nhiệm vụ. */
 export const killsPerLevel = (l: number) => 18 * Math.pow(1.19, l - 1);
-export const expNeed = (l: number) => Math.round(mobExp(l) * killsPerLevel(l));
+/** Những cấp đầu lên nhanh cho đỡ nản, từ cấp 3 trở đi phải cày thật. */
+const GRIND = (l: number) => 1 + 0.45 * Math.min(1, Math.max(0, (l - 1) / 4));
+export const expNeed = (l: number) => Math.round(mobExp(l) * killsPerLevel(l) * GRIND(l));
 /** Đánh quái thấp cấp hơn nhiều thì exp giảm dần, để người chơi tiến sang vùng mới. */
 export function expScale(player: number, mob: number): number {
   const d = player - mob;
@@ -20,21 +22,26 @@ export function expScale(player: number, mob: number): number {
 }
 
 export interface MobStats { hp: number; atk: number; def: number; acc: number; eva: number; exp: number }
-export function mobStats(id: MobId, elite = false): MobStats {
-  const d = MOBS[id], l = d.level;
-  const e = elite ? { hp: 4.2, atk: 1.45, exp: 5 } : { hp: 1, atk: 1, exp: 1 };
+/** Quái cứng và đau dần lên trong bảy cấp đầu, để người mới còn kịp làm quen. */
+const TOUGH = (l: number, k: number) => 1 + k * Math.min(1, (l - 1) / 7);
+const RANKS = [{ hp: 1, atk: 1, def: 1, exp: 1 }, { hp: 4.4, atk: 1.45, def: 1, exp: 5 }, { hp: 20, atk: 1.6, def: 1.2, exp: 18 }];
+/** Thủ lĩnh con nào cũng phải ra dáng thủ lĩnh: kéo chỉ số của loài mỏng và loài dày lại gần nhau. Vùng đầu đánh nhẹ tay hơn. */
+const even = (v: number, k: number) => 1.1 + (v - 1) * k, SOFT = (l: number) => 0.68 + 0.32 * Math.min(1, l / 10);
+/** level: bí cảnh nâng quái theo cấp người vào. scale: thêm máu khi đi đông. */
+export function mobStats(id: MobId, rank: Rank = 0, level = MOBS[id].level, scale = 1): MobStats {
+  const o = MOBS[id], l = level, e = RANKS[rank], d = rank === 2 ? { ...o, hp: even(o.hp, 0.4), def: even(o.def, 0.4), atk: SOFT(l) * (1 + (o.atk - 1) * 0.5) } : o;
   return {
-    hp: Math.round((52 + 40 * l + 5.2 * l * l) * d.hp * e.hp),
-    atk: (9 + 7 * l + 0.45 * l * l) * d.atk * e.atk,
-    def: (4 + 5 * l) * d.def,
+    hp: Math.round((52 + 40 * l + 5.2 * l * l) * TOUGH(l, 0.38) * d.hp * e.hp * scale),
+    atk: (9 + 7 * l + 0.45 * l * l) * TOUGH(l, 0.22) * d.atk * e.atk,
+    def: (4 + 5 * l) * d.def * e.def,
     acc: 60 + 9 * l, eva: 4 + l,
-    exp: Math.round(mobExp(l) * e.exp * (id === 'lang_vuong' ? 14 : id === 'moc_nhan' ? 0.25 : 1)),
+    exp: Math.round(mobExp(l) * e.exp * (d.boss ? 22 : id === 'moc_nhan' ? 0.25 : 1)),
   };
 }
 
 export type Stats = Record<StatKey, number>;
 const SUB_BASE: Record<StatKey, number> = { atk: 3, hp: 16, mp: 9, def: 3, crit: 7, acc: 7, eva: 5 };
-const TIER_MUL = [1, 2.1, 3.4, 5];
+const TIER_MUL = [1, 2.1, 3.4, 5, 6.9, 9.2];
 
 export function itemStats(i: Item): [StatKey, number][] {
   const mul = QUALITIES[i.quality].mul * (1 + 0.1 * i.plus);
@@ -43,9 +50,9 @@ export function itemStats(i: Item): [StatKey, number][] {
 }
 /** Dòng ẩn thức tỉnh ở các mốc cường hóa. */
 export const HIDDEN: Record<Slot, [number, StatKey, number][]> = {
-  vu_khi: [[4, 'crit', 40], [8, 'atk', 16]], mu: [[4, 'hp', 50], [8, 'def', 14]], ao: [[4, 'def', 10], [8, 'hp', 110]],
-  quan: [[4, 'hp', 40], [8, 'def', 12]], giay: [[4, 'eva', 14], [8, 'acc', 30]], nhan: [[4, 'atk', 7], [8, 'crit', 36]],
-  ngoc: [[4, 'hp', 60], [8, 'mp', 50]], phap_bao: [[4, 'mp', 24], [8, 'atk', 14]],
+  vu_khi: [[4, 'crit', 40], [8, 'atk', 16], [12, 'atk', 40]], mu: [[4, 'hp', 50], [8, 'def', 14], [12, 'hp', 180]], ao: [[4, 'def', 10], [8, 'hp', 110], [12, 'def', 34]],
+  quan: [[4, 'hp', 40], [8, 'def', 12], [12, 'hp', 160]], giay: [[4, 'eva', 14], [8, 'acc', 30], [12, 'eva', 30]], nhan: [[4, 'atk', 7], [8, 'crit', 36], [12, 'atk', 26]],
+  ngoc: [[4, 'hp', 60], [8, 'mp', 50], [12, 'hp', 220]], phap_bao: [[4, 'mp', 24], [8, 'atk', 14], [12, 'crit', 60]],
 };
 export function computeStats(c: Character): Stats {
   const p = c.pot, main = CLASSES[c.cls].main;
@@ -60,6 +67,8 @@ export function computeStats(c: Character): Stats {
     for (const [k, v] of i.subs) s[k] += v;
     for (const [at, k, v] of HIDDEN[slot]) if (i.plus >= at) s[k] += v;
   }
+  // tâm pháp bị động nhân lên sau cùng
+  CLASSES[c.cls].skills.forEach((d, i) => { const lv = c.skills[i]; if (d.pas && lv) for (const [k, [flat, pct]] of Object.entries(d.pas) as [StatKey, [number, number]][]) s[k] = (s[k] + flat * lv) * (1 + pct * lv); });
   for (const k of Object.keys(s) as StatKey[]) s[k] = Math.round(s[k]);
   return s;
 }
@@ -77,11 +86,11 @@ export function power(c: Character): number {
 }
 
 // ---------- Cường hóa ----------
-export const MAX_PLUS = 8; // bản demo
-const RATES = [100, 95, 90, 85, 75, 65, 55, 45];
+export const MAX_PLUS = 12;
+const RATES = [100, 95, 90, 85, 75, 65, 55, 45, 38, 32, 26, 20];
 const SAFE = [4, 8];
 export const enhanceRate = (i: Item) => Math.min(1, (RATES[i.plus] / 100) * (1 + 0.2 * i.fails));
-export const enhanceCost = (i: Item) => ({ stones: [1, 1, 2, 2, 3, 4, 5, 6][i.plus], gold: (i.plus + 1) * [15, 30, 45, 60][i.tier] });
+export const enhanceCost = (i: Item) => ({ stones: [1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15][i.plus], gold: (i.plus + 1) * [15, 30, 45, 60, 80, 105][i.tier] });
 export function enhance(i: Item, rng: Rng): { ok: boolean; dropped: boolean } {
   const ok = rng.chance(enhanceRate(i));
   i.spent += enhanceCost(i).stones;
@@ -92,7 +101,7 @@ export function enhance(i: Item, rng: Rng): { ok: boolean; dropped: boolean } {
   return { ok, dropped };
 }
 export const dismantleValue = (i: Item) => 1 + i.tier + i.quality * 2 + Math.floor(i.spent / 2);
-export const sellValue = (i: Item) => Math.round([12, 30, 60, 100][i.tier] * (1 + i.quality * 0.8));
+export const sellValue = (i: Item) => Math.round([12, 30, 60, 100, 150, 220][i.tier] * (1 + i.quality * 0.8));
 
 export function rollItem(rng: Rng, uid: number, slot: Slot, tier: number, quality: number, cls: Character['cls']): Item {
   const keys: StatKey[] = ['atk', 'hp', 'def', 'crit', 'acc', 'eva', 'mp'];
@@ -103,10 +112,13 @@ export function rollItem(rng: Rng, uid: number, slot: Slot, tier: number, qualit
   }
   return { uid, slot, tier, quality, plus: 0, subs, fails: 0, spent: 0, ...(slot === 'vu_khi' ? { cls } : {}) };
 }
-export function rollQuality(rng: Rng, elite: boolean, boss: boolean): number {
-  const r = rng.next() * (boss ? 0.35 : elite ? 0.6 : 1);
+export function rollQuality(rng: Rng, rank: Rank, boss: boolean): number {
+  if ((boss || rank === 2) && rng.chance(0.012)) return 4;
+  const r = rng.next() * (boss ? 0.3 : [1, 0.6, 0.38][rank]);
   return r < 0.012 ? 3 : r < 0.09 ? 2 : r < 0.36 ? 1 : 0;
 }
+/** Bậc đồ rơi theo cấp quái. */
+export const tierOf = (l: number) => (l >= 17 ? 5 : l >= 13 ? 4 : l >= 10 ? 3 : l >= 7 ? 2 : l >= 4 ? 1 : 0);
 /** Điểm ước lượng để so sánh hai món đồ. */
 export function itemScore(i: Item): number {
   const w: Record<StatKey, number> = { atk: 6, hp: 0.8, mp: 0.4, def: 5, crit: 1.6, acc: 0.5, eva: 1.5 };

@@ -1,8 +1,8 @@
-import { Input, noInput } from '@ctl/shared';
+import { ACTIVES, Input, noInput } from '@ctl/shared';
 
 const BIND: Record<string, string> = {
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', Space: 'jump',
-  KeyJ: 'attack', KeyU: 's0', KeyI: 's1', KeyO: 's2', Digit1: 's0', Digit2: 's1', Digit3: 's2', KeyL: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
+  KeyJ: 'attack', KeyU: 's0', KeyI: 's1', KeyO: 's2', Digit1: 's0', Digit2: 's1', Digit3: 's2', Digit4: 's3', Digit5: 's4', Digit6: 's5', Digit7: 's3', Digit8: 's4', Digit9: 's5', KeyL: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
   KeyE: 'use', Enter: 'enter', KeyF: 'fly', KeyQ: 'hp', KeyR: 'mp', Tab: 'cycle', KeyG: 'auto', KeyT: 'farm',
   KeyB: 'p_bag', KeyC: 'p_stats', KeyK: 'p_skills', KeyN: 'p_quests', KeyM: 'p_map', KeyP: 'p_friends', Escape: 'esc',
 };
@@ -31,7 +31,7 @@ export class Controls {
   clear() { this.held.clear(); this.edge.clear(); this.stick.x = this.stick.y = 0; }
   get moving() { return this.held.has('left') || this.held.has('right') || Math.abs(this.stick.x) > 0.3 || this.edge.has('jump') || this.held.has('attack') || this.edge.has('dash'); }
   /** Người chơi đang tự điều khiển: dùng để tạm nhường quyền khi treo máy. */
-  get busy() { if (this.moving) return true; for (const k of ['s0', 's1', 's2', 'fly', 'up', 'jump', 'cycle']) if (this.edge.has(k) || this.held.has(k)) return true; return false; }
+  get busy() { if (this.moving) return true; for (const k of ['s0', 's1', 's2', 's3', 's4', 's5', 'fly', 'up', 'jump', 'cycle']) if (this.edge.has(k) || this.held.has(k)) return true; return false; }
   /** Phím vừa bấm chỉ có hiệu lực trong một nhịp mô phỏng. */
   take(flying: boolean): Input {
     const h = this.held, e = this.edge, i = noInput();
@@ -39,7 +39,7 @@ export class Controls {
     i.moveY = (h.has('down') ? 1 : 0) - (h.has('up') || h.has('jump') ? 1 : 0) || (Math.abs(this.stick.y) > 0.25 ? this.stick.y : 0);
     i.jump = !flying && (e.has('jump') || e.has('up')); i.down = h.has('down') || this.stick.y > 0.55; i.attack = h.has('attack') || e.has('attack');
     i.dash = e.has('dash'); i.fly = e.has('fly'); i.interact = e.has('use'); i.cycle = e.has('cycle'); i.hpPot = e.has('hp'); i.mpPot = e.has('mp');
-    i.skill = h.has('s2') ? 2 : h.has('s1') ? 1 : h.has('s0') ? 0 : -1; for (const k of [0, 1, 2]) if (e.has('s' + k)) i.skill = k;
+    i.skill = -1; for (const k of ACTIVES) if (h.has('s' + k)) i.skill = k; for (const k of ACTIVES) if (e.has('s' + k)) i.skill = k;
     i.pick = this.pick; this.pick = 0; e.clear();
     return i;
   }

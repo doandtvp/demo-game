@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  allocate, bountyOffers, breakthrough, createCharacter, critRate, dodgeRate, elementMul, enhance, enhanceRate, expNeed, gainExp, Game, isPerfect, itemStats, learn, noInput, reduction, rollItem, Rng, tryEnhance,
+  allocate, bountyOffers, breakthrough, createCharacter, critRate, dodgeRate, elementMul, enhance, enhanceRate, expNeed, gainExp, Game, isPerfect, itemStats, learn, LEVEL_CAP, noInput, reduction, rollItem, Rng, tryEnhance,
 } from '../src';
 const mk = (seed = 1) => createCharacter('T', 'kiem', 'hoa', new Rng(seed));
 
@@ -14,7 +14,7 @@ describe('công thức', () => {
   });
   it('dừng ở Luyện Khí viên mãn cho tới khi độ kiếp', () => {
     const c = mk(); gainExp(c, 1e9); expect(c.level).toBe(10); expect(isPerfect(c)).toBe(true);
-    breakthrough(c); expect([c.level, c.realm, c.exp]).toEqual([11, 1, 0]); gainExp(c, 1e9); expect(c.level).toBe(12);
+    breakthrough(c); expect([c.level, c.realm, c.exp]).toEqual([11, 1, 0]); gainExp(c, 1e9); expect(c.level).toBe(LEVEL_CAP);
   });
   it('không cộng quá điểm đang có', () => { const c = mk(); c.free = 3; allocate(c, 'can', 10); expect([c.pot.can, c.free]).toEqual([8, 0]); expect(allocate(c, 'can', 1)).toBe(false); });
   it('kỹ năng cần đúng cấp', () => { const c = mk(); c.skillPts = 5; expect(learn(c, 0)).toBe(false); c.level = 2; expect(learn(c, 0)).toBe(true); expect(learn(c, 2)).toBe(false); });

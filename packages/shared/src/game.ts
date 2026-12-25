@@ -1,14 +1,15 @@
-import { CLASSES, ClassDef, SkillDef } from './content/defs';
-import { MAPS, MapDef, Prop } from './content/maps';
+import { ACTIVE, CLASSES, ClassDef, SkillDef } from './content/defs';
+import { MAPS, MapDef, PRIVATE, Prop } from './content/maps';
+import { Dungeon, DUNGEON_LIVES, DunView } from './dungeon';
 import {
-  computeStats, critRate, dodgeRate, elementMul, expNeed, expScale, reduction, rollItem, rollQuality, Stats,
+  computeStats, critRate, dodgeRate, elementMul, expNeed, expScale, reduction, rollItem, rollQuality, Stats, tierOf,
 } from './formulas';
 import * as C from './character';
 import * as Q from './quests';
 import { buildNav, NavGraph } from './nav';
 import { DT, makeBody, makeMotion, Motion, moveBody, MoveInput, PHYS, SOLID, stepMotion, TILE, tileAt } from './physics';
 import { Rng } from './rng';
-import type { Bounty, Character, Item, MapId, MobId, NpcId, PotKey, Slot } from './types';
+import type { Bounty, Character, Item, MapId, MobId, NpcId, PotKey, Rank, Slot } from './types';
 import { SLOTS } from './types';
 import { Drop, Hazard, Mob, near, Shot, Trib, World } from './world';
 
@@ -29,12 +30,13 @@ export type GameEvent =
   | { t: 'heal'; n: number; mp?: boolean }
   | { t: 'motion'; m: 'jump' | 'airjump' | 'land' | 'dash' | 'drop' }
   | { t: 'swing'; combo: number } | { t: 'cast'; skill: number } | { t: 'fx'; k: string; x: number; y: number; r?: number }
-  | { t: 'die'; mob: number; type: MobId; x: number; y: number; elite: boolean } | { t: 'spawnElite'; name: string }
+  | { t: 'die'; mob: number; type: MobId; x: number; y: number; rank: Rank } | { t: 'spawnElite'; name: string } | { t: 'spawnLead'; mob: MobId; name: string; word: string }
+  | { t: 'dun'; k: 'enter'; level: number } | { t: 'dun'; k: 'room'; n: number; name: string } | { t: 'dun'; k: 'wave' | 'open'; n: number } | { t: 'dun'; k: 'late' | 'out' } | { t: 'dun'; k: 'call'; name: string } | { t: 'dun'; k: 'clear'; time: number; exp: number; gold: number; stones: number; items: Item[] }
   | { t: 'exp'; n: number } | { t: 'level'; level: number } | { t: 'loot'; k: Drop['kind']; n: number; item?: Item }
   | { t: 'note'; note: Q.QuestNote } | { t: 'talk'; npc: NpcId } | { t: 'reward'; r: Q.TurnInResult } | { t: 'accept'; quest: string }
   | { t: 'board' } | { t: 'altar' } | { t: 'secret'; prop: Prop } | { t: 'prop'; prop: Prop; text?: string }
   | { t: 'bounty'; b: Bounty } | { t: 'map'; id: MapId; first: boolean } | { t: 'locked'; text: string } | { t: 'warn'; text: string }
-  | { t: 'dead' } | { t: 'fall' } | { t: 'trib'; k: 'start' | 'wave' | 'win' | 'lose'; wave?: number } | { t: 'boss'; k: 'roar' | 'rage' };
+  | { t: 'dead' } | { t: 'fall' } | { t: 'trib'; k: 'start' | 'wave' | 'win' | 'lose'; wave?: number } | { t: 'boss'; k: 'roar' | 'rage'; mob: MobId };
 
 const navCache = new Map<string, NavGraph>();
 export function navFor(id: MapId, doubleJump: boolean): NavGraph {
@@ -43,27 +45,27 @@ export function navFor(id: MapId, doubleJump: boolean): NavGraph {
   return g;
 }
 
-export const FLY_COST = 5, POT_CD = 6, TRAVEL_CD = 15;
+export const FLY_COST = 5, POT_CD = 8, TRAVEL_CD = 15;
 
 /** Nơi chứa người chơi khi chơi mạng: cung cấp khu dùng chung và lo việc chuyển bản đồ. */
-export interface Host { world: World; go(id: MapId, tx: number, ty: number): void }
+export interface Host { world: World; go(id: MapId, tx: number, ty: number): void; /** Tìm hoặc mở lượt bí cảnh cho người này; mang theo cả tổ đội nếu có. */ dungeon(g: Game, level: number): World }
 let pids = 1;
 
 /** Một người chơi và thế giới quanh họ. Không biết gì về đồ họa: nhận phím bấm, trả sự kiện. */
 export class Game {
   rng: Rng; world!: World; readonly pid = pids++; party = ''; /** Đang chờ chuyển sang khu khác. */ gone = false; me!: Motion; px = 0; py = 0; stats!: Stats; cls: ClassDef;
   drops: Drop[] = []; events: GameEvent[] = [];
-  cds: [number, number, number] = [0, 0, 0]; atkCd = 0; combo = 0; comboT = 0; castT = 0; invul = 0; hurtT = 0; potCd: [number, number] = [0, 0];
+  cds: number[] = Array(ACTIVE).fill(0); atkCd = 0; combo = 0; comboT = 0; castT = 0; invul = 0; hurtT = 0; potCd: [number, number] = [0, 0];
   shield = 0; shieldTick = 0; target = 0; time = 0; combat = 0; deadT = 0; herbs = new Map<string, number>(); travelCd = 0;
-  trib: Trib | null = null; portalLockT = 0; safe = { x: 0, y: 0 }; slowT = 0;
+  trib: Trib | null = null; portalLockT = 0; safe = { x: 0, y: 0 }; slowT = 0; /** Chơi mạng: từ lúc quái ra tay tới lúc phím né có hiệu lực, người này chậm bao nhiêu giây. */ lag = 0; /** Số lần còn được ngã trong bí cảnh. */ lives = 0;
   /** Bước di chuyển vừa thực hiện, để máy khách phát lại khi đối chiếu với máy chủ. */
   protected lastMove: MoveInput | null = null; private dropId = 1; private raw = false; private timers: { at: number; f: () => void }[] = []; private regenT = 0;
 
   get map(): MapDef { return this.world.map; } get mobs(): Mob[] { return this.world.mobs; } get shots(): Shot[] { return this.world.shots; } get hazards(): Hazard[] { return this.world.hazards; }
 
   constructor(public c: Character, seed = Date.now() & 0x7fffffff, readonly host?: Host) {
-    this.rng = new Rng(seed); this.cls = CLASSES[c.cls];
-    this.refresh(); this.enter(c.map === 'do_kiep' ? 'truc_lam' : c.map, c.map === 'do_kiep' ? 108 : c.x, c.map === 'do_kiep' ? 8 : c.y);
+    C.upgrade(c); this.rng = new Rng(seed); this.cls = CLASSES[c.cls];
+    const back = PRIVATE[c.map]; this.refresh(); this.enter(back?.map ?? c.map, back?.x ?? c.x, back?.y ?? c.y);
   }
   refresh() { this.stats = computeStats(this.c); }
   emit(e: GameEvent) { this.events.push(e); }
@@ -71,27 +73,31 @@ export class Game {
   private later(d: number, f: () => void) { this.timers.push({ at: this.time + d, f }); }
 
   // ---------- Bản đồ ----------
-  enter(id: MapId, tx: number, ty: number) {
-    const c = this.c, host = id === 'do_kiep' ? undefined : this.host, old = this.world as World | undefined;
+  enter(id: MapId, tx: number, ty: number, into?: World) {
+    const c = this.c, host = PRIVATE[id] ? undefined : this.host, old = this.world as World | undefined;
     if (host && host.world.map.id !== id) { this.gone = true; old?.leave(this); return host.go(id, tx, ty); }
-    const flying = !!this.me?.flying && !!MAPS[id].allowFly, face = this.me?.face ?? 1, stay = !!host && old === host.world;
+    const flying = !!this.me?.flying && !!MAPS[id].allowFly, face = this.me?.face ?? 1, stay = (!!host && old === host.world) || (id === 'bi_canh' && old?.map.id === id && !into);
     this.me = makeMotion(tx * TILE + 8, ty * TILE); this.me.onGround = true; this.me.face = face; this.me.flying = flying;
     this.px = this.me.x; this.py = this.me.y; this.safe = { x: this.me.x, y: this.me.y };
     this.drops = []; this.timers = []; this.target = 0; this.portalLockT = 0.6;
     if (stay) return this.syncPos();
+    if (old && old !== this.host?.world && !PRIVATE[old.map.id]) this.fallen.set(old.map.id, old.mobs.filter(m => m.state === 'dead' && (m.rank === 2 || m.def.boss)).map(m => ({ type: m.type, until: this.time + m.dead })));
     this.herbs.clear(); old?.leave(this);
-    this.world = host?.world ?? this.makeWorld(MAPS[id]); this.world.join(this);
-    if (!host) this.world.populate();
-    const first = !c.seen.includes(id) && id !== 'do_kiep';
+    this.world = into ?? host?.world ?? this.makeWorld(MAPS[id]); this.world.join(this);
+    if (!host && !into) { this.world.populate(); for (const f of this.fallen.get(id) ?? []) { const m = this.mobs.find(k => k.type === f.type && (k.rank === 2 || k.def.boss)); if (m && f.until > this.time) { m.state = 'dead'; m.dead = f.until - this.time; } } }
+    const first = !c.seen.includes(id) && !PRIVATE[id];
     if (first) c.seen.push(id);
     c.map = id; this.syncPos();
     this.emit({ t: 'map', id, first });
   }
+  /** Chơi một mình: thủ lĩnh và trùm vừa hạ thì ra vào bản đồ cũng không hiện lại sớm hơn. */
+  private fallen = new Map<MapId, { type: MobId; until: number }[]>();
   protected makeWorld(m: MapDef) { return new World(m, this.rng); }
   private syncPos() { this.c.x = Math.floor(this.me.x / TILE); this.c.y = Math.round(this.me.y / TILE); }
   /** Độn thổ tới bản đồ đã từng đến. */
   travel(id: MapId): string | null {
     if (this.trib) return 'Đang độ kiếp';
+    if (this.dun) return 'Đang trong bí cảnh, hãy ra bằng cổng';
     if (this.combat > 0) return 'Đang giao chiến, hãy lui ra trước';
     if (this.travelCd > 0) return `Linh khí chưa hồi, chờ ${Math.ceil(this.travelCd)} giây`;
     if (!this.c.seen.includes(id)) return 'Chưa từng đặt chân tới đây';
@@ -99,9 +105,28 @@ export class Game {
     return null;
   }
 
+  // ---------- Bí cảnh ----------
+  /** null khi không ở trong bí cảnh. Máy khách chơi mạng nhận sẵn từ máy chủ. */
+  get dun(): DunView | null { return this.world?.dun?.view(this.lives) ?? null; }
+  /** Vào bí cảnh. Bước nhiệm vụ yêu cầu vào thì không tốn lượt trong ngày. */
+  openDungeon(): string | null {
+    const c = this.c; if (this.dun || this.trib) return 'Ngươi đang ở trong đó rồi';
+    if (!Q.progressAtLeast(c, 'q27+')) return 'Kiếm Trủng chưa mở cho người ngoài';
+    if (this.combat > 0) return 'Đang giao chiến, hãy lui ra trước';
+    const free = Q.currentStep(c)?.type === 'dungeon'; if (!free && C.dungeonLeft(c) <= 0) return 'Hôm nay ngươi đã hết lượt. Sau nửa đêm trận pháp mới tụ lại';
+    const level = Math.max(12, Math.min(20, c.level)); let w: World;
+    if (this.host) w = this.host.dungeon(this, level); else { w = this.makeWorld(MAPS.bi_canh); w.dun = new Dungeon(w, level); }
+    if (!free) C.useDungeonTurn(c); this.lives = DUNGEON_LIVES; const s = MAPS.bi_canh.rooms![Math.min(3, w.dun!.open)]; this.enter('bi_canh', s.at, s.y, w); this.invul = 2; this.emit({ t: 'dun', k: 'enter', level: w.dun!.level });
+    return null;
+  }
+  leaveDungeon() { const b = PRIVATE.bi_canh!; if (!this.world.dun) return; if (this.deadT > 0 || this.c.hp <= 0) { this.deadT = 0; this.c.hp = Math.round(this.stats.hp * 0.5); } this.combat = 0; this.enter(b.map, b.x, b.y); this.emit({ t: 'dun', k: 'out' }); }
+  /** Lý do cổng chưa qua được: do nhiệm vụ, hoặc do phòng bí cảnh chưa dọn xong. */
+  gate(p: MapDef['portals'][number]): string | null { return p.room && (this.dun?.open ?? 0) < p.room ? p.locked! : Q.portalLock(this.c, p); }
+
   /** Boss chỉ hiện diện khi nhiệm vụ đã tới lúc. */
   active(m: Mob, evenDead = false): boolean {
     if (m.state === 'dead' && !evenDead) return false;
+    if (!m.def.boss) return true;
     const s = this.map.mobs.find(k => k.mob === m.type);
     return !s?.quest || Q.progressAtLeast(this.c, s.quest + '+');
   }
@@ -115,7 +140,7 @@ export class Game {
     const dt = DT, c = this.c, me = this.me;
     this.time += dt; c.playTime += dt;
     this.px = me.x; this.py = me.y;
-    for (const k of [0, 1, 2]) this.cds[k] = Math.max(0, this.cds[k] - dt);
+    for (let k = 0; k < ACTIVE; k++) this.cds[k] = Math.max(0, this.cds[k] - dt);
     for (const k of ['atkCd', 'comboT', 'castT', 'invul', 'hurtT', 'combat', 'travelCd', 'portalLockT', 'shield', 'slowT'] as const) this[k] = Math.max(0, this[k] - dt);
     this.potCd[0] = Math.max(0, this.potCd[0] - dt); this.potCd[1] = Math.max(0, this.potCd[1] - dt);
     c.tribWait = Math.max(0, c.tribWait - dt);
@@ -171,7 +196,7 @@ export class Game {
     if (this.regenT >= 1) {
       this.regenT -= 1; const s = this.stats, calm = this.combat <= 0;
       if (!me.flying) c.mp = Math.min(s.mp, c.mp + s.mp * (calm ? 0.05 : 0.018) + 1);
-      if (calm && !this.trib) c.hp = Math.min(s.hp, c.hp + s.hp * (this.map.safe ? 0.12 : 0.035));
+      if (calm && !this.trib) c.hp = Math.min(s.hp, c.hp + s.hp * (this.map.safe ? 0.12 : 0.028));
     }
     this.touchProps();
     if (inp.interact) this.interact();
@@ -198,7 +223,7 @@ export class Game {
     const me = this.me;
     if (!this.c.canFly) return this.emit({ t: 'warn', text: 'Trúc Cơ mới có thể ngự kiếm' });
     if (me.flying) { me.flying = false; me.vy = 0; return; }
-    if (!this.map.allowFly) return this.emit({ t: 'warn', text: 'Nơi này linh khí loãng, chỉ bay được ở Vân Hải Nhai' });
+    if (!this.map.allowFly) return this.emit({ t: 'warn', text: 'Nơi này không ngự kiếm được, chỉ bay được ở Vân Hải Nhai' });
     if (this.c.mp < 10) return this.emit({ t: 'warn', text: 'Không đủ linh lực để ngự kiếm' });
     me.flying = true; me.vy = 0;
     this.quest({ t: 'fly' });
@@ -209,7 +234,7 @@ export class Game {
     if (this.world.replica) { if (c[key] > 0) this.potCd[k] = POT_CD; return; }
     if (c[key] <= 0) return this.emit({ t: 'warn', text: k ? 'Hết Tụ Khí Đan' : 'Hết Hồi Xuân Đan' });
     c[key]--; this.potCd[k] = POT_CD;
-    const n = Math.round(max * (k ? 0.45 : 0.38) + 20);
+    const n = Math.round(max * (k ? 0.42 : 0.32) + 20);
     if (k) c.mp = Math.min(max, c.mp + n); else c.hp = Math.min(max, c.hp + n);
     this.emit({ t: 'heal', n, mp: !!k });
   }
@@ -256,21 +281,21 @@ export class Game {
       return dx > -half - 8 && dx - half < range && my > top - dy + 13 && my < m.b.y + dy - 13;
     }).sort((a, b) => Math.abs(a.b.x - me.x) - Math.abs(b.b.x - me.x));
   }
-  private shoot(o: { kind: Shot['kind']; speed: number; life: number; r: number; mult: number; target: number; pierce?: boolean }) {
+  private shoot(o: { kind: Shot['kind']; speed: number; life: number; r: number; mult: number; target: number; pierce?: boolean; dx?: number; dy?: number }) {
     const me = this.me;
     this.world.shots.push({
-      id: this.world.nextId(), owner: this, kind: o.kind, x: me.x + me.face * 12, y: me.y - 15, vx: me.face * o.speed, vy: 0, life: o.life, r: o.r, mine: true, mult: o.mult,
+      id: this.world.nextId(), owner: this, kind: o.kind, x: me.x + me.face * (o.dx ?? 12), y: me.y - (o.dy ?? 15), vx: me.face * o.speed, vy: 0, life: o.life, r: o.r, mine: true, mult: o.mult,
       dmg: 0, lvl: 0, acc: 0, target: o.target, hit: [], pierce: !!o.pierce,
     });
   }
   skillMult(i: number): number { const d = this.cls.skills[i]; return d.mult + d.per * (Math.max(1, this.c.skills[i]) - 1); }
   private cast(i: number) {
     const c = this.c, d: SkillDef | undefined = this.cls.skills[i], me = this.me;
-    if (!d || this.cds[i] > 0 || this.castT > 0) return;
+    if (!d || i >= ACTIVE || this.cds[i] > 0 || this.castT > 0) return;
     if (!c.skills[i]) return this.emit({ t: 'warn', text: c.level < d.level ? `${d.name} mở ở cấp ${d.level}` : `Chưa lĩnh ngộ ${d.name}` });
     if (c.mp < d.mp) return this.emit({ t: 'warn', text: 'Không đủ linh lực' });
     const tg = this.targetMob(), inRange = tg && near(tg.b, me, d.range + tg.b.w, 90) ? tg : undefined;
-    if (['bang_phuoc', 'loi_tran'].includes(d.id) && !inRange) return this.emit({ t: 'warn', text: 'Cần có mục tiêu trong tầm' });
+    if (['bang_phuoc', 'loi_tran', 'thien_hoa'].includes(d.id) && !inRange) return this.emit({ t: 'warn', text: 'Cần có mục tiêu trong tầm' });
     if (inRange && !this.raw) me.face = inRange.b.x >= me.x ? 1 : -1;
     c.mp -= d.mp; this.cds[i] = d.cd; this.castT = 0.28; this.combat = 4;
     this.emit({ t: 'cast', skill: i });
@@ -289,7 +314,7 @@ export class Game {
         const { x, y } = inRange!.b;
         this.later(0.18, () => {
           this.world.emit({ t: 'fx', k: 'ice', x, y, r: 62 });
-          for (const m of this.around(x, y, 62)) { this.hitMob(m, mult, 0); if (m.def.ai !== 'boss') m.root = m.def.ai === 'shadow' ? 0.8 : 2; m.slow = 4; }
+          for (const m of this.around(x, y, 62)) { this.hitMob(m, mult, 0); this.bind(m, 2); m.slow = 4; }
         });
         break;
       }
@@ -301,9 +326,48 @@ export class Game {
           this.world.emit({ t: 'fx', k: 'thunder', x: bx, y, r: 46 });
           for (const m of this.around(x, y, 60)) this.hitMob(m, mult, 0);
         });
+        break;
+      }
+      case 'truy_anh': {
+        const hit = new Set<number>(); me.dashT = d.dash!; this.castT = d.dash! + 0.06; this.invul = Math.max(this.invul, d.dash! + 0.16);
+        for (let k = 0; k <= 6; k++) this.later(k * d.dash! / 6, () => { for (const m of this.around(me.x, me.y, 24)) if (!hit.has(m.id)) { hit.add(m.id); this.hitMob(m, mult, 0); } });
+        break;
+      }
+      case 'ngu_kiem':
+        for (let k = 0; k < 6; k++) this.later(0.16 + k * 0.09, () => {
+          const l = this.mobs.filter(m => this.active(m) && near(m.b, me, d.range, 130) && m.def.ai !== 'dummy').sort((a, b) => Math.abs(a.b.x - me.x) - Math.abs(b.b.x - me.x)), t = l.length ? l[k % Math.min(l.length, 3)] : this.targetMob();
+          this.shoot({ kind: 'lance', speed: 340, life: 1, r: 7, mult, target: t?.id ?? 0, dx: -10 + (k % 3) * 9, dy: 30 + (k % 2) * 12 });
+        });
+        break;
+      case 'kiem_vuc': {
+        const x = me.x, y = me.y; this.world.emit({ t: 'fx', k: 'domain', x, y, r: d.range });
+        for (let k = 1; k <= 10; k++) this.later(k * 0.6, () => {
+          for (const m of this.around(x, y, d.range)) { this.hitMob(m, mult, 0); if (!m.def.boss) m.slow = Math.max(m.slow, 0.9); }
+          if (this.deadT <= 0 && !this.world.replica && Math.abs(me.x - x) < d.range && Math.abs(me.y - y) < 70) { const n = Math.min(this.stats.hp - c.hp, Math.round(this.stats.hp * 0.014)); if (n > 0) { c.hp += n; if (k % 3 === 0) this.emit({ t: 'heal', n: n * 3 }); } }
+        });
+        break;
+      }
+      case 'long_quyen': {
+        const x0 = me.x, y = me.y, f = me.face; this.world.emit({ t: 'fx', k: 'tornado', x: x0, y, r: f });
+        for (let k = 0; k < 6; k++) this.later(0.2 + k * 0.25, () => {
+          const cx = x0 + f * (26 + 130 * k / 5);
+          for (const m of this.around(cx, y, 46)) { this.hitMob(m, mult, 0); if (!m.def.boss && m.rank < 2 && m.def.ai !== 'dummy' && m.state !== 'dead') { const nx = m.b.x + Math.max(-34, Math.min(34, cx + f * 14 - m.b.x)); if (this.world.floorAt(nx, m.homeY) || m.def.ai === 'fly' || m.def.ai === 'bomb') { m.b.x = nx; if (m.state === 'wind') m.state = 'chase'; } } }
+        });
+        break;
+      }
+      case 'thuan_di': {
+        const x = me.x, y = me.y; me.dashT = d.dash!; this.castT = d.dash!; this.invul = Math.max(this.invul, d.dash! + 0.25); this.world.emit({ t: 'fx', k: 'blink', x, y, r: me.face });
+        this.later(0.24, () => { this.world.emit({ t: 'fx', k: 'field', x, y, r: 60 }); for (const m of this.around(x, y, 60)) { this.hitMob(m, mult, 0); this.bind(m, 1.4); } if (!this.world.replica) c.mp = Math.min(this.stats.mp, c.mp + this.stats.mp * 0.07); });
+        break;
+      }
+      case 'thien_hoa': {
+        const id = inRange!.id; let { x, y } = inRange!.b; y = this.world.groundY(x, y); this.world.emit({ t: 'fx', k: 'meteor', x, y, r: 88 });
+        this.later(0.95, () => { this.world.emit({ t: 'fx', k: 'impact', x, y, r: 88 }); for (const m of this.around(x, y, 88)) { this.hitMob(m, m.id === id ? mult : mult * 0.8, 0); if (m.state !== 'dead') this.world.ignite(m, this, 5, 0.2); } });
       }
     }
   }
+  /** Trói chân: trùm miễn nhiễm, thủ lĩnh và tâm ma vùng ra nhanh. */
+  private bind(m: Mob, t: number) { if (m.def.boss) return; m.root = m.def.ai === 'shadow' || m.rank === 2 ? Math.min(0.7, t) : t; }
   private around(x: number, y: number, r: number) { return this.mobs.filter(m => this.active(m) && Math.abs(m.b.x - x) < r + m.b.w / 2 && Math.abs(m.b.y - y) < 60); }
   private tickShield(dt: number) {
     this.shieldTick -= dt;
@@ -318,9 +382,10 @@ export class Game {
     this.combat = 4;
     if (m.type !== 'moc_nhan' && this.rng.chance(dodgeRate(m.st.eva, s.acc))) { this.emit({ t: 'miss', x: m.b.x, y: m.b.y - m.b.h, mine: true }); this.world.wake(m); return; }
     const crit = this.rng.chance(critRate(s.crit));
-    const n = Math.max(1, Math.round(s.atk * mult * (1 - reduction(m.st.def, c.level)) * el * (crit ? 1.5 : 1) * this.rng.range(0.95, 1.05)));
+    const block = this.world.guarded(m, this.me.x); if (block) this.world.emit({ t: 'fx', k: 'guard', x: m.b.x + m.face * 12, y: m.b.y - m.b.h * 0.55, r: m.face });
+    const n = Math.max(1, Math.round(s.atk * mult * (1 - reduction(m.st.def, c.level)) * el * (crit ? 1.5 : 1) * (block ? (m.rank === 2 ? 0.5 : 0.3) : 1) * this.rng.range(0.95, 1.05)));
     this.world.damageMob(m, n, crit, el > 1, this);
-    if (m.state !== 'dead' && knock && !['boss', 'dummy', 'shadow'].includes(m.def.ai) && !m.elite && m.state !== 'act') {
+    if (m.state !== 'dead' && knock && !m.def.boss && !['dummy', 'shadow'].includes(m.def.ai) && !m.rank && !block && m.state !== 'act') {
       const nx = m.b.x + this.me.face * knock * 0.12;
       if (nx > m.x0 && nx < m.x1) m.b.x = nx;
     }
@@ -328,12 +393,12 @@ export class Game {
   /** Phần của người chơi khi một con quái ngã: share là tỉ lệ exp, credit là có được tính tiến độ hay không. */
   onKill(m: Mob, share: number, credit: boolean) {
     const c = this.c;
-    if (m.type !== 'moc_nhan' && credit) c.kills++;
-    this.giveExp(m.st.exp * share * expScale(c.level, m.def.level));
+    if (m.type !== 'moc_nhan' && credit) { c.kills++; if (m.rank === 2) c.leads++; }
+    this.giveExp(m.st.exp * share * expScale(c.level, m.lvl));
     if (!credit) return;
-    this.quest({ t: 'kill', mob: m.type });
+    this.quest({ t: 'kill', mob: m.type, rank: m.rank });
     const b = c.bounty;
-    if (b && b.mob === m.type && ++b.done >= b.n) {
+    if (b && b.mob === m.type && (!b.lead || m.rank === 2) && ++b.done >= b.n) {
       c.bounty = null; c.bounties++; c.gold += b.gold; c.stones += b.stones;
       this.emit({ t: 'bounty', b }); this.giveExp(b.exp);
     }
@@ -346,19 +411,17 @@ export class Game {
     this.quest({ t: 'check' });
   }
   loot(m: Mob) {
-    const r = this.rng, l = m.def.level, boss = m.def.ai === 'boss';
+    const r = this.rng, l = m.lvl, boss = !!m.def.boss, k2 = m.rank, big = boss || k2 > 0;
     const drop = (kind: Drop['kind'], n: number, item?: Item) => {
       const b = makeBody(m.b.x, m.b.y - 8, 6, 6); b.vx = r.range(-70, 70); b.vy = r.range(-220, -140);
       this.drops.push({ id: this.dropId++, kind, n, item, b, t: 0 });
     };
-    if (boss || m.elite || r.chance(0.7)) drop('gold', Math.round((4 + 3.2 * l) * r.range(0.8, 1.3) * (boss ? 15 : m.elite ? 5 : 1)));
-    if (boss || m.elite || r.chance(0.11)) drop('stone', boss ? 10 : m.elite ? 3 + Math.floor(l / 4) : 1);
-    if (r.chance(m.elite ? 0.6 : 0.07)) drop('hp', 1);
-    if (r.chance(m.elite ? 0.5 : 0.05)) drop('mp', 1);
-    for (let k = 0; k < (boss ? 3 : 1); k++) if (boss || m.elite || r.chance(0.085)) {
-      const tier = l >= 10 ? 3 : l >= 7 ? 2 : l >= 4 ? 1 : 0;
-      drop('item', 1, rollItem(r, this.c.nextUid++, r.pick(SLOTS), boss ? 2 : tier, rollQuality(r, m.elite, boss), this.c.cls));
-    }
+    if (big || r.chance(0.7)) drop('gold', Math.round((4 + 3.2 * l) * r.range(0.8, 1.3) * (boss ? 15 : [1, 5, 10][k2])));
+    if (big || r.chance(0.11)) drop('stone', boss ? 10 + Math.floor(l / 5) : [1, 3 + Math.floor(l / 4), 6 + Math.floor(l / 3)][k2]);
+    if (r.chance(k2 ? 0.6 : 0.06)) drop('hp', k2 === 2 ? 3 : 1);
+    if (r.chance(k2 ? 0.5 : 0.045)) drop('mp', k2 === 2 ? 3 : 1);
+    const tier = m.type === 'lang_vuong' ? 2 : tierOf(m.def.boss || m.rank < 2 ? l : m.def.level);
+    for (let k = 0; k < (boss ? 3 : k2 === 2 ? 2 : 1); k++) if (big || r.chance(0.08)) drop('item', 1, rollItem(r, this.c.nextUid++, r.pick(SLOTS), tier, rollQuality(r, k2, boss), this.c.cls));
   }
   private tickDrops(dt: number) {
     const me = this.me, c = this.c;
@@ -370,7 +433,7 @@ export class Game {
         if (l < 12) {
           d.t = 999;
           if (d.kind === 'gold') c.gold += d.n; else if (d.kind === 'stone') c.stones += d.n;
-          else if (d.kind === 'hp') c.hpPot = Math.min(C.POTION_CAP, c.hpPot + 1); else if (d.kind === 'mp') c.mpPot = Math.min(C.POTION_CAP, c.mpPot + 1);
+          else if (d.kind === 'hp') c.hpPot = Math.min(C.POTION_CAP, c.hpPot + d.n); else if (d.kind === 'mp') c.mpPot = Math.min(C.POTION_CAP, c.mpPot + d.n);
           else c.bag.push(d.item!);
           this.emit({ t: 'loot', k: d.kind, n: d.n, item: d.item });
         }
@@ -403,7 +466,10 @@ export class Game {
     return true;
   }
   protected revive() {
-    const c = this.c, A = this.map.arena;
+    const c = this.c, A = this.map.arena, D = this.world.dun;
+    if (D) { // ngã trong bí cảnh: đứng dậy ở cửa phòng, hết lượt thì bị trận pháp đẩy ra
+      if (--this.lives <= 0) return this.leaveDungeon(); const R = MAPS.bi_canh.rooms![Math.max(0, Math.min(3, D.room))]; c.hp = Math.round(this.stats.hp * 0.8); c.mp = Math.max(c.mp, this.stats.mp * 0.6); this.deadT = 0; this.combat = 0; this.enter('bi_canh', R.at, R.y); this.invul = 2.5; return;
+    }
     // ngã ở hang boss thì tỉnh lại ngay trước cửa hang, không phải chạy lại từ đầu
     const s = A && this.me.x > A.x0 * TILE ? { x: A.x0 - 8, y: A.y } : this.map.spawn;
     if (!C.atBarrier(c)) c.exp = Math.max(0, Math.round(c.exp - expNeed(c.level) * 0.02));
@@ -412,7 +478,7 @@ export class Game {
   }
 
   /** Rời game giữa chừng: chốt thiên kiếp và trọng thương ngay, để thoát ra không né được hình phạt. */
-  settle() { if (this.trib) { if (!this.trib.won && this.trib.over <= 0) this.loseTrib(); this.endTrib(); } if (this.deadT > 0) this.revive(); if (!this.gone) this.syncPos(); }
+  settle() { if (this.trib) { if (!this.trib.won && this.trib.over <= 0) this.loseTrib(); this.endTrib(); } if (this.deadT > 0) this.revive(); if (this.world.dun) this.leaveDungeon(); if (!this.gone) this.syncPos(); }
 
   // ---------- Thiên kiếp ----------
   startTrib(): string | null {
@@ -427,6 +493,7 @@ export class Game {
     return null;
   }
   private bolt(x: number, delay = 0.85, w = 34, pct = 0.17) {
+    delay += this.lag;
     x = Math.max(3 * TILE, Math.min(43 * TILE, x));
     this.world.hazards.push({ id: this.world.nextId(), kind: 'bolt', x, y: 21 * TILE, w, h: 400, t: delay, dur: delay, pct, dmg: 0, lvl: 10, done: false });
   }
@@ -435,7 +502,7 @@ export class Game {
     if (T.over > 0) { T.over -= dt; if (T.over <= 0) this.endTrib(); return; }
     T.t += dt; T.next -= dt;
     const wave = T.t < 2.5 ? 0 : T.t < 22 ? 1 : T.t < 26 ? 0 : T.t < 48 ? 2 : T.t < 52 ? 0 : 3;
-    if (wave && wave !== T.wave) { this.emit({ t: 'trib', k: 'wave', wave }); T.next = 0.6; if (wave === 3) { const m = this.world.addMob('tam_ma', 4, 40, 21, me.x > 23 * TILE ? 10 : 34, this); m.aggro = true; } }
+    if (wave && wave !== T.wave) { this.emit({ t: 'trib', k: 'wave', wave }); T.next = 0.6; if (wave === 3) { const m = this.world.addMob('tam_ma', 4, 40, 21, { at: me.x > 23 * TILE ? 10 : 34, owner: this }); m.aggro = true; } }
     T.wave = wave as Trib['wave'];
     if (!wave || T.next > 0) return;
     if (wave === 1) { this.bolt(me.x + r.range(-12, 12)); if (T.t > 11) this.bolt(me.x + r.pick([-1, 1]) * r.range(44, 80)); T.next = T.t > 11 ? 1.15 : 1.35; }
@@ -493,8 +560,9 @@ export class Game {
   private usePortal() {
     if (this.world.replica) return;
     const n = this.nearby(); if (n?.kind !== 'portal') return;
-    const lock = Q.portalLock(this.c, n.p);
+    const lock = this.gate(n.p);
     if (lock) { this.portalLockT = 1; return this.emit({ t: 'locked', text: lock }); }
+    if (this.world.dun && n.p.to !== 'bi_canh') return this.leaveDungeon();
     this.enter(n.p.to, n.p.tx, n.p.ty);
   }
   private useProp(p: Prop) {

@@ -1,7 +1,8 @@
 import type { ClassId, Item, Slot } from '@ctl/shared';
 import { mix, Px } from './px';
+import { paintSkill } from './skillart';
 
-const MET = [['#a88058', '#d8b080', '#6b4a30'], ['#6fa858', '#b0dc88', '#406a34'], ['#5f5aa0', '#a8a0e8', '#342f60'], ['#a8c8e8', '#ffffff', '#6080b0']];
+const MET = [['#a88058', '#d8b080', '#6b4a30'], ['#6fa858', '#b0dc88', '#406a34'], ['#5f5aa0', '#a8a0e8', '#342f60'], ['#a8c8e8', '#ffffff', '#6080b0'], ['#e0603c', '#ffc070', '#8c2430'], ['#4cc0b0', '#e0fff0', '#1f5a78']];
 const cache = new Map<string, string>();
 const once = (k: string, f: () => HTMLCanvasElement) => { let v = cache.get(k); if (!v) cache.set(k, v = f().toDataURL()); return v; };
 export function itemIcon(i: Pick<Item, 'slot' | 'tier' | 'cls'>): string {
@@ -20,22 +21,7 @@ export function itemIcon(i: Pick<Item, 'slot' | 'tier' | 'cls'>): string {
     d[i.slot](); return p.outline().c;
   });
 }
-export function skillIcon(cls: ClassId, i: number): string {
-  return once(`s${cls}${i}`, () => {
-    const p = new Px(28, 28), bg = cls === 'kiem' ? ['#1c3a56', '#2c5a80'] : [['#5a2418', '#8a3a20'], ['#1c4060', '#2c6a94'], ['#34205e', '#5a3a94']][i];
-    p.r(0, 0, 28, 28, bg[0]).e(14, 14, 12, 12, bg[1]);
-    if (cls === 'kiem') {
-      if (i === 0) for (let y = 0; y < 24; y++) { const t = (y - 12) / 12, x = 22 - t * t * 14; p.r(x - (1 - t * t) * 7, y + 2, (1 - t * t) * 7 + 1, 1, '#8ad8ff').r(x - 1, y + 2, 2, 1, '#ffffff'); }
-      if (i === 1) { for (let a = 0; a < 6; a++) { const k = a / 6 * 6.283; p.l(14 + Math.cos(k) * 5, 14 + Math.sin(k) * 5, 14 + Math.cos(k) * 12, 14 + Math.sin(k) * 12, '#bfe8ff', 2); } p.e(14, 14, 3, 3, '#ffd070'); }
-      if (i === 2) for (const [x, y] of [[6, 2], [13, 6], [20, 1], [9, 13], [17, 14]]) p.l(x, y, x, y + 10, '#ffffff', 2).l(x - 2, y + 1, x + 2, y + 1, '#ffd070', 1);
-    } else {
-      if (i === 0) p.e(15, 15, 7, 7, '#ff6a28').tri(3, 3, 10, 18, 18, 9, '#ff6a28').e(16, 16, 5, 5, '#ffb840').e(17, 17, 2, 2, '#fff8d0');
-      if (i === 1) { for (let a = 0; a < 6; a++) { const k = a / 6 * 6.283; p.l(14, 14, 14 + Math.cos(k) * 11, 14 + Math.sin(k) * 11, '#d8f4ff', 2).e(14 + Math.cos(k) * 7, 14 + Math.sin(k) * 7, 1, 1, '#ffffff'); } }
-      if (i === 2) p.l(17, 1, 9, 14, '#ffe070', 4).l(9, 13, 19, 13, '#ffe070', 3).l(19, 13, 10, 27, '#ffe070', 3).l(16, 3, 11, 12, '#ffffff', 1);
-    }
-    return p.c;
-  });
-}
+export const skillIcon = (cls: ClassId, i: number): string => once(`s${cls}${i}`, () => paintSkill(cls, i));
 export const miscIcon = (k: 'gold' | 'stone' | 'hp' | 'mp' | 'dash' | 'fly' | 'attack' | 'jump'): string => once('m' + k, () => {
   const p = new Px(24, 24);
   if (k === 'gold') p.e(12, 12, 8, 8, '#ffc840').r(9, 9, 7, 7, '#b87820').r(11, 11, 3, 3, '#ffe890').p(7, 7, '#ffffff');

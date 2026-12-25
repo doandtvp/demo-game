@@ -1,6 +1,6 @@
 # Cửu Thiên Lộ
 
-Game nhập vai màn hình ngang chủ đề tu tiên, chạy trên trình duyệt. Bản demo có cấp 1 đến 12, 21 nhiệm vụ chính tuyến, 6 bản đồ. Chơi một mình hoặc chơi mạng: tài khoản, thấy nhau trong khu, trò chuyện, tổ đội 6 người.
+Game nhập vai màn hình ngang chủ đề tu tiên, chạy trên trình duyệt. Hiện có cấp 1 đến 20, 36 nhiệm vụ chính tuyến trong 6 chương, 8 vùng đất, bí cảnh cho 1 đến 6 người và 6 thủ lĩnh. Chơi một mình hoặc chơi mạng: tài khoản, thấy nhau trong khu, trò chuyện, tổ đội 6 người.
 
 ## Chạy thử
 
@@ -17,7 +17,8 @@ Lệnh này bật cả trang web (cổng 5173) lẫn máy chủ game (cổng 256
 |---|---|
 | A D | Di chuyển |
 | W hoặc Space | Nhảy, bấm hai lần khi có Khinh Công |
-| J, U I O | Đánh, kỹ năng |
+| J | Đánh thường |
+| U I O, 7 8 9 | Sáu kỹ năng (hoặc phím 1 tới 6) |
 | L | Lướt né đòn |
 | E | Nói chuyện, tương tác |
 | G | Tự chạy theo nhiệm vụ |
@@ -29,11 +30,17 @@ Lệnh này bật cả trang web (cổng 5173) lẫn máy chủ game (cổng 256
 
 Sửa code trong `packages/server` hoặc `packages/shared` thì phải tắt và chạy lại `npm run dev`, vì máy chủ không tự nạp lại.
 
+## Bí cảnh và thủ lĩnh
+
+Từ nhiệm vụ 27, gặp Lâm Tịch ở Hội Tiên Phong để vào Kiếm Trủng Bí Cảnh: ba phòng quái rồi tới trùm, 15 phút, ngã ba lần thì phải ra, mỗi ngày hai lượt. Tổ đội vào sau sẽ nhập vào lượt đang mở; quái mạnh theo cấp và số người.
+
+Sáu vùng đất có một thủ lĩnh đứng ở chỗ cố định, hạ rồi ba phút sau mới hiện lại. Mỗi con có vài đòn riêng, đều báo trước bằng vòng đỏ hoặc động tác vung tay.
+
 ## Treo máy
 
 Bấm T hoặc ô kiếm xoay ở cuối thanh chiêu để nhân vật tự săn quái, nhặt đồ, uống đan và mặc đồ tốt hơn. Bảng Treo máy chọn được săn quái nào, phạm vi, chiêu được dùng, mức máu cần uống đan. Tự bấm phím thì bạn điều khiển ngay, buông ra khoảng một giây máy làm tiếp. Chuyển sang thẻ khác game vẫn chạy và tiêu đề thẻ báo số exp; đóng thẻ thì dừng.
 
-Treo máy chỉ bấm phím thay người chơi nên không đánh nhanh hơn hay mạnh hơn, và chạy như nhau khi chơi một mình lẫn chơi mạng.
+Bí cảnh phải tự tay đánh, không treo máy được. Treo máy chỉ bấm phím thay người chơi nên không đánh nhanh hơn hay mạnh hơn, và chạy như nhau khi chơi một mình lẫn chơi mạng.
 
 ## Chạy máy chủ cho người khác vào
 
@@ -64,6 +71,9 @@ Khi đưa lên Internet cần đặt sau một proxy có HTTPS, vì mật khẩu
 | `node tools/soak.mjs kiem 40` | Bot chơi trên giao diện thật bằng Edge ẩn (cần `npm run dev` đang chạy) |
 | `node tools/run.mjs load 30 60 150` | Đo tải: 30 bot, 60 giây, độ trễ khứ hồi 150 ms |
 | `node tools/run.mjs netsim 75 28 1` | Bot chơi hết chính tuyến qua mạng giả lập, độ trễ một chiều 75 ms |
+| `node tools/run.mjs netdeaths 75 40 kiem` | Như trên, in từng lần ngã và nguyên nhân |
+| `node tools/run.mjs dun kiem 15` | Đo độ khó bí cảnh với nhân vật cấp 15 |
+| `node tools/run.mjs lead kiem 2` | Đo thời gian hạ từng thủ lĩnh và trùm khi hơn chúng 2 cấp |
 | `node tools/run.mjs netui` | Bấm qua mọi bảng khi chơi mạng bằng Edge ẩn (cần `npm run build` trước) |
 
 Thêm `?lag=150` vào địa chỉ trang để tự thử chơi với độ trễ 150 ms.

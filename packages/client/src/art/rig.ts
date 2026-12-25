@@ -74,20 +74,24 @@ const SWORD_WOOD = flat('#6b4a2f'), GOLD = rgb('#e8bc54'), WHITE = 0xffffffff;
 function weapon(r: Ras, k: Look, x: number, y: number, a: number, lift: number) {
   const W = k.weapon!, c = Math.cos(a), s = Math.sin(a), at = (d: number, n = 0): [number, number] => [x + c * d - s * n, y + s * d + c * n]; r.part();
   if (W.kind === 'sword') {
-    const L = 17 + W.tier, wd = [1.15, 1, 1.35, 1.1][W.tier]; r.cap(...at(-3.4), 0.9, ...at(0.5), 0.9, SWORD_WOOD); r.cap(...at(3), wd, ...at(L), 0.55, W.blade); r.line(...at(4), ...at(L - 2), W.glow); r.line(...at(2, -2.2), ...at(2, 2.2), GOLD); r.dot(...at(-4.4), GOLD);
+    const L = 17 + Math.min(4, W.tier), wd = [1.15, 1, 1.35, 1.1, 1.5, 1.2][W.tier]; r.cap(...at(-3.4), 0.9, ...at(0.5), 0.9, SWORD_WOOD); r.cap(...at(3), wd, ...at(L), 0.55, W.blade); r.line(...at(4), ...at(L - 2), W.glow); r.line(...at(2, -2.2), ...at(2, 2.2), GOLD); r.dot(...at(-4.4), GOLD);
     if (W.tier === 2) r.dot(...at(6), rgb('#ff6a7a')).dot(...at(9), rgb('#ff6a7a')); if (W.tier === 3) r.dot(...at(L + 1), WHITE);
+    if (W.tier === 4) { for (const d of [6, 10, 14]) r.line(...at(d, 1.4), ...at(d + 2, 2.6), rgb('#ffd060')); r.line(...at(2.4, -3.2), ...at(0.8, -4), GOLD).line(...at(2.4, 3.2), ...at(0.8, 4), GOLD); }
+    if (W.tier === 5) { r.line(...at(2.2, -3), ...at(4.4, -4), rgb('#d8fff8')).line(...at(2.2, 3), ...at(4.4, 4), rgb('#d8fff8')).dot(...at(2.2), rgb('#5cf0dc')); for (const d of [7, 11, 15]) r.dot(...at(d), rgb('#2cb8b0')); }
     r.line(...at(-4.4), at(-4.4)[0] - 1, at(-4.4)[1] + 3, k.sash[1]);
   } else {
     r.cap(...at(-10), 0.8, ...at(11), 0.95, SWORD_WOOD); r.line(...at(-9, -0.6), ...at(10, -0.6), rgb('#9a7248'));
     const T = at(14); if (W.tier === 0) r.line(...at(11), ...at(14, 2.6), SWORD_WOOD[0], 2).line(...at(11), ...at(14, -2.6), SWORD_WOOD[0], 2); if (W.tier === 1) r.line(...at(10), ...at(16, 3), rgb('#7fb85c')).line(...at(10), ...at(16, -3), rgb('#7fb85c'));
     if (W.tier === 2) r.line(...at(11), ...at(18, 3), rgb('#4b5a86'), 2).line(...at(11), ...at(18, -3), rgb('#4b5a86'), 2); if (W.tier === 3) for (let i = 0; i < 12; i++) { const q = i / 12 * 6.283; r.dot(T[0] + Math.cos(q) * 4.6, T[1] + Math.sin(q) * 4.6, GOLD); }
+    if (W.tier === 4) { const F: Ramp = [rgb('#a83018'), rgb('#f07030'), rgb('#ffd070')]; for (const n of [-1, 1]) r.part().poly([...at(10, 0), ...at(13, n * 4.4), ...at(19, n * 5.4), ...at(15, n * 2)], F, 0.7); r.part().poly([...at(15, -1.4), ...at(21), ...at(15, 1.4)], F, 0.6); }
+    if (W.tier === 5) { for (let i = 0; i < 20; i++) { const q = a + 0.85 + i / 19 * 4.58; r.dot(T[0] + Math.cos(q) * 5.6, T[1] + Math.sin(q) * 5.6, rgb('#c8fff4')).dot(T[0] + Math.cos(q) * 4.8, T[1] + Math.sin(q) * 4.8, rgb('#4cb8b4')); } }
     r.ell(T[0], T[1], 2.6 + lift, 2.6 + lift, W.blade).dot(T[0] - 1, T[1] - 1, WHITE).dot(T[0], T[1] - 1, WHITE);
   }
 }
 
 /** Vẽ một người ở một thời điểm. */
 export function drawBody(r: Ras, k: Look, p: Pose, s: Soft, ox: number, oy: number, t: number) {
-  const j = solve(p, ox, oy, k.weapon?.kind === 'staff' ? 14 : 17 + (k.weapon?.tier ?? 0)), { hip, chest, head } = j, W = k.wide ?? 0, dk = dark(k.robe, 0.74), cs = Math.cos(p.spin), sn = Math.sin(p.spin);
+  const j = solve(p, ox, oy, k.weapon?.kind === 'staff' ? 14 : 17 + Math.min(4, k.weapon?.tier ?? 0)), { hip, chest, head } = j, W = k.wide ?? 0, dk = dark(k.robe, 0.74), cs = Math.cos(p.spin), sn = Math.sin(p.spin);
   const H = (x: number, y: number): [number, number] => [head.x + x * cs - y * sn, head.y + x * sn + y * cs], hd = (x: number, y: number, c: number) => { const q = H(x, y); r.dot(q[0], q[1], c); };
   const sleeve = (e: P2, h: P2, c: Ramp, sh: P2) => {
     r.part(); r.cap(sh.x, sh.y, 2.1 + W * 0.2, e.x, e.y, 2, c); const a = Math.atan2(h.y - e.y, h.x - e.x), wx = lerp(e.x, h.x, 0.72), wy = lerp(e.y, h.y, 0.72), dn = Math.abs(Math.cos(a)), px = -Math.sin(a), py = Math.cos(a), sg = py < 0 ? -1 : 1;

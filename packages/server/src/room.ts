@@ -1,5 +1,5 @@
 import { Client, Room } from '@colyseus/core';
-import type { MapId, Snap } from '@ctl/shared';
+import { MapId, PRIVATE, Snap } from '@ctl/shared';
 import { Hub, isMap, Live, MAX_ZONES, RoomLike, ZONE_CAP } from './hub';
 import { Leaving, Seat, Zone } from './zone';
 
@@ -14,11 +14,11 @@ export class Khu extends Room implements RoomLike {
   count() { return Math.max(this.ins.size, this.clients.length); }
 
   onCreate(o: { map: MapId; no: number }) {
-    if (!isMap(o.map) || o.map === 'do_kiep') throw new Error('bản đồ không hợp lệ');
+    if (!isMap(o.map) || PRIVATE[o.map]) throw new Error('bản đồ không hợp lệ');
     this.map = o.map; this.maxClients = ZONE_CAP; this.autoDispose = false; this.maxMessagesPerSecond = 400; this.seatReservationTimeout = 15;
     this.no = this.hub.register(this, o.no);
     this.zone = new Zone(o.map, { snap: (s, snap) => this.snap(s, snap), go: (s, to) => this.go(s, to) });
-    this.onMessage('i', (c, m: unknown) => { const p = this.of(c); if (!p?.seat || !p.ready || !Array.isArray(m)) return; p.seat.push(m[0], m[1]); if (p.seat.bad > 20) c.leave(4003); });
+    this.onMessage('i', (c, m: unknown) => { const p = this.of(c); if (!p?.seat || !p.ready || !Array.isArray(m)) return; p.seat.push(m[0], m[1], m[2]); if (p.seat.bad > 20) c.leave(4003); });
     this.onMessage('ready', c => this.ready(c));
     this.onMessage('cmd', (c, m: unknown) => {
       const p = this.of(c); if (!p?.seat || !p.ready || p.moving) return { err: 'đang chuyển khu' }; if (++p.cmds > 25) return { err: 'thao tác quá nhanh' };

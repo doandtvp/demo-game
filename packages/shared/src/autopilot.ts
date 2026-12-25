@@ -6,7 +6,8 @@ import { Guide, guide, nextPortal } from './quests';
 
 /** Mục tiêu trên bản đồ hiện tại: chính đích, hoặc cổng dẫn tới đích. */
 export interface Waypoint { x: number; y: number; portal: boolean; prop?: Prop }
-export function waypoint(g: Game, gd: Guide = guide(g.c)): Waypoint | null {
+export function waypoint(g: Game, gd: Guide = guideOf(g)): Waypoint | null {
+  if (gd.gate) return { x: gd.gate.x, y: gd.gate.y, portal: true };
   if (!gd.map || gd.x === undefined) return null;
   if (gd.map !== g.map.id) {
     const p = nextPortal(g.c, gd.map);
@@ -17,10 +18,17 @@ export function waypoint(g: Game, gd: Guide = guide(g.c)): Waypoint | null {
     return { x: near.x, y: near.y, portal: false, prop: near };
   }
   if (gd.mob) {
-    const m = g.mobs.filter(k => k.type === gd.mob && g.active(k)).sort((a, b) => dist(g, a.b, 1) - dist(g, b.b, 1))[0];
+    const m = g.mobs.filter(k => (g.dun ? k.def.ai !== 'dummy' : k.type === gd.mob && (!gd.lead || k.rank === 2)) && g.active(k)).sort((a, b) => dist(g, a.b, 1) - dist(g, b.b, 1))[0];
     if (m) return { x: m.b.x / TILE, y: m.homeY / TILE, portal: false };
   }
   return { x: gd.x, y: gd.y!, portal: false };
+}
+/** Chỉ dẫn hiện tại: trong bí cảnh thì theo từng phòng, ngoài ra theo mạch truyện. */
+export function guideOf(g: Game): Guide {
+  const D = g.dun; if (!D) return guide(g.c); const R = MAPS.bi_canh.rooms!, r = R[Math.min(3, Math.max(D.room, 0))], base = { title: MAPS.bi_canh.name, map: 'bi_canh' as const };
+  if (D.over) { const p = MAPS.bi_canh.portals[4]; return { ...base, text: D.over === 1 ? 'Rồng đã yên giấc. Bước vào cổng để ra' : 'Trận pháp đang đẩy ngươi ra', act: 'use', x: p.x, y: p.y, gate: p }; }
+  if (D.open > D.room) { const n = D.open, p = MAPS.bi_canh.portals[n]; if (g.me.x < (R[n].at - 6) * TILE) return { ...base, text: `Cửa đã mở, sang ${R[n].name}`, act: 'use', x: p.x, y: p.y, gate: p }; return { ...base, text: `Tiến vào ${R[n].name}`, act: 'use', x: R[n].at + 4, y: R[n].y }; }
+  const m = g.mobs.find(k => g.active(k)); return { ...base, text: `${r.name}: hạ hết quái${D.waves > 1 ? `, đợt ${Math.min(D.wave + 1, D.waves)}/${D.waves}` : ''}`, act: 'kill', mob: m?.type ?? r.waves[0][0].mob, x: (r.x0 + r.x1) / 2, y: r.y, tip: m?.def.hint };
 }
 const dist = (g: Game, p: { x: number; y: number }, k = TILE) => Math.abs(p.x * k - g.me.x) + 2 * Math.abs(p.y * k - g.me.y);
 

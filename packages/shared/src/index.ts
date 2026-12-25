@@ -9,6 +9,7 @@ export * from './formulas';
 export * from './character';
 export * from './quests';
 export * from './world';
+export * from './dungeon';
 export * from './game';
 export * from './autopilot';
 export * from './autofarm';

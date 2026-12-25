@@ -1,5 +1,6 @@
 import { AutoPilot } from './autopilot';
 import { BAG_SIZE, isBetter } from './character';
+import { ACTIVES } from './content/defs';
 import { Game, GameEvent, Input, noInput } from './game';
 import { nodeBelow } from './nav';
 import { TILE } from './physics';
@@ -8,15 +9,34 @@ import type { MapId } from './types';
 import type { Mob } from './world';
 
 export interface FarmOptions {
-  skills: [boolean, boolean, boolean]; /** Uống đan khi còn dưới bấy nhiêu phần trăm, 0 là không uống. */ hp: number; mp: number;
-  /** quest: ưu tiên quái nhiệm vụ đang cần. */ who: 'all' | 'quest'; /** Chỉ săn quanh chỗ bật. */ stay: boolean; elite: boolean; loot: boolean; equip: boolean; junk: boolean;
+  skills: boolean[]; /** Uống đan khi còn dưới bấy nhiêu phần trăm, 0 là không uống. */ hp: number; mp: number;
+  /** quest: ưu tiên quái nhiệm vụ đang cần. */ who: 'all' | 'quest'; /** Chỉ săn quanh chỗ bật. */ stay: boolean; elite: boolean; lead: boolean; loot: boolean; equip: boolean; junk: boolean;
 }
-export const FARM_DEFAULT: FarmOptions = { skills: [true, true, true], hp: 55, mp: 30, who: 'all', stay: false, elite: true, loot: true, equip: true, junk: true };
+export const FARM_DEFAULT: FarmOptions = { skills: ACTIVES.map(() => true), hp: 55, mp: 30, who: 'all', stay: false, elite: true, lead: false, loot: true, equip: true, junk: true };
 /** Đọc tùy chọn đã lưu, bỏ mọi giá trị lạ. */
 export function farmOptions(v: unknown): FarmOptions {
   const o = (v && typeof v === 'object' ? v : {}) as Partial<FarmOptions>, d = FARM_DEFAULT, b = (x: unknown, y: boolean) => (typeof x === 'boolean' ? x : y), n = (x: unknown, y: number) => (typeof x === 'number' && x >= 0 && x <= 90 ? Math.round(x) : y);
-  return { skills: [0, 1, 2].map(i => b(o.skills?.[i], true)) as FarmOptions['skills'], hp: n(o.hp, d.hp), mp: n(o.mp, d.mp), who: o.who === 'quest' ? 'quest' : 'all', stay: b(o.stay, d.stay), elite: b(o.elite, d.elite), loot: b(o.loot, d.loot), equip: b(o.equip, d.equip), junk: b(o.junk, d.junk) };
+  return { skills: ACTIVES.map(i => b(o.skills?.[i], true)), hp: n(o.hp, d.hp), mp: n(o.mp, d.mp), who: o.who === 'quest' ? 'quest' : 'all', stay: b(o.stay, d.stay), elite: b(o.elite, d.elite), lead: b(o.lead, d.lead), loot: b(o.loot, d.loot), equip: b(o.equip, d.equip), junk: b(o.junk, d.junk) };
 }
+/** Chọn chiêu hợp lúc: chiêu lớn dành cho bầy đông hoặc con trâu, chiêu lướt chỉ dùng khi còn đủ chỗ. Trả về -1 nếu nên đánh thường. */
+export function chooseSkill(g: Game, t: Mob, use: readonly boolean[] = []): number {
+  const c = g.c, me = g.me, dx = Math.abs(t.b.x - me.x) - t.b.w / 2, low = c.hp < g.stats.hp * 0.9; if (g.castT > 0 || me.flying) return -1;
+  const crowd = g.mobs.filter(m => g.active(m) && m.def.ai !== 'dummy' && Math.abs(m.b.x - t.b.x) < 80 && Math.abs(m.b.y - t.b.y) < 50).length, tough = t.hp > g.stats.atk * 5;
+  for (const k of ORDER) {
+    const d = g.cls.skills[k]; if (use[k] === false || !c.skills[k] || g.cds[k] > 0 || c.mp < d.mp) continue;
+    switch (d.id) {
+      case 'ho_the': if (dx < 60 && t.aggro && (low || crowd > 1)) return k; continue;
+      case 'kiem_vuc': if (dx < 50 && t.aggro && (crowd > 1 || tough)) return k; continue;
+      case 'truy_anh': case 'thuan_di': { // đừng lướt xuống vực hoặc ra khỏi sân
+        const x = me.x + Math.sign(t.b.x - me.x) * 110; if (dx < 90 && dx > (d.id === 'truy_anh' ? 0 : -20) && t.aggro && (crowd > 1 || tough) && g.world.floorAt(x, me.y)) return k; continue;
+      }
+    }
+    if (dx > d.range * 0.8 || (k > 0 && crowd < 2 && t.hp < g.stats.atk * 1.5)) continue; // đừng phí chiêu lớn lên con sắp ngã
+    return k;
+  }
+  return -1;
+}
+const ORDER = [5, 2, 4, 3, 1, 0];
 export type FarmDoing = 'hunt' | 'go' | 'loot' | 'rest' | 'dead' | 'wait' | 'dodge';
 /** Nửa bề rộng vùng săn khi chọn đứng quanh một chỗ. */
 export const FARM_RANGE = 300;
@@ -28,7 +48,7 @@ export class AutoFarm {
   private pilot = new AutoPilot(); private cur = 0; private curHp = 0; private curT = 0; private bad = new Map<number, number>(); private goal = ''; private rest = false; private fell: number[] = []; private seen = 0; private wasDead = false; private choreT = 1;
   constructor(g: Game, public o: FarmOptions) { this.home = { map: g.map.id, x: g.me.x, y: g.me.y }; this.seen = g.c.kills; }
   /** Lý do không treo máy được ở đây, null là được. */
-  static refuse(g: Game): string | null { return g.trib ? 'Đang độ kiếp' : g.map.safe || !g.map.mobs.some(s => s.mob !== 'moc_nhan') ? 'Nơi này không có yêu thú, hãy ra ngoài thôn rồi bật' : null; }
+  static refuse(g: Game): string | null { return g.trib ? 'Đang độ kiếp' : g.dun ? 'Bí cảnh phải tự tay mà đánh' : g.map.safe || !g.map.mobs.some(s => s.mob !== 'moc_nhan') ? 'Nơi này không có yêu thú, hãy ra ngoài thôn rồi bật' : null; }
   /** Lấy chỗ đang đứng làm tâm vùng săn mới, dùng sau khi người chơi tự đi chỗ khác. */
   anchor(g: Game) { this.home = { map: g.map.id, x: g.me.x, y: g.me.y }; this.cur = 0; this.reset(); }
   private reset() { this.pilot = new AutoPilot(); this.goal = ''; }
@@ -65,7 +85,7 @@ export class AutoFarm {
   }
   private dodge(g: Game, inp: Input): boolean {
     const me = g.me, h = g.hazards.find(z => !z.done && Math.abs(z.x - me.x) < z.w / 2 + 12 && Math.abs(z.y - me.y) < 60);
-    if (h) { const A = g.map.arena; let d = me.x >= h.x ? 1 : -1; if (A && me.x > (A.x1 - 1) * TILE) d = -1; if (A && me.x < (A.x0 + 1) * TILE) d = 1; inp.move = d; inp.dash = h.t < 0.3 && me.dashCd <= 0; return true; }
+    if (h) { const A = g.map.arena; const run = Math.sign(me.vx); let d = Math.abs(me.vx) > 60 && ((h.x - me.x) * run + h.w / 2 + 10) / 118 < h.t ? run : me.x >= h.x ? 1 : -1; if (A && me.x > (A.x1 - 1) * TILE) d = -1; if (A && me.x > (A.x0 - 1) * TILE && me.x < (A.x0 + 1) * TILE) d = 1; inp.move = d; inp.dash = h.t < 0.3 && me.dashCd <= 0; return true; }
     if (g.shots.some(s => !s.mine && s.kind === 'gust' && Math.abs(s.x - me.x) < 46 && Math.sign(s.vx) === Math.sign(me.x - s.x))) inp.jump = me.onGround;
     return false;
   }
@@ -73,7 +93,7 @@ export class AutoFarm {
     const me = g.me, o = this.o, H = this.home, gd = o.who === 'quest' ? guide(g.c) : null, want = gd?.act === 'kill' && gd.map === g.map.id ? gd.mob : undefined;
     const ok = (m: Mob) => {
       if (!g.active(m) || m.def.ai === 'dummy' || (this.bad.get(m.id) ?? 0) > this.t) return false; const on = m.aggro && Math.abs(m.b.x - me.x) < 110 && Math.abs(m.b.y - me.y) < 60;
-      if (on) return true; if (m.def.ai === 'boss' || (m.elite && !o.elite) || (want && m.type !== want)) return false;
+      if (on) return true; if (m.def.boss || (m.rank === 1 && !o.elite) || (m.rank === 2 && !o.lead) || (want && m.type !== want)) return false;
       return !o.stay || (Math.abs(m.b.x - H.x) < FARM_RANGE && Math.abs(m.homeY - H.y) < 70);
     };
     const l = g.mobs.filter(ok), was = l.find(m => m.id === this.cur), far = (m: Mob) => Math.abs(m.b.x - me.x) + Math.abs(m.homeY - me.y) * 3 - (m.aggro ? 60 : 0);
@@ -93,16 +113,7 @@ export class AutoFarm {
     if (this.pilot.failed) { this.bad.set(t.id, this.t + 25); this.cur = 0; this.reset(); }
     return inp;
   }
-  private skill(g: Game, t: Mob, inp: Input) {
-    const c = g.c, me = g.me, dx = Math.abs(t.b.x - me.x) - t.b.w / 2, crowd = g.mobs.filter(m => g.active(m) && m.def.ai !== 'dummy' && Math.abs(m.b.x - t.b.x) < 70 && Math.abs(m.b.y - t.b.y) < 50).length;
-    if (g.castT > 0) return;
-    for (const k of [2, 1, 0]) {
-      const d = g.cls.skills[k]; if (!this.o.skills[k] || !c.skills[k] || g.cds[k] > 0 || c.mp < d.mp) continue;
-      if (d.id === 'ho_the') { if (dx < 60 && t.aggro && (c.hp < g.stats.hp * 0.9 || crowd > 1)) { inp.skill = k; return; } continue; }
-      if (dx > d.range * 0.8) continue; if (k > 0 && crowd < 2 && t.hp < g.stats.atk * 1.5) continue; // đừng phí chiêu lớn lên con sắp ngã
-      inp.skill = k; return;
-    }
-  }
+  private skill(g: Game, t: Mob, inp: Input) { const k = chooseSkill(g, t, this.o.skills); if (k >= 0) inp.skill = k; }
   private pick(g: Game, inp: Input): Input | null {
     const me = g.me, full = g.c.bag.length >= BAG_SIZE; let best: Game['drops'][number] | null = null, bd = 260;
     for (const d of g.drops) { if (d.t < 0.4 || (d.kind === 'item' && full) || (this.bad.get(-d.id) ?? 0) > this.t) continue; const k = Math.abs(d.b.x - me.x) + Math.abs(d.b.y - me.y) * 2; if (k < bd) { bd = k; best = d; } }

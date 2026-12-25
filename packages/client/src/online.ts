@@ -59,7 +59,7 @@ export class Link {
     hear<{ id: number; name: string; level: number }>('invite', m => this.on.invite(m)); hear<string>('info', m => this.on.info(m));
     room.onLeave(() => { if (this.room === room && !this.closed) { this.room = null; if (!this.moving) void this.retry(); } });
     await this.hop(); const h = await room.request('ready') as Hello; await this.hop(); if (this.room !== room || this.closed) return;
-    const left = this.game?.drain() ?? [], g = new NetGame(h.c, h.pid, (first, flat) => this.late(() => { if (this.game === g && this.room === room) room.send('i', [first, flat]); }));
+    const left = this.game?.drain() ?? [], g = new NetGame(h.c, h.pid, (first, flat, late) => this.late(() => { if (this.game === g && this.room === room) room.send('i', [first, flat, late]); }));
     g.events.push(...left); this.game = g; this.no = h.no; this.setParty(h.party); this.moving = false;
     this.on.game(g); this.on.party(h.party); this.on.state('on');
   }

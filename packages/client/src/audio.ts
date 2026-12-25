@@ -1,8 +1,8 @@
 /** Toàn bộ âm thanh được tổng hợp bằng Web Audio: tiếng đàn gảy, gió, kiếm, sấm. Không dùng file ngoài. */
-type Sfx = 'swing' | 'hit' | 'crit' | 'hurt' | 'jump' | 'airjump' | 'dash' | 'land' | 'coin' | 'item' | 'level' | 'quest' | 'accept' | 'click' | 'open' | 'fire' | 'boom' | 'ice' | 'thunder' | 'sword' | 'die' | 'ok' | 'fail' | 'bell' | 'secret' | 'portal' | 'heal' | 'warn' | 'roar' | 'type';
+type Sfx = 'swing' | 'hit' | 'crit' | 'hurt' | 'jump' | 'airjump' | 'dash' | 'land' | 'coin' | 'item' | 'level' | 'quest' | 'accept' | 'click' | 'open' | 'fire' | 'boom' | 'ice' | 'thunder' | 'sword' | 'die' | 'ok' | 'fail' | 'bell' | 'secret' | 'portal' | 'heal' | 'warn' | 'roar' | 'type' | 'clang' | 'omen' | 'wind' | 'stone' | 'blood';
 const SCALE = [0, 2, 4, 7, 9];
 const MOOD: Record<string, { root: number; gap: number; low: number }> = {
-  village: { root: 57, gap: 0.46, low: 1 }, field: { root: 60, gap: 0.4, low: 1 }, bamboo: { root: 55, gap: 0.62, low: 1 }, cave: { root: 45, gap: 1.05, low: 0.6 }, storm: { root: 43, gap: 0.34, low: 0.7 }, clouds: { root: 62, gap: 0.55, low: 1 }, title: { root: 57, gap: 0.6, low: 1 },
+  village: { root: 57, gap: 0.46, low: 1 }, field: { root: 60, gap: 0.4, low: 1 }, bamboo: { root: 55, gap: 0.62, low: 1 }, cave: { root: 45, gap: 1.05, low: 0.6 }, storm: { root: 43, gap: 0.34, low: 0.7 }, clouds: { root: 62, gap: 0.55, low: 1 }, sect: { root: 64, gap: 0.5, low: 1 }, maple: { root: 52, gap: 0.42, low: 0.95 }, ruin: { root: 41, gap: 0.78, low: 0.75 }, crystal: { root: 48, gap: 0.5, low: 0.7 }, title: { root: 57, gap: 0.6, low: 1 },
 };
 export class Audio2 {
   private ac: AudioContext | null = null; private mus!: GainNode; private sfx!: GainNode; private plucks = new Map<number, AudioBuffer>(); private noise!: AudioBuffer;
@@ -82,6 +82,11 @@ export class Audio2 {
       case 'portal': this.hiss(300, 2600, 0.4, 0.34, 1.2); this.tone(220, 660, 0.4, 0.12); break;
       case 'heal': this.tone(520, 780, 0.2, 0.15); this.tone(780, 1040, 0.24, 0.12, 'sine', 0.1); break;
       case 'warn': this.tone(210, 180, 0.12, 0.2, 'square'); break;
+      case 'clang': for (const f of [1650, 2480, 3710]) this.tone(f * r, f * r * 0.98, 0.2, 0.12, 'triangle'); this.hiss(4200, 2200, 0.08, 0.3); break;
+      case 'omen': this.tone(118, 92, 0.6, 0.4, 'sawtooth'); this.tone(125, 98, 0.6, 0.3, 'sawtooth'); break;
+      case 'wind': this.hiss(300, 1500, 0.7, 0.5, 0.7); this.hiss(1400, 420, 0.8, 0.34, 0.9, 0.5); break;
+      case 'stone': this.hiss(700 * r, 120, 0.18, 0.55, 0.6); this.tone(120 * r, 48, 0.16, 0.4, 'triangle'); break;
+      case 'blood': this.hiss(500 * r, 1300, 0.22, 0.42, 1.2); this.tone(90, 160, 0.2, 0.3, 'sawtooth'); break;
       case 'roar': this.tone(150, 52, 0.9, 0.7, 'sawtooth'); this.hiss(420, 110, 0.9, 0.7, 0.5); break;
     }
   }

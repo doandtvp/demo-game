@@ -1,19 +1,20 @@
-import type { Character, ClassId, MapId, MobId } from './types';
+import type { Character, ClassId, MapId, MobId, Rank } from './types';
 import { MAPS } from './content/maps';
-import { MOBS } from './content/defs';
+import { ACTIVE, CLASSES, MOBS } from './content/defs';
+import type { DunView } from './dungeon';
 import { QUESTS } from './content/quests';
 import { mobStats } from './formulas';
 import { FLY_COST, Game, GameEvent, Input, noInput } from './game';
 import { DT, makeBody, makeMotion, Motion, MoveInput, PHYS, stepMotion, TILE } from './physics';
 import { Rng } from './rng';
-import { Hazard, Mob, Shot, shadowHp, Trib, World } from './world';
+import { Hazard, Mob, Shot, shadowHp, SIZE, Trib, World } from './world';
 
 /** Đổi số này khi đổi định dạng gói tin, để máy khách cũ được báo tải lại trang. */
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 export const SNAP_EVERY = 3, INPUT_EVERY = 2;
 const MAP_IDS = Object.keys(MAPS) as MapId[], MOB_IDS = Object.keys(MOBS) as MobId[];
 const STATES: Mob['state'][] = ['idle', 'chase', 'wind', 'act', 'rest', 'dead'];
-const SHOTS: Shot['kind'][] = ['orb', 'slash', 'fire', 'venom', 'gust', 'dark'], HAZ: Hazard['kind'][] = ['bolt', 'slam', 'myBolt', 'sword'], DROPS = ['gold', 'stone', 'hp', 'mp', 'item'] as const;
+const SHOTS: Shot['kind'][] = ['orb', 'slash', 'fire', 'venom', 'gust', 'dark', 'lance', 'fox', 'web', 'blood', 'moon'], HAZ: Hazard['kind'][] = ['bolt', 'slam', 'myBolt', 'sword', 'spike', 'blood', 'blast'], DROPS = ['gold', 'stone', 'hp', 'mp', 'item'] as const;
 const VIEW_X = 640, VIEW_Y = 460;
 
 // ---------- Phím bấm ----------
@@ -22,13 +23,13 @@ const FLAGS = ['jump', 'down', 'attack', 'dash', 'fly', 'interact', 'hpPot', 'mp
 /** Mỗi nhịp gói thành 4 số: cờ, hướng ngang, hướng dọc, mục tiêu. */
 export function packInput(i: Input): [number, number, number, number] {
   let f = 0; FLAGS.forEach((k, n) => { if (i[k]) f |= 1 << n; });
-  return [f | (i.skill + 1) << 8 | ((i.face ?? 0) + 1) << 10, Math.round(i.move * 100), Math.round(i.moveY * 100), i.pick];
+  return [f | (i.skill + 1) << 8 | ((i.face ?? 0) + 1) << 12, Math.round(i.move * 100), Math.round(i.moveY * 100), i.pick];
 }
 export function unpackInput(a: ArrayLike<unknown>, at = 0): Input | null {
   const n = [0, 1, 2, 3].map(k => a[at + k]) as number[];
-  if (!n.every(v => Number.isInteger(v)) || n[0] < 0 || n[0] > 4095 || Math.abs(n[1]) > 100 || Math.abs(n[2]) > 100 || n[3] < 0) return null;
+  if (!n.every(v => Number.isInteger(v)) || n[0] < 0 || n[0] > 16383 || Math.abs(n[1]) > 100 || Math.abs(n[2]) > 100 || n[3] < 0) return null;
   const i = noInput(); FLAGS.forEach((k, b) => { i[k] = !!(n[0] & 1 << b); });
-  i.skill = (n[0] >> 8 & 3) - 1; i.face = Math.min(1, (n[0] >> 10 & 3) - 1); i.move = n[1] / 100; i.moveY = n[2] / 100; i.pick = n[3]; i.raw = true;
+  i.skill = Math.min(ACTIVE, n[0] >> 8 & 15) - 1; i.face = Math.min(1, (n[0] >> 12 & 3) - 1); i.move = n[1] / 100; i.moveY = n[2] / 100; i.pick = n[3]; i.raw = true;
   return i;
 }
 
@@ -42,7 +43,7 @@ export interface Who { id: number; name: string; cls: ClassId; level: number; ro
 export interface Snap {
   /** nhịp máy chủ, phím đã xử lý, bản đồ */ t: number; a: number; m: number;
   me: number[]; v: number[]; b: number[][]; p: number[][]; s: number[][]; h: number[][]; d: number[][];
-  e?: unknown[]; c?: Partial<Character>; w?: Who[]; x?: number[][]; T?: [number, number, number] | 0;
+  e?: unknown[]; c?: Partial<Character>; w?: Who[]; x?: number[][]; T?: [number, number, number] | 0; /** Bí cảnh. */ D?: DunView;
 }
 /** Thứ trong Character thay đổi liên tục, đã nằm sẵn trong ảnh chụp hoặc không cần gửi. */
 const LIVE = new Set<keyof Character>(['hp', 'mp', 'x', 'y', 'playTime', 'map']);
@@ -79,12 +80,13 @@ export class SnapWriter {
     const g = this.g, me = g.me, c = g.c, see = (x: number, y: number) => Math.abs(x - me.x) < VIEW_X && Math.abs(y - me.y) < VIEW_Y;
     const s: Snap = {
       t: tick, a: ack, m: MAP_IDS.indexOf(g.map.id), me: packMotion(me),
-      v: [r1(c.hp), r1(c.mp), r2(g.deadT), r2(g.invul), r2(g.shield), r2(g.hurtT), r2(g.combat), ...g.cds.map(r2), ...g.potCd.map(r2), r2(g.atkCd), r2(c.tribWait), r2(g.travelCd)],
+      v: [r1(c.hp), r1(c.mp), r2(g.deadT), r2(g.invul), r2(g.shield), r2(g.hurtT), r2(g.combat), ...g.cds.map(r2), ...g.potCd.map(r2), r2(g.atkCd), r2(c.tribWait), r2(g.travelCd), r2(g.slowT)],
       b: [], p: [], s: [], h: [], d: [],
     };
     for (const m of g.mobs) if (g.active(m) && see(m.b.x, m.b.y)) {
-      const f = STATES.indexOf(m.state) | (m.face > 0 ? 8 : 0) | (m.aggro ? 16 : 0) | (m.root > 0 ? 32 : 0) | (m.slow > 0 ? 64 : 0) | (m.burn > 0 ? 128 : 0) | (m.hurt > 0 ? 256 : 0) | (m.spawn > 0 ? 512 : 0) | (m.phase === 1 ? 1024 : 0) | (m.elite ? 2048 : 0) | (m.hits & 3) << 12;
-      s.b.push([m.id, MOB_IDS.indexOf(m.type), r1(m.b.x), r1(m.b.y), Math.ceil(m.hp), f, Math.round(m.homeY / TILE), r1(m.t)]);
+      const f = STATES.indexOf(m.state) | (m.face > 0 ? 8 : 0) | (m.aggro ? 16 : 0) | (m.root > 0 ? 32 : 0) | (m.slow > 0 ? 64 : 0) | (m.burn > 0 ? 128 : 0) | (m.hurt > 0 ? 256 : 0) | (m.spawn > 0 ? 512 : 0) | (m.phase === 1 ? 1024 : 0) | m.rank << 14 | (m.hits & 3) << 12, row = [m.id, MOB_IDS.indexOf(m.type), r1(m.b.x), r1(m.b.y), Math.ceil(m.hp), f, Math.round(m.homeY / TILE), r1(m.t)];
+      if (g.world.dun) row.push(m.st.hp, m.lvl); // bí cảnh chỉnh cấp và máu theo người vào
+      s.b.push(row);
     }
     const seen = new Set<number>();
     for (const o of g.world.players) if (o !== g && see(o.me.x, o.me.y)) {
@@ -97,6 +99,7 @@ export class SnapWriter {
     for (const o of g.shots) if (o.owner !== g && see(o.x, o.y) && (!o.src || g.active(o.src, true))) s.s.push([o.id, SHOTS.indexOf(o.kind), r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy), r2(o.life), o.r, +!!o.owner]);
     for (const o of g.hazards) if (!o.done && see(o.x, me.y) && (!o.src || g.active(o.src, true))) s.h.push([o.id, HAZ.indexOf(o.kind), Math.round(o.x), Math.round(o.y), o.w, o.h, r2(o.t), r2(o.dur)]);
     for (const o of g.drops) s.d.push([o.id, DROPS.indexOf(o.kind), Math.round(o.b.x), Math.round(o.b.y), o.item?.quality ?? 0]);
+    if (g.dun) s.D = { ...g.dun, left: Math.ceil(g.dun.left) };
     if (g.trib) s.T = [g.trib.wave, r2(g.trib.over), +g.trib.won];
     if (events.length) { s.e = events.map(packEvent); this.dirty = true; }
     s.c = this.diff(); if (!s.c) delete s.c;
@@ -115,9 +118,10 @@ export class NetGame extends Game {
   /** Độ lệch hình ảnh sau khi bị máy chủ sửa vị trí, giảm dần về 0 cho mắt khỏi thấy giật. */
   ox = 0; oy = 0;
   private pend: Pending[] = []; private buf: Snap[] = []; private rt = -1; private who = new Map<number, Who>(); private out: number[] = []; private outSeq = 0;
+  private dunV: DunView | null = null; get dun() { return this.dunV; }
   private gone2 = new Set<number>(); private shotIds = new Set<number>(); private hazIds = new Set<number>(); private byId = new Map<number, Mob>(); private pushing = false; private actT = 0;
 
-  constructor(c: Character, public pidNet: number, private send: (first: number, flat: number[]) => void) { super(c, 1); this.events = []; }
+  constructor(c: Character, public pidNet: number, private send: (first: number, flat: number[], late: number) => void) { super(c, 1); this.events = []; }
   protected makeWorld(m: World['map']) { const w = new World(m, new Rng(1), true); w.replica = true; return w; }
   emit(e: GameEvent) { if (this.pushing || LOCAL.has(e.t)) this.events.push(e); }
   protected revive() { this.deadT = 0.001; }
@@ -132,7 +136,7 @@ export class NetGame extends Game {
     this.pend.push({ seq: this.seq, mv: this.lastMove, tog: inp.fly && this.me.flying !== fly, skill: this.cds.findIndex((v, i) => v > cd[i]), pots: this.potCd.findIndex((v, i) => v > pc[i]) });
     if (this.pend.length > 240) this.pend.shift();
     if (!this.out.length) this.outSeq = this.seq; this.out.push(...packInput(inp));
-    if (this.out.length >= INPUT_EVERY * 4) { this.send(this.outSeq, this.out); this.out = []; }
+    if (this.out.length >= INPUT_EVERY * 4) { this.send(this.outSeq, this.out, this.ahead + SNAP_EVERY * 2); this.out = []; }
     this.ox *= 0.86; this.oy *= 0.86; if (Math.abs(this.ox) + Math.abs(this.oy) < 0.05) this.ox = this.oy = 0;
     this.world.time += DT; this.world.tickShots(DT); this.world.tickHazards(DT); this.interpolate();
   }
@@ -153,7 +157,7 @@ export class NetGame extends Game {
     }
     if (s.c) this.patch(s.c);
     for (const w of s.w ?? []) { this.who.set(w.id, w); const o = this.others.get(w.id); if (o) Object.assign(o, w); }
-    const jump = id !== was; this.reconcile(s, jump); this.buf.push(s); if (this.buf.length > 40) this.buf.shift();
+    this.dunV = s.D ?? null; const jump = id !== was || (this.deadT > 0 && s.v[2] === 0); /* sang khu hoặc vừa hồi sinh thì đổi chỗ là đúng */ this.reconcile(s, jump); this.buf.push(s); if (this.buf.length > 40) this.buf.shift();
     this.trib = s.T ? { t: 0, next: 9, wave: s.T[0] as Trib['wave'], over: s.T[1], won: !!s.T[2] } : null;
     this.things(s); if (s.e) this.receive(s.e);
   }
@@ -161,14 +165,14 @@ export class NetGame extends Game {
   private reconcile(s: Snap, jump = false) {
     this.pend = this.pend.filter(p => p.seq > s.a);
     const old = this.me, m = unpackMotion(s.me), n = this.pend.length * DT; let mp = s.v[1];
-    for (const p of this.pend) { if (p.tog) { m.flying = !m.flying; m.vy = 0; } if (p.mv) { stepMotion(this.map.tiles, m, p.mv, { doubleJump: this.c.doubleJump }, DT); if (m.flying) { m.y = Math.max(PHYS.bodyH + 4, m.y); if ((mp -= FLY_COST * DT) <= 0) { mp = 0; m.flying = false; } } if (m.y > (this.map.tiles.h + 2) * TILE) { m.x = this.safe.x; m.y = this.safe.y; m.vx = m.vy = 0; m.flying = false; } } }
+    for (const p of this.pend) { if (p.tog) { m.flying = !m.flying; m.vy = 0; } if (p.mv) { stepMotion(this.map.tiles, m, p.mv, { doubleJump: this.c.doubleJump }, DT); const dash = p.skill >= 0 && CLASSES[this.c.cls].skills[p.skill].dash; if (dash) m.dashT = dash; if (m.flying) { m.y = Math.max(PHYS.bodyH + 4, m.y); if ((mp -= FLY_COST * DT) <= 0) { mp = 0; m.flying = false; } } if (m.y > (this.map.tiles.h + 2) * TILE) { m.x = this.safe.x; m.y = this.safe.y; m.vx = m.vy = 0; m.flying = false; } } }
     const dx = old.x - m.x, dy = old.y - m.y, d = Math.hypot(dx, dy);
     if (d > 0.02) { if (!jump) { this.fixes++; this.maxFix = Math.max(this.maxFix, d); } if (d < 60) { this.ox += dx; this.oy += dy; } else this.ox = this.oy = 0; this.px = m.x; this.py = m.y; }
     this.me = m;
-    const c = this.c, [hp, , dead, invul, shield, hurt, combat, c0, c1, c2, p0, p1, atk, wait, trav] = s.v;
+    const c = this.c, [hp, , dead, invul, shield, hurt, combat] = s.v, cds = s.v.slice(7, 7 + ACTIVE), [p0, p1, atk, wait, trav, slowT] = s.v.slice(7 + ACTIVE);
     c.hp = hp; if (!this.pend.some(p => p.skill >= 0)) c.mp = mp;
-    this.deadT = dead; this.invul = Math.max(invul - n, m.dashT > 0 ? this.invul : 0); this.shield = shield; this.hurtT = Math.max(this.hurtT, hurt - n); this.combat = combat; c.tribWait = wait; this.travelCd = trav;
-    [c0, c1, c2].forEach((v, i) => { if (!this.pend.some(p => p.skill === i)) this.cds[i] = Math.max(0, v - n); }); [p0, p1].forEach((v, i) => { if (!this.pend.some(p => p.pots === i)) this.potCd[i] = Math.max(0, v - n); });
+    this.deadT = dead; this.invul = Math.max(invul - n, m.dashT > 0 ? this.invul : 0); this.shield = shield; this.hurtT = Math.max(this.hurtT, hurt - n); this.combat = combat; c.tribWait = wait; this.travelCd = trav; this.slowT = Math.max(0, slowT - n);
+    cds.forEach((v, i) => { if (!this.pend.some(p => p.skill === i)) this.cds[i] = Math.max(0, v - n); }); [p0, p1].forEach((v, i) => { if (!this.pend.some(p => p.pots === i)) this.potCd[i] = Math.max(0, v - n); });
     if (atk === 0 && this.pend.length === 0) this.atkCd = 0;
   }
   /** Đạn và vùng nguy hiểm được đẩy tới đúng thời điểm phím bấm của ta sẽ có hiệu lực: thấy né được là né được. */
@@ -192,7 +196,7 @@ export class NetGame extends Game {
     for (const n of b.b) {
       const [id, ty, x, y, hp, f, home, t] = n; if (this.gone2.has(id)) continue;
       const o = pa.get(id) ?? n; let m = this.byId.get(id);
-      if (!m) { const type = MOB_IDS[ty], def = MOBS[type], elite = !!(f & 2048), st = mobStats(type, elite), e = elite ? 1.3 : 1; if (type === 'tam_ma') st.hp = shadowHp(this); m = { id, type, def, st, hp, b: makeBody(x, y, def.w * e, def.h * e), px: x, py: y, face: 1, x0: 0, x1: 0, homeY: home * TILE, state: 'idle', t: 0, aggro: false, root: 0, slow: 0, burn: 0, burnDmg: 0, elite, hurt: 0, dead: 0, phase: 0, seed: 0, tx: 0, hits: 0, spawn: f & 512 ? 0.4 : 0, threat: new Map() }; this.byId.set(id, m); }
+      if (!m) { const type = MOB_IDS[ty], def = MOBS[type], rank = (f >> 14 & 3) as Rank, lvl = n[9] ?? def.level + (rank === 2 ? 1 : 0), st = mobStats(type, rank, lvl), e = SIZE[rank]; if (n[8]) st.hp = n[8]; if (type === 'tam_ma') st.hp = shadowHp(this); m = { id, type, def, st, hp, b: makeBody(x, y, def.w * e, def.h * e), px: x, py: y, face: 1, x0: 0, x1: 0, homeY: home * TILE, state: 'idle', t: 0, aggro: false, root: 0, slow: 0, burn: 0, burnDmg: 0, rank, lvl, cd: 0, mv: 0, once: false, boss: 0, leash: true, hurt: 0, dead: 0, phase: 0, seed: 0, tx: 0, hits: 0, spawn: f & 512 ? 0.4 : 0, threat: new Map() }; this.byId.set(id, m); }
       m.px = m.b.x; m.py = m.b.y; m.b.x = mix(o[2], x); m.b.y = mix(o[3], y); m.b.vx = (x - o[2]) / Math.max(1, b.t - a.t) * 60;
       m.hp = hp; m.state = STATES[f & 7]; m.t = t; m.face = f & 8 ? 1 : -1; m.aggro = !!(f & 16); m.root = f & 32 ? 0.1 : 0; m.slow = f & 64 ? 0.1 : 0; m.burn = f & 128 ? 0.1 : 0; m.hurt = f & 256 ? 0.1 : 0; m.spawn = Math.max(0, m.spawn - DT); m.phase = f & 1024 ? 1 : 0; m.hits = f >> 12 & 3;
       mobs.push(m);

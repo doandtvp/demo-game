@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { Character, ClassId, MapId } from '@ctl/shared';
-import { MAPS } from '@ctl/shared';
+import { MAPS, PRIVATE } from '@ctl/shared';
 import { Accounts, UserError } from './accounts';
 import type { Carry } from './zone';
 
@@ -42,7 +42,7 @@ export class Hub {
       }
       await this.saves.get(id); // lần chơi trước còn đang lưu dở
       const c = await this.accounts.load(id); if (!c) throw new UserError('Không tìm thấy nhân vật', 404);
-      if (c.map === 'do_kiep') Object.assign(c, { map: 'truc_lam', x: 108, y: 8 });
+      if (PRIVATE[c.map]) Object.assign(c, PRIVATE[c.map]);
       l = { id, account, c, room: null, key: '', ticket: '', ticketAt: Date.now(), saved: '', talkAt: 0, talk: 4, worldAt: 0, switchAt: 0 };
       this.live.set(id, l); const m = this.parties.get(id)?.members.get(id); if (m) m.off = 0;
       try { return await this.route(l); } catch (e) { this.live.delete(id); throw e; }
@@ -54,7 +54,7 @@ export class Hub {
   }
   /** Tìm khu cho nhân vật ở bản đồ hiện tại: ưu tiên khu có đồng đội, rồi khu đông nhất còn chỗ, hết thì mở khu mới. */
   async route(l: Live, want = 0, avoid = ''): Promise<unknown> {
-    const map = l.c.map === 'do_kiep' ? 'truc_lam' : l.c.map, zones = [...(this.rooms.get(map)?.values() ?? [])].filter(r => r.roomId !== avoid);
+    const map = PRIVATE[l.c.map]?.map ?? l.c.map, zones = [...(this.rooms.get(map)?.values() ?? [])].filter(r => r.roomId !== avoid);
     l.ticket = randomBytes(18).toString('base64url'); l.ticketAt = Date.now(); const o = (no: number) => ({ map, no, ticket: l.ticket });
     if (want) { const r = zones.find(z => z.no === want); if (r) return this.seats.byId(r.roomId, o(want)); return this.open(o(want)); }
     const mates = new Set([...(this.parties.get(l.id)?.members.keys() ?? [])].filter(i => i !== l.id).map(i => this.live.get(i)?.room?.roomId));

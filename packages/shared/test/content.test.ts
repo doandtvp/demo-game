@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildNav, createCharacter, EMPTY, findNpc, findMob, MAPS, MapId, MOBS, NPCS, nodeBelow, portalLock, progressAtLeast, QUESTS, reachable, Rng, SOLID, standable, TILE, tileAt,
+  buildNav, createCharacter, LEADERS, leadOf, MAP_ORDER, EMPTY, findNpc, findMob, MAPS, MapId, MOBS, NPCS, nodeBelow, portalLock, progressAtLeast, QUESTS, reachable, Rng, SOLID, standable, TILE, tileAt,
 } from '../src';
 
 const node = (id: MapId, x: number, y: number) => { const m = MAPS[id].tiles; return standable(m, x, y) ? y * m.w + x : null; };
@@ -25,6 +25,24 @@ describe('bản đồ', () => {
     ['truc_lam', ['board_tl', 'stele_tl', 's_mothung']],
     ['hac_phong', ['board_hp', 'lamp1', 'lamp2', 'lamp3', 's_hocda']],
   ];
+  /** Từ cấp 12 ai cũng có Khinh Công, nên bản đồ mới tính theo nhảy hai lần. */
+  const late: MapId[] = ['tien_mon', 'huyet_lam', 'co_chien'];
+  it('bản đồ cấp 12 trở lên: mọi thứ, mọi ổ quái đều tới được bằng nhảy hai lần, và luôn về được cổng', () => {
+    for (const id of late) {
+      const m = MAPS[id], g = buildNav(m.tiles, true), r = reach(id, true), home = node(id, m.spawn.x, m.spawn.y)!;
+      for (const t of [...m.props, ...m.npcs, ...m.portals]) expect(r.has(node(id, t.x, t.y)!), `${id} (${t.x},${t.y})`).toBe(true);
+      for (const s of m.mobs) for (const x of [s.x0, s.x1]) expect(r.has(nodeBelow(m.tiles, x * TILE + 8, s.y * TILE)!), `${id}/${s.mob}`).toBe(true);
+      for (const n of r) expect(reachable(g, n).has(home), `${id} (${n % m.tiles.w},${Math.floor(n / m.tiles.w)})`).toBe(true);
+    }
+  }, 30000);
+  it('mỗi phòng bí cảnh đi được từ cửa tới cổng, quái đứng trên nền', () => {
+    const m = MAPS.bi_canh, g = buildNav(m.tiles, true);
+    for (const R of m.rooms!) { const r = reachable(g, node('bi_canh', R.at, R.y)!); for (let x = R.x0; x <= R.x1; x++) expect(r.has(node('bi_canh', x, R.y)!), `${R.name} cột ${x}`).toBe(true); }
+    for (const p of m.portals) expect(m.rooms!.some(R => reachable(g, node('bi_canh', R.at, R.y)!).has(node('bi_canh', p.x, p.y)!)), `cổng ${p.x}`).toBe(true);
+  });
+  it('vùng nào từ Linh Điền trở đi cũng có một thủ lĩnh, đứng xa cổng', () => {
+    for (const id of MAP_ORDER) if (!MAPS[id].safe) { const s = leadOf(id)!; expect(s, id).toBeTruthy(); expect(LEADERS[s.mob]).toBeTruthy(); for (const p of [MAPS[id].spawn, ...MAPS[id].portals]) expect(Math.abs(p.x - (s.x0 + s.x1) / 2) + Math.abs(p.y - s.y), `${id} cổng ${p.x}`).toBeGreaterThan(9); }
+  });
   const double: [MapId, string[]][] = [['linh_dien', ['s_dinhcay']], ['truc_lam', ['jade1', 'altar', 's_toxanh']], ['hac_phong', ['s_gacxep']]];
   it('nhảy một lần đủ tới những chỗ nhiệm vụ đầu game cần', () => {
     for (const [id, list] of single) { const r = reach(id, false); for (const k of list) { const p = MAPS[id].props.find(q => q.id === k)!; expect(r.has(node(id, p.x, p.y)!), `${id}/${k}`).toBe(true); } }
@@ -67,6 +85,7 @@ describe('nhiệm vụ chính tuyến', () => {
           for (const m of Object.values(MAPS)) for (const p of m.portals) if (p.to === at[0].map && MAPS[at[0].map].levels[0] > m.levels[0]) expect(portalLock(c, p), `${q.id} -> ${p.to}`).toBeNull();
         }
         if (o.type === 'use') for (const id of o.props) { const p = Object.values(MAPS).flatMap(m => m.props).find(k => k.id === id)!; expect(p).toBeTruthy(); if (p.quest) expect(p.quest).toBe(q.id); }
+        if (o.type === 'lead') { const at = MAP_ORDER.find(id => leadOf(id)?.mob === o.mob); expect(at, `${q.id} thủ lĩnh`).toBeTruthy(); }
         if (o.type === 'talk') expect(findNpc(c, o.npc)).toBeTruthy();
       }
     });

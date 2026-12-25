@@ -7,14 +7,28 @@ import { SLOTS } from './types';
 export const BAG_SIZE = 40;
 export const PRICE = { hpPot: 25, mpPot: 20 };
 export const POTION_CAP = 30;
+/** Đồng hồ thực, tách riêng để kiểm thử thay được. */
+export const clock = { now: () => Date.now() };
+/** Ngày tính theo giờ Việt Nam, đổi lúc nửa đêm. */
+export const today = () => Math.floor((clock.now() + 7 * 3600e3) / 864e5);
+export const DUNGEON_TURNS = 2;
+export const dungeonLeft = (c: Character) => (c.daily.day === today() ? Math.max(0, DUNGEON_TURNS - c.daily.dungeon) : DUNGEON_TURNS);
+export function useDungeonTurn(c: Character) { const d = today(); if (c.daily.day !== d) c.daily = { day: d, dungeon: 0 }; c.daily.dungeon++; }
+
+/** Bổ sung những trường mới cho nhân vật lưu từ bản cũ. */
+export function upgrade(c: Character): Character {
+  const n = CLASSES[c.cls].skills.length; while (c.skills.length < n) c.skills.push(0);
+  c.daily ??= { day: 0, dungeon: 0 }; c.clears ??= 0; c.leads ??= 0;
+  return c;
+}
 
 export function createCharacter(name: string, cls: ClassId, root: Element, rng: Rng): Character {
   const c: Character = {
     v: 1, name, cls, root, level: 1, exp: 0, hp: 1, mp: 1,
-    pot: { can: 5, linh: 5, the: 5, than: 5 }, free: 0, skillPts: 0, skills: [0, 0, 0],
+    pot: { can: 5, linh: 5, the: 5, than: 5 }, free: 0, skillPts: 0, skills: CLASSES[cls].skills.map(() => 0),
     gold: 0, stones: 0, hpPot: 3, mpPot: 2, equip: {}, bag: [], nextUid: 1,
     quest: { i: 0, state: 'offer', step: 0, count: 0, used: [] },
-    doubleJump: false, canFly: false, realm: 0, secrets: [], seen: ['thanh_van'], bounty: null, bounties: 0, tribWait: 0,
+    doubleJump: false, canFly: false, realm: 0, secrets: [], seen: ['thanh_van'], bounty: null, bounties: 0, tribWait: 0, daily: { day: 0, dungeon: 0 }, clears: 0, leads: 0,
     map: 'thanh_van', x: 8, y: 22, playTime: 0, kills: 0, deaths: 0,
   };
   c.bag.push(rollItem(rng, c.nextUid++, 'vu_khi', 0, 0, cls), rollItem(rng, c.nextUid++, 'ao', 0, 0, cls));
@@ -54,7 +68,7 @@ export function allocate(c: Character, k: PotKey, n: number): boolean {
 export const allocated = (c: Character) => c.pot.can + c.pot.linh + c.pot.the + c.pot.than - 20;
 
 export function canLearn(c: Character, i: number): string | null {
-  const d = CLASSES[c.cls].skills[i];
+  const d = CLASSES[c.cls].skills[i]; if (!d) return 'Chưa có chiêu này';
   if (c.level < d.level) return `Mở ở cấp ${d.level}`;
   if (c.skills[i] >= MAX_SKILL) return 'Đã viên mãn';
   if (c.skillPts <= 0) return 'Thiếu điểm kỹ năng';
@@ -99,7 +113,7 @@ export function findItem(c: Character, uid: number): Item | undefined {
 export function tryEnhance(c: Character, uid: number, rng: Rng): { ok: boolean; dropped: boolean } | string {
   const i = findItem(c, uid);
   if (!i) return 'Không tìm thấy vật phẩm';
-  if (i.plus >= MAX_PLUS) return 'Đã đạt cấp tối đa của bản demo';
+  if (i.plus >= MAX_PLUS) return 'Đã đạt cấp tối đa';
   const cost = enhanceCost(i);
   if (c.stones < cost.stones) return 'Thiếu linh tinh';
   if (c.gold < cost.gold) return 'Thiếu linh tệ';

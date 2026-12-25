@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { cell } from '../art/ras';
-import { Anim, fxAnim, FX_KEYS, FxKey } from '../art/fx';
+import { Anim, fxAnim, FX_CORE, FX_LATER, FxKey } from '../art/fx';
 
 type Img = Phaser.GameObjects.Image;
 export interface FxOpt {
@@ -15,8 +15,13 @@ interface P { o: Img; t: number; d: number; x: number; y: number; vx: number; vy
 export class FxSystem {
   private live: P[] = []; private free = new Map<number, Img[]>(); private spare: P[] = []; made = 0;
   /** Hệ số số lượng hạt, giảm khi máy yếu. */ amount = 1; /** Độ cao mặt đất gần nhất bên dưới một điểm, để hạt nảy lên thay vì chui xuống đất. */ floor: (x: number, y: number) => number = () => 1e9;
-  constructor(private s: Phaser.Scene) { for (const k of FX_KEYS) this.load('x_' + k, fxAnim(k)); }
-  private load(key: string, a: Anim) { if (this.s.textures.exists(key)) return; const t = this.s.textures.addCanvas(key, a.atlas.c)!; for (let i = 0; i < a.n; i++) { const c = cell(a.atlas, i); t.add(i, 0, c.x, c.y, a.w, a.h); } }
+  constructor(private s: Phaser.Scene) { for (const k of FX_CORE) this.tex(k); }
+  private later = [...FX_LATER];
+  /** Nướng dần các hiệu ứng nặng, mỗi khung hình một ít. */
+  warm(ms: number) { const k = this.later[0]; if (k && fxAnim(k).step(ms)) { this.tex(k); this.later.shift(); } }
+  /** Khóa ảnh của một hoạt ảnh, bảo đảm đã sẵn sàng. */
+  tex(k: FxKey) { const key = 'x_' + k; if (!this.s.textures.exists(key)) this.load(key, fxAnim(k)); return key; }
+  private load(key: string, a: Anim) { const t = this.s.textures.addCanvas(key, a.atlas.c)!; for (let i = 0; i < a.n; i++) { const c = cell(a.atlas, i); t.add(i, 0, c.x, c.y, a.w, a.h); } }
   get count() { return this.live.length; }
   private take(depth: number): Img { const l = this.free.get(depth), o = l?.pop(); if (o) return o.setVisible(true); this.made++; return this.s.add.image(0, 0, 'f_dot').setDepth(depth); }
   private give(p: P) { p.o.setVisible(false); const k = p.o.depth; let l = this.free.get(k); if (!l) this.free.set(k, l = []); l.push(p.o); p.done?.(); p.at = p.home = p.done = undefined; p.anim = null; this.spare.push(p); }
@@ -28,7 +33,7 @@ export class FxSystem {
   /** Hình tĩnh trong bộ f_*. */
   img(k: string, x: number, y: number, o: FxOpt = {}) { return this.spawn('f_' + k, undefined, null, x, y, o); }
   /** Hoạt ảnh nhiều khung trong bộ x_*. Luôn vẽ đè bình thường: cộng sáng làm mất màu trên nền trời sáng. */
-  play(k: FxKey, x: number, y: number, o: FxOpt = {}) { return this.spawn('x_' + k, o.from ?? 0, fxAnim(k), x, y, o.add ? { ...o, add: false } : o); }
+  play(k: FxKey, x: number, y: number, o: FxOpt = {}) { return this.spawn(this.tex(k), o.from ?? 0, fxAnim(k), x, y, o.add ? { ...o, add: false } : o); }
   /** Chùm hạt bắn ra. */
   burst(k: string, x: number, y: number, n: number, sp: number, o: FxOpt & { up?: number; spread?: number; dir?: number } = {}) {
     n = Math.ceil(n * this.amount); if (this.live.length > 420) n = Math.ceil(n / 3); const sd = o.spread ?? Math.PI * 2, dir = o.dir ?? 0;

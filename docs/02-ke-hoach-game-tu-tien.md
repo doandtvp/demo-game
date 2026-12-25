@@ -58,7 +58,7 @@ Khi offline, nhân vật nhận khoảng 30% exp so với đánh tay, tối đa 
 | Cấp | Cảnh giới | Mở khóa |
 |---|---|---|
 | 1–10 | Luyện Khí | Di chuyển, trang bị, cường hóa, chọn đạo tu |
-| 11–20 | Trúc Cơ | Ngự kiếm, bí cảnh, bế quan |
+| 11–20 | Trúc Cơ | Ngự kiếm, bí cảnh, bế quan (bế quan chưa làm) |
 | 21–30 | Kim Đan | Bang hội, chợ, PvP |
 | 31–40 | Nguyên Anh | Chiến trường, boss thế giới |
 | 41–50 | Hóa Thần | Luyện đan nâng cao |
@@ -72,7 +72,7 @@ Khi offline, nhân vật nhận khoảng 30% exp so với đánh tay, tối đa 
 | Phút cho cấp đó | 2,4 | 4,2 | 12,9 | 21,0 | 34,3 | 55,8 | 91,0 |
 | Tổng giờ chơi | 0,2 | 0,4 | 1,8 | 4,6 | 9,3 | 16,8 | 29,1 |
 
-Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhiệm vụ, di chuyển và độ kiếp.
+Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhiệm vụ, di chuyển và độ kiếp. Bot chơi thật tới cấp 10 ở khoảng phút 23, tới cấp 20 ở phút 101–111, tức là đang khớp bảng.
 
 ### 3.2 Tông môn và đạo tu
 
@@ -85,7 +85,18 @@ Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhi�
 | Huyền Thể Môn | Thể Tu | Ngoại, cận | HP cao, choáng | Chấn địa, kim thân |
 | Huyền Thể Môn | Cầm Tu | Nội, xa | Hồi máu, tăng ích | Khúc hồi xuân, sát âm |
 
-★ là hai đạo tu trong bản demo: khác nhau nhiều nhất, nên thử được cả hai kiểu chơi.
+★ là hai đạo tu đã làm: khác nhau nhiều nhất, nên thử được cả hai kiểu chơi. Bốn đạo tu kia chưa có trong game.
+
+| Mở ở cấp | Kiếm Tu | Pháp Tu |
+|---|---|---|
+| 2 | Kiếm Khí Trảm | Hỏa Cầu Thuật |
+| 5 | Hộ Thể Kiếm Trận | Băng Phược |
+| 8 | Vạn Kiếm Quy Tông | Thiên Lôi Trận |
+| 10 (tâm pháp) | Kiếm Tâm Thông Minh | Tụ Linh Quyết |
+| 12 | Truy Ảnh Kiếm Bộ | Long Quyển Phong |
+| 14 (tâm pháp) | Kim Cang Kiếm Cốt | Nguyên Thần Ngưng Tụ |
+| 15 | Ngự Kiếm Thuật | Thuấn Di |
+| 18 | Kiếm Vực | Thiên Hỏa Lưu Tinh |
 
 **Linh căn:** chọn một trong ngũ hành khi tạo nhân vật (không quay ngẫu nhiên, tránh cảnh tạo lại nhân vật nhiều lần). Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim. Khắc hệ tăng 15% sát thương.
 
@@ -121,6 +132,8 @@ Mô phỏng 20.000 lượt, số lần ép trung bình từ +0 (trong ngoặc: 1
 | +12 | 316 (705) | 116 (238) | **59 (102)** |
 | +14 | 5.300 (12.062) | 153 (284) | **78 (124)** |
 | +16 | trên 140.000 | 249 (430) | **114 (171)** |
+
+**Trong game hiện nay** (mở tới +12): tỉ lệ +9 tới +12 là 38, 32, 26, 20%. Chạy chính mã của game 20.000 lượt thì tới +8 mất 16 lần (10% xui nhất trên 27), tới +12 mất **134 lần (282)**, nhiều hơn hẳn mức 59 đã chọn. Lý do: khi tụt cấp, may mắn dồn ở cấp cũ bị mất. Cần sửa để may mắn được nhớ riêng cho từng cấp.
 
 Mốc và may mắn vừa giảm số lần ép, vừa kéo người xui lại gần mức trung bình, mà cảm giác hồi hộp vẫn còn. Cột đầu là tỉ lệ của ta khi bỏ hết bảo vệ, không phải số liệu của NSO.
 
@@ -200,6 +213,24 @@ Tài liệu Colyseus nêu mức tham khảo 1.000–2.000 kết nối cho máy c
 
 Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
+**Tiến độ tới 25/12/2026 (bản v0.4)**
+
+| Mốc | Trạng thái | Còn thiếu |
+|---|---|---|
+| M0. Khung dự án | Xong | |
+| M1. Demo một người chơi | Làm xong | 5 người ngoài chơi thử |
+| M2. Nhiều người chơi | Làm xong phần kỹ thuật | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu |
+| M2.5. Hình ảnh, giao diện, treo máy | Xong | |
+| M3. Lõi MMO | Đang làm, xong phần đầu | 4 đạo tu, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
+| M4, M5 | Chưa bắt đầu | |
+
+**Thứ tự đề xuất cho phần còn lại của M3**
+1. Chơi thử chương 5–6 để chốt độ khó, nhất là trận Hắc Phong Lang Vương ở nhiệm vụ 15, nơi bot ngã nhiều nhất.
+2. Sửa may mắn khi cường hóa (mục 3.4) và tính lại vàng, đồ kiếm được khi treo máy.
+3. Nhiệm vụ tông môn hằng ngày và bế quan, để ngày nào vào cũng có việc.
+4. Lần lượt thêm Thể Tu, Cầm Tu, Phi Kiếm Tu, Ảnh Tu.
+5. Tách đồ và tiền ra bảng riêng có sổ giao dịch, rồi mới mở chợ, boss thế giới và PK.
+
 ### M0. Khung dự án
 - Git, cấu trúc thư mục, Vite + Phaser, test tự động.
 - Nhân vật là khối màu, chạy nhảy trên bản đồ thử.
@@ -251,6 +282,28 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 | Khung hình khi treo máy (Edge ẩn, 1280×720) | Trung vị 16,7 ms, 99% dưới 34 ms |
 
 - **Cần để ý ở M3:** treo máy làm vàng và đồ vào nền kinh tế nhanh hơn, nên phải tính lại nguồn thu trước khi mở chợ. Người treo máy vẫn chiếm chỗ trong khu 30 người.
+
+### M3 phần đầu. Chương 5–6, bí cảnh, thủ lĩnh (25/12/2026)
+- **Truyện cấp 12–20:** 15 nhiệm vụ mới, ba vùng Hội Tiên Phong, Huyết Phong Lâm, Cổ Chiến Trường, kết bằng trận Huyết Nguyệt Hộ Pháp.
+- **Bí cảnh:** Kiếm Trủng, 1–6 người, ba phòng và trùm Thủ Kiếm Giao Long, hai lượt mỗi ngày.
+- **Kỹ năng:** mỗi đạo tu có 6 chiêu chủ động và 2 tâm pháp, vẽ lại toàn bộ biểu tượng.
+- **Thủ lĩnh:** 6 con, đứng chỗ cố định, có đòn riêng, có lệnh treo thưởng riêng; thêm Thiên Công Khôi Lỗi chỉ gặp trong bí cảnh.
+- **Yêu thú:** thêm 6 loài cấp 13–18 và 2 trùm, vẽ nhiều chi tiết và động tác hơn; thủ lĩnh có hình riêng chứ không phóng to quái thường.
+- **Khi ngã:** màn hình nhắc một việc nên làm nhất (mua đan, cộng điểm, cường hóa, hoặc mẹo với con vừa hạ mình).
+- **Nhịp chơi:** lên cấp chậm hơn, quái đau hơn, đan dược hồi 8 giây. Cường hóa mở tới +12.
+- **Bù trễ khi chơi mạng:** quái vung tay lâu thêm bằng độ trễ của người bị nhắm, tối đa 0,35 giây. Khi làm PK không được dùng số liệu này, vì máy khách tự khai.
+
+| Kiểm tra | Kết quả đo trên máy phát triển |
+|---|---|
+| Bot chơi hết 36 nhiệm vụ, 2 đạo tu, mỗi bên 2 lượt | 101–111 phút, ngã 5–9 lần (trước: 21 nhiệm vụ trong khoảng 25 phút) |
+| Bí cảnh một mình, cấp 15 và 20, 24 lượt | Thắng 21, mỗi lượt khoảng 3 phút |
+| Hạ thủ lĩnh khi hơn 2 cấp | 22–37 giây, riêng Cự Nham Tướng 47–234 giây |
+| 40 phút đầu qua mạng giả lập, trễ khứ hồi 0–150 ms | Ngã 2–8 lần, ngang chơi một mình |
+| 30 bot nối thật, trễ 150 ms | 30% một nhân CPU, không ai rớt |
+| Khung hình ở ba cảnh nặng nhất (Edge ẩn, 1280×720) | Trung vị 16,7 ms, 99% dưới 18 ms |
+
+- **Chưa làm trong đợt này:** nhiệm vụ tông môn hằng ngày, bế quan, tính lại nguồn thu của treo máy, 4 đạo tu còn lại.
+- **Chưa kiểm chứng:** độ khó mới đo bằng bot, chưa có người thật chơi hết chương 5–6.
 
 ### M3. Lõi MMO (cấp 1–30)
 - Đủ 6 đạo tu, bí cảnh, boss thế giới, chợ, PK và nghiệp lực, bế quan, cường hóa tới +16.

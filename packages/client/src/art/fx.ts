@@ -1,19 +1,11 @@
-import { Atlas, bake, clamp01, lerp, mixc, Ras, rgb, smooth } from './ras';
+import { clamp01, lerp, mixc, Ras, rgb, smooth } from './ras';
 import { rand } from './px';
+import { A, Anim, CYAN, field, FIRE, GRN, h2, mk, noise, RED, SMOKE, TAU, VIO, W } from './fxkit';
+import { MORE, MoreKey } from './fxmore';
 
-/** Hiệu ứng nhiều khung, nướng một lần rồi dùng lại. add: cộng sáng khi vẽ. */
-export interface Anim { atlas: Atlas; w: number; h: number; n: number; dur: number; loop: boolean; ox: number; oy: number }
-const TAU = Math.PI * 2, W = 0xffffffff, A = (c: number, a: number) => ((Math.round(clamp01(a) * 255) << 24) | (c & 0xffffff)) >>> 0;
-const h2 = (x: number, y: number) => { let h = Math.imul(x * 374761393 + y * 668265263, 1274126177); h ^= h >>> 13; h = Math.imul(h, 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-/** Nhiễu mềm, lặp theo px ở trục x và py ở trục y để ghép vòng được. */
-function noise(x: number, y: number, px = 1 << 20, py = 1 << 20) { const X = Math.floor(x), Y = Math.floor(y), u = smooth(x - X), v = smooth(y - Y), m = (a: number, b: number) => ((a % b) + b) % b, g = (i: number, j: number) => h2(m(X + i, px), m(Y + j, py)); return lerp(lerp(g(0, 0), g(1, 0), u), lerp(g(0, 1), g(1, 1), u), v); }
-/** Tô theo hàm cường độ: 0 là trong suốt, các ngưỡng lấy màu theo bảng (nóng nhất đứng đầu). */
-function field(r: Ras, f: (x: number, y: number) => number, pal: readonly (readonly [number, number])[]) { for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) { const v = f(x, y); for (const [k, c] of pal) if (v >= k) { r.d[y * r.w + x] = c; break; } } }
-const FIRE = [[0.86, rgb('#fffbe0')], [0.68, rgb('#ffe27a')], [0.5, rgb('#ffa638')], [0.33, rgb('#f2601e')], [0.2, rgb('#a82a18', 0.85)]] as const, SMOKE = [[0.5, rgb('#7a5a58', 0.6)], [0.3, rgb('#4a3a48', 0.42)]] as const;
-const VIO = [[0.84, W], [0.62, rgb('#ead4ff')], [0.42, rgb('#b27cff')], [0.24, rgb('#7038d8', 0.8)], [0.14, rgb('#4a1fa8', 0.45)]] as const, RED = [[0.84, W], [0.62, rgb('#ffb0ba')], [0.42, rgb('#ff4060')], [0.24, rgb('#a01838', 0.85)], [0.14, rgb('#5a0c24', 0.5)]] as const, GRN = [[0.84, W], [0.62, rgb('#e8ffa8')], [0.42, rgb('#a4e848')], [0.24, rgb('#5a9c28', 0.9)], [0.14, rgb('#336018', 0.5)]] as const;
-const CYAN = [[0.84, W], [0.6, rgb('#d2f4ff')], [0.4, rgb('#7fd4ff')], [0.22, rgb('#3a8fe0', 0.8)], [0.1, rgb('#2458b8', 0.45)]] as const;
-
+export type { Anim };
 const L: Record<string, () => Anim> = {
+  ...MORE,
   /** Kiếm khí: lưỡi trăng sáng, đuôi khí loang về sau. */
   slash: () => mk(64, 72, 10, 0.34, true, r => i => { const t = i / 10; field(r, (x, y) => { const v = (y - 36) / 31, e = 1 - v * v; if (e <= 0) return 0; const front = 54 - v * v * 26, d = front - x; if (d < 0) return d > -1.4 ? 0.5 * e : 0; const body = Math.max(0, 1 - d / (5 + e * 7)), wisp = Math.max(0, 1 - d / (18 + e * 24)) * noise(x * 0.16 + t * 8, y * 0.34, 8) * 0.95; return Math.max(body * (0.72 + e * 0.4), wisp * e * 0.86); }, CYAN); }),
   /** Vệt chém rộng bay theo đòn thứ ba. */
@@ -74,9 +66,9 @@ const L: Record<string, () => Anim> = {
   grass: () => mk(18, 16, 14, 1, false, r => i => { const b = i < 12 ? Math.sin(i / 12 * TAU) * 2 : i === 12 ? -6 : 6; for (let k = 0; k < 6; k++) { const x = 4 + k * 2, l = 6 + h2(k, 3) * 7, o = b * (0.6 + h2(k, 4) * 0.6) + (h2(k, 6) - 0.5) * 3, c = [rgb('#d8d8d8'), rgb('#ffffff'), rgb('#b8b8b8')][k % 3], d = Math.abs(b) > 3 ? 0.62 : 1; let px = x, py = 15; for (let s = 1; s <= 4; s++) { const q = s / 4, nx = x + o * q * q, ny = 15 - l * d * q; r.line(px, py, nx, ny, c); px = nx; py = ny; } } }, 0.5, 1),
   butterfly: () => mk(10, 10, 6, 0.36, true, r => i => { const f = Math.abs(Math.cos(i / 6 * Math.PI)); for (const s of [-1, 1]) r.box(s > 0 ? 5 : 5 - Math.round(3 * f), 3, Math.max(1, Math.round(3 * f)), 3, W).box(s > 0 ? 5 : 5 - Math.round(2 * f), 6, Math.max(1, Math.round(2 * f)), 2, rgb('#d0d0d0')); r.box(5, 3, 1, 5, rgb('#3a2f3f')); }),
 };
-function mk(w: number, h: number, n: number, dur: number, loop: boolean, f: (r: Ras) => (i: number) => void, ox = 0.5, oy = 0.5): Anim { return { atlas: bake(w, h, n, (r, i) => f(r)(i), false), w, h, n, dur, loop, ox, oy }; }
-export type FxKey = 'slash' | 'sweep' | 'fire' | 'boom' | 'ice' | 'bolt' | 'zap' | 'orb' | 'dark' | 'venom' | 'gust' | 'rune' | 'wave' | 'roar' | 'bubble' | 'hit' | 'crit' | 'dust' | 'slam' | 'portal' | 'lance' | 'orbit' | 'beam' | 'block' | 'bird' | 'grass' | 'butterfly';
-export const FX_KEYS = Object.keys(L) as FxKey[];
+export type FxKey = MoreKey | 'slash' | 'sweep' | 'fire' | 'boom' | 'ice' | 'bolt' | 'zap' | 'orb' | 'dark' | 'venom' | 'gust' | 'rune' | 'wave' | 'roar' | 'bubble' | 'hit' | 'crit' | 'dust' | 'slam' | 'portal' | 'lance' | 'orbit' | 'beam' | 'block' | 'bird' | 'grass' | 'butterfly';
+/** Bộ cơ bản cần có ngay; bộ còn lại nướng dần trong lúc chơi. */
+export const FX_CORE = Object.keys(L).filter(k => !(k in MORE)) as FxKey[], FX_LATER = Object.keys(MORE) as FxKey[];
 const cache = new Map<string, Anim>();
 export function fxAnim(k: FxKey): Anim { let a = cache.get(k); if (!a) cache.set(k, a = L[k]()); return a; }
 export { mixc };

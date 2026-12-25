@@ -22,14 +22,14 @@ export class Actor {
   constructor(sc: Phaser.Scene, private w: Wardrobe, cls: ClassId, depth: number) { this.cls = cls; this.s = sc.add.image(0, 0, 'f_dot').setDepth(depth).setOrigin(HERO.fx / HERO.w, HERO.fy / HERO.h).setVisible(false); w.trail(cls); this.tr = sc.add.image(0, 0, 'trail_' + cls, 0).setDepth(depth + 0.6).setOrigin(TRAIL.fx / TRAIL.w, TRAIL.fy / TRAIL.h).setVisible(false); }
   dress(o: HeroLook, now = false) { if (o.cls !== this.cls) { this.cls = o.cls; this.w.trail(o.cls); this.tr.setTexture('trail_' + o.cls, 0); } const k = this.w.get(o, now) ?? (this.look ? null : this.w.get({ cls: o.cls, robe: 0, weapon: 0 }, true)); if (k && k !== this.look) { this.look = k; this.s.setTexture(k, 0).setOrigin(HERO.fx / HERO.w, HERO.fy / HERO.h).setVisible(true); } }
   swing(n: number) { this.combo = n; this.one = ('atk' + n) as ClipName; this.oneT = 0; this.rest = 0; }
-  cast(n: number) { this.one = ('cast' + Math.max(0, Math.min(2, n))) as ClipName; this.oneT = 0; this.rest = 0; }
+  cast(n: number) { this.one = ('cast' + Math.max(0, Math.min(5, n))) as ClipName; this.oneT = 0; this.rest = 0; }
   flip() { this.one = 'flip'; this.oneT = 0; }
   /** Nhún theo lực: dương là vươn ra, âm là lún xuống. */
   squash(v: number) { this.sv += v; }
   get acting() { return !!this.one && this.one !== 'flip' && this.one !== 'land'; }
   private pick(p: Pose, dt: number): [ClipName, number] {
     if (p.dead) { this.one = null; return ['dead', this.clip === 'dead' ? this.t + dt : 0]; }
-    if (p.dash) { this.one = null; return ['dash', this.clip === 'dash' ? this.t + dt : 0]; }
+    if (p.dash && this.one !== (this.cls === 'kiem' ? 'cast3' : 'cast4')) { this.one = null; return ['dash', this.clip === 'dash' ? this.t + dt : 0]; }
     const moving = Math.abs(p.vx) > 14, C = CLIP[this.cls];
     if (this.one) {
       this.oneT += dt; const k = this.one, atk = k.startsWith('atk'), d = C[k].dur;

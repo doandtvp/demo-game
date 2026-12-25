@@ -66,6 +66,17 @@ export class Ras {
   /** Chép khung hiện tại vào ô (cột, hàng) của tấm lớn. */
   blit(to: Uint32Array, tw: number, ox: number, oy: number) { for (let y = 0; y < this.h; y++) to.set(this.d.subarray(y * this.w, (y + 1) * this.w), (oy + y) * tw + ox); }
 }
+/** Vẽ y như Ras nhưng phóng tọa độ lên k lần: con to vẫn nét căng, không bị vỡ hạt. */
+export class Big extends Ras {
+  constructor(private q: Ras, private k: number) { super(1, 1); this.w = q.w / k; this.h = q.h / k; }
+  clear() { this.q.clear(); return this; } part() { this.q.part(); return this; } outline() { this.q.outline(); return this; }
+  cap(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number, c: Ramp) { const k = this.k; this.q.cap(x0 * k, y0 * k, r0 * k, x1 * k, y1 * k, r1 * k, c); return this; }
+  ell(cx: number, cy: number, rx: number, ry: number, c: Ramp, rot = 0) { const k = this.k; this.q.ell(cx * k, cy * k, rx * k, ry * k, c, rot); return this; }
+  poly(p: number[], c: Ramp, edge = 1.6) { const k = this.k; this.q.poly(p.map(v => v * k), c, edge * k); return this; }
+  line(x0: number, y0: number, x1: number, y1: number, c: number, t = 1) { const k = this.k; this.q.line(x0 * k, y0 * k, x1 * k, y1 * k, c, Math.max(1, Math.round(t * k * 0.85))); return this; }
+  box(x: number, y: number, w: number, h: number, c: number) { const k = this.k; this.q.box(x * k, y * k, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c); return this; }
+  dot(x: number, y: number, c: number) { const k = this.k, s = Math.max(1, Math.round(k - 0.2)); this.q.box(x * k, y * k, s, s, c); return this; }
+}
 export interface Atlas { c: HTMLCanvasElement; w: number; h: number; cols: number; n: number }
 /** Nướng n khung cùng cỡ thành một tấm nhiều hàng. */
 export function bake(w: number, h: number, n: number, draw: (r: Ras, i: number) => void, outline = true): Atlas { const o = oven(w, h, n, draw, outline); o.step(1e9); return o.atlas!; }
