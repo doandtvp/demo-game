@@ -49,7 +49,19 @@ export function mist(t: Theme): HTMLCanvasElement {
 }
 
 // ---------- Vật trang trí ----------
-export function tree(kind: 'pine' | 'peach' | 'old' | 'willow', seed: number): Px {
+export type TreeKind = 'pine' | 'peach' | 'old' | 'willow';
+export const SWAY = 14;
+/** Dải khung cây đung đưa: xô lệch từng lát ngang, càng lên cao càng nhiều. */
+export function treeSway(kind: TreeKind, seed: number): { c: HTMLCanvasElement; w: number; h: number } {
+  const p = tree(kind, seed), pad = 8, w = p.w + pad * 2, o = new Px(w * SWAY, p.h), amp = { pine: 1.6, peach: 2, old: 2.2, willow: 2.6 }[kind];
+  for (let i = 0; i < SWAY; i++) for (let y = 0; y < p.h; y += 2) { const k = 1 - y / p.h, a = i / SWAY * Math.PI * 2, d = Math.round((Math.sin(a - (1 - k) * 1.6) * amp + Math.sin(a * 2 + y * 0.09) * 0.7) * Math.pow(k, 1.3)); o.g.drawImage(p.c, 0, y, p.w, 2, i * w + pad + d, y, p.w, 2); }
+  return { c: o.c, w, h: p.h };
+}
+/** Mây trôi. */
+export function cloud(seed: number): HTMLCanvasElement {
+  const p = new Px(150, 46), r = rand(seed * 17 + 3); for (const [c, o] of [['rgba(255,255,255,.42)', 3], ['rgba(255,255,255,.8)', 0]] as const) { const q = rand(seed); for (let k = 0; k < 12; k++) { const t = (k + q()) / 12, x = 24 + t * 100, s = 3 + (6 + q() * 9) * Math.sin(t * 2.8 + 0.17); p.e(x, 32 - s * 0.6 + o, Math.abs(s) * 1.5, Math.abs(s), c); } } p.g.clearRect(0, 33 + Math.floor(r() * 2), 150, 20); return p.c;
+}
+export function tree(kind: TreeKind, seed: number): Px {
   const r = rand(seed), big = kind === 'old', w = big ? 150 : 78, h = big ? 190 : 104, p = new Px(w, h), cx = w / 2;
   const leaf = { pine: ['#2f6a52', '#478a62', '#6fb078'], peach: ['#d87a98', '#f0a4b8', '#ffd4dc'], old: ['#3f7a44', '#5f9e50', '#94c868'], willow: ['#5a8f48', '#84b85a', '#b8dc80'] }[kind];
   if (kind === 'pine') {
@@ -86,7 +98,8 @@ export function house(w: number, kind: number): Px {
 }
 
 /** Nướng toàn bộ địa hình và trang trí tĩnh của bản đồ vào hai tấm ảnh: sau và trước nhân vật. */
-export function bakeMap(m: MapDef): { back: HTMLCanvasElement; front: HTMLCanvasElement } {
+export interface TreeAt { kind: TreeKind; seed: number; x: number; y: number }
+export function bakeMap(m: MapDef): { back: HTMLCanvasElement; front: HTMLCanvasElement; trees: TreeAt[] } {
   const T = m.tiles, P = PAL[m.theme], back = new Px(T.w * TILE, T.h * TILE), front = new Px(T.w * TILE, T.h * TILE), r = rand(m.id.length * 991 + T.w), t = (x: number, y: number) => tileAt(T, x, y);
   const nature = m.theme === 'village' || m.theme === 'field' || m.theme === 'bamboo' || m.theme === 'clouds';
   const busy = (x: number, d: number) => [...m.npcs, ...m.portals, ...m.props].some(k => Math.abs(k.x - x) < d);
@@ -94,12 +107,12 @@ export function bakeMap(m: MapDef): { back: HTMLCanvasElement; front: HTMLCanvas
   if (m.theme === 'cave') for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) if (t(x, y) !== SOLID) { const n = r(); front.r(x * 16, y * 16, 16, 16, 'rgba(12,10,22,0)'); back.r(x * 16, y * 16, 16, 16, 'rgba(40,34,72,.42)'); if (n < 0.16) back.r(x * 16 + r() * 8, y * 16 + r() * 10, 5 + r() * 6, 2, 'rgba(112,98,168,.35)').r(x * 16 + r() * 8, y * 16 + 3 + r() * 10, 4, 1, 'rgba(24,20,48,.5)'); }
   // cây và nhà
   const col = (x: number) => { for (let y = 1; y < T.h; y++) if (t(x, y) === SOLID) return y; return -1; };
-  const put = (o: Px, x: number, y: number) => back.g.drawImage(o.c, Math.round(x - o.w / 2), Math.round(y - o.h + 2));
-  if (m.theme === 'village') { put(tree('old', 9), 33 * 16, 22 * 16); for (const [x, k] of [[4, 'pine'], [11.5, 'peach'], [58, 'peach'], [70, 'willow'], [83, 'pine'], [88, 'peach']] as const) put(tree(k, x * 7), x * 16, 22 * 16); }
+  const trees: TreeAt[] = [], tree = (kind: TreeKind, seed: number, x: number, y: number) => trees.push({ kind, seed: Math.floor(seed) % 3, x: Math.round(x), y: Math.round(y) + 2 }), put = (o: Px, x: number, y: number) => front.g.drawImage(o.c, Math.round(x - o.w / 2), Math.round(y - o.h + 2));
+  if (m.theme === 'village') { tree('old', 9, 33 * 16, 22 * 16); for (const [x, k] of [[4, 'pine'], [11.5, 'peach'], [58, 'peach'], [70, 'willow'], [83, 'pine'], [88, 'peach']] as const) tree(k, x * 7, x * 16, 22 * 16); }
   for (const h of m.houses ?? []) put(house(h.w, h.kind), (h.x + h.w / 2) * 16, h.y * 16);
-  if (m.theme === 'field') for (let x = 6; x < T.w - 4; x += 7 + Math.floor(r() * 6)) if (!busy(x, 2) && !(x > 95 && x < 102)) put(tree(r() < 0.5 ? 'willow' : r() < 0.5 ? 'peach' : 'pine', x), x * 16, col(x) * 16);
+  if (m.theme === 'field') for (let x = 6; x < T.w - 4; x += 7 + Math.floor(r() * 6)) if (!busy(x, 2) && !(x > 95 && x < 102)) tree(r() < 0.5 ? 'willow' : r() < 0.5 ? 'peach' : 'pine', x, x * 16, col(x) * 16);
   if (m.theme === 'bamboo') for (let x = 0; x < T.w; x += 1) if (r() < 0.42) { const y = col(x); if (y > 0) bambooStalk(back, x * 16 + r() * 10, Math.max(0, r() * 260), y * 16, r, r() < 0.62); }
-  if (m.theme === 'clouds') for (let x = 4; x < T.w; x += 9) { const y = col(x); if (y > 0 && !busy(x, 3) && r() < 0.6) put(tree(r() < 0.6 ? 'pine' : 'peach', x), x * 16, y * 16); }
+  if (m.theme === 'clouds') for (let x = 4; x < T.w; x += 9) { const y = col(x); if (y > 0 && !busy(x, 3) && r() < 0.6) tree(r() < 0.6 ? 'pine' : 'peach', x, x * 16, y * 16); }
   if (m.id === 'do_kiep') for (const x of [6, 13, 32, 39]) { back.r(x * 16, 8 * 16, 14, 13 * 16, '#4a4666').r(x * 16 + 2, 8 * 16, 3, 13 * 16, '#6e688e').r(x * 16 - 3, 8 * 16, 20, 5, '#6e688e').r(x * 16 - 3, 21 * 16 - 6, 20, 6, '#6e688e'); for (let k = 0; k < 5; k++) back.r(x * 16 + 6, 9 * 16 + 14 + k * 34, 4, 12, '#b89ae8'); }
   // địa hình
   for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) {
@@ -125,7 +138,7 @@ export function bakeMap(m: MapDef): { back: HTMLCanvasElement; front: HTMLCanvas
     if (dn && m.theme === 'cave' && r() < 0.35) { const h = 6 + r() * 14; front.tri(X + 3, Y + 15, X + 12, Y + 15, X + 7, Y + 15 + h, P.dirtLo); }
     if (dn && m.theme === 'clouds') { for (let i = 0; i < 2; i++) { const h = 8 + r() * 24; front.tri(X + i * 6, Y + 15, X + 8 + i * 5, Y + 15, X + 4 + i * 6, Y + 15 + h, P.dirtLo); } }
   }
-  return { back: back.c, front: front.c };
+  return { back: back.c, front: front.c, trees };
 }
 
 // ---------- Đồ vật tương tác ----------
@@ -154,27 +167,15 @@ export function propArt(): Record<string, HTMLCanvasElement> {
 export function fxArt(): Record<string, HTMLCanvasElement> {
   const o: Record<string, HTMLCanvasElement> = {}, glow = (k: string, s: number, c: string, a = 1) => { const p = new Px(s, s), g = p.g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, hex(c, a)); g.addColorStop(0.35, hex(c, a * 0.45)); g.addColorStop(1, hex(c, 0)); p.g.fillStyle = g; p.g.fillRect(0, 0, s, s); o[k] = p.c; };
   glow('glow', 64, '#ffffff'); glow('glowGold', 64, '#ffd070'); glow('glowBlue', 64, '#70c0ff');
-  const arc = (k: string, up: number) => { // vệt kiếm
-    const p = new Px(64, 64);
-    for (let a = 0; a < 90; a++) { const t = a / 90, th = up > 0 ? -1.9 + t * 3 : 1.3 - t * 2.7, w = Math.sin(t * Math.PI) * 9 * (0.4 + t); for (let d = 0; d < w; d++) p.p(26 + Math.cos(th) * (29 - d), 32 + Math.sin(th) * (26 - d), d < 2 ? '#ffffff' : d < 5 ? '#c8f0ff' : 'rgba(127,212,255,.55)'); }
-    o[k] = p.c;
-  };
-  arc('arc0', 1); arc('arc1', -1);
-  { const p = new Px(86, 80); for (let a = 0; a < 130; a++) { const t = a / 130, th = -2.2 + t * 3.5, w = Math.sin(t * Math.PI) * 14; for (let d = 0; d < w; d++) p.p(34 + Math.cos(th) * (42 - d), 40 + Math.sin(th) * (38 - d), d < 3 ? '#ffffff' : d < 7 ? '#ffe9a8' : 'rgba(255,190,90,.5)'); } o.arc2 = p.c; }
   const mk = (k: string, w: number, h: number, f: (p: Px) => void, ol = false) => { const p = new Px(w, h); f(p); if (ol) p.outline(); o[k] = p.c; };
-  mk('slash', 28, 40, p => { for (let y = 0; y < 40; y++) { const t = (y - 20) / 20, x = 24 - t * t * 16, w = (1 - t * t) * 9; p.r(x - w, y, w, 1, 'rgba(127,212,255,.6)').r(x - w * 0.5, y, w * 0.5, 1, '#d8f6ff').r(x - 1, y, 2, 1, '#ffffff'); } });
-  mk('orb', 14, 14, p => p.e(7, 7, 5, 5, '#a86aff').e(7, 7, 3, 3, '#e0c8ff').p(6, 6, '#ffffff')); mk('dark', 16, 16, p => p.e(8, 8, 6, 6, '#7a1028').e(8, 8, 3, 3, '#ff5a78').p(7, 7, '#ffffff'));
-  mk('fire', 22, 18, p => p.e(13, 9, 7, 7, '#ff6a28').tri(0, 9, 12, 2, 12, 16, '#ff6a28').e(14, 9, 5, 5, '#ffb840').e(15, 9, 3, 3, '#fff4c0')); mk('venom', 12, 12, p => p.e(6, 6, 4, 4, '#8ae04a').e(5, 5, 2, 2, '#e0ffa0'), true);
-  mk('gust', 34, 24, p => { for (let k = 0; k < 5; k++) { const x = 4 + k * 6, h = 8 + k * 3; p.l(x, 23, x + 5, 23 - h, k % 2 ? '#c8b8ff' : '#7a68c0', 2); } p.r(0, 21, 34, 2, '#e8e0ff'); });
-  mk('sword', 10, 46, p => p.r(4, 0, 2, 7, '#6b4a2f').r(1, 7, 8, 2, '#ffd070').r(3, 9, 4, 30, '#bfe8ff').r(4, 9, 1, 30, '#ffffff').tri(3, 39, 6, 39, 5, 45, '#bfe8ff')); mk('ice', 26, 40, p => p.tri(3, 39, 14, 39, 7, 8, '#6ac0f0').tri(10, 39, 24, 39, 17, 0, '#a8e4ff').l(16, 8, 15, 34, '#ffffff', 1).l(7, 16, 7, 34, '#e0f6ff', 1), true);
-  for (let v = 0; v < 3; v++) mk('bolt' + v, 40, 256, p => { const r = rand(v * 31 + 7); let x = 20; for (let y = 0; y < 256; y += 8) { const nx = y > 240 ? 20 : Math.max(8, Math.min(32, x + r() * 16 - 8)); p.l(x, y, nx, y + 8, 'rgba(150,120,255,.45)', 8).l(x, y, nx, y + 8, '#c8b8ff', 4).l(x, y, nx, y + 8, '#ffffff', 2); if (r() < 0.2) p.l(nx, y + 8, nx + r() * 24 - 12, y + 24, '#c8b8ff', 1); x = nx; } });
+  mk('mote', 9, 9, p => p.e(4, 4, 4, 4, 'rgba(150,100,255,.35)').e(4, 4, 2, 2, '#c8a8ff').r(4, 3, 1, 3, '#ffffff').r(3, 4, 3, 1, '#ffffff'));
   mk('spark', 5, 5, p => p.r(2, 0, 1, 5, '#ffffff').r(0, 2, 5, 1, '#ffffff')); mk('dot', 3, 3, p => p.r(0, 0, 3, 3, '#ffffff')); mk('petal', 5, 4, p => p.e(2, 2, 2, 1, '#ffffff')); mk('leaf', 7, 4, p => p.tri(0, 2, 3, 0, 6, 2, '#ffffff').tri(0, 2, 3, 3, 6, 2, '#ffffff'));
-  mk('puff', 14, 14, p => p.e(7, 7, 5, 5, 'rgba(255,255,255,.75)').e(6, 6, 3, 3, '#ffffff')); mk('ringfx', 96, 96, p => { for (let a = 0; a < 300; a++) { const k = a / 300 * 6.283; p.r(48 + Math.cos(k) * 44, 48 + Math.sin(k) * 44, 2, 2, '#ffffff').p(48 + Math.cos(k) * 40, 48 + Math.sin(k) * 40, 'rgba(255,255,255,.4)'); } });
   mk('mark', 12, 18, p => p.r(4, 1, 4, 10, '#ffd24a').r(4, 1, 1, 10, '#fff4b0').r(4, 13, 4, 4, '#ffd24a'), true); mk('markDone', 14, 18, p => p.r(3, 1, 8, 3, '#7dffb0').r(9, 3, 3, 5, '#7dffb0').r(6, 7, 4, 4, '#7dffb0').r(6, 13, 4, 4, '#7dffb0').r(2, 3, 3, 2, '#7dffb0'), true);
-  mk('arrow', 16, 14, p => p.tri(1, 2, 14, 2, 8, 12, '#ffd24a').tri(4, 3, 11, 3, 8, 8, '#fff4b0'), true); mk('target', 30, 10, p => { for (let a = 0; a < 80; a++) { const k = a / 80 * 6.283; if (a % 20 < 13) p.r(15 + Math.cos(k) * 13, 5 + Math.sin(k) * 3.6, 2, 1, '#ff6a5a'); } });
+  mk('arrow', 16, 14, p => p.tri(1, 2, 14, 2, 8, 12, '#ffd24a').tri(4, 3, 11, 3, 8, 8, '#fff4b0'), true);
   mk('flysword', 48, 10, p => p.r(2, 4, 9, 2, '#6b4a2f').r(11, 1, 2, 8, '#ffd070').r(13, 3, 28, 4, '#bfe8ff').r(13, 4, 28, 1, '#ffffff').tri(41, 2, 41, 7, 47, 5, '#bfe8ff'), true);
   { const p = new Px(8, 128), g = p.g.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.9)'); p.g.fillStyle = g; p.g.fillRect(0, 0, 8, 128); o.beam = p.c; }
   { const p = new Px(256, 256), g = p.g.createRadialGradient(128, 128, 26, 128, 128, 128); g.addColorStop(0, 'rgba(6,4,14,0)'); g.addColorStop(0.55, 'rgba(8,5,20,.22)'); g.addColorStop(1, 'rgba(8,5,20,.6)'); p.g.fillStyle = g; p.g.fillRect(0, 0, 256, 256); o.dark_v = p.c; }
-  { const p = new Px(64, 64); for (let a = 0; a < 3; a++) for (let k = 0; k < 80; k++) { const t = k / 80, th = a * 2.094 + t * 4, d = t * 29; p.r(32 + Math.cos(th) * d, 32 + Math.sin(th) * d, 3 - t * 2 + 1, 3 - t * 2 + 1, t < 0.5 ? '#ffffff' : '#8ae0ff'); } o.portal = p.c; }
+  { const p = new Px(24, 7); p.e(12, 3, 11, 3, 'rgba(12,8,24,.55)').e(12, 3, 7, 2, 'rgba(12,8,24,.6)'); o.shadow = p.c; }
+  { const p = new Px(64, 200), g = p.g.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); p.g.fillStyle = g; p.g.fillRect(0, 0, 64, 200); p.g.globalCompositeOperation = 'destination-in'; const v = p.g.createLinearGradient(0, 0, 0, 200); v.addColorStop(0, '#fff'); v.addColorStop(1, 'rgba(255,255,255,0)'); p.g.fillStyle = v; p.g.fillRect(0, 0, 64, 200); o.ray = p.c; }
   return o;
 }

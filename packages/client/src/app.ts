@@ -1,11 +1,11 @@
-import { AutoPilot, Character, CmdName, Commands, DT, Game, GameEvent, guide, Guide, nextPortal, noInput, NpcId, portalLock, runCommand, TILE, waypoint, Waypoint } from '@ctl/shared';
+import { AutoFarm, AutoPilot, Character, CmdName, Commands, DT, FarmOptions, farmOptions, Game, GameEvent, guide, Guide, nextPortal, noInput, NpcId, portalLock, runCommand, TILE, waypoint, Waypoint } from '@ctl/shared';
 import { Audio2 } from './audio';
 import { Controls } from './input';
 import { Api, Link } from './online';
 import type { WorldScene } from './scene';
 import type { Ui } from './ui/ui';
 
-const KEY = 'ctl-save-1', SET = 'ctl-settings';
+const KEY = 'ctl-save-1', SET = 'ctl-settings', FARM = 'ctl-farm', TITLE = document.title;
 /** Bản dựng nằm cùng chỗ với máy chủ; khi phát triển thì máy chủ ở cổng riêng. */
 const SERVER = import.meta.env.VITE_SERVER as string | undefined ?? (import.meta.env.DEV ? `${location.protocol}//${location.hostname}:2567` : location.origin);
 export const load = (): Character | null => { try { const c = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return c?.v === 1 ? c : null; } catch { return null; } };
@@ -14,19 +14,22 @@ type Auto = { kind: 'guide' } | { kind: 'npc'; npc: NpcId; x: number; y: number 
 /** Nối lõi game với hình, tiếng và giao diện. */
 export class App {
   game: Game | null = null; audio = new Audio2(); keys = new Controls(); ui!: Ui; scene!: WorldScene;
-  acc = 0; alpha = 0; auto: Auto | null = null; private pilot = new AutoPilot(); private saveT = 0; freeze = 0; way: Waypoint | null = null; gd: Guide | null = null; private gdT = 0;
+  acc = 0; alpha = 0; auto: Auto | null = null; private pilot = new AutoPilot(); private saveT = 0; freeze = 0; /** Giảm bớt hiệu ứng cho máy yếu. */ fxLow = false; way: Waypoint | null = null; gd: Guide | null = null; private gdT = 0;
   api = new Api(SERVER); /** Có giá trị khi chơi mạng. */ link: Link | null = null; private live = false;
+  /** Treo máy: tự săn quái, vẫn chạy khi thẻ bị ẩn. */
+  farm: AutoFarm | null = null; farmOpt: FarmOptions = farmOptions(null); /** Còn bao lâu nữa thì trả lại quyền cho máy sau khi người chơi tự bấm. */ farmHold = 0; /** Đang chạy ngầm, không vẽ và không phát tiếng. */ private bg = false; private timer: Worker | null = null; private wake: { release(): Promise<void> } | null = null; private lastBg = 0; private titleT = 0;
   constructor() {
-    try { const s = JSON.parse(localStorage.getItem(SET) ?? '{}'); this.audio.music = s.music ?? 0.5; this.audio.effects = s.effects ?? 0.7; } catch { /* dùng mặc định */ }
+    try { this.farmOpt = farmOptions(JSON.parse(localStorage.getItem(FARM) ?? 'null')); } catch { /* dùng mặc định */ }
+    try { const s = JSON.parse(localStorage.getItem(SET) ?? '{}'); this.audio.music = s.music ?? 0.5; this.audio.effects = s.effects ?? 0.7; this.fxLow = !!s.fxLow; } catch { /* dùng mặc định */ }
     for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => this.audio.unlock());
-    addEventListener('beforeunload', () => this.save()); document.addEventListener('visibilitychange', () => document.hidden && this.save());
+    addEventListener('beforeunload', () => this.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); this.background(); });
     this.keys.enabled = () => !!this.game && !this.ui.blocking;
   }
   /** Chơi mạng: nối vào khu bằng nhân vật đã chọn. Xong khi đã đứng trong game. */
   async join(id: number) {
     const s = this.ui.social, lag = Math.min(1000, Math.max(0, +(new URLSearchParams(location.search).get('lag') ?? 0) || 0));
     this.link = new Link(this.api, id, {
-      game: g => { this.game = g; this.acc = 0; this.pilot = new AutoPilot(); this.scene.reset(); this.refreshGuide(); },
+      game: g => { this.game = g; this.acc = 0; if (this.farm && g.map.id !== this.farm.home.map) this.farm.anchor(g); this.pilot = new AutoPilot(); this.scene.reset(); this.refreshGuide(); },
       state: (k, why) => { this.live = k === 'on'; if (k !== 'on') this.keys.clear(); s.state(k, why); }, chat: m => s.chat(m), party: p => s.setParty(p), invite: f => s.invite(f), info: t => s.info(t),
     }, lag);
     try { await this.link.start(); } catch (e) { this.link = null; this.game = null; throw e; }
@@ -40,13 +43,15 @@ export class App {
   }
   /** Đưa ngay các sự kiện đang chờ ra hình và giao diện. */
   flush() { if (this.game) this.handle(this.game.drain()); }
-  start(c: Character) { this.game = new Game(c); this.auto = null; this.acc = 0; this.save(); this.scene.reset(); this.handle(this.game.drain()); }
+  start(c: Character) { this.game = new Game(c); this.auto = null; this.farm = null; this.acc = 0; this.save(); this.scene.reset(); this.handle(this.game.drain()); }
   save() { if (this.game && !this.link) try { localStorage.setItem(KEY, JSON.stringify(this.game.c)); } catch { /* bộ nhớ trình duyệt bị khóa */ } }
-  saveSettings() { localStorage.setItem(SET, JSON.stringify({ music: this.audio.music, effects: this.audio.effects })); }
+  saveFarm() { localStorage.setItem(FARM, JSON.stringify(this.farmOpt)); }
+  setFx(low: boolean) { this.fxLow = low; this.scene.setLow(low); this.saveSettings(); }
+  saveSettings() { localStorage.setItem(SET, JSON.stringify({ music: this.audio.music, effects: this.audio.effects, fxLow: this.fxLow })); }
   wipe() { this.game = null; localStorage.removeItem(KEY); location.reload(); }
 
   update(ms: number) {
-    this.audio.tick();
+    if (!this.bg) this.audio.tick();
     const g = this.game; if (!g) return;
     if (this.link) return this.updateNet(g, ms);
     if (this.freeze > 0) { this.freeze -= ms; return; }
@@ -61,7 +66,16 @@ export class App {
     if ((this.gdT -= ms) <= 0) { this.gdT = 150; this.refreshGuide(); }
     if ((this.saveT += ms) > 8000) { this.saveT = 0; this.save(); }
   }
-  private read(g: Game) { const inp = this.keys.take(g.me.flying); if (!this.auto) return inp; if (this.keys.moving || Math.abs(inp.move) > 0.3 || inp.jump) { this.stopAuto(); return inp; } return this.autoInput(g) ?? inp; }
+  private read(g: Game) {
+    const busy = !!this.farm && this.keys.busy, inp = this.keys.take(g.me.flying);
+    if (this.farm) {
+      const f = this.farm; if (busy || Math.abs(inp.move) > 0.3) { this.farmHold = 1.2; if (this.auto) this.stopAuto(); return inp; }
+      if (this.farmHold > 0) { if ((this.farmHold -= DT) <= 0) f.anchor(g); return inp; }
+      if (this.auto) { const s = this.autoInput(g); if (s) return s; if (!this.auto) f.anchor(g); return inp; }
+      const s = f.step(g, DT), k = f.chore(g); if (f.stop) this.stopFarm(); else if (k) this.cmd(k, [], r => { if (typeof r === 'object') this.ui.toast(`Phân giải ${r.n} món đồ thừa, +${r.stones} linh tinh`); else if (r) this.ui.toast('Đã mặc đồ tốt hơn'); });
+      return { ...s, interact: inp.interact, hpPot: s.hpPot || inp.hpPot, mpPot: s.mpPot || inp.mpPot };
+    }
+    if (!this.auto) return inp; if (this.keys.moving || Math.abs(inp.move) > 0.3 || inp.jump) { this.stopAuto(); return inp; } return this.autoInput(g) ?? inp; }
   /** Thế giới chung không dừng khi mở bảng: lúc đó nhân vật chỉ đứng yên. */
   private updateNet(g: Game, ms: number) {
     this.freeze = 0; if (!this.live) { this.acc = 0; this.flush(); return; }
@@ -70,6 +84,27 @@ export class App {
     this.alpha = this.acc / DT; if ((this.gdT -= ms) <= 0) { this.gdT = 150; this.refreshGuide(); }
   }
   refreshGuide() { const g = this.game; if (!g) return; this.gd = guide(g.c); this.way = g.trib ? null : waypoint(g, this.gd); }
+
+  // ---------- Treo máy ----------
+  toggleFarm() {
+    const g = this.game; if (!g) return; if (this.farm) return this.stopFarm();
+    const no = g.deadT > 0 ? 'Đang trọng thương' : AutoFarm.refuse(g); if (no) { this.audio.sound('warn'); return this.ui.toast(no, 'warn'); }
+    this.stopAuto(); this.farm = new AutoFarm(g, this.farmOpt); this.farmHold = 0; this.audio.sound('accept'); this.ui.toast('Bắt đầu treo máy', 'quest'); this.awake();
+  }
+  stopFarm() { const f = this.farm; if (!f) return; this.farm = null; this.farmHold = 0; document.title = TITLE; void this.wake?.release().catch(() => {}); this.wake = null; this.ui.farmed(f); this.background(); }
+  /** Giữ màn hình điện thoại không tự tắt trong lúc treo. */
+  private awake() { if (document.hidden) return; const w = (navigator as { wakeLock?: { request(k: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock; w?.request('screen').then(l => { if (this.farm) this.wake = l; else void l.release(); }).catch(() => {}); }
+  /** Thẻ bị ẩn thì trình duyệt ngừng vẽ, nên khi treo máy phải nhờ một luồng phụ giữ nhịp. */
+  private background() {
+    const on = document.hidden && !!this.farm; if (!document.hidden && this.farm) this.awake(); if (on === this.bg) return; this.bg = on; this.acc = 0;
+    if (!on) { this.timer?.postMessage(0); document.title = TITLE; return; }
+    this.keys.clear(); this.lastBg = performance.now(); if (!this.timer) { this.timer = new Worker(URL.createObjectURL(new Blob(['let t=0;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),e.data)}'], { type: 'text/javascript' }))); this.timer.onmessage = () => this.beat(); } this.timer.postMessage(50);
+  }
+  private beat() {
+    if (!this.bg) return; const now = performance.now(), ms = Math.min(this.link ? 250 : 4000, now - this.lastBg); this.lastBg = now;
+    for (let left = ms; left > 0 && this.bg; left -= 100) this.update(Math.min(100, left));
+    if (this.farm && now - this.titleT > 1000) { this.titleT = now; document.title = `+${Math.round(this.farm.exp).toLocaleString('vi-VN')} exp, hạ ${this.farm.kills} - Treo máy`; }
+  }
 
   // ---------- Tự chạy theo chỉ dẫn ----------
   toggleAuto() {
@@ -104,7 +139,7 @@ export class App {
     return { ...noInput(), interact: true };
   }
 
-  private handle(ev: GameEvent[]) { for (const e of ev) { this.scene.on(e); this.ui.on(e); this.sound(e); } if (ev.some(e => ['reward', 'level', 'secret', 'accept', 'map'].includes(e.t))) { this.refreshGuide(); this.save(); } }
+  private handle(ev: GameEvent[]) { this.farm?.note(ev); for (const e of ev) { if (!this.bg) { this.scene.on(e); this.sound(e); } this.ui.on(e); } if (ev.some(e => ['reward', 'level', 'secret', 'accept', 'map'].includes(e.t))) { this.refreshGuide(); this.save(); } }
   private sound(e: GameEvent) {
     const s = this.audio;
     switch (e.t) {

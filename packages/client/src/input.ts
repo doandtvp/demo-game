@@ -3,7 +3,7 @@ import { Input, noInput } from '@ctl/shared';
 const BIND: Record<string, string> = {
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', Space: 'jump',
   KeyJ: 'attack', KeyU: 's0', KeyI: 's1', KeyO: 's2', Digit1: 's0', Digit2: 's1', Digit3: 's2', KeyL: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
-  KeyE: 'use', Enter: 'enter', KeyF: 'fly', KeyQ: 'hp', KeyR: 'mp', Tab: 'cycle', KeyG: 'auto',
+  KeyE: 'use', Enter: 'enter', KeyF: 'fly', KeyQ: 'hp', KeyR: 'mp', Tab: 'cycle', KeyG: 'auto', KeyT: 'farm',
   KeyB: 'p_bag', KeyC: 'p_stats', KeyK: 'p_skills', KeyN: 'p_quests', KeyM: 'p_map', KeyP: 'p_friends', Escape: 'esc',
 };
 /** Gộp bàn phím và nút cảm ứng thành phím bấm cho lõi game. */
@@ -20,7 +20,7 @@ export class Controls {
       if (e.repeat) return;
       if (!play && btn && e.code === 'Enter') return; // để trình duyệt tự bấm nút đang chọn
       if (k === 'enter') { if (play && this.enter()) { e.preventDefault(); return; } k = 'use'; }
-      if (k === 'esc' || k === 'auto' || k === 'use' || k.startsWith('p_')) this.onUi(k);
+      if (k === 'esc' || k === 'auto' || k === 'farm' || k === 'use' || k.startsWith('p_')) this.onUi(k);
       if (play) this.press(k);
     });
     addEventListener('keyup', e => { const k = BIND[e.code]; if (k) this.release(k); });
@@ -30,6 +30,8 @@ export class Controls {
   release(k: string) { this.held.delete(k); }
   clear() { this.held.clear(); this.edge.clear(); this.stick.x = this.stick.y = 0; }
   get moving() { return this.held.has('left') || this.held.has('right') || Math.abs(this.stick.x) > 0.3 || this.edge.has('jump') || this.held.has('attack') || this.edge.has('dash'); }
+  /** Người chơi đang tự điều khiển: dùng để tạm nhường quyền khi treo máy. */
+  get busy() { if (this.moving) return true; for (const k of ['s0', 's1', 's2', 'fly', 'up', 'jump', 'cycle']) if (this.edge.has(k) || this.held.has(k)) return true; return false; }
   /** Phím vừa bấm chỉ có hiệu lực trong một nhịp mô phỏng. */
   take(flying: boolean): Input {
     const h = this.held, e = this.edge, i = noInput();

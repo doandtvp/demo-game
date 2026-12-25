@@ -21,12 +21,19 @@ Lệnh này bật cả trang web (cổng 5173) lẫn máy chủ game (cổng 256
 | L | Lướt né đòn |
 | E | Nói chuyện, tương tác |
 | G | Tự chạy theo nhiệm vụ |
+| T | Bật, tắt treo máy |
 | Q R | Đan dược |
 | F | Ngự kiếm |
 | Enter | Trò chuyện (chơi mạng) |
 | P | Đạo hữu: tổ đội, người ở gần, chuyển khu (chơi mạng) |
 
 Sửa code trong `packages/server` hoặc `packages/shared` thì phải tắt và chạy lại `npm run dev`, vì máy chủ không tự nạp lại.
+
+## Treo máy
+
+Bấm T hoặc ô kiếm xoay ở cuối thanh chiêu để nhân vật tự săn quái, nhặt đồ, uống đan và mặc đồ tốt hơn. Bảng Treo máy chọn được săn quái nào, phạm vi, chiêu được dùng, mức máu cần uống đan. Tự bấm phím thì bạn điều khiển ngay, buông ra khoảng một giây máy làm tiếp. Chuyển sang thẻ khác game vẫn chạy và tiêu đề thẻ báo số exp; đóng thẻ thì dừng.
+
+Treo máy chỉ bấm phím thay người chơi nên không đánh nhanh hơn hay mạnh hơn, và chạy như nhau khi chơi một mình lẫn chơi mạng.
 
 ## Chạy máy chủ cho người khác vào
 
@@ -64,6 +71,6 @@ Thêm `?lag=150` vào địa chỉ trang để tự thử chơi với độ tr�
 ## Cấu trúc
 
 - `packages/shared`: luật chơi, công thức, nội dung. Không phụ thuộc phần hiển thị.
-- `packages/client`: hình, tiếng, giao diện (Phaser 4). Toàn bộ hình và âm thanh do code tạo ra, không dùng tài nguyên bên ngoài.
+- `packages/client`: hình, tiếng, giao diện (Phaser 4). Toàn bộ hình và âm thanh do code tạo ra; chữ dùng hai phông mã nguồn mở Grenze và Charm. `art` vẽ nhân vật, yêu thú, cảnh, hiệu ứng; `view` cho chúng cử động; `ui/skin.ts` vẽ khung gỗ, giấy, nút và biểu tượng của giao diện, `style.css` chỉ xếp chỗ.
 - `packages/server`: máy chủ (Colyseus). `zone.ts` là một khu, không biết gì về mạng; `room.ts` nối khu với người chơi; `hub.ts` lo vào ra, tổ đội, trò chuyện; `accounts.ts` lo tài khoản.
 - `docs`: phân tích hai game mẫu và kế hoạch.

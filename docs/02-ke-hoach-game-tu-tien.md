@@ -236,7 +236,21 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 | Sửa máy khách | Có kiểm thử: đổi số trên máy khách, gửi lệnh giả, gửi phím nhanh gấp 10 lần đều không có tác dụng |
 
 - **Chưa kiểm chứng:** người thật chơi cùng nhau, mạng di động thật, điện thoại thật, PostgreSQL cài riêng (mới chạy với PGlite), chạy liên tục nhiều giờ.
-- **Còn thiếu:** lấy lại mật khẩu, chặn từ xấu, báo cáo người chơi, tự ngắt người treo máy.
+- **Còn thiếu:** lấy lại mật khẩu, chặn từ xấu, báo cáo người chơi.
+
+### M2.5. Hình ảnh, giao diện, treo máy (làm thêm theo yêu cầu, 25/12/2026)
+- **Hoạt ảnh:** vẽ lại nhân vật, yêu thú, trùm và người trong thôn theo khung xương có nhiều khung hình cho từng động tác; đồ đang mặc hiện ngay trên người.
+- **Chiêu thức:** hiệu ứng vẽ tay từng khung thay cho hình phát sáng chồng nhau, có mức "Nhẹ máy" trong Cài đặt.
+- **Giao diện:** bộ da gỗ sơn, đồng, giấy dó, mực; menu chỉ còn biểu tượng; bản đồ vẽ tay; thẻ thưởng dạng cuộn giấy.
+- **Treo máy (phím T):** tự săn, nhặt, uống đan, mặc đồ, chạy tiếp khi ẩn thẻ. Chỉ đưa ra phím bấm nên máy chủ kiểm tra như người chơi thường.
+
+| Kiểm tra | Kết quả đo trên máy phát triển |
+|---|---|
+| Treo máy 4 phút giả lập, 2 đạo tu, 4 bản đồ | Hạ 56–189 con, không lần nào chết |
+| Bot chơi hết 21 nhiệm vụ trên giao diện mới | Cả hai đạo tu đều xong, không lỗi trình duyệt |
+| Khung hình khi treo máy (Edge ẩn, 1280×720) | Trung vị 16,7 ms, 99% dưới 34 ms |
+
+- **Cần để ý ở M3:** treo máy làm vàng và đồ vào nền kinh tế nhanh hơn, nên phải tính lại nguồn thu trước khi mở chợ. Người treo máy vẫn chiếm chỗ trong khu 30 người.
 
 ### M3. Lõi MMO (cấp 1–30)
 - Đủ 6 đạo tu, bí cảnh, boss thế giới, chợ, PK và nghiệp lực, bế quan, cường hóa tới +16.
@@ -253,8 +267,8 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 ---
 
 ## 6. Hình ảnh và âm thanh
-- **M0–M1:** khối màu và hình đơn giản, thêm tài nguyên giấy phép CC0. Ghi nguồn từng file.
-- **Từ M2:** chốt phong cách rồi mới thuê vẽ. Đề xuất chibi pixel, nhân vật cao khoảng 48 px, tông thủy mặc cho nền.
+- **Hiện tại:** toàn bộ hình là pixel do code vẽ, phong cách chibi, chưa dùng tài nguyên ngoài.
+- **Sau này:** nếu thuê vẽ thì giữ khung xương và cỡ nhân vật đang có để thay dần từng phần.
 - **Ghép lớp** thân, áo, vũ khí riêng để đổi trang bị thấy ngay mà không phải vẽ lại toàn bộ.
 - Khối lượng lớn nhất là hoạt ảnh của 6 đạo tu. Đây là lý do demo chỉ có 2.
 

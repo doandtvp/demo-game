@@ -11,5 +11,6 @@ export * from './quests';
 export * from './world';
 export * from './game';
 export * from './autopilot';
+export * from './autofarm';
 export * from './commands';
 export * from './net';

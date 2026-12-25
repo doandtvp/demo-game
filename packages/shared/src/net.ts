@@ -83,7 +83,7 @@ export class SnapWriter {
       b: [], p: [], s: [], h: [], d: [],
     };
     for (const m of g.mobs) if (g.active(m) && see(m.b.x, m.b.y)) {
-      const f = STATES.indexOf(m.state) | (m.face > 0 ? 8 : 0) | (m.aggro ? 16 : 0) | (m.root > 0 ? 32 : 0) | (m.slow > 0 ? 64 : 0) | (m.burn > 0 ? 128 : 0) | (m.hurt > 0 ? 256 : 0) | (m.spawn > 0 ? 512 : 0) | (m.phase === 1 ? 1024 : 0) | (m.elite ? 2048 : 0);
+      const f = STATES.indexOf(m.state) | (m.face > 0 ? 8 : 0) | (m.aggro ? 16 : 0) | (m.root > 0 ? 32 : 0) | (m.slow > 0 ? 64 : 0) | (m.burn > 0 ? 128 : 0) | (m.hurt > 0 ? 256 : 0) | (m.spawn > 0 ? 512 : 0) | (m.phase === 1 ? 1024 : 0) | (m.elite ? 2048 : 0) | (m.hits & 3) << 12;
       s.b.push([m.id, MOB_IDS.indexOf(m.type), r1(m.b.x), r1(m.b.y), Math.ceil(m.hp), f, Math.round(m.homeY / TILE), r1(m.t)]);
     }
     const seen = new Set<number>();
@@ -194,7 +194,7 @@ export class NetGame extends Game {
       const o = pa.get(id) ?? n; let m = this.byId.get(id);
       if (!m) { const type = MOB_IDS[ty], def = MOBS[type], elite = !!(f & 2048), st = mobStats(type, elite), e = elite ? 1.3 : 1; if (type === 'tam_ma') st.hp = shadowHp(this); m = { id, type, def, st, hp, b: makeBody(x, y, def.w * e, def.h * e), px: x, py: y, face: 1, x0: 0, x1: 0, homeY: home * TILE, state: 'idle', t: 0, aggro: false, root: 0, slow: 0, burn: 0, burnDmg: 0, elite, hurt: 0, dead: 0, phase: 0, seed: 0, tx: 0, hits: 0, spawn: f & 512 ? 0.4 : 0, threat: new Map() }; this.byId.set(id, m); }
       m.px = m.b.x; m.py = m.b.y; m.b.x = mix(o[2], x); m.b.y = mix(o[3], y); m.b.vx = (x - o[2]) / Math.max(1, b.t - a.t) * 60;
-      m.hp = hp; m.state = STATES[f & 7]; m.t = t; m.face = f & 8 ? 1 : -1; m.aggro = !!(f & 16); m.root = f & 32 ? 0.1 : 0; m.slow = f & 64 ? 0.1 : 0; m.burn = f & 128 ? 0.1 : 0; m.hurt = f & 256 ? 0.1 : 0; m.spawn = Math.max(0, m.spawn - DT); m.phase = f & 1024 ? 1 : 0;
+      m.hp = hp; m.state = STATES[f & 7]; m.t = t; m.face = f & 8 ? 1 : -1; m.aggro = !!(f & 16); m.root = f & 32 ? 0.1 : 0; m.slow = f & 64 ? 0.1 : 0; m.burn = f & 128 ? 0.1 : 0; m.hurt = f & 256 ? 0.1 : 0; m.spawn = Math.max(0, m.spawn - DT); m.phase = f & 1024 ? 1 : 0; m.hits = f >> 12 & 3;
       mobs.push(m);
     }
     this.world.mobs = mobs; if (this.byId.size > mobs.length + 40) { const s = new Set(mobs.map(m => m.id)); for (const id of this.byId.keys()) if (!s.has(id)) this.byId.delete(id); } if (this.gone2.size > 200) this.gone2 = new Set([...this.gone2].slice(-60));
