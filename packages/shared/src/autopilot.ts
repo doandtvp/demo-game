@@ -1,0 +1,61 @@
+import { MAPS, Prop } from './content/maps';
+import { Game, Input, navFor, noInput } from './game';
+import { cellOf, findFlyPath, findPath, nodeBelow, PathFollower } from './nav';
+import { TILE } from './physics';
+import { Guide, guide, nextPortal } from './quests';
+
+/** Mục tiêu trên bản đồ hiện tại: chính đích, hoặc cổng dẫn tới đích. */
+export interface Waypoint { x: number; y: number; portal: boolean; prop?: Prop }
+export function waypoint(g: Game, gd: Guide = guide(g.c)): Waypoint | null {
+  if (!gd.map || gd.x === undefined) return null;
+  if (gd.map !== g.map.id) {
+    const p = nextPortal(g.c, gd.map);
+    return p ? { x: p.x, y: p.y, portal: true } : null;
+  }
+  if (gd.props?.length) {
+    const near = [...gd.props].sort((a, b) => dist(g, a) - dist(g, b))[0];
+    return { x: near.x, y: near.y, portal: false, prop: near };
+  }
+  if (gd.mob) {
+    const m = g.mobs.filter(k => k.type === gd.mob && g.active(k)).sort((a, b) => dist(g, a.b, 1) - dist(g, b.b, 1))[0];
+    if (m) return { x: m.b.x / TILE, y: m.homeY / TILE, portal: false };
+  }
+  return { x: gd.x, y: gd.y!, portal: false };
+}
+const dist = (g: Game, p: { x: number; y: number }, k = TILE) => Math.abs(p.x * k - g.me.x) + 2 * Math.abs(p.y * k - g.me.y);
+
+/** Tự chạy tới một điểm trên bản đồ hiện tại, bằng chân hoặc ngự kiếm. */
+export class AutoPilot {
+  private f: PathFollower | null = null; private key = ''; private retry = 0; failed = 0;
+  /** null khi đã tới nơi hoặc không có đường. */
+  step(g: Game, x: number, y: number, tol = 14): Input | null {
+    const inp = noInput(), me = g.me, gx = x * TILE + 8, gy = y * TILE;
+    if (Math.abs(me.x - gx) < tol && Math.abs(me.y - gy) < 24) { this.f = null; this.failed = 0; return null; }
+    const key = `${g.map.id}:${Math.round(x)}:${y}:${me.flying}`;
+    if (this.retry > 0) { this.retry--; return inp; }
+    if (key !== this.key || !this.f || this.f.done) {
+      if (!me.onGround && !me.flying) return inp;
+      this.key = key; this.f = this.plan(g, gx, gy);
+      if (!this.f) { this.failed++; this.retry = 20; return this.failed > 6 ? null : inp; }
+      if (this.f.steps[0]?.kind === 'fly' && !me.flying) {
+        if (g.c.mp < g.stats.mp * 0.8) { this.f = null; this.retry = 60; return inp; } // nghỉ cho đầy linh lực rồi bay
+        this.key = ''; return { ...inp, fly: true };
+      }
+    }
+    const m = this.f.next(g.map.tiles, me);
+    if (!m) { this.f = null; return inp; }
+    return { ...inp, ...m, moveY: m.moveY ?? 0 };
+  }
+  private plan(g: Game, gx: number, gy: number): PathFollower | null {
+    const m = g.map.tiles, me = g.me;
+    if (!me.flying) {
+      const a = me.onGround ? cellOf(m, me) : nodeBelow(m, me.x, me.y), b = nodeBelow(m, gx, gy);
+      const p = a !== null && b !== null ? findPath(navFor(g.map.id, g.c.doubleJump), a, b) : null;
+      if (p && (Math.abs(Math.floor(b! / m.w) * TILE - gy) < 40 || !g.c.canFly)) return p.length ? new PathFollower(p) : null;
+    }
+    if (!g.c.canFly || !g.map.allowFly) return null;
+    const p = findFlyPath(m, me.x, me.y - 2, gx, gy - 3);
+    return p?.length ? new PathFollower(p) : null;
+  }
+}
+export const mapOf = (id: keyof typeof MAPS) => MAPS[id];

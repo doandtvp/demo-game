@@ -40,7 +40,7 @@ Cuối mỗi cảnh giới, nhân vật vào màn riêng 60–90 giây:
 - Vệt sáng trên đất báo trước chỗ sét đánh khoảng 0,8 giây. Người chơi chạy, nhảy, né.
 - Có 3 đợt, đợt cuối kèm tâm ma: bản sao dùng kỹ năng của chính người chơi.
 - Đan dược và pháp bảo cho thêm lá chắn, nhưng không thể bỏ qua màn.
-- **Thất bại:** mất 10% exp của tầng hiện tại, chờ 5 phút rồi thử lại. Không bao giờ tụt cảnh giới.
+- **Thất bại:** mất 10% exp của tầng hiện tại, chờ 5 phút rồi thử lại (bản demo rút còn 45 giây). Không bao giờ tụt cảnh giới.
 - Nghiệp lực cao thì thêm sét.
 
 ### 2.2 Ngự kiếm phi hành
@@ -162,8 +162,8 @@ Mốc quà cuối của sự kiện đặt ở mức chơi khoảng 45 phút m�
 | Máy khách | Phaser 4 (4.3.0, MIT) + Vite | Hợp game 2D, mở trình duyệt là chơi |
 | Máy chủ | Colyseus 0.18 (0.18.12, MIT) | Có sẵn phòng, đồng bộ, dự đoán di chuyển |
 | Dữ liệu | PostgreSQL | Giao dịch vật phẩm cần an toàn tuyệt đối |
-| Bản đồ | Tiled, xuất JSON | Công cụ miễn phí, sửa map không cần code |
-| Nội dung | JSON kiểm tra bằng Zod | Thêm quái, đồ, nhiệm vụ không cần sửa code |
+| Bản đồ | Demo: module TypeScript. Từ M2: Tiled, xuất JSON | Demo ít map nên viết thẳng, có test kiểm tra mọi chỗ đều tới được |
+| Nội dung | Demo: module TypeScript. Khi có trang quản trị: JSON kiểm tra bằng Zod | Trình biên dịch bắt lỗi sai tên ngay khi sửa |
 | Di động | Capacitor | Đóng gói bản web thành app |
 
 **Phương án khác:** Unity mạnh hơn về hiệu ứng và công cụ di động, nhưng phải viết C# riêng và khó thử nhanh. Nên chuyển sang Unity nếu bạn đã quen Unity hoặc nhắm thẳng tới cửa hàng ứng dụng.
@@ -202,14 +202,14 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 | # | Việc | Đạt khi |
 |---|---|---|
-| 1 | Di chuyển: chạy, nhảy, bục một chiều, thang | Không kẹt tường, không rơi khỏi map |
+| 1 | Di chuyển: chạy, nhảy, bục một chiều (đã bỏ thang) | Không kẹt tường, không rơi khỏi map |
 | 2 | Chiến đấu: chọn mục tiêu, đánh thường, 3 kỹ năng mỗi phái | Hai phái cho cảm giác khác nhau rõ |
 | 3 | 5 loại quái, 1 boss (Hắc Phong Lang Vương) | Boss có 2 chiêu báo trước, né được |
 | 4 | 3 bản đồ: Thanh Vân Thôn, Trúc Lâm, Hắc Phong Động | Nối nhau bằng cổng |
 | 5 | Lên cấp, tiềm năng, kỹ năng | Công thức có test |
 | 6 | Hành trang, 8 ô trang bị, đồ rơi | Lưu và tải lại đúng |
 | 7 | Cường hóa tới +8, có may mắn | Kết quả khớp mô phỏng |
-| 8 | 10 nhiệm vụ dẫn dắt | Người mới tự chơi được, không cần giải thích |
+| 8 | 21 nhiệm vụ chính tuyến, 4 chương | Người mới tự chơi được, không cần giải thích |
 | 9 | **Độ kiếp** ở cấp 10 | Có thể thua, thua vẫn muốn thử lại |
 | 10 | Ngự kiếm, thử ở cấp 11–12 | Có 1 vùng chỉ bay mới tới |
 | 11 | Điều khiển cảm ứng | Chơi được trên trình duyệt điện thoại |
