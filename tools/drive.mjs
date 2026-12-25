@@ -8,8 +8,8 @@ export async function open(save, { w = 1280, h = 720, touch = false, tips = true
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: dpr }), p = await ctx.newPage(); p.errs = []; p.setDefaultTimeout(5000);
   p.on('console', m => ['error', 'warning'].includes(m.type()) && p.errs.push(m.text())); p.on('pageerror', e => p.errs.push('PAGE ' + (e.stack ?? e.message).slice(0, 400)));
   if (save) await ctx.addInitScript(([s, t]) => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage.setItem('ctl-save-1', s); if (t) localStorage.setItem('ctl-tips', '["move","jump","atk","dash"]'); } }, [JSON.stringify(saves[save]), tips]);
-  await p.goto('http://localhost:5173/'); await p.waitForSelector('.title', { timeout: 20000 });
-  if (save) { await p.click('.btn.gold'); await p.waitForTimeout(700); }
+  await p.goto('http://localhost:5173/', { timeout: 20000 }); await p.waitForSelector('.title', { timeout: 20000 });
+  if (save) { await p.click('text=Chơi một mình'); await p.click('.btn.gold'); await p.waitForTimeout(700); }
   p.shot = n => p.screenshot({ path: `.shots/${n}.png` });
   return p;
 }

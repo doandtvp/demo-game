@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@colyseus/sdk": "^0.18.10",
     "@ctl/shared": "0.1.0",
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@fontsource/charm": "^5.3.1",

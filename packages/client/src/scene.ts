@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { GameEvent, MAPS, MapDef, NPCS, npcsOf, portalLock, QUALITIES, talkTo } from '@ctl/shared';
+import { ACT, GameEvent, MAPS, MapDef, NetGame, NPCS, npcsOf, Other, portalLock, QUALITIES, talkTo } from '@ctl/shared';
 import type { App } from './app';
 import { bakeMap, fxArt, hills, mist, PAL, propArt, sky, sun } from './art/env';
 import { HERO, heroStrip, HF } from './art/hero';
@@ -8,13 +8,15 @@ import { MOB_ART, npcSheet, Sheet } from './art/mobs';
 type Img = Phaser.GameObjects.Image; type Txt = Phaser.GameObjects.Text;
 interface Fx { o: Img | Txt; t: number; d: number; f: (k: number, dt: number) => void }
 interface MobView { s: Img; name: Txt; sheet: Sheet; anim: number }
+interface Anim { k: string; t: number; d: number; n: number }
+interface PalView { s: Img; name: Txt; sword: Img; aura: Img; key: string; anim: Anim; run: number }
 const FONT = '"Be Vietnam Pro", sans-serif';
 
 export class WorldScene extends Phaser.Scene {
   app!: App; z = 3; private built = ''; private bgs: { o: Phaser.GameObjects.TileSprite; f: number; fy: number; drift: number; y: number }[] = []; private skyImg!: Img; private sunImg!: Img; private layers: Img[] = [];
   private me!: Img; private meKey = ''; private sword!: Img; private mobs = new Map<number, MobView>(); private npcs: { id: string; s: Img; mark: Img; name: Txt; x: number; y: number }[] = []; private props: { id: string; s: Img; glow: Img; name: Txt; kind: string }[] = []; private portals: { s: Img; name: Txt; p: MapDef['portals'][number] }[] = [];
   private shots = new Map<number, Img>(); private drops = new Map<number, Img>(); private hz = new Map<number, Img[]>(); private fx: Fx[] = []; private bars!: Phaser.GameObjects.Graphics; private amb: { o: Img; vx: number; vy: number; p: number }[] = [];
-  private arrow!: Img; private edge!: Img; private edgeT!: Txt; private tgt!: Img; private dark!: Img; private flash = 0; private flashCol = 0xffffff; private flashR!: Phaser.GameObjects.Rectangle; private shake = 0; private anim = { k: '', t: 0, d: 0, n: 0 }; private runT = 0; private cx = 0; private cy = 0; private sheets = new Map<string, Sheet>(); private shield: Img[] = []; private t = 0; private trail = 0; private npcSig = '';
+  private arrow!: Img; private edge!: Img; private edgeT!: Txt; private tgt!: Img; private dark!: Img; private flash = 0; private flashCol = 0xffffff; private flashR!: Phaser.GameObjects.Rectangle; private shake = 0; private anim: Anim = { k: '', t: 0, d: 0, n: 0 }; private pals = new Map<number, PalView>(); private says = new Map<number, { o: Txt; t: number }>(); private runT = 0; private cx = 0; private cy = 0; private sheets = new Map<string, Sheet>(); private shield: Img[] = []; private t = 0; private trail = 0; private npcSig = '';
   constructor() { super('world'); }
 
   create() {
@@ -45,7 +47,7 @@ export class WorldScene extends Phaser.Scene {
     this.built = m.id;
     for (const o of [this.skyImg, this.sunImg, ...this.bgs.map(b => b.o), ...this.layers]) o?.destroy(); this.layers = []; this.bgs = [];
     for (const v of this.mobs.values()) { v.s.destroy(); v.name.destroy(); } this.mobs.clear(); for (const l of [this.shots, this.drops]) { for (const o of l.values()) o.destroy(); l.clear(); } for (const l of this.hz.values()) for (const o of l) o.destroy(); this.hz.clear();
-    for (const p of this.props) { p.s.destroy(); p.glow.destroy(); p.name.destroy(); } for (const p of this.portals) { p.s.destroy(); p.name.destroy(); } this.props = []; this.portals = []; for (const a of this.amb) a.o.destroy(); this.amb = []; for (const f of this.fx) f.o.destroy(); this.fx = []; this.npcSig = '';
+    for (const p of this.props) { p.s.destroy(); p.glow.destroy(); p.name.destroy(); } for (const p of this.portals) { p.s.destroy(); p.name.destroy(); } this.props = []; this.portals = []; for (const a of this.amb) a.o.destroy(); this.amb = []; for (const f of this.fx) f.o.destroy(); this.fx = []; for (const v of this.pals.values()) this.killPal(v); this.pals.clear(); for (const v of this.says.values()) v.o.destroy(); this.says.clear(); this.npcSig = '';
     const T = this.textures, th = m.theme, P = PAL[th], tex = (k: string, f: () => HTMLCanvasElement) => { if (!T.exists(k)) T.addCanvas(k, f()); return k; };
     this.skyImg = this.add.image(0, 0, tex('sky_' + th, () => sky(th))).setScrollFactor(0).setDepth(-100); T.get('sky_' + th).setFilter(Phaser.Textures.FilterMode.LINEAR);
     this.sunImg = this.add.image(0, 0, tex('sun_' + (P.sun ?? 'none'), () => sun(P.sun ?? '#000000'))).setScrollFactor(0).setDepth(-99).setVisible(!!P.sun);
@@ -67,6 +69,7 @@ export class WorldScene extends Phaser.Scene {
   private click(p: Phaser.Input.Pointer) {
     const g = this.app.game; if (!g || this.app.ui.blocking) return; const w = this.cameras.main.getWorldPoint(p.x, p.y);
     const m = g.mobs.find(k => g.active(k) && Math.abs(k.b.x - w.x) < k.b.w / 2 + 10 && w.y < k.b.y + 8 && w.y > k.b.y - k.b.h - 12); if (m) { this.app.keys.pick = m.id; return; }
+    if (this.app.link && this.app.ui.social.at(w.x, w.y)) { void this.app.ui.social.openPanel(); return; }
     const n = this.npcs.find(k => Math.abs(k.x - w.x) < 16 && w.y < k.y + 6 && w.y > k.y - 50); if (n) this.app.goNpc(n.id as keyof typeof NPCS, Math.floor(n.x / 16), n.y / 16);
   }
 
@@ -128,8 +131,8 @@ export class WorldScene extends Phaser.Scene {
   update(_t: number, ms: number) {
     const dt = Math.min(0.05, ms / 1000); this.app.update(ms); this.t += dt;
     const g = this.app.game; if (!g) return; if (this.built !== g.map.id) this.build(g.map); this.buildNpcs();
-    const a = this.app.alpha, L = (p: number, q: number) => p + (q - p) * a, me = g.me, x = L(g.px, me.x), y = L(g.py, me.y);
-    this.drawMe(x, y, dt); this.drawMobs(a, dt); this.drawThings(a); this.drawFx(dt); this.camera(x, y, dt); this.drawGuide();
+    const a = this.app.alpha, L = (p: number, q: number) => p + (q - p) * a, me = g.me, net = g instanceof NetGame ? g : null, x = L(g.px, me.x) + (net?.ox ?? 0), y = L(g.py, me.y) + (net?.oy ?? 0);
+    this.drawMe(x, y, dt); this.drawMobs(a, dt); if (net) this.drawPals(net, a, dt, x, y); this.drawThings(a); this.drawFx(dt); this.camera(x, y, dt); this.drawGuide();
     const cam = this.cameras.main, sx = cam.scrollX + cam.width / 2 - this.vw / 2, sy = cam.scrollY + cam.height / 2 - this.vh / 2, mapH = g.map.tiles.h * 16;
     for (const b of this.bgs) { b.o.tilePositionX = sx * b.f + this.t * b.drift; b.o.y = this.scale.height / 2 + this.vh / 2 + b.y + Math.max(-20, Math.min(90, (mapH - this.vh - sy) * b.fy)); }
     for (const p of this.amb) { p.o.x += (p.vx + Math.sin(this.t * 1.5 + p.p) * 9) * dt; p.o.y += p.vy * dt; if (p.o.x > sx + this.vw + 8) p.o.x -= this.vw + 14; if (p.o.x < sx - 8) p.o.x += this.vw + 14; if (p.o.y > sy + this.vh + 8) p.o.y -= this.vh + 14; if (p.o.y < sy - 8) p.o.y += this.vh + 14; }
@@ -139,15 +142,45 @@ export class WorldScene extends Phaser.Scene {
   private drawMe(x: number, y: number, dt: number) {
     const g = this.app.game!, m = g.me, c = g.c, k = `hero_${c.cls}_${c.equip.ao?.tier ?? 0}_${c.equip.vu_khi?.tier ?? 0}`;
     if (k !== this.meKey) { this.heroTex(k, { cls: c.cls, robe: c.equip.ao?.tier ?? 0, weapon: c.equip.vu_khi?.tier ?? 0 }); this.me.setTexture(k, 0).setOrigin(HERO.fx / HERO.w, HERO.fy / HERO.h).setVisible(true); this.meKey = k; }
-    const an = this.anim; an.t += dt; if (an.t >= an.d) an.k = ''; const moving = Math.abs(m.vx) > 12; this.runT = moving ? this.runT + dt * Math.abs(m.vx) / 118 : 0;
-    let f = HF.idle[Math.floor(this.t * 3.4) % 4];
-    if (g.deadT > 0) f = HF.dead[0]; else if (m.dashT > 0) f = HF.dash[0]; else if (an.k === 'atk') f = HF.atk[an.n * 2 + (an.t < 0.08 ? 0 : 1)]; else if (an.k === 'cast') f = HF.cast[an.t < 0.12 ? 0 : 1]; else if (g.hurtT > 0.1) f = HF.hurt[0]; else if (m.flying) f = HF.fly[Math.floor(this.t * 5) % 2]; else if (!m.onGround && Math.abs(m.vy) > 20) f = m.vy < 0 ? HF.jump[0] : HF.fall[0]; else if (moving) f = HF.run[Math.floor(this.runT * 11) % 6];
+    const an = this.anim; an.t += dt; if (an.t >= an.d) an.k = ''; this.runT = Math.abs(m.vx) > 12 ? this.runT + dt * Math.abs(m.vx) / 118 : 0;
+    const f = this.pose({ dead: g.deadT > 0, dash: m.dashT > 0, hurt: g.hurtT > 0.1, flying: m.flying, ground: m.onGround, vx: m.vx, vy: m.vy }, an, this.runT);
     this.me.setPosition(x, y + (m.flying ? Math.sin(this.t * 3) * 1.5 : 0)).setFrame(f).setScale(m.face, 1); if (g.invul > 0 && g.hurtT <= 0 && m.dashT <= 0 && g.deadT <= 0 && !g.trib?.over) this.me.setAlpha(Math.sin(this.t * 40) > 0 ? 0.55 : 1); else this.me.setAlpha(1);
     if (g.hurtT > 0.15) this.me.setTint(0xff7070).setTintMode(Phaser.TintModes.MULTIPLY); else this.me.clearTint();
     this.sword.setVisible(m.flying).setPosition(x, y + 2 + Math.sin(this.t * 3) * 1.5).setScale(m.face, 1).setRotation(m.vy * 0.0012 * m.face);
     if (m.flying && (this.trail -= dt) <= 0) { this.trail = 0.04; this.pop('dot', x - m.face * 20, y + 3 + Math.random() * 3, 0.6, (o, q, d) => { o.x -= m.face * 24 * d; o.setAlpha(0.8 * (1 - q)); }, { tint: 0x9fe4ff, add: true, depth: 28 }); }
     this.shield.forEach((s, i) => { const on = g.shield > 0, an2 = this.t * 4 + i * 1.047; s.setVisible(on); if (on) s.setPosition(x + Math.cos(an2) * 24, y - 14 + Math.sin(an2) * 7).setDepth(Math.sin(an2) > 0 ? 31 : 27).setAlpha(Math.min(1, g.shield)); });
   }
+  /** Chọn khung hình cho một nhân vật, dùng chung cho mình và người chơi khác. */
+  private pose(m: { dead: boolean; dash: boolean; hurt: boolean; flying: boolean; ground: boolean; vx: number; vy: number }, an: Anim, run: number): number {
+    if (m.dead) return HF.dead[0]; if (m.dash) return HF.dash[0]; if (an.k === 'atk') return HF.atk[an.n * 2 + (an.t < 0.08 ? 0 : 1)]; if (an.k === 'cast') return HF.cast[an.t < 0.12 ? 0 : 1]; if (m.hurt) return HF.hurt[0];
+    if (m.flying) return HF.fly[Math.floor(this.t * 5) % 2]; if (!m.ground && Math.abs(m.vy) > 20) return m.vy < 0 ? HF.jump[0] : HF.fall[0]; if (Math.abs(m.vx) > 12) return HF.run[Math.floor(run * 11) % 6]; return HF.idle[Math.floor(this.t * 3.4) % 4];
+  }
+  // ---------- Người chơi khác ----------
+  private killPal(v: PalView) { v.s.destroy(); v.name.destroy(); v.sword.destroy(); v.aura.destroy(); }
+  private drawPals(g: NetGame, a: number, dt: number, mx: number, my: number) {
+    const b = this.bars, crowd = g.others.size > 12;
+    for (const o of g.others.values()) {
+      let v = this.pals.get(o.id); if (!v) this.pals.set(o.id, v = { s: this.add.image(0, 0, 'shadow_kiem').setDepth(27).setOrigin(HERO.fx / HERO.w, HERO.fy / HERO.h), name: this.text(o.name, 7, '#dfe8ff').setDepth(44), sword: this.add.image(0, 0, 'f_flysword').setDepth(26).setVisible(false), aura: this.add.image(0, 0, 'f_glow').setDepth(26).setBlendMode('ADD').setTint(0x7fd4ff).setVisible(false), key: '', anim: { k: '', t: 0, d: 0, n: 0 }, run: Math.random() });
+      const k = `hero_${o.cls}_${o.robe}_${o.weapon}`; if (v.key !== k) { this.heroTex(k, { cls: o.cls, robe: o.robe, weapon: o.weapon }); v.s.setTexture(k, 0); v.key = k; }
+      const x = o.px + (o.x - o.px) * a, y = o.py + (o.y - o.py) * a, mate = !!o.party && o.party === g.party, an = v.anim; an.t += dt; if (an.t >= an.d) an.k = ''; v.run = Math.abs(o.vx) > 12 ? v.run + dt * Math.abs(o.vx) / 118 : 0;
+      for (const e of o.acts) this.palAct(o, v, e, x, y); o.acts.length = 0;
+      v.s.setPosition(x, y + (o.flying ? Math.sin(this.t * 3 + o.id) * 1.5 : 0)).setFrame(this.pose({ dead: o.dead, dash: o.dash, hurt: false, flying: o.flying, ground: o.ground, vx: o.vx, vy: o.vy }, an, v.run)).setScale(o.face, 1).setAlpha(o.dead ? 0.6 : 1);
+      v.sword.setVisible(o.flying).setPosition(x, y + 2).setScale(o.face, 1); v.aura.setVisible(o.shield).setPosition(x, y - 14).setAlpha(0.35 + Math.sin(this.t * 6) * 0.1).setScale(1.3);
+      // khu đông thì chỉ hiện tên người ở gần và đồng đội cho đỡ rối
+      v.name.setPosition(x, y - 34).setVisible(mate || !crowd || Math.abs(x - mx) + Math.abs(y - my) < 130).setColor(mate ? '#8dffa8' : '#dfe8ff'); if (mate || o.hp < 100) b.fillStyle(0x17131f, 0.9).fillRect(x - 11, y - 34, 22, 4).fillStyle(mate ? 0x5fe07f : 0x9ab8e0).fillRect(x - 10, y - 33, 20 * Math.max(0, o.hp / 100), 2);
+    }
+    for (const [id, v] of this.pals) if (!g.others.has(id)) { this.killPal(v); this.pals.delete(id); }
+    for (const [id, q] of this.says) { const o = id ? [...g.others.values()].find(p => p.char === id) : { x: mx, y: my }; q.t -= dt; if (q.t <= 0 || !o) { q.o.destroy(); this.says.delete(id); } else q.o.setPosition(o.x, o.y - (id ? 48 : 40)).setAlpha(Math.min(1, q.t * 2)); }
+  }
+  private palAct(o: Other, v: PalView, e: { k: number; n: number }, x: number, y: number) {
+    const c = o.cls === 'kiem' ? 0x7fd4ff : 0xc79bff;
+    if (e.k === ACT.swing) { v.anim = { k: 'atk', t: 0, d: e.n === 2 ? 0.36 : 0.28, n: e.n }; if (o.cls === 'kiem') this.time.delayedCall(70, () => this.pop('arc' + e.n, o.x + o.face * 12, o.y - 16, 0.18, (q, k) => q.setPosition(o.x + o.face * (12 + k * 8), o.y - 16).setAlpha(0.7 * (1 - k * k)).setScale(o.face * (0.95 + k * 0.2), 0.95 + k * 0.2), { add: true, depth: 41 })); }
+    if (e.k === ACT.cast) { v.anim = { k: 'cast', t: 0, d: 0.34, n: 0 }; this.ring(x, y - 14, 24, c); }
+    if (e.k === ACT.airjump) this.ring(x, y, 16, 0xbfeaff, 0.35);
+  }
+  /** Lời nói hiện trên đầu. id 0 là chính mình. */
+  say(id: number, text: string) { this.says.get(id)?.o.destroy(); const l = [...text], t = this.text(l.length > 42 ? l.slice(0, 40).join('') + '…' : text, 7.5, '#17302c', '#f2f7ea').setDepth(72); this.says.set(id, { o: t, t: Math.min(7, 3 + l.length * 0.06) }); }
+
   private drawMobs(a: number, dt: number) {
     const g = this.app.game!, b = this.bars; b.clear(); const seen = new Set<number>(); let tx = 0, ty = 0;
     for (const m of g.mobs) {
@@ -168,7 +201,7 @@ export class WorldScene extends Phaser.Scene {
   private pool<T>(l: Map<number, T>, ids: Set<number>, kill: (o: T) => void) { for (const [id, o] of l) if (!ids.has(id)) { kill(o); l.delete(id); } }
   private drawThings(a: number) {
     const g = this.app.game!, c = g.c, t = this.t, me = g.me;
-    for (const s of g.shots) { let o = this.shots.get(s.id); if (!o) this.shots.set(s.id, o = this.add.image(s.x, s.y, 'f_' + s.kind).setDepth(35)); o.setPosition(s.x + s.vx * a / 60, s.y + s.vy * a / 60).setRotation(s.kind === 'gust' ? 0 : Math.atan2(s.vy, s.vx)); if (s.kind === 'gust') o.setScale(Math.sign(s.vx), 1 + Math.sin(t * 30) * 0.12); if (s.kind !== 'gust' && Math.random() < 0.5) this.pop('dot', s.x, s.y, 0.3, (q, k) => q.setAlpha(0.7 * (1 - k)).setScale(1 - k), { add: true, depth: 34, tint: { orb: 0xc79bff, slash: 0x9fe4ff, fire: 0xff9040, venom: 0xa0f060, dark: 0xff4a6a, gust: 0xffffff }[s.kind] }); }
+    for (const s of g.shots) { let o = this.shots.get(s.id); if (!o) this.shots.set(s.id, o = this.add.image(s.x, s.y, 'f_' + s.kind).setDepth(35).setAlpha(s.pal ? 0.6 : 1)); o.setPosition(s.x + s.vx * a / 60, s.y + s.vy * a / 60).setRotation(s.kind === 'gust' ? 0 : Math.atan2(s.vy, s.vx)); if (s.kind === 'gust') o.setScale(Math.sign(s.vx), 1 + Math.sin(t * 30) * 0.12); if (s.kind !== 'gust' && Math.random() < 0.5) this.pop('dot', s.x, s.y, 0.3, (q, k) => q.setAlpha(0.7 * (1 - k)).setScale(1 - k), { add: true, depth: 34, tint: { orb: 0xc79bff, slash: 0x9fe4ff, fire: 0xff9040, venom: 0xa0f060, dark: 0xff4a6a, gust: 0xffffff }[s.kind] }); }
     this.pool(this.shots, new Set(g.shots.map(s => s.id)), o => o.destroy());
     for (const d of g.drops) { let o = this.drops.get(d.id); if (!o) { o = this.add.image(0, 0, 'p_' + d.kind).setDepth(22); this.drops.set(d.id, o); } o.setPosition(d.b.x, d.b.y - 4 + Math.sin(t * 4 + d.id) * 1.2); if (d.item) o.setTint(parseInt(QUALITIES[d.item.quality].color.slice(1), 16)); }
     this.pool(this.drops, new Set(g.drops.map(d => d.id)), o => o.destroy());

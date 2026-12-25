@@ -3,22 +3,23 @@ import { Input, noInput } from '@ctl/shared';
 const BIND: Record<string, string> = {
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', Space: 'jump',
   KeyJ: 'attack', KeyU: 's0', KeyI: 's1', KeyO: 's2', Digit1: 's0', Digit2: 's1', Digit3: 's2', KeyL: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
-  KeyE: 'use', Enter: 'use', KeyF: 'fly', KeyQ: 'hp', KeyR: 'mp', Tab: 'cycle', KeyG: 'auto',
-  KeyB: 'p_bag', KeyC: 'p_stats', KeyK: 'p_skills', KeyN: 'p_quests', KeyM: 'p_map', Escape: 'esc',
+  KeyE: 'use', Enter: 'enter', KeyF: 'fly', KeyQ: 'hp', KeyR: 'mp', Tab: 'cycle', KeyG: 'auto',
+  KeyB: 'p_bag', KeyC: 'p_stats', KeyK: 'p_skills', KeyN: 'p_quests', KeyM: 'p_map', KeyP: 'p_friends', Escape: 'esc',
 };
 /** Gộp bàn phím và nút cảm ứng thành phím bấm cho lõi game. */
 export class Controls {
   held = new Set<string>(); private edge = new Set<string>(); stick = { x: 0, y: 0 }; pick = 0;
-  onUi: (k: string) => void = () => {}; enabled = () => true;
+  onUi: (k: string) => void = () => {}; enabled = () => true; /** Phím Enter khi đang chơi: trả về true nếu đã dùng để mở khung trò chuyện. */ enter = () => false;
   constructor() {
     addEventListener('keydown', e => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return;
-      const k = BIND[e.code]; if (!k) return;
+      let k = BIND[e.code]; if (!k) return;
       // xét trước khi báo cho giao diện: phím vừa đóng hội thoại không được tính thêm là phím tương tác, nếu không hội thoại sẽ mở lại
       const play = this.enabled(), btn = (e.target as HTMLElement).tagName === 'BUTTON';
       if (k === 'cycle' ? play : k === 'jump' || k === 'up' || k === 'down') if (play || !btn) e.preventDefault();
       if (e.repeat) return;
       if (!play && btn && e.code === 'Enter') return; // để trình duyệt tự bấm nút đang chọn
+      if (k === 'enter') { if (play && this.enter()) { e.preventDefault(); return; } k = 'use'; }
       if (k === 'esc' || k === 'auto' || k === 'use' || k.startsWith('p_')) this.onUi(k);
       if (play) this.press(k);
     });

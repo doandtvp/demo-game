@@ -1,5 +1,5 @@
 import { AutoPilot, waypoint } from '../src/autopilot';
-import { bountyOffers, CLASSES, ClassId, createCharacter, findItem, Game, guide, Input, isPerfect, noInput, QUESTS, Rng, enhanceCost, MAPS, TILE } from '../src';
+import { bountyOffers, CLASSES, ClassId, createCharacter, findItem, findNpc, Game, guide, Input, isPerfect, noInput, QUESTS, Rng, enhanceCost, MAPS, TILE } from '../src';
 
 export interface Row { quest: string; level: number; at: number; deaths: number; kills: number }
 /** Bot chơi như một người mới biết nghe lời: đi theo chỉ dẫn, dùng thuốc, né vùng đỏ. */
@@ -19,7 +19,7 @@ export class Bot {
     }
     this.log.push('hết giờ'); return false;
   }
-  private events() {
+  protected events() {
     const g = this.g, c = g.c;
     for (const e of g.drain()) {
       if (e.t === 'talk') for (let k = 0; k < 4; k++) if (!g.confirmTalk(e.npc).talk.action) break;
@@ -31,17 +31,23 @@ export class Bot {
       if (e.t === 'level') this.build();
     }
   }
-  private build() {
+  protected build() {
     const g = this.g, c = g.c, main = CLASSES[c.cls].main;
     g.allocate(main, Math.round(c.free * 0.5)); g.allocate('the', Math.round(c.free * 0.7)); g.allocate('than', c.free);
     for (const i of [2, 1, 0]) while (g.learn(i));
   }
-  private think(i: number): Input {
+  protected tidy() {
+    const c = this.g.c; this.g.equipBest();
+    for (const it of [...c.bag]) if (c.equip[it.slot] && it.quality < 2 && c.bag.length > 6) { const m = findItem(c, it.uid); if (m) { c.bag.splice(c.bag.indexOf(m), 1); c.stones += 1 + m.tier + m.quality * 2; } }
+  }
+  /** Đứng cạnh thợ rèn rồi mới cường hóa, đúng luật chơi mạng. */
+  private smith(inp: Input, uid: number): Input { const n = findNpc(this.g.c, 'dai_nguu')!, s = this.ap.step(this.g, n.x, n.y); if (s) return s; this.forge(uid); return inp; }
+  protected forge(uid: number) { this.g.enhance(uid); }
+  protected think(i: number): Input {
     const g = this.g, c = g.c, me = g.me, inp = noInput();
     if (g.deadT > 0) return inp;
     if (i % 120 === 0) {
-      g.equipBest(); if (c.free || c.skillPts) this.build();
-      for (const it of [...c.bag]) if (c.equip[it.slot] && it.quality < 2 && c.bag.length > 6) { const m = findItem(c, it.uid); if (m) { c.bag.splice(c.bag.indexOf(m), 1); c.stones += 1 + m.tier + m.quality * 2; } }
+      this.tidy(); if (c.free || c.skillPts) this.build();
     }
     if (c.hp < g.stats.hp * 0.5) inp.hpPot = true;
     if (c.mp < g.stats.mp * 0.3) inp.mpPot = true;
@@ -54,7 +60,7 @@ export class Bot {
     const gd = guide(c);
     if (gd.act === 'ui' && gd.ui === 'forge') {
       const w = c.equip.vu_khi!, cost = enhanceCost(w);
-      if (c.stones >= cost.stones && c.gold >= cost.gold) { if (g.map.id === 'thanh_van') { g.enhance(w.uid); return inp; } }
+      if (c.stones >= cost.stones && c.gold >= cost.gold) { if (g.map.id === 'thanh_van') { return this.smith(inp, w.uid); } }
       else return this.hunt(inp, { map: gd.map });
     }
     if (gd.act === 'grind' && !c.bounty && i % 7 === 0) {

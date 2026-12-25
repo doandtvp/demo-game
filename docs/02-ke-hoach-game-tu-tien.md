@@ -161,7 +161,7 @@ Mốc quà cuối của sự kiện đặt ở mức chơi khoảng 45 phút m�
 | Ngôn ngữ | TypeScript | Máy khách và máy chủ dùng chung công thức chiến đấu |
 | Máy khách | Phaser 4 (4.3.0, MIT) + Vite | Hợp game 2D, mở trình duyệt là chơi |
 | Máy chủ | Colyseus 0.18 (0.18.12, MIT) | Có sẵn phòng, đồng bộ, dự đoán di chuyển |
-| Dữ liệu | PostgreSQL | Giao dịch vật phẩm cần an toàn tuyệt đối |
+| Dữ liệu | PostgreSQL. Khi phát triển: PGlite (PostgreSQL nhúng) | Giao dịch vật phẩm cần an toàn tuyệt đối; PGlite dùng chung câu lệnh SQL mà không phải cài gì |
 | Bản đồ | Demo: module TypeScript. Từ M2: Tiled, xuất JSON | Demo ít map nên viết thẳng, có test kiểm tra mọi chỗ đều tới được |
 | Nội dung | Demo: module TypeScript. Khi có trang quản trị: JSON kiểm tra bằng Zod | Trình biên dịch bắt lỗi sai tên ngay khi sửa |
 | Di động | Capacitor | Đóng gói bản web thành app |
@@ -186,6 +186,13 @@ demo-game/
 4. Đổi đồ, tiền trong một giao dịch cơ sở dữ liệu duy nhất.
 
 Tài liệu Colyseus nêu mức tham khảo 1.000–2.000 kết nối cho máy chủ 1 vCPU, 1 GB RAM với game **đơn giản**. Game này nặng hơn, nên phải tự đo ở M2.
+
+**Cách đồng bộ đã làm ở M2**
+- Máy khách gửi phím bấm, tự dự đoán chuyển động của mình rồi đối chiếu với máy chủ. Quái và người khác được vẽ trễ khoảng 0,1 giây cho mượt.
+- Máy chủ chạy 60 nhịp mỗi giây, gửi 20 ảnh chụp mỗi giây, mỗi người chỉ nhận những gì ở gần. Tự viết ảnh chụp thay cho Schema của Colyseus để lọc theo tầm nhìn và theo nhiệm vụ của từng người.
+- Phím chỉ được xử lý theo thời gian thực, nên gửi nhanh hơn không giúp chạy nhanh hơn.
+- Nhân vật được lưu nguyên khối (jsonb). Trước khi có chợ ở M3 phải tách đồ và tiền ra bảng riêng, có sổ giao dịch.
+- Tổ đội và chat nằm trong bộ nhớ của một tiến trình. Muốn chạy nhiều tiến trình thì cần thêm Redis.
 
 ---
 
@@ -216,10 +223,20 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 - **Chưa làm:** online, chợ, bang, nạp tiền, 4 đạo tu còn lại.
 - **Qua khi:** 5 người ngoài nhóm chơi thử, ít nhất 3 người tự chơi hết và muốn chơi tiếp. Nếu không, sửa cảm giác đánh trước.
+- **Trạng thái:** bản demo đã xong, nhưng chưa có người ngoài chơi thử nên điều kiện này chưa đạt. M2 được làm trước theo yêu cầu.
 
 ### M2. Nhiều người chơi
-- Tài khoản, lưu trên PostgreSQL, chuyển khu, chat, nhóm 6 người.
+- Tài khoản, lưu trên PostgreSQL, chuyển khu, chat, nhóm 6 người. **Đã làm xong phần kỹ thuật (25/12/2026).**
 - **Qua khi:** 30 bot trong một khu vẫn ổn; chơi được với độ trễ giả lập 150 ms; sửa máy khách không tạo được đồ hay sát thương.
+
+| Điều kiện | Kết quả đo trên máy phát triển |
+|---|---|
+| 30 bot một khu | 60 giây, không ai rớt; máy chủ dùng khoảng 31–34% một nhân CPU, 13–14 KB/giây mỗi người |
+| Độ trễ 150 ms | Bot chơi hết 21 nhiệm vụ trong khoảng 26 phút, không lần nào bị giật lại vị trí |
+| Sửa máy khách | Có kiểm thử: đổi số trên máy khách, gửi lệnh giả, gửi phím nhanh gấp 10 lần đều không có tác dụng |
+
+- **Chưa kiểm chứng:** người thật chơi cùng nhau, mạng di động thật, điện thoại thật, PostgreSQL cài riêng (mới chạy với PGlite), chạy liên tục nhiều giờ.
+- **Còn thiếu:** lấy lại mật khẩu, chặn từ xấu, báo cáo người chơi, tự ngắt người treo máy.
 
 ### M3. Lõi MMO (cấp 1–30)
 - Đủ 6 đạo tu, bí cảnh, boss thế giới, chợ, PK và nghiệp lực, bế quan, cường hóa tới +16.

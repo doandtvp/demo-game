@@ -2,7 +2,7 @@
 import { open, browser } from './drive.mjs';
 const [, , cls = 'kiem', speed = '30', save, limit = '95'] = process.argv;
 const p = await open(save ?? null, { tips: false });
-if (!save) { await p.click('.btn.big'); await p.fill('input', 'Thử Kiếm'); await p.click(`.clsc >> nth=${cls === 'kiem' ? 0 : 1}`); await p.click('text=Nhập thế'); await p.waitForTimeout(400); }
+if (!save) { await p.click('text=Chơi một mình'); await p.click('text=Nhân vật mới'); await p.fill('input', 'Thử Kiếm'); await p.click(`.clsc >> nth=${cls === 'kiem' ? 0 : 1}`); await p.click('text=Nhập thế'); await p.waitForTimeout(400); }
 const root = process.cwd().replaceAll('\\', '/');
 await p.evaluate(async ([root, cls, speed]) => {
   const { Bot } = await import(`/@fs/${root}/packages/shared/test/bot.ts`), bot = new Bot(cls, 1), ui = app.ui; bot.g = app.game;
