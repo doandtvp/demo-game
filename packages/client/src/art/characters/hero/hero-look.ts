@@ -1,0 +1,95 @@
+/** Áo và vũ khí nhân vật theo từng bậc trang bị. */
+import type { ClassId } from '@ctl/shared';
+import { flatRamp, ramp, rgb } from '../../drawing/colors';
+import type { Ramp } from '../../drawing/colors';
+import type { BodyLook } from '../skeleton';
+
+export interface HeroLook {
+  classId: ClassId;
+  robe: number;
+  weapon: number;
+  shadow?: boolean;
+}
+
+const ROBES: Record<ClassId, Ramp[]> = {
+  kiem: [
+    ramp('#53637d', '#7d8fa8', '#aebdd0'),
+    ramp('#2f6e60', '#4aa088', '#92d8ba'),
+    ramp('#2f3a62', '#4c5c8e', '#8c9fdc'),
+    ramp('#a3b8da', '#e6edf8', '#ffffff'),
+    ramp('#7c2424', '#c0402e', '#f4865a'),
+    ramp('#143c4c', '#23707c', '#7ce0d4'),
+  ],
+  phap: [
+    ramp('#6e5669', '#9a7f92', '#c8aec0'),
+    ramp('#48693c', '#6f9e58', '#b0d890'),
+    ramp('#452f62', '#6c4b90', '#ab88d8'),
+    ramp('#bca0e0', '#efe5fa', '#ffffff'),
+    ramp('#7a2438', '#b83c4c', '#f49a7c'),
+    ramp('#1c3560', '#345c9c', '#9cd0f4'),
+  ],
+};
+
+const BLADES = [
+  ramp('#8a663e', '#bd9462', '#e2bd88'),
+  ramp('#5fae74', '#9fe0a8', '#e0ffe0'),
+  ramp('#5a6cb0', '#8fa4e6', '#d4dcff'),
+  ramp('#a4c8ec', '#e4f4ff', '#ffffff'),
+  ramp('#c0401c', '#ff9040', '#ffe08c'),
+  ramp('#2c9c98', '#90f0e0', '#f0fffc'),
+];
+
+const BLADE_GLOW = ['#f0d0a0', '#e8ffe8', '#e0e6ff', '#ffffff', '#fff0b0', '#ffffff'];
+
+export function bodyLookOf(look: HeroLook, armed = true): BodyLook {
+  const isSword = look.classId === 'kiem';
+  const weapon = {
+    kind: isSword ? ('sword' as const) : ('staff' as const),
+    tier: look.weapon,
+    blade: BLADES[look.weapon],
+    glow: rgb(BLADE_GLOW[look.weapon]),
+  };
+  if (look.shadow) {
+    return {
+      robe: ramp('#25101a', '#4a1a2c', '#8a2c46'),
+      pants: flatRamp('#1c0a12'),
+      skin: ramp('#3a1a29', '#51283a', '#6b3a4e'),
+      hair: ramp('#0c0408', '#1c0a12', '#3a1522'),
+      sash: ramp('#a81c34', '#ff3d5a', '#ff8a9a'),
+      boot: flatRamp('#14080e'),
+      collar: rgb('#ff3d5a'),
+      eye: rgb('#ff6a7e'),
+      glint: false,
+      weapon: { ...weapon, blade: ramp('#a81c34', '#ff3d5a', '#ffb0ba'), glow: rgb('#ffd0d6') },
+    };
+  }
+  return {
+    robe: ROBES[look.classId][look.robe],
+    pants: ramp('#3c3548', '#554c66', '#6e6482'),
+    skin: ramp('#dba583', '#f8d8b8', '#ffe9d2'),
+    hair: ramp('#1a1522', '#2f2638', '#5a4a70'),
+    sash:
+      look.robe === 4
+        ? ramp('#a87420', '#f0b840', '#fff0a8')
+        : look.robe === 5
+          ? ramp('#8894a8', '#d4deea', '#ffffff')
+          : isSword
+            ? ramp('#8f2f2c', '#cf4a40', '#f0806c')
+            : ramp('#a87c2c', '#e4b850', '#ffe08c'),
+    boot: ramp('#241c2a', '#3f3345', '#5c4d64'),
+    collar: rgb(
+      look.robe === 3
+        ? isSword
+          ? '#5d86c8'
+          : '#9468c8'
+        : look.robe === 4
+          ? '#ffd070'
+          : look.robe === 5
+            ? '#c8fff0'
+            : '#f2ead8',
+    ),
+    eye: rgb('#231a2c'),
+    glint: true,
+    weapon: armed ? weapon : undefined,
+  };
+}

@@ -1,0 +1,99 @@
+import { CLASSES, MAPS, MOBS, NPCS, SLOTS } from '@ctl/shared';
+import type { ClassId, MobId } from '@ctl/shared';
+import { bakeHero } from '../../packages/client/src/art/characters/hero/hero-atlas';
+import { bakeTrails } from '../../packages/client/src/art/characters/hero/weapon-trails';
+import { drawPortrait, npcAtlas } from '../../packages/client/src/art/characters/npcs/npc-atlas';
+import { CORE_EFFECTS, effectAnimation, LATE_EFFECTS } from '../../packages/client/src/art/effects/effect-library';
+import { drawHills } from '../../packages/client/src/art/environment/hills';
+import { bakeMap } from '../../packages/client/src/art/environment/map-painter';
+import { PALETTES } from '../../packages/client/src/art/environment/palettes';
+import { drawParticleSprites } from '../../packages/client/src/art/environment/particle-sprites';
+import { drawPropSprites } from '../../packages/client/src/art/environment/prop-sprites';
+import { drawMist, drawSky } from '../../packages/client/src/art/environment/sky';
+import { itemIcon } from '../../packages/client/src/art/icons/item-icon';
+import { skillIcon } from '../../packages/client/src/art/icons/skill-icon';
+import { mobSheet } from '../../packages/client/src/art/mobs/mob-sheets';
+import { hashCanvas, hashText } from './pixel-hash';
+
+type Prints = Record<string, string>;
+const TIERS = [0, 1, 2, 3, 4, 5];
+const SKILLS = [0, 1, 2, 3, 4, 5, 6, 7];
+/** Tâm ma vẽ bằng hình của chính người chơi nên không có hình riêng. */
+const DRAWN_MOBS = (Object.keys(MOBS) as MobId[]).filter(id => id !== 'tam_ma');
+
+const hashImage = (image: HTMLCanvasElement | string) =>
+  typeof image === 'string' ? hashText(image) : hashCanvas(image);
+
+function printMaps(prints: Prints) {
+  for (const map of Object.values(MAPS)) {
+    const { back, front, trees } = bakeMap(map);
+    prints[`bản đồ ${map.id} sau`] = hashCanvas(back);
+    prints[`bản đồ ${map.id} trước`] = hashCanvas(front);
+    prints[`bản đồ ${map.id} cây`] = hashText(JSON.stringify(trees));
+  }
+  for (const theme of Object.keys(PALETTES) as (keyof typeof PALETTES)[]) {
+    prints[`trời ${theme}`] = hashCanvas(drawSky(theme));
+    prints[`sương ${theme}`] = hashCanvas(drawMist(theme));
+    for (const layer of [0, 1, 2] as const) {
+      prints[`núi ${theme} lớp ${layer}`] = hashCanvas(drawHills(theme, layer));
+    }
+  }
+}
+function printMobs(prints: Prints) {
+  for (const id of DRAWN_MOBS) {
+    for (const rank of [0, 1, 2] as const) {
+      const { atlas, ...clips } = mobSheet(id, rank)!;
+      prints[`quái ${id} bậc ${rank}`] = hashCanvas(atlas.canvas);
+      prints[`quái ${id} bậc ${rank} động tác`] = hashText(JSON.stringify(clips));
+    }
+  }
+}
+function printCharacters(prints: Prints) {
+  for (const id of Object.keys(NPCS) as (keyof typeof NPCS)[]) {
+    if (id === 'su_ton') continue; // sư tôn có hai hình theo đạo tu, xem bên dưới
+    const { canvas } = npcAtlas(id);
+    prints[`nhân vật ${id}`] = hashCanvas(canvas);
+    prints[`chân dung ${id}`] = hashImage(drawPortrait(canvas).toDataURL());
+  }
+  for (const classId of Object.keys(CLASSES) as ClassId[]) {
+    prints[`sư tôn ${classId}`] = hashCanvas(npcAtlas(`su_ton_${classId}`).canvas);
+    prints[`vệt binh khí ${classId}`] = hashCanvas(bakeTrails(classId).atlas.canvas);
+    for (const tier of TIERS) {
+      const job = bakeHero({ classId, robe: tier, weapon: tier, shadow: false });
+      job.step(Infinity);
+      prints[`người chơi ${classId} bậc ${tier}`] = hashCanvas(job.atlas!.canvas);
+      for (const slot of SLOTS) {
+        prints[`đồ ${slot} bậc ${tier} ${classId}`] = hashImage(itemIcon({ slot, tier, classId }));
+      }
+    }
+    for (const skill of SKILLS) {
+      prints[`chiêu ${classId} ${skill}`] = hashImage(skillIcon(classId, skill));
+    }
+  }
+}
+function printEffects(prints: Prints) {
+  for (const id of [...CORE_EFFECTS, ...LATE_EFFECTS]) {
+    const { atlas, frameCount, duration, loop, originX, originY } = effectAnimation(id);
+    prints[`hiệu ứng ${id}`] = hashCanvas(atlas.canvas);
+    prints[`hiệu ứng ${id} nhịp`] = [frameCount, duration, loop, originX, originY].join();
+  }
+  for (const [name, canvas] of Object.entries(drawPropSprites())) {
+    prints[`vật ${name}`] = hashCanvas(canvas);
+  }
+  for (const [name, canvas] of Object.entries(drawParticleSprites())) {
+    prints[`hạt ${name}`] = hashCanvas(canvas);
+  }
+}
+
+export function run(part: 'maps' | 'mobs' | 'others'): Prints {
+  const prints: Prints = {};
+  if (part === 'maps') {
+    printMaps(prints);
+  } else if (part === 'mobs') {
+    printMobs(prints);
+  } else {
+    printCharacters(prints);
+    printEffects(prints);
+  }
+  return prints;
+}

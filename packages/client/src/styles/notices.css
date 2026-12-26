@@ -1,0 +1,139 @@
+/* Dòng báo và biểu ngữ. */
+
+.toasts {
+  position: absolute;
+  left: 12px;
+  top: 128px;
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+  max-width: 340px;
+  text-shadow: var(--text-outline);
+}
+
+.toast {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 28px;
+  padding-right: 12px;
+  font-weight: 700;
+  animation: slide-from-left 0.22s cubic-bezier(0.2, 1.3, 0.5, 1);
+}
+
+.toast img {
+  width: 26px;
+}
+
+.toast.leaving {
+  opacity: 0;
+  transform: translateX(-14px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.toast.warn {
+  color: #ffb090;
+}
+
+.toast.quest {
+  color: var(--gold);
+}
+
+.toast.elite {
+  color: #ffe08a;
+  font-size: 19px;
+}
+
+.quality-1 {
+  color: #8cf0a0;
+}
+
+.quality-2 {
+  color: #8fd0ff;
+}
+
+.quality-3 {
+  color: #dcb4ff;
+}
+
+.quality-4 {
+  color: #ffc060;
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 21%;
+  transform: translate(-50%, 8px);
+  padding: 12px 90px 18px;
+  background: var(--skin-ink-wide) 0/100% 100%;
+  text-align: center;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition:
+    opacity 0.2s,
+    clip-path 0.4s cubic-bezier(0.3, 0.8, 0.3, 1),
+    transform 0.22s;
+  max-width: 92vw;
+}
+
+.banner.on {
+  opacity: 1;
+  clip-path: inset(0);
+  transform: translate(-50%, 0);
+}
+
+.banner b {
+  display: block;
+  font:
+    700 38px/1.25 Charm,
+    serif;
+  color: #fff2cc;
+}
+
+.banner span {
+  font-size: 18px;
+}
+
+.banner.level b {
+  color: var(--gold);
+}
+
+.banner.success b,
+.banner.farm b {
+  color: var(--jade);
+}
+
+.banner.realm b {
+  font-size: 46px;
+  color: #e4d0ff;
+}
+
+.banner.failure {
+  color: var(--bad);
+}
+
+.banner.failure b {
+  color: #ff9a80;
+}
+
+.banner.leader b {
+  color: #ffa24a;
+}
+
+.banner.leader span {
+  font-style: italic;
+}
+
+.online ~ .toasts {
+  top: calc(128px + var(--party-size, 0) * 40px);
+}

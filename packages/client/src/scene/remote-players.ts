@@ -1,0 +1,141 @@
+import { ACT_CODES } from '@ctl/shared';
+import type { NetGame, RemotePlayer } from '@ctl/shared';
+import { lerp } from '../art/drawing/math';
+import { GOLD, SKY, VIOLET } from '../effects/colors';
+import { Actor } from './actor';
+import { createLabel, createShadow, loopFrame, placeShadow } from './scene-kit';
+import type { SceneImage, SceneLabel } from './scene-kit';
+import { effectTexture, particleTexture } from './texture-keys';
+import type { WorldScene } from './world-scene';
+
+/** Hình của những người chơi khác trong cùng khu. */
+interface RemotePlayerView {
+  actor: Actor;
+  label: SceneLabel;
+  sword: SceneImage;
+  bubble: SceneImage;
+  shadow: SceneImage;
+}
+/** Đông hơn mức này thì chỉ hiện tên người ở gần và đồng đội cho đỡ rối. */
+const CROWD_SIZE = 12;
+/** Đông hơn mức này thì hiệu ứng chiêu của người khác rút gọn thành một vòng sóng. */
+const FULL_EFFECTS_SIZE = 14;
+const PARTY_COLOR = '#8dffa8';
+const STRANGER_COLOR = '#dfe8ff';
+
+export class RemotePlayers {
+  private views = new Map<number, RemotePlayerView>();
+  constructor(private scene: WorldScene) {}
+
+  clear() {
+    for (const view of this.views.values()) {
+      this.destroy(view);
+    }
+    this.views.clear();
+  }
+  private destroy(view: RemotePlayerView) {
+    view.actor.destroy();
+    view.label.destroy();
+    view.sword.destroy();
+    view.bubble.destroy();
+    view.shadow.destroy();
+  }
+  private create(player: RemotePlayer): RemotePlayerView {
+    const { scene } = this;
+    const view = {
+      actor: new Actor(scene, scene.wardrobe, player.classId, 27),
+      label: createLabel(scene, player.name, 7, STRANGER_COLOR).setDepth(44),
+      sword: scene.add.image(0, 0, particleTexture('flightSword')).setDepth(26).setVisible(false),
+      bubble: scene.add.image(0, 0, effectTexture('spiritShield'), 0).setDepth(28).setVisible(false),
+      shadow: createShadow(scene),
+    };
+    this.views.set(player.id, view);
+    return view;
+  }
+
+  update(game: NetGame, dt: number) {
+    for (const player of game.remotePlayers.values()) {
+      this.draw(game, player, this.views.get(player.id) ?? this.create(player), dt);
+    }
+    for (const [id, view] of this.views) {
+      if (!game.remotePlayers.has(id)) {
+        this.destroy(view);
+        this.views.delete(id);
+      }
+    }
+  }
+  private draw(game: NetGame, player: RemotePlayer, view: RemotePlayerView, dt: number) {
+    const { actor, sword, bubble, shadow } = view;
+    const { clock, app } = this.scene;
+    const x = lerp(player.prevX, player.x, app.alpha);
+    const y = lerp(player.prevY, player.y, app.alpha);
+    const bodyY = y + (player.flying ? Math.sin(clock * 3 + player.id) * 1.8 : 0);
+    const { classId, dead, dashing, flying, onGround, vx, vy } = player;
+    actor.dress({ classId, robe: player.robeTier, weapon: player.weaponTier });
+    for (const act of player.acts) {
+      this.playAct(player, view, act);
+    }
+    player.acts.length = 0;
+    actor.update(x, bodyY, player.face, { dead, dashing, hurt: false, flying, onGround, vx, vy, calm: true }, dt);
+    const isTeleporting = dashing && classId === 'phap' && actor.clip === 'cast4';
+    actor.sprite.setAlpha(dead ? 0.7 : isTeleporting ? 0.08 : 1);
+    placeShadow(shadow, game.map.tiles, x, y, 24);
+    sword
+      .setVisible(flying)
+      .setPosition(x, bodyY + 3)
+      .setScale(player.face, 1);
+    bubble
+      .setVisible(player.shielded)
+      .setPosition(x, y - 17)
+      .setAlpha(0.6)
+      .setFrame(loopFrame(clock, 0.075, 16), false, false);
+    this.drawNameAndHp(game, player, view.label, x, y);
+  }
+  private drawNameAndHp(game: NetGame, player: RemotePlayer, label: SceneLabel, x: number, y: number) {
+    const { playerX, playerY, overlay } = this.scene;
+    const isPartyMember = !!player.partyId && player.partyId === game.partyId;
+    const isNear = Math.abs(x - playerX) + Math.abs(y - playerY) < 130;
+    label
+      .setPosition(x, y - 41)
+      .setVisible(isPartyMember || isNear || game.remotePlayers.size <= CROWD_SIZE)
+      .setColor(isPartyMember ? PARTY_COLOR : STRANGER_COLOR);
+    if (isPartyMember || player.hp < 100) {
+      overlay
+        .fillStyle(0x17131f, 0.9)
+        .fillRect(x - 11, y - 41, 22, 4)
+        .fillStyle(isPartyMember ? 0x5fe07f : 0x9ab8e0)
+        .fillRect(x - 10, y - 40, 20 * Math.max(0, player.hp / 100), 2);
+    }
+  }
+  private playAct(player: RemotePlayer, { actor }: RemotePlayerView, { code, value }: RemotePlayer['acts'][number]) {
+    const { effects, spells } = this.scene;
+    const { x, y, face, classId } = player;
+    const hasFullEffects = this.views.size < FULL_EFFECTS_SIZE;
+    switch (code) {
+      case ACT_CODES.swing:
+        actor.swing(value);
+        if (hasFullEffects && classId === 'kiem' && value === 2) {
+          effects.play('swordSweep', x + face * 10, y - 17, {
+            tint: GOLD,
+            scaleX: face,
+            delay: 0.09,
+            duration: 0.2,
+            alpha: 0.6,
+          });
+        }
+        break;
+      case ACT_CODES.cast:
+        actor.cast(value);
+        if (hasFullEffects) {
+          spells.cast(classId, value, () => player, face, 0.6);
+        } else {
+          spells.wave(x, y, 30, classId === 'kiem' ? SKY : VIOLET);
+        }
+        break;
+      case ACT_CODES.airjump:
+        actor.flip();
+        effects.play('shockwave', x, y, { tint: 0xcfefff, scale: 0.4, duration: 0.34, depth: 26 });
+        break;
+    }
+  }
+}

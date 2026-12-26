@@ -1,0 +1,110 @@
+/* Ô nhập, thanh trượt, dòng chọn và bật tắt. */
+
+.field {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.field > span {
+  min-width: 86px;
+  font-weight: 700;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+}
+
+input:not([type='range']) {
+  font: inherit;
+  font-size: 19px;
+  color: #fff1cf;
+  padding: 9px 14px;
+  border: 1px solid #0000;
+  border-image: var(--skin-slot) 12 fill/12px;
+  background: none;
+  outline: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+input[type='range'] {
+  appearance: none;
+  height: 30px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 50%/100% 8px no-repeat,
+    none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 28px;
+  border: 1px solid #0000;
+  border-image: var(--skin-button-jade) 12 fill/10px;
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 26px;
+  border: 0;
+  border-radius: 0;
+  background: #3f7d5a;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.segmented button {
+  padding: 3px 18px 5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button.on {
+  color: #fff1cf;
+  background: var(--skin-ink-short) 0/100% 100%;
+}
+
+.switch-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 38px;
+  text-align: left;
+}
+
+.switch-row > div {
+  order: 1;
+}
+
+.switch-box {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #0000;
+  border-image: var(--skin-slot-paper) 12 fill/10px;
+  display: grid;
+  place-items: center;
+}
+
+.switch-row.on .switch-box:after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  margin: -6px 0 0 3px;
+  background: var(--skin-tick) center/contain no-repeat;
+}
+
+.switch-row:hover b {
+  color: var(--gold);
+}

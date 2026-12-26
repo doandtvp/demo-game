@@ -1,0 +1,45 @@
+import type { MobId } from '@ctl/shared';
+import { amBinh } from './am-binh';
+import { giaoLong } from './giao-long';
+import { hacBien } from './hac-bien';
+import { hacLang } from './hac-lang';
+import { hongHo } from './hong-ho';
+import { huyetChu } from './huyet-chu';
+import { huyetPhap } from './huyet-phap';
+import { huyetTu } from './huyet-tu';
+import { khoiLoi } from './khoi-loi';
+import { langVuong } from './lang-vuong';
+import { linhThu } from './linh-thu';
+import type { MobArt } from './mob-art';
+import { mocNhan } from './moc-nhan';
+import { quyDang } from './quy-dang';
+import { sonTru } from './son-tru';
+import { thachLinh } from './thach-linh';
+import { thanhXa } from './thanh-xa';
+import { trucYeu } from './truc-yeu';
+import { vanHac } from './van-hac';
+
+/** Tâm Ma vẽ bằng hình nhân vật nên không có ở đây. */
+export type ArtMobId = Exclude<MobId, 'tam_ma'>;
+
+/** Thêm loài mới: viết một file cạnh đây, tên theo mã quái, rồi ghi vào bảng này. */
+export const MOB_ART: Record<ArtMobId, MobArt> = {
+  moc_nhan: mocNhan,
+  linh_thu: linhThu,
+  son_tru: sonTru,
+  truc_yeu: trucYeu,
+  thanh_xa: thanhXa,
+  hac_bien: hacBien,
+  hac_lang: hacLang,
+  lang_vuong: langVuong,
+  van_hac: vanHac,
+  thach_linh: thachLinh,
+  hong_ho: hongHo,
+  huyet_chu: huyetChu,
+  khoi_loi: khoiLoi,
+  quy_dang: quyDang,
+  giao_long: giaoLong,
+  am_binh: amBinh,
+  huyet_tu: huyetTu,
+  huyet_phap: huyetPhap,
+};

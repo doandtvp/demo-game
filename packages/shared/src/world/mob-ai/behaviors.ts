@@ -1,0 +1,33 @@
+/** Loài nào đánh kiểu nào. Thêm kiểu mới: viết một file bên cạnh rồi ghi tên vào bảng này. */
+import type { MobAi } from '../../content/mobs';
+import { blinker } from './blinker';
+import { bloodGuardian } from './blood-guardian';
+import { bomber } from './bomber';
+import { caster } from './caster';
+import { flyer } from './flyer';
+import { charger, meleeWalker, spitter } from './ground';
+import { heartDemon } from './heart-demon';
+import { leaper } from './leaper';
+import type { MobBehavior } from './shared';
+import { shieldGuard } from './shield-guard';
+import { spinner } from './spinner';
+import { swordDragon } from './sword-dragon';
+import { wolfKing } from './wolf-king';
+
+/** Mộc nhân không đánh trả nên không có trong bảng. */
+export const MOB_BEHAVIORS: Record<Exclude<MobAi, 'dummy'>, MobBehavior> = {
+  walk: meleeWalker,
+  charge: charger,
+  spit: spitter,
+  fly: flyer,
+  blink: blinker,
+  leap: leaper,
+  spin: spinner,
+  guard: shieldGuard,
+  bomb: bomber,
+  cast: caster,
+  boss: wolfKing,
+  blood: bloodGuardian,
+  dragon: swordDragon,
+  shadow: heartDemon,
+};

@@ -1,0 +1,15 @@
+/* Thứ tự ở đây quan trọng: file sau thắng file trước khi cùng độ ưu tiên.
+   Các biến --skin-* do ui/skin.ts vẽ rồi đưa vào, CSS chỉ xếp chỗ và chuyển động. */
+@import './base.css';
+@import './hud.css';
+@import './action-bar.css';
+@import './notices.css';
+@import './social.css';
+@import './modal.css';
+@import './forms.css';
+@import './items.css';
+@import './panels.css';
+@import './cards.css';
+@import './title.css';
+@import './small-screens.css';
+@import './touch.css';

@@ -1,0 +1,236 @@
+/* Màn hình cảm ứng. */
+
+.action-bar.touch {
+  left: auto;
+  right: 12px;
+  bottom: 12px;
+  transform: none;
+  display: grid;
+  grid-template: '. drinkHp drinkMp farm' auto 'skill3 skill4 skill5 fly' auto 'skill0 skill1 skill2 dash' auto 'jump jump attack attack' auto/56px 56px 56px 56px;
+  place-items: end center;
+  gap: 6px;
+}
+
+.action-bar.touch .skill-slots {
+  display: contents;
+}
+
+.action-bar.touch .slot {
+  width: 56px;
+  height: 56px;
+}
+
+.action-bar.touch .slot > img {
+  width: 40px;
+  height: 40px;
+}
+
+.action-bar.touch .slot.skill-slot > img {
+  width: 46px;
+  height: 46px;
+}
+
+.action-bar.touch .potion-slot,
+.action-bar.touch .farm-slot {
+  width: 48px;
+  height: 48px;
+}
+
+.action-bar.touch .potion-slot > img,
+.action-bar.touch .farm-slot > img {
+  width: 32px;
+  height: 32px;
+}
+
+.action-bar.touch .attack-slot,
+.action-bar.touch .jump-slot {
+  width: 72px;
+  height: 72px;
+}
+
+.action-bar.touch .attack-slot > img,
+.action-bar.touch .jump-slot > img {
+  width: 56px;
+  height: 56px;
+}
+
+@media not (pointer: coarse) {
+  .hud.has-two-skill-rows .interact-btn {
+    bottom: 146px;
+  }
+  .hud.has-two-skill-rows .hint {
+    bottom: 196px;
+  }
+}
+
+@media (pointer: coarse) {
+  .main-menu {
+    left: 50%;
+    bottom: 6px;
+    width: auto;
+    transform: translateX(-50%);
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .menu-item span {
+    display: none;
+  }
+  .interact-btn {
+    bottom: 62px;
+  }
+  .hint {
+    bottom: 112px;
+  }
+  .chat-box {
+    left: 50%;
+    bottom: auto;
+    top: 12px;
+    transform: translateX(-50%);
+    width: min(420px, 92vw);
+  }
+  .chat-box:not(.open) {
+    display: none;
+  }
+  .chat-box.open {
+    margin: 0;
+    z-index: 6;
+  }
+  .chat-box.open .chat-log {
+    max-height: 110px;
+  }
+}
+
+@media (pointer: coarse) and (max-height: 560px) {
+  .main-menu {
+    left: calc(50% - 32px);
+  }
+  .hud:has(.dungeon-bar.on) :is(.quest-tracker, .bounty-line) {
+    display: none !important;
+  }
+  .dungeon-bar.on ~ .boss-bar {
+    top: 50px;
+    width: 290px;
+  }
+  .hud-right {
+    width: auto;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+  }
+  .farm-chip {
+    top: 62px;
+  }
+  .hint {
+    top: 62px;
+    bottom: auto;
+  }
+  .quest-tracker {
+    width: 246px;
+    margin-top: 0;
+  }
+  .quest-tracker .quest-tip {
+    display: none;
+  }
+  .bounty-line {
+    position: absolute;
+    right: 0;
+    top: 124px;
+    width: auto;
+    padding: 0 8px 0 0;
+  }
+  .boss-bar {
+    top: 96px;
+  }
+  .boss-bar.on ~ .farm-chip {
+    top: 150px;
+  }
+  .tribulation-title {
+    top: 60px;
+  }
+}
+
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 760px) {
+  .dungeon-bar {
+    top: 206px;
+    padding: 5px 30px 8px;
+    gap: 12px;
+  }
+  .dungeon-bar.on ~ .boss-bar {
+    top: 252px;
+  }
+  .dungeon-bar.on ~ .farm-chip,
+  .dungeon-bar.on ~ .boss-bar.on ~ .farm-chip {
+    top: auto;
+  }
+  .action-bar.touch {
+    grid-template-columns: repeat(4, 50px);
+  }
+  .action-bar.touch .slot {
+    width: 50px;
+    height: 50px;
+  }
+  .action-bar.touch .slot.skill-slot > img {
+    width: 40px;
+    height: 40px;
+  }
+  .action-bar.touch :is(.attack-slot, .jump-slot) {
+    width: 70px;
+    height: 70px;
+  }
+  .skill-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .skill-detail {
+    min-width: 0;
+  }
+  .main-menu {
+    left: 4px;
+    top: 94px;
+    bottom: auto;
+    transform: scale(0.8);
+    transform-origin: left top;
+    width: 242px;
+    flex-wrap: wrap;
+  }
+  .toasts,
+  .party-list {
+    top: 186px;
+  }
+  .online ~ .toasts {
+    top: calc(190px + var(--party-size, 0) * 34px);
+  }
+  .interact-btn {
+    bottom: 290px;
+  }
+  .hint {
+    bottom: 340px;
+  }
+  .boss-bar {
+    top: 240px;
+    width: 80vw;
+  }
+  .tribulation-title {
+    top: 150px;
+  }
+  .banner {
+    top: 31%;
+  }
+  .farm-chip,
+  .boss-bar.on ~ .farm-chip {
+    top: auto;
+    bottom: 296px;
+    padding: 4px 22px 5px;
+  }
+  .farm-chip .icon-btn {
+    display: none;
+  }
+  .rider {
+    bottom: 90px;
+    left: 26%;
+    z-index: 1;
+  }
+  .joystick {
+    left: 14px;
+    bottom: 36px;
+  }
+}

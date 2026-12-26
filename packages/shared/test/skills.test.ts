@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { computeStats, Game } from '../src';
+import type { ClassId } from '../src';
+import { noInput } from '../src/game/input';
+import { createVeteran, wait } from './helpers/test-games';
+
+const CLASS_IDS: ClassId[] = ['kiem', 'phap'];
+const ACTIVE_SKILLS = [0, 1, 2, 3, 4, 5];
+const PASSIVE_SKILLS = [6, 7];
+
+describe.each(CLASS_IDS)('kỹ năng của %s', classId => {
+  it.each(PASSIVE_SKILLS)('tâm pháp bị động số %i cộng thẳng vào chỉ số', skill => {
+    const character = createVeteran(20, classId);
+    const before = Object.values(computeStats(character));
+    character.skills[skill] = 5;
+    const after = Object.values(computeStats(character));
+    expect(after.some((value, i) => value > before[i])).toBe(true);
+    expect(after.every((value, i) => value >= before[i])).toBe(true);
+  });
+  it.each(ACTIVE_SKILLS)('chiêu số %i trừ đúng linh lực và gây sát thương hoặc đổi trạng thái', skill => {
+    const character = createVeteran(20, classId);
+    character.skills = [5, 5, 5, 5, 5, 5, 0, 0];
+    Object.assign(character, { map: 'linh_dien', x: 80, y: 25 });
+    const game = new Game(character, 4);
+    const { motion, stats } = game;
+    character.hp = stats.hp;
+    character.mp = stats.mp;
+    const target = game.mobs.find(mob => mob.type === 'son_tru' && !mob.rank)!;
+    target.hp = target.stats.hp = 1e7;
+    motion.x = target.body.x - 50;
+    motion.y = target.homeY;
+    motion.face = 1;
+    const mpBefore = character.mp;
+    const xBefore = motion.x;
+    game.tick({ ...noInput(), skill, targetId: target.id });
+    expect(character.mp).toBeLessThan(mpBefore);
+    expect(game.skillCooldowns[skill]).toBeGreaterThan(0);
+    wait(game, 2.5);
+    const hasEffect = target.hp < 1e7 || game.shieldTimer > 0 || Math.abs(motion.x - xBefore) > 30;
+    expect(hasEffect).toBe(true);
+  });
+});

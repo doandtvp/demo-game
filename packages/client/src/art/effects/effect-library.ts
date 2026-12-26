@@ -1,0 +1,121 @@
+/** Danh sách mọi hiệu ứng. Thêm hiệu ứng mới: viết hàm ở file cùng nhóm rồi ghi vào một trong hai bảng. */
+import {
+  attackOmenEffect,
+  leaderAuraEffect,
+  lightBeamEffect,
+  portalEffect,
+  riftEffect,
+  runeCircleEffect,
+  spiritOrbEffect,
+  spiritShieldEffect,
+} from './arcane-effects';
+import type { EffectAnimation } from './effect-animation';
+import { explosionEffect, fireballEffect, groundFireEffect, meteorEffect, meteorImpactEffect } from './fire-effects';
+import {
+  bloodSpoutEffect,
+  criticalHitEffect,
+  groundSlamEffect,
+  hitEffect,
+  shieldBlockEffect,
+  shockwaveEffect,
+  soundWaveEffect,
+  stoneSpikesEffect,
+} from './hit-effects';
+import { iceBlockEffect, iceBreathEffect, iceSpikesEffect } from './ice-effects';
+import { lightningBoltEffect, lightningFieldEffect, lightningStrikeEffect } from './lightning-effects';
+import {
+  bloodShotEffect,
+  crescentEffect,
+  darkOrbEffect,
+  foxfireEffect,
+  smokeEffect,
+  venomShotEffect,
+  webShotEffect,
+} from './mob-shot-effects';
+import {
+  fallingSwordEffect,
+  flyingSwordEffect,
+  orbitingSwordEffect,
+  spiritSwordEffect,
+  swordDomainEffect,
+  swordPillarEffect,
+  swordStreakEffect,
+  swordSweepEffect,
+  swordWaveEffect,
+} from './sword-effects';
+import { birdEffect, butterflyEffect, grassEffect } from './wildlife-effects';
+import { dustEffect, gustEffect, tornadoEffect } from './wind-effects';
+
+/** Cần có ngay khi vào game. */
+const CORE_BUILDERS = {
+  swordWave: swordWaveEffect,
+  swordSweep: swordSweepEffect,
+  fireball: fireballEffect,
+  explosion: explosionEffect,
+  iceSpikes: iceSpikesEffect,
+  lightningBolt: lightningBoltEffect,
+  lightningStrike: lightningStrikeEffect,
+  spiritOrb: spiritOrbEffect,
+  darkOrb: darkOrbEffect,
+  venomShot: venomShotEffect,
+  gust: gustEffect,
+  runeCircle: runeCircleEffect,
+  shockwave: shockwaveEffect,
+  soundWave: soundWaveEffect,
+  spiritShield: spiritShieldEffect,
+  hit: hitEffect,
+  criticalHit: criticalHitEffect,
+  dust: dustEffect,
+  groundSlam: groundSlamEffect,
+  portal: portalEffect,
+  spiritSword: spiritSwordEffect,
+  orbitingSword: orbitingSwordEffect,
+  lightBeam: lightBeamEffect,
+  iceBlock: iceBlockEffect,
+  bird: birdEffect,
+  grass: grassEffect,
+  butterfly: butterflyEffect,
+};
+
+/** Nướng dần trong lúc chơi. */
+const LATE_BUILDERS = {
+  foxfire: foxfireEffect,
+  webShot: webShotEffect,
+  bloodShot: bloodShotEffect,
+  crescent: crescentEffect,
+  flyingSword: flyingSwordEffect,
+  swordDomain: swordDomainEffect,
+  swordPillar: swordPillarEffect,
+  swordStreak: swordStreakEffect,
+  tornado: tornadoEffect,
+  meteor: meteorEffect,
+  meteorImpact: meteorImpactEffect,
+  groundFire: groundFireEffect,
+  lightningField: lightningFieldEffect,
+  rift: riftEffect,
+  smoke: smokeEffect,
+  attackOmen: attackOmenEffect,
+  shieldBlock: shieldBlockEffect,
+  stoneSpikes: stoneSpikesEffect,
+  bloodSpout: bloodSpoutEffect,
+  iceBreath: iceBreathEffect,
+  fallingSword: fallingSwordEffect,
+  leaderAura: leaderAuraEffect,
+};
+
+export type EffectId = keyof typeof CORE_BUILDERS | keyof typeof LATE_BUILDERS;
+const BUILDERS: Record<EffectId, () => EffectAnimation> = { ...CORE_BUILDERS, ...LATE_BUILDERS };
+
+export const CORE_EFFECTS = Object.keys(CORE_BUILDERS) as EffectId[];
+
+export const LATE_EFFECTS = Object.keys(LATE_BUILDERS) as EffectId[];
+
+const animations = new Map<string, EffectAnimation>();
+
+export function effectAnimation(effect: EffectId): EffectAnimation {
+  let animation = animations.get(effect);
+  if (!animation) {
+    animations.set(effect, (animation = BUILDERS[effect]()));
+  }
+  return animation;
+}

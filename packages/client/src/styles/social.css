@@ -1,0 +1,263 @@
+/* Chơi mạng: tổ đội, trò chuyện, lời mời, báo mất kết nối. */
+
+.party-list {
+  position: absolute;
+  left: 14px;
+  top: 122px;
+  width: 170px;
+  display: grid;
+  gap: 2px;
+}
+
+.party-mate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  align-items: baseline;
+  min-height: 38px;
+  text-align: left;
+  text-shadow: var(--text-outline);
+}
+
+.party-mate b {
+  color: #9dffb4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 112px;
+}
+
+.party-mate small {
+  font-size: 14px;
+}
+
+.party-mate > i {
+  width: 100%;
+  height: 8px;
+  background: var(--ink);
+  padding: 2px;
+}
+
+.party-mate u {
+  display: block;
+  height: 100%;
+  background: #5fd07a;
+  transform-origin: left;
+}
+
+.party-mate.elsewhere b {
+  color: var(--muted);
+}
+
+.party-mate.elsewhere > i {
+  display: none;
+}
+
+.party-mate .mate-place {
+  width: 100%;
+}
+
+.chat-box {
+  position: absolute;
+  left: 12px;
+  bottom: 66px;
+  width: 340px;
+}
+
+.chat-log {
+  max-height: 118px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.chat-log p {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  transition: opacity 0.6s;
+}
+
+.chat-log p:first-child {
+  margin-top: auto;
+}
+
+.chat-log b {
+  margin-right: 6px;
+  color: #a9d0ff;
+}
+
+.chat-log .nhom,
+.chat-log .nhom b {
+  color: #9dffb4;
+}
+
+.chat-log .the_gioi b {
+  color: var(--gold);
+}
+
+.chat-log .system {
+  color: var(--muted);
+}
+
+.chat-box:not(.open) .faded {
+  opacity: 0;
+}
+
+.chat-form {
+  display: none;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.chat-box.open {
+  padding: 12px;
+  margin: 0 0 -12px -12px;
+  border: 1px solid #0000;
+  border-image: var(--skin-slot) 12 fill/12px;
+  z-index: 5;
+}
+
+.chat-box.open .chat-form {
+  display: flex;
+}
+
+.chat-box.open .chat-log {
+  pointer-events: auto;
+  overflow: auto;
+  max-height: 200px;
+  touch-action: pan-y;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px !important;
+}
+
+.channel-btn {
+  min-width: 58px;
+  font-weight: 700;
+  color: #a9d0ff;
+}
+
+.channel-btn.nhom {
+  color: #9dffb4;
+}
+
+.channel-btn.the_gioi {
+  color: var(--gold);
+}
+
+.invitations {
+  position: absolute;
+  left: 50%;
+  top: 92px;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 6px;
+  z-index: 4;
+}
+
+.invitation {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--skin-paper);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 5px #b8955a,
+    0 0 0 7px var(--ink);
+  color: #3b2415;
+  text-shadow: none;
+}
+
+.connection-notice {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  background: #1c0f0ac0;
+  z-index: 9;
+  text-align: center;
+}
+
+.connection-notice b {
+  font:
+    700 34px Charm,
+    serif;
+  color: #fff0c8;
+}
+
+.connection-notice.move,
+.connection-notice.retry,
+.connection-notice.off {
+  display: grid;
+}
+
+.connection-notice.move {
+  background: #1c0f0a70;
+  animation: fade-in 0.5s;
+}
+
+.connection-notice.off {
+  pointer-events: auto;
+}
+
+.animated-hero {
+  image-rendering: pixelated;
+  display: block;
+}
+
+.hero-stand .animated-hero {
+  width: 180px;
+  height: 174px;
+  margin-bottom: -2px;
+}
+
+.hero-stand.wide .animated-hero {
+  width: 120px;
+  height: 116px;
+  margin: -14px -14px -8px -22px;
+}
+
+.rider .animated-hero {
+  width: 180px;
+  height: 174px;
+}
+
+.rider .animated-hero + img {
+  width: 168px;
+  margin: -26px 0 0 6px;
+}
+
+.last-character .animated-hero {
+  width: 150px;
+  height: 145px;
+  margin-bottom: -14px;
+}
+
+.roster-hero .animated-hero {
+  width: 174px;
+  height: 168px;
+  margin: -20px 0 -14px;
+}
+
+.roster-hero .pick-btn:hover .animated-hero {
+  translate: 0 -4px;
+}
+
+.class-choice > .animated-hero {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  translate: -50%;
+  width: 210px;
+  height: 203px;
+}

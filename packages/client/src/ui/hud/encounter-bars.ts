@@ -1,0 +1,69 @@
+import { DUNGEON_LIVES, DUNGEON_ROOMS, mobName } from '@ctl/shared';
+import type { Game, Mob } from '@ctl/shared';
+import { formatNumber, h } from '../dom';
+import { setBar, setPips, setText } from './live-dom';
+
+const BOSS_BAR_RANGE = 420;
+const LOW_TIME_SECONDS = 60;
+
+/** Thanh máu của trùm hoặc thủ lĩnh đang giao chiến gần nhất. */
+export class BossBar {
+  private name = h('b');
+  private trail = h('i.bar-trail');
+  private fill = h('i');
+  private hp = h('span');
+  readonly element = h('div.boss-bar', {}, this.name, h('div.bar.hp', {}, this.trail, this.fill, this.hp));
+
+  update(game: Game) {
+    const boss = findCurrentBoss(game);
+    this.element.classList.toggle('on', !!boss);
+    if (!boss) return;
+    const isRaging = !!boss.def.boss && boss.enraged;
+    setText(this.name, mobName(boss.type, boss.rank) + (isRaging ? ', cuồng nộ' : ''));
+    setBar(this.trail, boss.hp / boss.stats.hp);
+    setBar(this.fill, boss.hp / boss.stats.hp);
+    setText(this.hp, formatNumber(Math.max(0, boss.hp)));
+  }
+}
+
+/** Trùm được ưu tiên hơn thủ lĩnh, cùng loại thì lấy con gần hơn. */
+function findCurrentBoss(game: Game) {
+  const distanceTo = (mob: Mob) => Math.abs(mob.body.x - game.motion.x);
+  const isBossLike = (mob: Mob) => mob.def.boss || mob.rank === 2 || mob.type === 'tam_ma';
+  return game.mobs
+    .filter(mob => isBossLike(mob) && game.isMobActive(mob) && mob.aggressive && distanceTo(mob) < BOSS_BAR_RANGE)
+    .sort((a, b) => +!!b.def.boss - +!!a.def.boss || distanceTo(a) - distanceTo(b))[0];
+}
+
+/** Đợt thiên kiếp đang chịu. */
+export class TribulationTitle {
+  readonly element = h('div.tribulation-title');
+  update({ tribulation }: Game) {
+    this.element.classList.toggle('on', !!tribulation && !tribulation.endTimer);
+    if (!tribulation) return;
+    const { wave } = tribulation;
+    setText(this.element, wave === 0 ? 'Mây kiếp đang tụ' : `Đợt ${wave} / 3${wave === 3 ? ', chế ngự Tâm Ma' : ''}`);
+  }
+}
+
+/** Tình hình bí cảnh: phòng, đợt quái, thời gian và số mạng còn lại. */
+export class DungeonBar {
+  private room = h('b');
+  private waves = h('i.wave-pips');
+  private clock = h('span');
+  private lives = h('i.life-pips');
+  readonly element = h('div.dungeon-bar', {}, this.room, this.waves, this.clock, this.lives);
+
+  update({ dungeonView }: Game) {
+    this.element.classList.toggle('on', !!dungeonView);
+    if (!dungeonView) return;
+    const { room, wave, waveCount, roomsCleared, timeLeft, lives } = dungeonView;
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = Math.floor(timeLeft % 60);
+    setText(this.room, DUNGEON_ROOMS[Math.min(DUNGEON_ROOMS.length - 1, room)].name);
+    setText(this.clock, `${minutes}:${String(seconds).padStart(2, '0')}`);
+    this.element.classList.toggle('low', timeLeft < LOW_TIME_SECONDS);
+    setPips(this.waves, waveCount, roomsCleared > room ? waveCount : wave);
+    setPips(this.lives, DUNGEON_LIVES, lives);
+  }
+}

@@ -1,0 +1,132 @@
+/** Túi đồ: mặc, tháo, rèn, phân giải, mua bán. */
+import { TIER_LEVEL } from '../content/items';
+import type { Rng } from '../core/rng';
+import { SLOTS } from '../core/types';
+import type { Character, Item, SlotId } from '../core/types';
+import { dismantleValue, enhanceCost, itemScore, MAX_ENHANCE_LEVEL, rollEnhancement, sellValue } from './items';
+import { computeStats } from './stats';
+
+export const BAG_SIZE = 40;
+
+export const POTION_PRICE = { hpPotions: 25, mpPotions: 20 };
+
+export const POTION_CAP = 30;
+
+export const canWear = (character: Character, item: Item) =>
+  character.level >= TIER_LEVEL[item.tier] && (!item.classId || item.classId === character.classId);
+
+export function equipItem(character: Character, uid: number): boolean {
+  const bagIndex = character.bag.findIndex(item => item.uid === uid);
+  const chosen = character.bag[bagIndex];
+  if (!chosen || !canWear(character, chosen)) return false;
+  const old = character.equipment[chosen.slot];
+  character.equipment[chosen.slot] = chosen;
+  if (old) {
+    character.bag[bagIndex] = old;
+  } else {
+    character.bag.splice(bagIndex, 1);
+  }
+  clampVitals(character);
+  return true;
+}
+
+export function unequipItem(character: Character, slot: SlotId): boolean {
+  const item = character.equipment[slot];
+  if (!item || character.bag.length >= BAG_SIZE) return false;
+  delete character.equipment[slot];
+  character.bag.push(item);
+  clampVitals(character);
+  return true;
+}
+
+function clampVitals(character: Character) {
+  const stats = computeStats(character);
+  character.hp = Math.min(character.hp, stats.hp);
+  character.mp = Math.min(character.mp, stats.mp);
+}
+
+export const isBetter = (character: Character, item: Item) =>
+  canWear(character, item) &&
+  (!character.equipment[item.slot] || itemScore(item) > itemScore(character.equipment[item.slot]!));
+
+export function equipBestItems(character: Character): number {
+  let changed = 0;
+  for (const slot of SLOTS) {
+    const best = character.bag
+      .filter(item => item.slot === slot && isBetter(character, item))
+      .sort((a, b) => itemScore(b) - itemScore(a))[0];
+    if (best && equipItem(character, best.uid)) {
+      changed++;
+    }
+  }
+  return changed;
+}
+
+export function findItem(character: Character, uid: number): Item | undefined {
+  return (
+    character.bag.find(item => item.uid === uid) ??
+    SLOTS.map(slot => character.equipment[slot]).find(item => item?.uid === uid)
+  );
+}
+
+export function enhanceItem(character: Character, uid: number, rng: Rng): { ok: boolean; dropped: boolean } | string {
+  const item = findItem(character, uid);
+  if (!item) return 'Không tìm thấy vật phẩm';
+  if (item.enhanceLevel >= MAX_ENHANCE_LEVEL) return 'Đã đạt cấp tối đa';
+  const cost = enhanceCost(item);
+  if (character.stones < cost.stones) return 'Thiếu linh tinh';
+  if (character.gold < cost.gold) return 'Thiếu linh tệ';
+  character.stones -= cost.stones;
+  character.gold -= cost.gold;
+  const outcome = rollEnhancement(item, rng);
+  clampVitals(character);
+  return outcome;
+}
+
+function takeFromBag(character: Character, uid: number): Item | null {
+  const bagIndex = character.bag.findIndex(item => item.uid === uid);
+  return bagIndex < 0 ? null : character.bag.splice(bagIndex, 1)[0];
+}
+
+export function dismantleItem(character: Character, uid: number): number {
+  const item = takeFromBag(character, uid);
+  if (!item) return 0;
+  const stones = dismantleValue(item);
+  character.stones += stones;
+  return stones;
+}
+
+export function sellItem(character: Character, uid: number): number {
+  const item = takeFromBag(character, uid);
+  if (!item) return 0;
+  const price = sellValue(item);
+  character.gold += price;
+  return price;
+}
+
+/** Phân giải mọi đồ Phàm và Linh kém hơn đồ đang mặc. */
+export function dismantleJunk(character: Character): { count: number; stones: number } {
+  let count = 0;
+  let stones = 0;
+  for (const item of [...character.bag]) {
+    if (
+      item.quality > 1 ||
+      item.enhanceLevel > 0 ||
+      !character.equipment[item.slot] ||
+      itemScore(item) > itemScore(character.equipment[item.slot]!)
+    ) {
+      continue;
+    }
+    stones += dismantleItem(character, item.uid);
+    count++;
+  }
+  return { count, stones };
+}
+
+export function buyPotion(character: Character, potion: 'hpPotions' | 'mpPotions', count: number): boolean {
+  count = Math.min(count, POTION_CAP - character[potion], Math.floor(character.gold / POTION_PRICE[potion]));
+  if (count <= 0) return false;
+  character.gold -= POTION_PRICE[potion] * count;
+  character[potion] += count;
+  return true;
+}

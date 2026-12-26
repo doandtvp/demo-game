@@ -1,0 +1,47 @@
+import type { MapId } from '../../core/types';
+import { biCanh } from './bi-canh';
+import { coChien } from './co-chien';
+import { doKiep } from './do-kiep';
+import { hacPhong } from './hac-phong';
+import { huyetLam } from './huyet-lam';
+import { linhDien } from './linh-dien';
+import type { MapDef } from './map-types';
+import { thanhVan } from './thanh-van';
+import { tienMon } from './tien-mon';
+import { trucLam } from './truc-lam';
+import { vanHai } from './van-hai';
+
+/** Mọi bản đồ. Thứ tự các dòng dưới đây là mã số bản đồ trong gói tin: thêm mới thì thêm vào cuối. */
+export const MAPS: Record<MapId, MapDef> = {
+  thanh_van: thanhVan,
+  linh_dien: linhDien,
+  truc_lam: trucLam,
+  hac_phong: hacPhong,
+  do_kiep: doKiep,
+  van_hai: vanHai,
+  tien_mon: tienMon,
+  huyet_lam: huyetLam,
+  co_chien: coChien,
+  bi_canh: biCanh,
+};
+export const isMapId = (value: unknown): value is MapId => typeof value === 'string' && Object.hasOwn(MAPS, value);
+/** Bốn phòng của bí cảnh, theo thứ tự phải phá. */
+export const DUNGEON_ROOMS = MAPS.bi_canh.rooms!;
+/** Bản đồ riêng của một người hoặc một tổ đội: mở ngay trong khu, thoát ra thì về đúng chỗ này. */
+export const PRIVATE_MAPS: Partial<Record<MapId, { map: MapId; x: number; y: number }>> = {
+  do_kiep: { map: 'truc_lam', x: 144, y: 8 },
+  bi_canh: { map: 'tien_mon', x: 64, y: 32 },
+};
+/** Quãng hiện thân của thủ lĩnh trên từng bản đồ, để dán bảng và chỉ đường. */
+export const leaderSpawnOf = (id: MapId) => MAPS[id].spawns.find(spawn => spawn.leader);
+export const MAP_ORDER: MapId[] = [
+  'thanh_van',
+  'linh_dien',
+  'truc_lam',
+  'hac_phong',
+  'van_hai',
+  'tien_mon',
+  'huyet_lam',
+  'co_chien',
+];
+export const secretPropsOf = (id: MapId) => MAPS[id].props.filter(prop => prop.secret);

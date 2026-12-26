@@ -1,0 +1,259 @@
+import {
+  MAPS,
+  nearestInteractable,
+  npcInfo,
+  portalLockReason,
+  propState,
+  talkTo,
+  TILE,
+  visibleNpcs,
+} from '@ctl/shared';
+import type { MapDef, NpcId, Prop } from '@ctl/shared';
+import { NPC_FRAME, npcArtKey, npcAtlas } from '../art/characters/npcs/npc-atlas';
+import type { PropSpriteName } from '../art/environment/prop-sprites';
+import { GOLD } from '../effects/colors';
+import { createLabel, ensureAtlasTexture, randomAngle, tileCenterX } from './scene-kit';
+import type { SceneImage, SceneLabel } from './scene-kit';
+import { effectTexture, particleTexture, propTexture } from './texture-keys';
+import type { WorldScene } from './world-scene';
+
+/** Những thứ đứng yên trên bản đồ: cổng, vật tương tác và nhân vật trong truyện. */
+type Portal = MapDef['portals'][number];
+interface PortalView {
+  sprite: SceneImage;
+  label: SceneLabel;
+  portal: Portal;
+  time: number;
+}
+interface PropView {
+  prop: Prop;
+  sprite: SceneImage;
+  glow: SceneImage;
+  label: SceneLabel;
+}
+interface NpcView {
+  id: NpcId;
+  sprite: SceneImage;
+  mark: SceneImage;
+  label: SceneLabel;
+  x: number;
+  y: number;
+  phase: number;
+}
+const PORTAL_FRAMES = 18;
+/** Hai thợ rèn luôn quay mặt về lò, không ngoảnh theo người chơi. */
+const FIXED_FACING: NpcId[] = ['dai_nguu', 'hoa_lao'];
+
+export class MapObjects {
+  private portals: PortalView[] = [];
+  private props: PropView[] = [];
+  private npcs: NpcView[] = [];
+  /** Danh sách nhân vật đang dựng, để biết khi nào phải dựng lại. */
+  private npcSignature = '';
+  constructor(private scene: WorldScene) {}
+
+  build(map: MapDef) {
+    for (const { sprite, glow, label } of this.props) {
+      sprite.destroy();
+      glow.destroy();
+      label.destroy();
+    }
+    for (const { sprite, label } of this.portals) {
+      sprite.destroy();
+      label.destroy();
+    }
+    this.npcSignature = '';
+    this.portals = map.portals.map(portal => this.createPortal(portal));
+    this.props = map.props.map(prop => this.createProp(prop));
+  }
+  private createPortal(portal: Portal): PortalView {
+    const x = tileCenterX(portal.x);
+    const y = portal.y * TILE;
+    return {
+      portal,
+      time: Math.random() * 2,
+      sprite: this.scene.add.image(x, y - 25, effectTexture('portal'), 0).setDepth(5),
+      label: createLabel(this.scene, portal.name ?? MAPS[portal.to].name, 7, '#cfeaff')
+        .setPosition(x, y - 58)
+        .setDepth(44),
+    };
+  }
+  private createProp(prop: Prop): PropView {
+    const { add } = this.scene;
+    const x = tileCenterX(prop.x);
+    const y = prop.y * TILE;
+    const isHanging = prop.kind === 'bell' || prop.kind === 'ring';
+    return {
+      prop,
+      sprite: add
+        .image(x, isHanging ? y - 16 : y + 1, propTexture('stele'))
+        .setOrigin(0.5, isHanging ? 0.5 : 1)
+        .setDepth(prop.kind === 'ring' ? 32 : 10),
+      glow: add
+        .image(x, y - 14, particleTexture('glowGold'))
+        .setDepth(9)
+        .setBlendMode('ADD'),
+      label: createLabel(this.scene, prop.name, 7, '#ffe9b8')
+        .setPosition(x, y - 42)
+        .setDepth(44),
+    };
+  }
+
+  /** Nhân vật đến và đi theo mạch truyện nên phải so lại mỗi khung hình. */
+  syncNpcs() {
+    const { character, map } = this.scene.gameState;
+    const npcs = visibleNpcs(character, map);
+    const signature = map.id + npcs.map(npc => npc.id + npc.x).join();
+    if (signature === this.npcSignature) return;
+    this.npcSignature = signature;
+    for (const { sprite, mark, label } of this.npcs) {
+      sprite.destroy();
+      mark.destroy();
+      label.destroy();
+    }
+    this.npcs = npcs.map((npc, i) => {
+      const x = tileCenterX(npc.x);
+      const y = npc.y * TILE;
+      const artKey = npcArtKey(npc.id, character.classId);
+      const texture = ensureAtlasTexture(this.scene, 'npc_' + artKey, npcAtlas(artKey));
+      return {
+        id: npc.id,
+        x,
+        y,
+        phase: i * 1.3,
+        sprite: this.scene.add
+          .image(x, y, texture, 0)
+          .setOrigin(NPC_FRAME.anchorX / NPC_FRAME.w, NPC_FRAME.anchorY / NPC_FRAME.h)
+          .setDepth(12),
+        mark: this.scene.add.image(x, y - 54, particleTexture('questMark')).setDepth(46),
+        label: createLabel(this.scene, npcInfo(npc.id, character.classId).name, 7.5, '#bff5c8')
+          .setPosition(x, y - 43)
+          .setDepth(44),
+      };
+    });
+  }
+  npcAt(x: number, y: number) {
+    return this.npcs.find(npc => Math.abs(npc.x - x) < 16 && y < npc.y + 6 && y > npc.y - 54);
+  }
+
+  update(dt: number) {
+    const nearest = nearestInteractable(this.scene.gameState);
+    const nearestPropId = nearest?.kind === 'prop' ? nearest.prop.id : '';
+    for (const view of this.props) {
+      this.updateProp(view, view.prop.id === nearestPropId, dt);
+    }
+    for (const view of this.portals) {
+      this.updatePortal(view, dt);
+    }
+    for (const view of this.npcs) {
+      this.updateNpc(view);
+    }
+  }
+  private updateProp({ prop, sprite, glow, label }: PropView, isNearest: boolean, dt: number) {
+    const { clock, effects } = this.scene;
+    const state = propState(this.scene.gameState, prop);
+    const isHidden = (prop.kind === 'ring' && state === 'off') || (prop.kind === 'jade' && state !== 'on');
+    sprite.setTexture(propTexture(propSprite(prop, state))).setVisible(!isHidden);
+    animateProp(sprite, prop, state, clock);
+
+    const isLamp = prop.kind === 'lamp';
+    const isLit = (state === 'on' && prop.kind !== 'board') || (isLamp && state === 'done');
+    const pulse = Math.sin(clock * 3);
+    const flicker = isLamp ? Math.sin(clock * 17 + prop.x) * 0.05 : 0;
+    glow
+      .setVisible(isLit)
+      .setAlpha(prop.kind === 'herb' ? 0.24 + pulse * 0.1 : 0.45 + pulse * 0.2 + flicker)
+      .setScale(isLamp ? 2.4 : prop.kind === 'ring' ? 1.1 : 0.9);
+    if (isLit && !isLamp && Math.random() < dt * 2.4) {
+      effects.sprite('spark', sprite.x + (Math.random() - 0.5) * 20, prop.y * TILE - 6 - Math.random() * 10, {
+        tint: GOLD,
+        additive: true,
+        vy: -18,
+        duration: 0.9,
+        fade: 'in',
+      });
+    }
+    label.setVisible(isNearest && prop.kind !== 'herb');
+  }
+  /** Cổng còn khóa thì xám và quay chậm; lại gần thì quay nhanh và hiện tên. */
+  private updatePortal(view: PortalView, dt: number) {
+    const { sprite, label, portal } = view;
+    const { gameState, clock, viewWidth } = this.scene;
+    const isLocked = !!portalLockReason(gameState, portal);
+    const distance = Math.abs(gameState.motion.x - sprite.x);
+    view.time += dt * (isLocked ? 0.3 : distance < 60 ? 1.8 : 1);
+    sprite
+      .setFrame(Math.floor((view.time / 1.3) * PORTAL_FRAMES) % PORTAL_FRAMES, false, false)
+      .setTint(isLocked ? 0x8a6a78 : 0xffffff)
+      .setAlpha(isLocked ? 0.4 : 0.95)
+      .setScale(1 + Math.sin(clock * 2) * 0.03, 1 + Math.cos(clock * 2) * 0.03);
+    label.setAlpha(Math.max(0, Math.min(1, (150 - distance) / 40))).setColor(isLocked ? '#c09aa4' : '#cfeaff');
+    if (!isLocked && distance < viewWidth && Math.random() < dt * 7) {
+      const angle = randomAngle();
+      this.scene.effects.sprite('spark', sprite.x + Math.cos(angle) * 26, sprite.y + Math.sin(angle) * 34, {
+        tint: 0x9fe4ff,
+        additive: true,
+        vx: -Math.cos(angle) * 30,
+        vy: -Math.sin(angle) * 38,
+        duration: 0.7,
+        fade: 'in',
+        depth: 6,
+      });
+    }
+  }
+  private updateNpc({ id, sprite, mark, x, y, phase }: NpcView) {
+    const { gameState, clock } = this.scene;
+    const action = talkTo(gameState.character, id).action;
+    const facing = !FIXED_FACING.includes(id) && gameState.motion.x < x ? -1 : 1;
+    const cycle = ((clock + phase) / NPC_FRAME.duration) % 1;
+    sprite.setFrame(Math.floor(cycle * NPC_FRAME.frameCount), false, false).setScale(facing, 1);
+    // dấu nhiệm vụ nảy trên đầu, chạm đáy thì bẹt ra một chút
+    const squash = Math.max(0, -Math.sin(clock * 6.8));
+    mark
+      .setVisible(!!action)
+      .setTexture(action === 'accept' ? particleTexture('questMark') : particleTexture('questDone'))
+      .setY(y - 66 - Math.abs(Math.sin(clock * 3.4)) * 4)
+      .setScale(1 + squash * 0.08, 1 - squash * 0.1);
+  }
+}
+
+type PropState = ReturnType<typeof propState>;
+/** Vật có hình riêng khi đã dùng xong. */
+/** Vật đã dùng xong thì đổi sang hình này. */
+const DONE_SPRITES: Partial<Record<Prop['kind'], PropSpriteName>> = {
+  herb: 'herb_done',
+  lamp: 'lamp_on',
+  chest: 'chest_done',
+  cocoon: 'cocoon_done',
+  ring: 'ring_done',
+};
+function propSprite(prop: Prop, state: PropState): PropSpriteName {
+  if (prop.id === 'stele_ma') return 'stele_ma';
+  return (state === 'done' && DONE_SPRITES[prop.kind]) || prop.kind;
+}
+
+function animateProp(sprite: SceneImage, prop: Prop, state: PropState, clock: number) {
+  switch (prop.kind) {
+    case 'ring':
+      if (state === 'on') {
+        sprite.setRotation(clock * 0.8).setScale(1 + Math.sin(clock * 3) * 0.05);
+      }
+      break;
+    case 'jade':
+      sprite.y = prop.y * TILE - 6 + Math.sin(clock * 2.4) * 3;
+      break;
+    case 'bell':
+      sprite.setRotation(Math.sin(clock * 2 + prop.x) * (state === 'done' ? 0.25 : 0.08));
+      break;
+    case 'herb':
+      sprite.setRotation(Math.sin(clock * 1.8 + prop.x) * 0.07);
+      break;
+    case 'chest':
+      if (state === 'on') {
+        // rương chưa mở thỉnh thoảng rung lên
+        const cycle = (clock * 0.45 + prop.x * 0.1) % 1;
+        sprite.setRotation(cycle > 0.82 ? Math.sin(cycle * 160) * 0.05 : 0);
+      }
+      break;
+  }
+}

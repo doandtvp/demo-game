@@ -1,0 +1,76 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-unused-vars": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "eqeqeq": "error",
+    "curly": ["error", "multi-line"],
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "import/no-default-export": "error",
+    // sao chép danh sách trước khi duyệt là có chủ ý khi vòng lặp thêm bớt chính danh sách đó
+    "unicorn/no-useless-spread": "off",
+    "id-length": [
+      "error",
+      { "min": 2, "properties": "never", "exceptions": ["x", "y", "w", "h", "i", "j", "a", "b", "_", "K", "T"] }
+    ],
+    "max-lines": ["error", { "max": 450, "skipBlankLines": true, "skipComments": true }],
+    "max-lines-per-function": ["error", { "max": 80, "skipBlankLines": true, "skipComments": true }],
+    "complexity": ["error", 25]
+  },
+  "overrides": [
+    {
+      // luật chơi chạy ở cả máy khách lẫn máy chủ và phải lặp lại được y hệt
+      "files": ["packages/shared/src/**"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": ["@ctl/*", "phaser", "@colyseus/*", "node:*"] }],
+        "no-restricted-properties": [
+          "error",
+          { "object": "Math", "property": "random", "message": "Dùng Rng của game." },
+          { "object": "performance", "property": "now", "message": "Dùng nhịp mô phỏng." }
+        ],
+        "no-restricted-globals": ["error", "window", "document", "localStorage", "setTimeout", "setInterval"]
+      }
+    },
+    {
+      // art chỉ vẽ ra hình, không biết cảnh chơi hay giao diện là gì
+      "files": ["packages/client/src/art/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": ["phaser", "**/scene/**", "**/ui/**", "**/effects/effect-system", "**/app/**", "@ctl/server"] }
+        ]
+      }
+    },
+    {
+      // code vẽ: tọa độ và góc là ký hiệu hình học, một loài quái hay một hiệu ứng là một hàm liền mạch
+      "files": ["packages/client/src/art/**", "packages/client/src/ui/{skin,world-map-art}.ts"],
+      "rules": {
+        "id-length": "off",
+        "max-lines": ["error", { "max": 650, "skipBlankLines": true, "skipComments": true }],
+        "max-lines-per-function": ["error", { "max": 170, "skipBlankLines": true, "skipComments": true }],
+        "complexity": ["error", 30]
+      }
+    },
+    {
+      // một describe là một hàm dài
+      "files": ["packages/*/test/**"],
+      "rules": { "max-lines-per-function": "off" }
+    },
+    {
+      // tools/run.mjs và Vite gọi hàm export default của các tệp này
+      "files": ["tools/{check,measure,view}/*.ts", "tools/lib/load-bots.ts", "packages/client/vite.config.ts"],
+      "rules": { "import/no-default-export": "off" }
+    },
+    {
+      // hàm này được gửi nguyên văn sang trang nên không tách ra được
+      "files": ["tools/lib/virtual-time.ts"],
+      "rules": { "max-lines-per-function": "off" }
+    }
+  ],
+  "ignorePatterns": ["node_modules", "dist", "output"]
+}

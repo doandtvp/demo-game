@@ -1,0 +1,181 @@
+{
+  "v": 1,
+  "name": "Nhân vật cũ",
+  "cls": "kiem",
+  "root": "hoa",
+  "level": 17,
+  "exp": 8410,
+  "hp": 2114,
+  "mp": 450,
+  "pot": {
+    "can": 85,
+    "linh": 5,
+    "the": 69,
+    "than": 21
+  },
+  "free": 0,
+  "skillPts": 1,
+  "skills": [5, 1, 5, 4, 0, 0, 0, 0],
+  "gold": 47758,
+  "stones": 986,
+  "hpPot": 17,
+  "mpPot": 30,
+  "equip": {
+    "vu_khi": {
+      "uid": 119,
+      "slot": "vu_khi",
+      "tier": 4,
+      "quality": 2,
+      "plus": 4,
+      "subs": [
+        ["eva", 38],
+        ["atk", 25]
+      ],
+      "spent": 6,
+      "cls": "kiem"
+    },
+    "ao": {
+      "uid": 124,
+      "slot": "ao",
+      "tier": 4,
+      "quality": 1,
+      "plus": 4,
+      "subs": [["eva", 30]],
+      "spent": 8
+    },
+    "giay": {
+      "uid": 77,
+      "slot": "giay",
+      "tier": 3,
+      "quality": 2,
+      "plus": 4,
+      "subs": [
+        ["eva", 21],
+        ["hp", 83]
+      ],
+      "spent": 6
+    },
+    "quan": {
+      "uid": 106,
+      "slot": "quan",
+      "tier": 3,
+      "quality": 2,
+      "plus": 4,
+      "subs": [
+        ["acc", 41],
+        ["atk", 17]
+      ],
+      "spent": 6
+    },
+    "mu": {
+      "uid": 80,
+      "slot": "mu",
+      "tier": 3,
+      "quality": 2,
+      "plus": 4,
+      "subs": [
+        ["def", 17],
+        ["crit", 39]
+      ],
+      "spent": 6
+    },
+    "nhan": {
+      "uid": 86,
+      "slot": "nhan",
+      "tier": 3,
+      "quality": 3,
+      "plus": 4,
+      "subs": [
+        ["atk", 15],
+        ["acc", 43],
+        ["crit", 27]
+      ],
+      "spent": 6
+    },
+    "ngoc": {
+      "uid": 109,
+      "slot": "ngoc",
+      "tier": 4,
+      "quality": 1,
+      "plus": 4,
+      "subs": [["def", 23]],
+      "spent": 6
+    },
+    "phap_bao": {
+      "uid": 136,
+      "slot": "phap_bao",
+      "tier": 4,
+      "quality": 1,
+      "plus": 4,
+      "subs": [["def", 24]],
+      "spent": 8
+    }
+  },
+  "bag": [
+    {
+      "uid": 25,
+      "slot": "nhan",
+      "tier": 1,
+      "quality": 2,
+      "plus": 5,
+      "subs": [
+        ["atk", 7],
+        ["hp", 39]
+      ],
+      "spent": 0,
+      "fails": 2
+    },
+    {
+      "uid": 59,
+      "slot": "ao",
+      "tier": 1,
+      "quality": 2,
+      "plus": 0,
+      "subs": [
+        ["hp", 35],
+        ["eva", 9]
+      ],
+      "spent": 0
+    },
+    {
+      "uid": 63,
+      "slot": "nhan",
+      "tier": 2,
+      "quality": 2,
+      "plus": 0,
+      "subs": [
+        ["eva", 14],
+        ["acc", 30]
+      ],
+      "spent": 0
+    }
+  ],
+  "nextUid": 182,
+  "quest": {
+    "i": 29,
+    "state": "active",
+    "step": 0,
+    "count": 0,
+    "used": []
+  },
+  "doubleJump": true,
+  "canFly": true,
+  "realm": 1,
+  "secrets": [],
+  "seen": ["thanh_van", "linh_dien", "truc_lam", "hac_phong", "van_hai", "tien_mon", "huyet_lam", "co_chien"],
+  "bounty": null,
+  "bounties": 11,
+  "tribWait": 0,
+  "daily": {
+    "day": 0,
+    "dungeon": 0
+  },
+  "clears": 1,
+  "leads": 2,
+  "map": "thanh_van",
+  "x": 65,
+  "y": 22,
+  "playTime": 3277.000000014115,
+  "kills": 1420,
+  "deaths": 1
+}

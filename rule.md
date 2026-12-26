@@ -1,0 +1,146 @@
+# Quy chuẩn của repo
+
+Đọc file này trước khi sửa bất cứ thứ gì. Thấy code nói khác file này thì sửa một trong hai cho khớp, đừng để lệch.
+
+## 1. Quy trình cho mỗi lần sửa
+
+1. **Trước khi sửa** code đang chạy (không phải thêm tính năng), lưu mốc: `npm run tool -- check/rules save` và `npm run tool -- check/visuals save`.
+2. Sửa. Thêm nội dung thì theo bảng ở mục 5.
+3. **Sửa xong**, chạy `npm run check` (kiểu, lint, định dạng, code thừa, toàn bộ test). Phải sạch mới được commit.
+4. Chạy lại `check/rules` và `check/visuals` không kèm `save`. Chỉ dọn code mà ra khác mốc là đã làm hỏng gì đó: tìm cho ra, đừng lưu mốc mới đè lên.
+5. Xóa ngay thứ vừa hết dùng: hàm, file, ảnh, tham số. Không để lại "phòng khi cần", đã có git giữ.
+6. Đổi luật chơi, cấu trúc hay lệnh thì sửa luôn `README.md`, `docs/` và file này.
+
+| Vừa sửa                           | Chạy thêm                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Bất kỳ                            | `npm run check`                                                                                |
+| Luật chơi, quái, bản đồ, nhiệm vụ | `check/rules`; đo lại bằng `measure/story`, `measure/leaders`, `measure/dungeon`               |
+| Treo máy, tìm đường, địa hình     | `measure/farm-nests`, `measure/farm`                                                           |
+| Hình vẽ                           | `check/visuals art`, rồi `view/screenshot` để nhìn tận mắt                                     |
+| Cảnh chơi, hiệu ứng               | `check/visuals`, `measure/frame-rate`                                                          |
+| Giao diện, lệnh, gói tin, máy chủ | `npm run build` rồi `check/online-ui`; giao diện thì thử cả Kiếm Tu lẫn Pháp Tu, cả điện thoại |
+| Máy chủ, tần suất gửi             | `measure/network`, `measure/server-load`                                                       |
+
+Mọi công cụ chạy bằng `npm run tool -- <tên> [tham số]`. `npm run tool` in danh sách kèm cách dùng.
+
+## 2. Cái gì nằm ở đâu
+
+```
+packages/shared/src    luật chơi và nội dung. KHÔNG được biết tới màn hình, trình duyệt hay cơ sở dữ liệu
+  core/                kiểu dữ liệu chung, vật lý, số ngẫu nhiên, hẹn giờ
+  content/             dữ liệu thuần: phái, quái, vật phẩm, nhân vật; maps/ và quests/ mỗi vùng, mỗi chương một file
+  character/           nhân vật: chỉ số, cấp, túi đồ, cường hóa, chuyển đổi bản lưu cũ
+  quests/              tiến độ nhiệm vụ, hội thoại, treo thưởng, chỉ đường
+  world/               một khu: quái, đạn, rơi đồ, bí cảnh; mob-ai/ mỗi kiểu đánh một file
+  game/                một người chơi trong khu: đánh, chiêu, đi lại, thiên kiếp, lệnh, sự kiện
+  navigation/          tìm đường, tự chạy, treo máy
+  network/             gói tin, phím bấm, ảnh chụp trạng thái, nội suy
+packages/client/src    hình, tiếng, giao diện
+  app/                 nối mọi thứ lại, lưu máy, chạy nền
+  art/                 vẽ hình bằng code, không đụng tới Phaser hay giao diện
+  scene/               Phaser: đưa trạng thái game lên màn hình
+  effects/             diễn chiêu thức, số sát thương
+  ui/                  giao diện DOM: hud/ panels/ notices/ social/ title/
+  audio/ input/ network/ styles/
+packages/server/src    máy chủ: accounts/ characters/ database/ http/ hub/ (vào ra, tổ đội) zone/ (một khu)
+packages/*/test        test; đồ dùng chung nằm ở test/helpers
+tools/                 check/ kiểm tra · measure/ đo · view/ xem · in-page/ chạy trong trang · lib/ dùng chung
+docs/                  phân tích và kế hoạch
+output/                mọi thứ công cụ sinh ra, xóa lúc nào cũng được, không commit
+```
+
+**Luật phụ thuộc** (lint canh phần lớn mấy điều này)
+
+- `client` và `server` dùng `shared` qua `@ctl/shared`, không nhập đường dẫn sâu. `shared` không nhập ngược lại ai. `client` và `server` không nhập của nhau.
+- Trong `client`: `art` không nhập `scene`, `ui`, `effects`. Luật chơi không nằm trong `client`.
+- Hằng số hai phía cùng cần (số người tổ đội, sức chứa khu) thì khai một lần trong `shared`, không chép.
+- Không tạo file `utils`, `helpers`, `common`, `misc` ở `src`. Hàm dùng chung thì đặt theo việc nó làm: `rng.ts`, `colors.ts`, `terrain.ts`.
+
+## 3. Đặt tên
+
+- Tên trong code bằng **tiếng Anh**, chú thích và chữ hiện trong game bằng **tiếng Việt**.
+- Mã nội dung bằng tiếng Việt không dấu, gạch dưới: `lang_vuong`, `truc_lam`, `vu_khi`. File của nó cùng tên, gạch nối: `lang-vuong.ts`. Đã có trong bản lưu thì không đổi.
+- File và class CSS: `gạch-nối`. Hàm, biến: `camelCase`. Lớp, kiểu: `PascalCase`. Hằng số cố định của cả file: `UPPER_CASE`.
+- Tên nói **nó là gì hoặc làm gì**, đủ hiểu mà không cần mở định nghĩa. Không viết tắt: `character` chứ không `ch`, `classId` chứ không `cls`, `cooldown` chứ không `cd`.
+- Cấm tên rỗng nghĩa: `data`, `obj`, `tmp`, `val`, `res`, `item2`, `handle`, `doStuff`, `manager`.
+- Hàm bắt đầu bằng động từ (`dropLoot`, `findNpc`), trừ hàm chỉ tính ra một giá trị (`sellValue`, `leaderSpawnOf`). Đúng/sai thì `is…`, `has…`, `can…`. Số đếm `…Count`, danh sách số nhiều. Có đơn vị thì ghi ra: `delayMs`, `INTERVAL_TICKS`.
+- Tên ngắn được phép: `x y w h i j`, `dx dy dt vx vy`, `id`, `a b` trong hàm so sánh. Riêng `art/` được dùng ký hiệu hình học ngắn (`t` là tiến độ 0 tới 1, `k` là số thứ tự vòng lặp).
+
+## 4. Viết code
+
+- **Một file một việc.** Trần do lint giữ: file 450 dòng, hàm 80 dòng (hình vẽ: 650 và 170). Chạm trần thì tách theo ý nghĩa, không cắt đôi cho đủ số.
+- **Thêm thứ mới là thêm một dòng vào bảng**, không phải thêm một nhánh `if`. Bảng khai kiểu `Record<Mã, …>` để thiếu dòng nào `tsc` báo dòng đó. Bảng `Partial<Record<…>>` thì `tsc` không nhắc: xem mục 5.
+- **Kiểu:** không dùng `any`, `@ts-ignore`. `as` chỉ ở ranh giới (gói tin, cơ sở dữ liệu, thư viện), kèm kiểm tra. Hàm chỉ cần vài trường của kiểu có sẵn thì viết `Pick<Item, 'slot' | 'tier'>`, **không** tự chép lại `{ slot: …; classId?: … }`: đổi tên trường xong chỗ chép lại vẫn biên dịch được và sai lặng lẽ. Lỗi này đã xảy ra với tên vũ khí của Pháp Tu.
+- **Số lạ thì đặt tên** thành hằng số ở đầu file, trừ số trong hình vẽ và bảng nội dung.
+- **Chú thích nói lý do**, không kể lại dòng code. Đầu file một câu nói file này lo việc gì nếu tên chưa đủ rõ. Không để lại code bị chú thích hóa, không ghi nhật ký sửa đổi.
+- Không `export default` (trừ công cụ trong `tools/`), không export thứ chỉ dùng trong file.
+- Vòng lặp mà thân có thể thêm bớt chính danh sách đang duyệt thì duyệt bản sao: `for (const mob of [...world.mobs])`.
+- Thêm thư viện mới phải có lý do rõ và hỏi trước.
+
+**Luật chơi phải lặp lại được**
+
+- Trong `shared`, mọi may rủi đi qua `Rng` của game, không `Math.random()`; thời gian đi theo nhịp mô phỏng, không `Date.now()` hay `setTimeout` (cần ngày giờ thật thì lấy từ `clock`).
+- Luật chơi là hàm nhận `Game` hoặc `World`. Muốn báo ra ngoài thì phát sự kiện trong `game-events.ts`; hình, tiếng, thông báo tự nghe. Luật chơi không gọi thẳng giao diện.
+
+**Máy chủ quyết định tất cả**
+
+- Máy khách chỉ gửi phím bấm và lệnh. Mọi thứ nhận từ mạng đều coi là giả: kiểm kiểu, khoảng giá trị, khoảng cách tới nhân vật hay đồ vật.
+- Người dùng thấy lỗi qua `UserError` bằng tiếng Việt; lỗi khác thì ghi log, không gửi chi tiết ra ngoài.
+- Mật khẩu, khóa, địa chỉ cơ sở dữ liệu lấy từ biến môi trường, không ghi vào code.
+
+## 5. Thêm nội dung mới
+
+Khai mã mới trong `core/types.ts` trước, rồi chạy `npm run typecheck`: những bảng bắt buộc còn thiếu sẽ hiện ra. Cột cuối là chỗ `tsc` **không** nhắc.
+
+| Thêm                | Viết                                                                                           | Tự nhớ                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Quái                | `MobId`; `content/mobs.ts`; một file trong `art/mobs/` và dòng trong `mob-table.ts`            | Đặt vào `spawns` của bản đồ. Thêm vào **cuối** `MOBS`                                                                      |
+| Kiểu đánh của quái  | `MobAi`; một file trong `world/mob-ai/` và dòng trong `behaviors.ts`                           | Đòn nào cũng phải báo trước cho người chơi kịp né                                                                          |
+| Thủ lĩnh            | `LEADERS` trong `content/mobs.ts`; một ổ `leader: true`                                        | `LEADER_TINTS` trong `mob-views.ts`; đo `measure/leaders`                                                                  |
+| Trùm                | Như quái, thêm `boss: true`                                                                    | `BOSS_CRIES` trong `event-notices.ts`, `ROAR_TINTS` trong `event-effects.ts`                                               |
+| Bản đồ              | `MapId`; một file trong `content/maps/`, dòng **cuối** `MAPS`, xuất trong `index.ts`           | `MAP_ORDER`, `MAP_POSITIONS` (bản đồ thế giới), cổng ở bản đồ bên cạnh; xem bằng `view/map-text`, `view/map-image`         |
+| Kiểu cảnh (`theme`) | `map-types.ts`, `palettes.ts`, `far-scenery.ts`, `ground-texture.ts`, `land-decorations.ts`    | `MOODS` trong `audio/music.ts`                                                                                             |
+| Nhân vật truyện     | `NpcId`; `content/npcs.ts`; một file trong `art/characters/npcs/` và dòng trong `npc-atlas.ts` | Đặt vào `npcs` của bản đồ                                                                                                  |
+| Chương nhiệm vụ     | Một file trong `content/quests/`, nối vào `CHAPTERS` và `QUESTS`, xuất trong `index.ts`        | Mã liên tục `q37`, `q38`…; chỉ thêm vào cuối; `SKILL_UNLOCKED_BY_QUEST` nếu mở bản lĩnh                                    |
+| Chiêu               | `CLASSES`; cách đánh trong `game/skills.ts`                                                    | Thế người `*-moves.ts`, diễn `cast-effects.ts`, biểu tượng `art/icons/`, tiếng `event-sounds.ts`                           |
+| Phái                | `ClassId`; `CLASSES`, `WEAPON_NAMES`, `ROBES`, `CLASS_MOVES`, `PASSIVE_SKILL_ICONS`, sư tôn    | Tìm `'kiem'` và `'phap'` trong code: còn vài chỗ rẽ nhánh theo hai phái, phải chuyển thành bảng trước khi thêm phái thứ ba |
+| Sự kiện             | `GameEvent` trong `game-events.ts`                                                             | `EVENT_EFFECTS` (hình), `EVENT_SOUNDS` (tiếng), `EVENT_NOTICES` (chữ)                                                      |
+| Hiệu ứng hình       | Hàm trong `art/effects/`, một dòng trong `effect-library.ts`                                   | Gọi qua `effectTexture()`, không ghép chuỗi tên hình                                                                       |
+| Bảng giao diện      | `PanelId`; lớp kế thừa `Panel` trong `ui/panels/`, dòng trong `panels.ts` và `panel-frame.ts`  | Nút mở, phím tắt, CSS trong `styles/panels.css`                                                                            |
+| Lệnh của người chơi | `Commands` và `HANDLERS` trong `game/commands.ts`                                              | Kiểm tham số và khoảng cách ngay trong `HANDLERS`; thêm vào `check/online-ui`                                              |
+| Tin nhắn mạng       | `messages.ts`                                                                                  | Tăng `PROTOCOL_VERSION`                                                                                                    |
+
+**Bản đồ:** ổ quái đứng trên nền liền, cách vách đủ thân con quái; không để khe hẹp giữa hai vách; chỗ nào cũng phải quay về được cổng. Nới bản đồ thì dàn lại bục và ổ quái, không chỉ kéo dài đất. Test tự kiểm mấy điều này.
+
+**Chỉ số quái, tỉ lệ rơi, exp:** không chỉnh theo cảm giác. Đo trước, đo sau, ghi số vào `docs/`.
+
+## 6. Dữ liệu đã lưu và gói tin
+
+- Đổi tên, xóa hay đổi nghĩa một trường của `Character` hoặc `Item`: tăng `SAVE_VERSION`, thêm một bước **cuối** trong `character/save-migration.ts` và test bằng một bản lưu cũ thật. Trường mới thêm cũng phải có giá trị cho bản lưu cũ. Chỉ `save-migration.ts` được biết tới tên cũ.
+- Đổi nội dung gói tin hoặc thứ tự `MAPS`, `MOBS`, danh sách loại đạn: tăng `PROTOCOL_VERSION`. Mỗi lần phát hành tăng một lần là đủ.
+- `database/migrations.ts` chỉ thêm vào cuối, không sửa bước đã phát hành.
+- Xóa `output/story-saves.json` khi cấu trúc nhân vật hoặc cốt truyện đổi, công cụ sẽ tự tạo lại.
+
+## 7. Hình vẽ và giao diện
+
+- Mọi hình do code vẽ, không thêm file ảnh. Phong cách: điểm ảnh vẽ tay, viền mực, màu mỗi vùng lấy từ `palettes.ts`.
+- Giao diện: khung gỗ, giấy, nút vẽ tay; ưu tiên **biểu tượng, ít chữ**. Tránh thẻ bo góc, chuyển màu, bóng mờ kiểu trang web, emoji.
+- `ui/skin.ts` vẽ, CSS chỉ xếp chỗ và chuyển động. Mỗi vùng giao diện một file CSS; thứ tự trong `index.css` có ý nghĩa.
+- Bảng nào cũng phải dùng được bằng bàn phím, chuột và ngón tay, và vừa màn hình 390 × 844, 844 × 390.
+- Vẽ bản đồ có hạt giống cố định: thêm bớt một lần gọi số ngẫu nhiên ở giữa là đổi hết cảnh phía sau. Chi tiết mới thì vẽ sau cùng.
+- Trong `BodyPainter.paint` và các hàm vẽ quái, thứ tự gọi là thứ tự lớp trước sau.
+- Hình tĩnh của giao diện đi qua `cachedImage()`. Vẽ mỗi khung hình thì không cấp phát mới; giữ khung hình dưới 17 ms ở `measure/frame-rate`.
+
+## 8. Test
+
+- Luật mới thì có test trong `shared/test`; sửa lỗi thì viết test bắt được lỗi đó trước.
+- Tên test là một câu tiếng Việt nói điều phải đúng: `'qua mốc +4 rồi thì không tụt dưới mốc'`.
+- Test không phụ thuộc giờ máy hay may rủi: dùng hạt giống cố định.
+- Bot chơi hết cốt truyện nằm trong `npm test`. Bot kẹt nghĩa là người chơi cũng có thể kẹt: sửa game, đừng nới bot.
+
+## 9. Git
+
+- Làm trên nhánh riêng, `master` luôn chạy được. `npm run check` sạch mới gộp.
+- Mỗi commit một ý. Dọn code và đổi luật chơi để ở hai commit khác nhau.
+- Tiêu đề commit bằng tiếng Việt, nói kết quả: `Treo máy tới được quái trên bục cao`.
+- Không commit `output/`, `dist/`, `.env`, dữ liệu máy chủ, ảnh chụp màn hình.

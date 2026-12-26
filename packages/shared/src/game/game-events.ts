@@ -1,0 +1,74 @@
+/** Mọi sự kiện mà luật chơi báo ra cho giao diện, âm thanh và máy khách. */
+import type { Prop } from '../content/maps/map-types';
+import type { Bounty, Item, MapId, MobId, NpcId, Rank } from '../core/types';
+import type { TurnInResult } from '../quests/dialogue';
+import type { QuestNote } from '../quests/quest-progress';
+import type { Drop, Hazard } from '../world/entities';
+
+/** Hình nổ ra tại một điểm. Vùng đỏ nổ thì dùng luôn tên loại vùng đỏ đó. */
+export type WorldEffectName =
+  | Hazard['kind']
+  | 'blink'
+  | 'boom'
+  | 'domain'
+  | 'field'
+  | 'guard'
+  | 'ice'
+  | 'impact'
+  | 'meteor'
+  | 'omen'
+  | 'puff'
+  | 'shadowSwing'
+  | 'smoke'
+  | 'swords'
+  | 'thunder'
+  | 'tornado';
+
+export type GameEvent =
+  | {
+      type: 'damage';
+      x: number;
+      y: number;
+      amount: number;
+      crit: boolean;
+      byPlayer: boolean;
+      elemental?: boolean;
+      mobId?: number;
+    }
+  | { type: 'miss'; x: number; y: number; byPlayer: boolean }
+  | { type: 'heal'; amount: number; isMp?: boolean }
+  | { type: 'motion'; motion: 'jump' | 'airjump' | 'land' | 'dash' | 'drop' }
+  | { type: 'swing'; combo: number }
+  | { type: 'cast'; skill: number }
+  | { type: 'effect'; effect: WorldEffectName; x: number; y: number; radius?: number }
+  | { type: 'die'; mobId: number; mobType: MobId; x: number; y: number; rank: Rank }
+  | { type: 'spawnElite'; name: string }
+  | { type: 'spawnLeader'; mobType: MobId; name: string; text: string }
+  | { type: 'dungeon'; phase: 'enter'; level: number }
+  | { type: 'dungeon'; phase: 'room'; index: number; name: string }
+  | { type: 'dungeon'; phase: 'wave' | 'open'; index: number }
+  | { type: 'dungeon'; phase: 'timeout' | 'exit' }
+  | { type: 'dungeon'; phase: 'call'; name: string }
+  | { type: 'dungeon'; phase: 'clear'; time: number; exp: number; gold: number; stones: number; items: Item[] }
+  | { type: 'exp'; amount: number }
+  | { type: 'level'; level: number }
+  | { type: 'loot'; kind: Drop['kind']; amount: number; item?: Item }
+  | { type: 'note'; note: QuestNote }
+  | { type: 'talk'; npc: NpcId }
+  | { type: 'reward'; result: TurnInResult }
+  | { type: 'accept'; questId: string }
+  | { type: 'board' }
+  | { type: 'altar' }
+  | { type: 'secret'; prop: Prop }
+  | { type: 'prop'; prop: Prop; text?: string }
+  | { type: 'bounty'; bounty: Bounty }
+  | { type: 'map'; mapId: MapId; firstVisit: boolean }
+  | { type: 'locked'; text: string }
+  | { type: 'warn'; text: string }
+  | { type: 'dead' }
+  | { type: 'fall' }
+  | { type: 'tribulation'; phase: 'start' | 'wave' | 'win' | 'lose'; wave?: number }
+  | { type: 'boss'; cry: 'roar' | 'rage'; mobType: MobId };
+
+/** Một loại sự kiện cụ thể, để bảng xử lý theo loại biết rõ mình nhận được trường nào. */
+export type EventOf<Type extends GameEvent['type']> = Extract<GameEvent, { type: Type }>;

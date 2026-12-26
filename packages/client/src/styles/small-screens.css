@@ -1,0 +1,342 @@
+/* Màn hình nhỏ, màn hình rất lớn và người dùng tắt chuyển động. */
+
+@media (max-width: 1180px) {
+  .main-menu {
+    width: 190px;
+  }
+  .chat-box {
+    bottom: 114px;
+  }
+}
+
+@media (max-height: 560px) {
+  .player-card {
+    transform: scale(0.82);
+    transform-origin: left top;
+  }
+  .hud-right {
+    transform: scale(0.78);
+    transform-origin: right top;
+  }
+  .toasts {
+    top: 104px;
+  }
+  .party-list {
+    top: 98px;
+    transform: scale(0.84);
+    transform-origin: left top;
+  }
+  .online ~ .toasts {
+    top: calc(100px + var(--party-size, 0) * 34px);
+  }
+  .dialog-content p {
+    min-height: 44px;
+    font-size: 18px;
+  }
+  .speaker-portrait {
+    width: 98px;
+    height: 98px;
+  }
+  .speaker-portrait img {
+    width: 82px;
+    height: 82px;
+  }
+  .dialog-box {
+    padding: 6px 12px 2px;
+    bottom: 4px;
+  }
+  .banner {
+    top: 24%;
+  }
+  .banner b {
+    font-size: 29px;
+  }
+  .card:not(.chapter-card) {
+    padding: 22px 0 24px;
+  }
+  .scenery {
+    zoom: 0.62;
+  }
+  .farm-chip {
+    padding: 4px 22px 5px;
+  }
+  .farm-chip .icon-btn {
+    display: none;
+  }
+  .panel {
+    max-height: calc(100% - 26px);
+  }
+  .panel:has(.tabs) {
+    min-height: min(346px, 100% - 26px);
+  }
+  .world-map {
+    width: min(100%, (100vh - 184px) * 2.05);
+  }
+  .anvil {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    padding: 8px 12px;
+  }
+  .anvil img {
+    width: 52px;
+  }
+  .forge-message {
+    min-height: 0;
+    font-size: 15px;
+  }
+  .defeat-screen {
+    font-size: 28px;
+    padding-top: 90px;
+  }
+  .hero-stand {
+    height: 118px;
+  }
+  .hero-stand .animated-hero {
+    width: 120px;
+    height: 116px;
+  }
+  .creation-form {
+    width: min(780px, 100%);
+    grid-template-columns: 300px 1fr;
+    gap: 8px 16px;
+    padding: 10px 6px 0;
+    margin-top: 22px;
+  }
+  .creation-form > .field,
+  .creation-form > .row,
+  .creation-form > .form-error {
+    grid-column: 1/-1;
+  }
+  .creation-form .class-choices {
+    grid-row: span 2;
+  }
+  .skill-grid {
+    grid-template-columns: repeat(3, 62px);
+    gap: 4px;
+  }
+  .skill-cell img {
+    width: 44px;
+    height: 44px;
+  }
+  .skill-cell .level-pips {
+    margin-top: 7px;
+  }
+  .skill-cell .level-pips i {
+    width: 8px;
+    height: 6px;
+  }
+  .skill-heading img {
+    width: 66px;
+    height: 66px;
+  }
+  .class-skills {
+    grid-template-columns: repeat(8, 38px);
+    gap: 8px;
+  }
+  .class-skills img {
+    width: 38px;
+  }
+  .panel-body {
+    padding: 14px 6px 4px;
+  }
+  .tabs {
+    top: -8px;
+    gap: 0;
+  }
+  .tab {
+    width: 46px;
+    height: 46px;
+  }
+  .tab img {
+    width: 34px;
+    height: 34px;
+  }
+  .logo {
+    margin-bottom: 0;
+  }
+  .logo h1 {
+    font-size: 54px;
+  }
+  .logo .seal {
+    width: 39px;
+    height: 60px;
+    margin-bottom: 6px;
+  }
+  .title-screen .rider {
+    display: none;
+  }
+  .title-content {
+    gap: 6px;
+  }
+  .last-character {
+    grid-template-columns: auto auto;
+    gap: 0 10px;
+    align-items: center;
+    margin: 0;
+  }
+  .last-character .animated-hero {
+    display: none;
+  }
+  .roster-hero {
+    height: 200px;
+  }
+  .roster-hero .animated-hero {
+    width: 150px;
+    height: 145px;
+  }
+  .class-choice {
+    height: 132px;
+  }
+  .class-choice > .animated-hero {
+    width: 150px;
+    height: 145px;
+  }
+}
+
+@media (max-width: 760px) {
+  .class-skills {
+    grid-template-columns: repeat(4, 44px);
+    gap: 9px 14px;
+  }
+  .class-skills img {
+    width: 44px;
+  }
+  .backdrop {
+    padding: 8px;
+  }
+  .panel,
+  .panel:has(.tabs) {
+    width: 100%;
+    min-height: 0;
+    max-height: calc(100% - 84px);
+    margin-top: 66px;
+  }
+  .field > span {
+    min-width: 66px;
+  }
+  .segmented button {
+    padding: 3px 12px 5px;
+  }
+  .potion-threshold b {
+    min-width: 70px;
+  }
+  .panel-farm .field {
+    gap: 6px;
+  }
+  .tabs {
+    right: auto;
+    left: 0;
+    top: -90px;
+    display: flex;
+    gap: 0;
+  }
+  .tab {
+    translate: 0;
+  }
+  .panel h2 {
+    top: -42px;
+    font-size: 22px;
+    padding: 0 42px;
+  }
+  .close-btn {
+    right: -10px;
+    top: -32px;
+  }
+  .panel-body {
+    flex-direction: column;
+    padding: 16px 9px 9px;
+  }
+  .side-column,
+  .equipment-column,
+  .farm-switches,
+  .panel-stats .column:first-child {
+    width: 100%;
+  }
+  .equipment-slots {
+    grid-template-columns: repeat(4, 54px);
+    justify-content: center;
+  }
+  .equipment-column {
+    position: relative;
+  }
+  .player-card {
+    transform: scale(0.8);
+    transform-origin: left top;
+  }
+  .hud-right {
+    transform: scale(0.74);
+    transform-origin: right top;
+  }
+  .key-list {
+    columns: 1;
+  }
+  .toasts {
+    top: 104px;
+  }
+  .party-list {
+    top: 104px;
+    transform: scale(0.84);
+    transform-origin: left top;
+  }
+  .roster-hero {
+    width: 150px;
+  }
+  .invitations {
+    top: 150px;
+    width: 92vw;
+  }
+  .invitation {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .farm-footer,
+  .map-footer {
+    flex-wrap: wrap;
+  }
+  .map-node > b {
+    font-size: 14px;
+    padding: 0 3px;
+  }
+  .map-node.on > b {
+    padding: 0 9px;
+  }
+  .player-pin img {
+    width: 48px;
+    margin: -20px 0 0 -3px;
+  }
+  .spirit-roots {
+    flex-wrap: wrap;
+  }
+  .logo {
+    gap: 8px;
+  }
+  .logo .seal {
+    width: 39px;
+    height: 60px;
+  }
+  .banner {
+    padding: 10px 44px 14px;
+  }
+  .banner b {
+    font-size: 28px;
+  }
+  .chapter-card h2 {
+    padding-inline: 40px;
+  }
+}
+
+@media (min-width: 1700px) and (min-height: 860px) {
+  #ui {
+    zoom: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  :before,
+  :after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

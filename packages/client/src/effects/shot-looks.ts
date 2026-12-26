@@ -1,0 +1,39 @@
+import type { Shot } from '@ctl/shared';
+import type { EffectId } from '../art/effects/effect-library';
+import { BLOOD, SKY, VIOLET } from './colors';
+
+/** Kiểu dáng từng loại đạn. */
+export interface ShotLook {
+  effect: EffectId;
+  trailColor: number;
+  scale?: number;
+  scaleY?: number;
+  offsetY?: number;
+  /** false: giữ nguyên hình, chỉ lật trái phải thay vì xoay theo hướng bay. */
+  rotates?: false;
+  hitColor?: number;
+  origin?: [number, number];
+}
+export const SHOT_LOOKS: Record<Shot['kind'], ShotLook> = {
+  orb: { effect: 'spiritOrb', trailColor: VIOLET, hitColor: VIOLET, origin: [0.62, 0.5] },
+  slash: { effect: 'swordWave', trailColor: SKY, scale: 0.95, origin: [0.8, 0.5] },
+  fire: { effect: 'fireball', trailColor: 0xff8a38, origin: [0.68, 0.5] },
+  venom: { effect: 'venomShot', trailColor: 0xa0f060, hitColor: 0xa0f060, origin: [0.63, 0.5] },
+  gust: { effect: 'gust', trailColor: 0xa894e8, rotates: false, offsetY: 9, origin: [0.75, 0.93] },
+  dark: { effect: 'darkOrb', trailColor: 0xff4a6a, hitColor: 0xff6a80, origin: [0.6, 0.5] },
+  lance: { effect: 'flyingSword', trailColor: SKY, scale: 0.62, hitColor: SKY, origin: [0.8, 0.5] },
+  fox: { effect: 'foxfire', scale: 0.62, trailColor: 0xff8ac0, hitColor: 0xff9ad0 },
+  web: { effect: 'webShot', trailColor: 0xf0e4ec, scale: 0.9, rotates: false, hitColor: 0xffffff, origin: [0.5, 0.5] },
+  blood: { effect: 'bloodShot', trailColor: BLOOD, scale: 0.8, hitColor: BLOOD },
+  // trăng khuyết vẽ thấp đúng bằng tầm nó đánh trúng, để nhìn là biết nhảy qua được
+  moon: {
+    effect: 'crescent',
+    trailColor: BLOOD,
+    scale: 0.62,
+    scaleY: 0.36,
+    offsetY: -2,
+    rotates: false,
+    hitColor: BLOOD,
+    origin: [0.84, 0.5],
+  },
+};

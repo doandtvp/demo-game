@@ -1,0 +1,37 @@
+import type { ClassId } from '@ctl/shared';
+import { mixColor } from '../drawing/colors';
+import { Raster } from '../drawing/raster';
+import { cachedImage } from './image-cache';
+import { PASSIVE_SKILL_ICONS } from './passive-skill-icons';
+import { ICON_SIZE } from './skill-icon-kit';
+import { SPELL_SKILL_ICONS } from './spell-skill-icons';
+import { SWORD_SKILL_ICONS } from './sword-skill-icons';
+
+function drawSkillIcon(classId: ClassId, index: number): HTMLCanvasElement {
+  const raster = new Raster(ICON_SIZE, ICON_SIZE);
+  (classId === 'kiem' ? SWORD_SKILL_ICONS : SPELL_SKILL_ICONS).concat(PASSIVE_SKILL_ICONS[classId])[index](raster);
+  // tối bốn góc cho hình lọt vào khung ô
+  for (let y = 0; y < ICON_SIZE; y++) {
+    for (let x = 0; x < ICON_SIZE; x++) {
+      const edge = Math.min(x, y, ICON_SIZE - 1 - x, ICON_SIZE - 1 - y);
+      const darkness = edge === 0 ? 0.5 : edge === 1 ? 0.22 : 0;
+      if (darkness) {
+        raster.pixels[y * ICON_SIZE + x] = mixColor(raster.pixels[y * ICON_SIZE + x], 0xff140a10, darkness);
+      }
+      raster.pixels[y * ICON_SIZE + x] |= 0xff000000;
+    }
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = ICON_SIZE;
+  canvas
+    .getContext('2d')!
+    .putImageData(
+      new ImageData(new Uint8ClampedArray(raster.pixels.buffer as ArrayBuffer), ICON_SIZE, ICON_SIZE),
+      0,
+      0,
+    );
+  return canvas;
+}
+
+export const skillIcon = (classId: ClassId, index: number): string =>
+  cachedImage(`skill-${classId}-${index}`, () => drawSkillIcon(classId, index));

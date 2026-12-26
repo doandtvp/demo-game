@@ -1,6 +1,8 @@
 node_modules
 dist
+# Mọi thứ công cụ trong tools/ tạo ra: ảnh chụp, mốc so sánh, bản lưu mẫu
+output
 *.log
-.shots
+*.tsbuildinfo
 packages/server/data/
 .env

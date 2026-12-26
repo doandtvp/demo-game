@@ -1,9 +1,36 @@
 export type Child = Node | string | null | undefined | false;
-/** Tạo phần tử: h('div.ten#id', {thuộc tính}, ...con) */
-export function h<K extends HTMLElement = HTMLElement>(sel: string, at: Record<string, unknown> = {}, ...kids: Child[]): K {
-  const [tag, ...cls] = sel.split('.'), e = document.createElement(tag || 'div') as K; if (cls.length) e.className = cls.join(' ');
-  for (const [k, v] of Object.entries(at)) { if (v === undefined || v === false || v === null) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v as EventListener); else if (k === 'style') e.style.cssText = String(v); else if (k === 'html') e.innerHTML = String(v); else e.setAttribute(k, v === true ? '' : String(v)); }
-  for (const c of kids) if (c) e.append(c); return e;
+type Attributes = Record<string, unknown>;
+
+export const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/** Tạo phần tử: h('div.lớp-1.lớp-2', {thuộc tính, onclick…}, ...con). Bỏ qua thuộc tính và con rỗng. */
+export function h<K extends HTMLElement = HTMLElement>(
+  selector: string,
+  attributes: Attributes = {},
+  ...children: Child[]
+): K {
+  const [tag, ...classes] = selector.split('.');
+  const element = document.createElement(tag || 'div') as K;
+  if (classes.length) {
+    element.className = classes.join(' ');
+  }
+  for (const [name, value] of Object.entries(attributes)) {
+    if (value === undefined || value === false || value === null) continue;
+    if (name.startsWith('on')) {
+      element.addEventListener(name.slice(2), value as EventListener);
+    } else if (name === 'style') {
+      element.style.cssText = String(value);
+    } else {
+      element.setAttribute(name, value === true ? '' : String(value));
+    }
+  }
+  element.append(...children.filter((child): child is Node | string => !!child));
+  return element;
 }
-export const img = (src: string, cls = 'px') => h('img', { src, class: cls, alt: '', draggable: 'false' });
-export const fmt = (n: number) => Math.floor(n).toLocaleString('vi-VN');
+export const img = (src: string, className = 'pixelated') =>
+  h('img', { src, class: className, alt: '', draggable: 'false' });
+
+/** Một mục nhỏ gồm hình và chữ: số vàng, số đan… */
+export const chip = (icon: string, text: string) => h('span.chip', {}, img(icon), text);
+
+export const formatNumber = (value: number) => Math.floor(value).toLocaleString('vi-VN');

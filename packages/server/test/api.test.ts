@@ -1,26 +1,60 @@
-import { PROTOCOL } from '@ctl/shared';
 import { expect, test } from 'vitest';
-import { setup } from './setup';
+import { PROTOCOL_VERSION } from '@ctl/shared';
+import type { CharacterSummary } from '@ctl/shared';
+import { useTestServer } from './helpers/test-server';
 
-const x = setup();
-const raw = (m: string, p: string, body?: unknown, token = '') => fetch(x.base + p, { method: m, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: body === undefined ? undefined : JSON.stringify(body) });
+const server = useTestServer();
+const PASSWORD = 'mat khau dai';
+
+/** Gửi thẳng, không qua lớp Api của máy khách, để thử được cả dữ liệu hỏng. */
+const send = (method: string, path: string, body?: string, token = '') =>
+  fetch(server.baseUrl + path, {
+    method,
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+    body,
+  });
+const post = (path: string, body: unknown, token?: string) => send('POST', path, JSON.stringify(body), token);
+const statusOf = async (response: Promise<Response>) => (await response).status;
+const register = (username: unknown, password: unknown) => post('/api/register', { username, password });
+
+async function listCharacters(token: string) {
+  const response = await send('GET', '/api/characters', undefined, token);
+  return ((await response.json()) as { characters: CharacterSummary[] }).characters;
+}
 
 test('đăng ký, đăng nhập và kiểm tra dữ liệu gửi lên', async () => {
-  expect((await raw('POST', '/api/register', { u: 'ab', p: 'xxxxxxxxx' })).status).toBe(400);
-  expect((await raw('POST', '/api/register', { u: 'nguoi_moi', p: 'ngan' })).status).toBe(400);
-  expect((await raw('POST', '/api/register', { u: { a: 1 }, p: ['x'] })).status).toBe(400);
-  expect((await raw('POST', '/api/register', { u: 'Nguoi_Moi', p: 'mat khau dai' })).status).toBe(200);
-  expect((await raw('POST', '/api/register', { u: 'nguoi_moi', p: 'mat khau dai' })).status).toBe(409);
-  expect((await raw('POST', '/api/login', { u: 'nguoi_moi', p: 'mat khau sai' })).status).toBe(401);
-  const { token } = await (await raw('POST', '/api/login', { u: 'nguoi_moi', p: 'mat khau dai' })).json() as { token: string };
-  expect((await raw('GET', '/api/characters', undefined, token + 'x')).status).toBe(401);
-  const mk = (name: unknown, cls: unknown = 'kiem', root: unknown = 'hoa') => raw('POST', '/api/characters', { name, cls, root }, token);
-  expect((await mk('<b>x</b>')).status).toBe(400); expect((await mk('Lý Bạch', 'admin')).status).toBe(400); expect((await mk('Lý Bạch', 'kiem', 'constructor')).status).toBe(400);
-  expect((await mk('  Lý   Bạch ')).status).toBe(200); expect((await mk('lý bạch')).status).toBe(409);
-  const rs = await Promise.all(['Một', 'Hai2', 'Ba3', 'Bốn'].map(n => mk(n))); expect(rs.filter(r => r.status === 200).length).toBe(2); // tối đa 3 nhân vật, kể cả khi gửi cùng lúc
-  const list = (await (await raw('GET', '/api/characters', undefined, token)).json() as { list: { id: number; name: string }[] }).list; expect(list[0].name).toBe('Lý Bạch');
-  await raw('POST', '/api/register', { u: 'ke_khac', p: 'mat khau dai' }).then(async r => { const t = (await r.json() as { token: string }).token; expect((await raw('POST', '/api/enter', { id: list[0].id, v: PROTOCOL }, t)).status).toBe(404); expect((await raw('DELETE', '/api/characters/' + list[0].id, undefined, t)).status).toBe(404); });
-  expect((await raw('POST', '/api/logout', {}, token)).status).toBe(200); expect((await raw('GET', '/api/characters', undefined, token)).status).toBe(401);
-  expect((await raw('POST', '/matchmake/joinOrCreate/khu', { map: 'thanh_van' })).ok).toBe(false); // không tự vào phòng được
-  expect((await fetch(x.base + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{hỏng' })).status).toBe(400);
-}, 30000);
+  expect(await statusOf(register('ab', 'xxxxxxxxx'))).toBe(400);
+  expect(await statusOf(register('nguoi_moi', 'ngan'))).toBe(400);
+  expect(await statusOf(register({ a: 1 }, ['x']))).toBe(400);
+  expect(await statusOf(register('Nguoi_Moi', PASSWORD))).toBe(200);
+  expect(await statusOf(register('nguoi_moi', PASSWORD))).toBe(409);
+  expect(await statusOf(post('/api/login', { username: 'nguoi_moi', password: 'mat khau sai' }))).toBe(401);
+  expect(await statusOf(send('POST', '/api/login', '{hỏng'))).toBe(400);
+  const login = await post('/api/login', { username: 'nguoi_moi', password: PASSWORD });
+  const { token } = (await login.json()) as { token: string };
+  expect(await statusOf(send('GET', '/api/characters', undefined, token + 'x'))).toBe(401);
+
+  const create = (name: unknown, classId: unknown = 'kiem', spiritRoot: unknown = 'hoa') =>
+    statusOf(post('/api/characters', { name, classId, spiritRoot }, token));
+  expect(await create('<b>x</b>')).toBe(400);
+  expect(await create('Lý Bạch', 'admin')).toBe(400);
+  expect(await create('Lý Bạch', 'kiem', 'constructor')).toBe(400);
+  expect(await create('  Lý   Bạch ')).toBe(200);
+  expect(await create('lý bạch')).toBe(409);
+  // tối đa 3 nhân vật, kể cả khi gửi cùng lúc
+  const statuses = await Promise.all(['Một', 'Hai2', 'Ba3', 'Bốn'].map(name => create(name)));
+  expect(statuses.filter(status => status === 200).length).toBe(2);
+  const [character] = await listCharacters(token);
+  expect(character.name).toBe('Lý Bạch');
+
+  // người khác không đụng được vào nhân vật này
+  const stranger = (await (await register('ke_khac', PASSWORD)).json()) as { token: string };
+  const enterRequest = { characterId: character.id, protocolVersion: PROTOCOL_VERSION };
+  expect(await statusOf(post('/api/enter', enterRequest, stranger.token))).toBe(404);
+  expect(await statusOf(send('DELETE', `/api/characters/${character.id}`, undefined, stranger.token))).toBe(404);
+
+  expect(await statusOf(post('/api/logout', {}, token))).toBe(200);
+  expect(await statusOf(send('GET', '/api/characters', undefined, token))).toBe(401);
+  // không tự vào phòng được
+  expect((await post('/matchmake/joinOrCreate/khu', { mapId: 'thanh_van' })).ok).toBe(false);
+}, 30_000);

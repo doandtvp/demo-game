@@ -2,12 +2,27 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { until } from './client';
-import { setup } from './setup';
+import type { Character } from '@ctl/shared';
+import { waitFor } from './helpers/socket-player';
+import { useTestServer } from './helpers/test-server';
 
-const x = setup(fs.mkdtempSync(path.join(os.tmpdir(), 'ctl-')));
+const server = useTestServer(fs.mkdtempSync(path.join(os.tmpdir(), 'ctl-')));
+
+const progressOf = ({ quest, level }: Character) => ({ questIndex: quest.index, level });
 
 test('tiến trình còn nguyên sau khi tắt và mở lại máy chủ', async () => {
-  const p = await x.join('Yen Chi'); p.play = true; await until(() => p.g.c.quest.i >= 1, 25000, 'xong nhiệm vụ đầu'); p.play = false; const c = x.s.hub.live.get(p.id)!.c, was = { i: c.quest.i, exp: c.exp, level: c.level };
-  const old = x.s; await x.restart(); expect(old.hub.saveErrors).toBe(0); const c2 = (await x.s.accounts.load(p.id))!; expect({ i: c2.quest.i, exp: c2.exp, level: c2.level }).toMatchObject({ i: was.i, level: was.level }); expect(c2.exp).toBeGreaterThanOrEqual(was.exp);
-}, 60000);
+  const player = await server.join('Yen Chi');
+  player.isPlaying = true;
+  await waitFor(() => player.game.character.quest.index >= 1, 25_000, 'xong nhiệm vụ đầu');
+  player.isPlaying = false;
+  const { character } = server.sessionOf(player)!;
+  const progressBefore = progressOf(character);
+  const expBefore = character.exp;
+
+  const { hub } = server.running;
+  await server.restart();
+  expect(hub.saver.errorCount).toBe(0);
+  const restored = (await server.running.characters.load(player.characterId))!;
+  expect(progressOf(restored)).toEqual(progressBefore);
+  expect(restored.exp).toBeGreaterThanOrEqual(expBefore);
+}, 60_000);

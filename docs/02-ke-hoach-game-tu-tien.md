@@ -2,11 +2,13 @@
 
 Dựa trên [phân tích 2 game mẫu](01-phan-tich-2-game-mau.md). Mọi con số cân bằng là **giá trị khởi điểm**, sẽ chỉnh sau khi chơi thử.
 
+Tài liệu này là bức tranh chung. Việc sắp làm nằm ở [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md) (đủ sáu phái, chương Kim Đan), rồi [kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md) (vật phẩm, linh thú, tọa kỵ, y phục).
+
 ## 0. Tóm tắt
 
 - **Game gì:** nhập vai 2D màn hình ngang, nhiều người chơi, chủ đề tu tiên. Giữ khung NSO: đi cảnh, chọn phái, cường hóa, săn boss, bang hội.
-- **Khác biệt:** (1) Độ kiếp là màn chơi thật. (2) Ngự kiếm phi hành mở bản đồ theo chiều dọc. (3) Bế quan cho exp khi offline.
-- **Cách làm:** bản demo một người chơi trước. Nếu đánh quái và độ kiếp chưa vui thì chỉnh tiếp, chưa làm online.
+- **Khác biệt:** (1) Độ kiếp là màn chơi thật. (2) Ngự kiếm phi hành mở bản đồ theo chiều dọc. (3) Bế quan cho exp khi offline (chưa làm).
+- **Cách làm:** demo một người chơi trước, rồi mới tới bản nhiều người chơi. Cả hai đã xong phần kỹ thuật, nhưng chưa có người ngoài chơi thử (mục 5).
 - **Công nghệ:** TypeScript toàn bộ, Phaser 4 ở máy khách, Colyseus 0.18 ở máy chủ. Chạy trên trình duyệt, sau đó đóng gói Android/iOS.
 
 **Giả định, hãy sửa nếu sai:** một người hoặc nhóm rất nhỏ, chưa có họa sĩ, ưu tiên có bản chơi được sớm, sau này có thể phát hành tại Việt Nam.
@@ -15,39 +17,44 @@ Dựa trên [phân tích 2 game mẫu](01-phan-tich-2-game-mau.md). Mọi con s�
 
 ## 1. Chuyển đổi chủ đề
 
-| Game mẫu | Game tu tiên | Thay đổi về lối chơi |
-|---|---|---|
-| Trường | Tông môn | Có điểm cống hiến và nhiệm vụ tông môn |
-| Phái theo vũ khí | Đạo tu (Kiếm Tu, Pháp Tu...) | Giữ cặp cận chiến / tầm xa |
-| Cấp độ | Cảnh giới và tầng | Mỗi 10 cấp phải đột phá |
-| Chakra | Linh lực | – |
-| Sách võ công | Công pháp, ngọc giản | – |
-| Tốc biến | Thân pháp, sau đó là ngự kiếm | Bay được từ Trúc Cơ |
-| Hang động | Bí cảnh | – |
-| Tà Thú | Yêu thú trấn áp | – |
-| Hóa thân | Pháp tướng | Để sau, dễ làm lệch cân bằng |
-| Đá cường hóa | Linh tinh, luyện khí | Có mốc an toàn và may mắn cộng dồn |
-| Gia tộc | Bang hội (động thiên) | – |
-| Điểm hiếu chiến | Nghiệp lực | Nghiệp cao thì thiên kiếp khó hơn |
-| Yên / Xu / Lượng | Linh Tệ / Linh Thạch / Tiên Ngọc | Khóa / giao dịch / nạp |
+| Game mẫu         | Game tu tiên                                       | Thay đổi về lối chơi                   |
+| ---------------- | -------------------------------------------------- | -------------------------------------- |
+| Trường           | Tông môn                                           | Có điểm cống hiến và nhiệm vụ tông môn |
+| Phái theo vũ khí | Đạo tu (Kiếm Tu, Pháp Tu...)                       | Giữ cặp cận chiến / tầm xa             |
+| Cấp độ           | Cảnh giới và tầng                                  | Mỗi 10 cấp phải đột phá                |
+| Chakra           | Linh lực                                           | –                                      |
+| Sách võ công     | Công pháp, ngọc giản                               | –                                      |
+| Tốc biến         | Thân pháp, sau đó là ngự kiếm                      | Bay được từ Trúc Cơ                    |
+| Hang động        | Bí cảnh                                            | –                                      |
+| Tà Thú           | Yêu thú trấn áp                                    | –                                      |
+| Hóa thân         | Pháp tướng                                         | Để sau, dễ làm lệch cân bằng           |
+| Đá cường hóa     | Linh tinh (sẽ đổi tên thành tinh thạch), luyện khí | Có mốc an toàn và may mắn cộng dồn     |
+| Gia tộc          | Bang hội (động thiên)                              | –                                      |
+| Điểm hiếu chiến  | Nghiệp lực                                         | Nghiệp cao thì thiên kiếp khó hơn      |
+| Yên / Xu / Lượng | Linh Tệ / Linh Thạch / Tiên Ngọc                   | Khóa / giao dịch / nạp                 |
 
 ---
 
 ## 2. Ba điểm khác biệt
 
 ### 2.1 Độ kiếp
+
 Cuối mỗi cảnh giới, nhân vật vào màn riêng 60–90 giây:
+
 - Vệt sáng trên đất báo trước chỗ sét đánh khoảng 0,8 giây. Người chơi chạy, nhảy, né.
-- Có 3 đợt, đợt cuối kèm tâm ma: bản sao dùng kỹ năng của chính người chơi.
-- Đan dược và pháp bảo cho thêm lá chắn, nhưng không thể bỏ qua màn.
-- **Thất bại:** mất 10% exp của tầng hiện tại, chờ 5 phút rồi thử lại (bản demo rút còn 45 giây). Không bao giờ tụt cảnh giới.
-- Nghiệp lực cao thì thêm sét.
+- Có 3 đợt, đợt cuối kèm tâm ma: bản sao của người chơi, đánh gần hay đánh xa tùy đạo tu.
+- Đan dược và pháp bảo cho thêm lá chắn (chưa làm), nhưng không thể bỏ qua màn.
+- **Thất bại:** mất 10% exp của tầng hiện tại, chờ 45 giây rồi thử lại (dự tính ban đầu là 5 phút). Không bao giờ tụt cảnh giới.
+- Nghiệp lực cao thì thêm sét (làm cùng PK, chưa có).
+- Hiện có một lần độ kiếp, ở cấp 10. Lần thứ hai, Kim Đan kiếp, nằm trong [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md).
 
 ### 2.2 Ngự kiếm phi hành
-Mở ở Trúc Cơ (cấp 11). Bay tốn linh lực, không đánh được khi đang bay. Bản đồ có tầng mây, đảo nổi, động ẩn. Bản đồ cũ vì vậy có lý do để quay lại.
+
+Mở ở Trúc Cơ (cấp 11). Bay tốn linh lực, không đánh được khi đang bay. Hiện chỉ Vân Hải Nhai cho bay, với tầng mây và đảo nổi. Vùng biển ở [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md) sẽ là nơi thứ hai cần bay.
 
 ### 2.3 Bế quan
-Khi offline, nhân vật nhận khoảng 30% exp so với đánh tay, tối đa 8 giờ mỗi ngày, không rơi đồ. Cách này đáp lại nhu cầu auto offline mà không làm loạn kinh tế.
+
+Khi offline, nhân vật nhận khoảng 30% exp so với đánh tay, tối đa 8 giờ mỗi ngày, không rơi đồ. Cách này đáp lại nhu cầu auto offline mà không làm loạn kinh tế. **Chưa làm.**
 
 ---
 
@@ -55,54 +62,56 @@ Khi offline, nhân vật nhận khoảng 30% exp so với đánh tay, tối đa 
 
 ### 3.1 Cảnh giới
 
-| Cấp | Cảnh giới | Mở khóa |
-|---|---|---|
-| 1–10 | Luyện Khí | Di chuyển, trang bị, cường hóa, chọn đạo tu |
-| 11–20 | Trúc Cơ | Ngự kiếm, bí cảnh, bế quan (bế quan chưa làm) |
-| 21–30 | Kim Đan | Bang hội, chợ, PvP |
-| 31–40 | Nguyên Anh | Chiến trường, boss thế giới |
-| 41–50 | Hóa Thần | Luyện đan nâng cao |
-| 51–60 | Luyện Hư | Nội dung cuối của bản đầu tiên |
-| Sau này | Hợp Thể, Đại Thừa, Độ Kiếp | Bản mở rộng |
+| Cấp     | Cảnh giới                  | Mở khóa                                                                                     |
+| ------- | -------------------------- | ------------------------------------------------------------------------------------------- |
+| 1–10    | Luyện Khí                  | Di chuyển, trang bị, cường hóa, chọn đạo tu                                                 |
+| 11–20   | Trúc Cơ                    | Ngự kiếm, bí cảnh, bế quan (bế quan chưa làm)                                               |
+| 21–30   | Kim Đan                    | Vùng biển và chiêu thứ 7 (kế hoạch 1). Boss thế giới, chợ, PvP, bang hội làm sau kế hoạch 2 |
+| 31–40   | Nguyên Anh                 | Chiến trường                                                                                |
+| 41–50   | Hóa Thần                   | Luyện đan nâng cao (đan cơ bản ở cấp 20, kế hoạch 2)                                        |
+| 51–60   | Luyện Hư                   | Nội dung cuối của bản đầu tiên                                                              |
+| Sau này | Hợp Thể, Đại Thừa, Độ Kiếp | Bản mở rộng                                                                                 |
 
-**Thời gian lên cấp:** cấp 1 mất 1,5 phút, mỗi cấp sau dài hơn 12% tới cấp 20, rồi 5%.
+Hiện nay cấp cao nhất là 20.
 
-| Tới hết cấp | 5 | 10 | 20 | 30 | 40 | 50 | 60 |
-|---|---|---|---|---|---|---|---|
+**Thời gian lên cấp (mục tiêu):** cấp 1 mất 1,5 phút, mỗi cấp sau dài hơn 12% tới cấp 20, rồi 5%.
+
+| Tới hết cấp     | 5   | 10  | 20   | 30   | 40   | 50   | 60   |
+| --------------- | --- | --- | ---- | ---- | ---- | ---- | ---- |
 | Phút cho cấp đó | 2,4 | 4,2 | 12,9 | 21,0 | 34,3 | 55,8 | 91,0 |
-| Tổng giờ chơi | 0,2 | 0,4 | 1,8 | 4,6 | 9,3 | 16,8 | 29,1 |
+| Tổng giờ chơi   | 0,2 | 0,4 | 1,8  | 4,6  | 9,3  | 16,8 | 29,1 |
 
-Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhiệm vụ, di chuyển và độ kiếp. Bot chơi thật tới cấp 10 ở khoảng phút 23, tới cấp 20 ở phút 101–111, tức là đang khớp bảng.
+Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhiệm vụ, di chuyển và độ kiếp. Bot chơi hết 36 nhiệm vụ, tới cấp 20, trong 82–103 phút, gần với 1,8 giờ của bảng. Trong code, số quái cần hạ vẫn tăng 19% mỗi cấp cả sau cấp 20; giai đoạn 1 của kế hoạch 1 sẽ sửa thành 5%.
 
 ### 3.2 Tông môn và đạo tu
 
-| Tông môn | Đạo tu | Sát thương | Vai trò | Kỹ năng đặc trưng |
-|---|---|---|---|---|
-| Thiên Kiếm Tông | **Kiếm Tu** ★ | Ngoại, cận | Bền, né, phản đòn | Kiếm khí, hộ thể kiếm trận |
-| Thiên Kiếm Tông | Phi Kiếm Tu | Nội, xa | Tốc độ, chí mạng | Phi kiếm truy đuổi |
-| Vạn Pháp Cốc | **Pháp Tu** ★ | Nội, xa | Diện rộng, khống chế | Hỏa cầu, băng phược, lôi trận |
-| Vạn Pháp Cốc | Ảnh Tu | Ngoại, cận | Cơ động, khống chế | Độn thuật, tàn ảnh |
-| Huyền Thể Môn | Thể Tu | Ngoại, cận | HP cao, choáng | Chấn địa, kim thân |
-| Huyền Thể Môn | Cầm Tu | Nội, xa | Hồi máu, tăng ích | Khúc hồi xuân, sát âm |
+| Tông môn        | Đạo tu        | Vũ khí    | Sát thương | Vai trò                          | Kỹ năng đặc trưng             |
+| --------------- | ------------- | --------- | ---------- | -------------------------------- | ----------------------------- |
+| Thiên Kiếm Tông | **Kiếm Tu** ★ | Kiếm      | Ngoại, cận | Bền, né, phản đòn                | Kiếm khí, hộ thể kiếm trận    |
+| Thiên Kiếm Tông | Cầm Tu        | Cổ cầm    | Nội, xa    | Hồi máu, tăng ích                | Hồi Xuân Khúc, Sát Âm         |
+| Hồng Hoang Môn  | Thể Tu        | Đại rìu   | Ngoại, cận | HP cao, choáng, giữ quái         | Chấn Địa, Toàn Phong Phủ      |
+| Hồng Hoang Môn  | Cung Tu       | Linh cung | Nội, xa    | Dồn một mục tiêu, chí mạng       | Truy Hồn Tiễn, Xạ Nhật        |
+| Vạn Pháp Cốc    | Ảnh Tu        | Liềm xích | Ngoại, cận | Cơ động, đánh sau lưng, kết liễu | Câu Hồn, Độn Ảnh              |
+| Vạn Pháp Cốc    | **Pháp Tu** ★ | Trượng    | Nội, xa    | Diện rộng, khống chế             | Hỏa cầu, băng phược, lôi trận |
 
-★ là hai đạo tu đã làm: khác nhau nhiều nhất, nên thử được cả hai kiểu chơi. Bốn đạo tu kia chưa có trong game.
+★ là hai đạo tu đã làm: khác nhau nhiều nhất, nên thử được cả hai kiểu chơi. Bốn đạo tu kia và Hồng Hoang Môn chưa có trong game; bộ chiêu đầy đủ ở mục 3 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md).
 
-| Mở ở cấp | Kiếm Tu | Pháp Tu |
-|---|---|---|
-| 2 | Kiếm Khí Trảm | Hỏa Cầu Thuật |
-| 5 | Hộ Thể Kiếm Trận | Băng Phược |
-| 8 | Vạn Kiếm Quy Tông | Thiên Lôi Trận |
-| 10 (tâm pháp) | Kiếm Tâm Thông Minh | Tụ Linh Quyết |
-| 12 | Truy Ảnh Kiếm Bộ | Long Quyển Phong |
-| 14 (tâm pháp) | Kim Cang Kiếm Cốt | Nguyên Thần Ngưng Tụ |
-| 15 | Ngự Kiếm Thuật | Thuấn Di |
-| 18 | Kiếm Vực | Thiên Hỏa Lưu Tinh |
+| Mở ở cấp      | Kiếm Tu             | Pháp Tu              |
+| ------------- | ------------------- | -------------------- |
+| 2             | Kiếm Khí Trảm       | Hỏa Cầu Thuật        |
+| 5             | Hộ Thể Kiếm Trận    | Băng Phược           |
+| 8             | Vạn Kiếm Quy Tông   | Thiên Lôi Trận       |
+| 10 (tâm pháp) | Kiếm Tâm Thông Minh | Tụ Linh Quyết        |
+| 12            | Truy Ảnh Kiếm Bộ    | Long Quyển Phong     |
+| 14 (tâm pháp) | Kim Cang Kiếm Cốt   | Nguyên Thần Ngưng Tụ |
+| 15            | Ngự Kiếm Thuật      | Thuấn Di             |
+| 18            | Kiếm Vực            | Thiên Hỏa Lưu Tinh   |
 
-**Linh căn:** chọn một trong ngũ hành khi tạo nhân vật (không quay ngẫu nhiên, tránh cảnh tạo lại nhân vật nhiều lần). Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim. Khắc hệ tăng 15% sát thương.
+**Linh căn:** chọn một trong ngũ hành khi tạo nhân vật (không quay ngẫu nhiên, tránh cảnh tạo lại nhân vật nhiều lần). Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim. Khắc hệ tăng 15% sát thương. Kế hoạch 1 thêm biểu tượng hệ cạnh tên quái và một nét riêng cho mỗi linh căn.
 
 ### 3.3 Chỉ số và công thức
 
-Mỗi cấp cho 10 điểm tiềm năng vào 4 chỉ số: **Căn Cốt** (ngoại công), **Linh Lực** (nội công, MP), **Thể Phách** (HP), **Thân Pháp** (né, chính xác). Mỗi cấp thêm 1 điểm kỹ năng.
+Mỗi cấp cho 10 điểm tiềm năng vào 4 chỉ số: **Căn Cốt** (ngoại công), **Linh Lực** (nội công, MP), **Thể Phách** (HP), **Thân Pháp** (né, chính xác, chí mạng). Mỗi cấp thêm 1 điểm kỹ năng.
 
 ```
 Giảm thương   = Thủ / (Thủ + 100 + 20 × cấp người đánh)     tối đa 75%
@@ -115,23 +124,24 @@ Sát thương    = Công × hệ số chiêu × (1 − Giảm thương)
 Mọi chỉ số đều có trần, nên không lặp lại tình trạng phải cắt chỉ số sau khi ra mắt. Không có "sát thương chuẩn" bỏ qua phòng thủ.
 
 ### 3.4 Trang bị và cường hóa
+
 - **8 ô:** vũ khí, mũ, áo, quần, giày, nhẫn, ngọc bội, pháp bảo.
 - **5 phẩm chất:** Phàm, Linh, Huyền, Địa, Thiên. Phẩm quyết định số dòng phụ.
 - **Mốc +4, +8, +12, +16** mở dòng ẩn. Thất bại từ +5 tụt 1 cấp, nhưng **không tụt qua mốc 4, 8, 12, 14**.
 - **May mắn:** mỗi lần thất bại ở một cấp, tỉ lệ cấp đó tăng thêm 20% giá trị gốc cho tới khi thành công.
 
-| Lên cấp | +1–4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12 | +13 | +14 | +15 | +16 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Tỉ lệ gốc (%) | 100–85 | 75 | 65 | 55 | 45 | 40 | 35 | 30 | 25 | 20 | 16 | 12 | 10 |
+| Lên cấp       | +1–4   | +5  | +6  | +7  | +8  | +9  | +10 | +11 | +12 | +13 | +14 | +15 | +16 |
+| ------------- | ------ | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tỉ lệ gốc (%) | 100–85 | 75  | 65  | 55  | 45  | 40  | 35  | 30  | 25  | 20  | 16  | 12  | 10  |
 
 Mô phỏng 20.000 lượt, số lần ép trung bình từ +0 (trong ngoặc: 10% người xui nhất cần nhiều hơn mức này):
 
-| Đích | Không mốc, không may mắn | Có mốc | **Có mốc + may mắn (chọn)** |
-|---|---|---|---|
-| +8 | 18 (32) | 18 (32) | **15 (23)** |
-| +12 | 316 (705) | 116 (238) | **59 (102)** |
-| +14 | 5.300 (12.062) | 153 (284) | **78 (124)** |
-| +16 | trên 140.000 | 249 (430) | **114 (171)** |
+| Đích | Không mốc, không may mắn | Có mốc    | **Có mốc + may mắn (chọn)** |
+| ---- | ------------------------ | --------- | --------------------------- |
+| +8   | 18 (32)                  | 18 (32)   | **15 (23)**                 |
+| +12  | 316 (705)                | 116 (238) | **59 (102)**                |
+| +14  | 5.300 (12.062)           | 153 (284) | **78 (124)**                |
+| +16  | trên 140.000             | 249 (430) | **114 (171)**               |
 
 **Trong game hiện nay** (mở tới +12): đúng bảng trên. Chạy chính mã của game thì tới +8 mất 15 lần (23), tới +12 mất **59 lần (102)**. Bản v0.4 từng mất 134 lần (282), vì khi tụt cấp thì may mắn dồn ở cấp cũ bị mất; nay may mắn được nhớ riêng cho từng cấp.
 
@@ -139,29 +149,39 @@ Mốc và may mắn vừa giảm số lần ép, vừa kéo người xui lại g
 
 ### 3.5 Kinh tế
 
-| Tiền | Nguồn | Chi | Giao dịch |
-|---|---|---|---|
-| Linh Tệ | Quái, nhiệm vụ | Cường hóa, thuốc, học kỹ năng | Không |
-| Linh Thạch | Bí cảnh, boss, bán đồ | Chợ, luyện đá không khóa | Có, phí chợ 5% |
-| Tiên Ngọc | Nạp, một ít từ thành tựu | Thời trang, tiện ích | Không |
+| Tiền                                    | Trong game | Nguồn                                              | Chi                      | Giao dịch      |
+| --------------------------------------- | ---------- | -------------------------------------------------- | ------------------------ | -------------- |
+| Linh Tệ                                 | Có         | Quái, nhiệm vụ, treo thưởng, bán đồ                | Cường hóa, đan dược      | Không          |
+| Linh tinh (sẽ đổi tên thành tinh thạch) | Có         | Quái, nhiệm vụ, treo thưởng, bí cảnh, phân giải đồ | Cường hóa                | Không          |
+| Linh Thạch                              | Chưa       | Bí cảnh, boss, bán đồ                              | Chợ, luyện đá không khóa | Có, phí chợ 5% |
+| Tiên Ngọc                               | Chưa       | Nạp, một ít từ thành tựu                           | Thời trang, tiện ích     | Không          |
 
-- Vật phẩm có cờ khóa. Đồ từ nhiệm vụ luôn khóa.
+Học kỹ năng chỉ tốn điểm kỹ năng, không tốn tiền.
+
+**Khi mở chợ (chưa làm):**
+
+- Vật phẩm có cờ khóa giao dịch. Đồ từ nhiệm vụ luôn khóa.
 - Mỗi vật phẩm có mã riêng, mọi giao dịch ghi sổ để dò lỗi nhân đồ.
 - Theo dõi hằng ngày tổng Linh Thạch sinh ra và mất đi.
-- **Bán gì:** thời trang không chỉ số, ô hành trang, vé tháng tiện ích. **Không bán:** đá, trang bị, tỉ lệ ép đồ.
+
+**Khi mở nạp tiền (chưa làm):**
+
+- **Bán gì:** thời trang không chỉ số, ô hành trang, vé tháng tiện ích. **Không bán:** đá, trang bị, tỉ lệ ép đồ, hay bất cứ thứ gì có chỉ số.
+- Y phục **kiếm trong game** thì có chỉ số nhỏ, nằm trong trần chung 12% của linh thú, tọa kỵ và y phục ([kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md)).
 
 ### 3.6 Nội dung và xã hội
 
-| Hoạt động | Nhịp | Luật chính |
-|---|---|---|
-| Nhiệm vụ chính | Theo cấp | Mỗi hệ thống mới có một nhiệm vụ dạy |
-| Nhiệm vụ tông môn | 10 lượt/ngày | Khoảng 20 phút là xong |
-| Bí cảnh | 2 lượt/ngày | 1–6 người, 3 phòng và boss |
-| Boss thế giới | 4 lần/ngày | 1 chủ thân, 4 phân thân ở khu khác. Quà theo đóng góp, không chỉ người kết liễu |
-| Chiến trường Chính – Ma | 2 lần/tuần | Điểm theo hạ gục, giữ trận nhãn, hỗ trợ |
-| Bang hội | Liên tục | Kho, kỹ năng bang, boss bang |
-| PK và nghiệp lực | Từ cấp 21 | Giết người +1, trên 14 điểm không dùng được đan dược. Bản đồ dưới cấp 20 cấm PK |
-| Sự kiện | Hằng tháng | Khuôn chung: nhặt, ghép, mốc quà, boss, mốc toàn server |
+| Hoạt động               | Trong game      | Nhịp         | Luật chính                                                                      |
+| ----------------------- | --------------- | ------------ | ------------------------------------------------------------------------------- |
+| Nhiệm vụ chính          | Có, 36 nhiệm vụ | Theo cấp     | Mỗi hệ thống mới có một nhiệm vụ dạy                                            |
+| Lệnh treo thưởng        | Có              | Liên tục     | Mỗi lúc một lệnh: săn quái hợp cấp hoặc một thủ lĩnh                            |
+| Bí cảnh                 | Có              | 2 lượt/ngày  | 1–6 người, 3 phòng và boss                                                      |
+| Nhiệm vụ tông môn       | Chưa            | 10 lượt/ngày | Khoảng 20 phút là xong                                                          |
+| Boss thế giới           | Chưa            | 4 lần/ngày   | 1 chủ thân, 4 phân thân ở khu khác. Quà theo đóng góp, không chỉ người kết liễu |
+| Chiến trường Chính – Ma | Chưa            | 2 lần/tuần   | Điểm theo hạ gục, giữ trận nhãn, hỗ trợ                                         |
+| Bang hội                | Chưa            | Liên tục     | Kho, kỹ năng bang, boss bang                                                    |
+| PK và nghiệp lực        | Chưa            | Từ cấp 21    | Giết người +1, trên 14 điểm không dùng được đan dược. Bản đồ dưới cấp 20 cấm PK |
+| Sự kiện                 | Chưa            | Hằng tháng   | Khuôn chung: nhặt, ghép, mốc quà, boss, mốc toàn server                         |
 
 Mốc quà cuối của sự kiện đặt ở mức chơi khoảng 45 phút mỗi ngày là đạt mà không cần nạp.
 
@@ -169,15 +189,15 @@ Mốc quà cuối của sự kiện đặt ở mức chơi khoảng 45 phút m�
 
 ## 4. Công nghệ
 
-| Phần | Chọn | Lý do |
-|---|---|---|
-| Ngôn ngữ | TypeScript | Máy khách và máy chủ dùng chung công thức chiến đấu |
-| Máy khách | Phaser 4 (4.3.0, MIT) + Vite | Hợp game 2D, mở trình duyệt là chơi |
-| Máy chủ | Colyseus 0.18 (0.18.12, MIT) | Có sẵn phòng, đồng bộ, dự đoán di chuyển |
-| Dữ liệu | PostgreSQL. Khi phát triển: PGlite (PostgreSQL nhúng) | Giao dịch vật phẩm cần an toàn tuyệt đối; PGlite dùng chung câu lệnh SQL mà không phải cài gì |
-| Bản đồ | Demo: module TypeScript. Từ M2: Tiled, xuất JSON | Demo ít map nên viết thẳng, có test kiểm tra mọi chỗ đều tới được |
-| Nội dung | Demo: module TypeScript. Khi có trang quản trị: JSON kiểm tra bằng Zod | Trình biên dịch bắt lỗi sai tên ngay khi sửa |
-| Di động | Capacitor | Đóng gói bản web thành app |
+| Phần      | Chọn                                                                                                 | Lý do                                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Ngôn ngữ  | TypeScript                                                                                           | Máy khách và máy chủ dùng chung công thức chiến đấu                                           |
+| Máy khách | Phaser 4 (4.3.0, MIT) + Vite                                                                         | Hợp game 2D, mở trình duyệt là chơi                                                           |
+| Máy chủ   | Colyseus 0.18 (0.18.30, MIT)                                                                         | Có sẵn phòng, đồng bộ, dự đoán di chuyển                                                      |
+| Dữ liệu   | PostgreSQL. Khi phát triển: PGlite (PostgreSQL nhúng)                                                | Giao dịch vật phẩm cần an toàn tuyệt đối; PGlite dùng chung câu lệnh SQL mà không phải cài gì |
+| Bản đồ    | Module TypeScript trong `packages/shared/src/content/maps`                                           | Còn ít map nên viết thẳng, có test kiểm tra mọi chỗ đều tới được. Chưa cần Tiled              |
+| Nội dung  | Module TypeScript trong `packages/shared/src/content`. Khi có trang quản trị: JSON kiểm tra bằng Zod | Trình biên dịch bắt lỗi sai tên ngay khi sửa                                                  |
+| Di động   | Capacitor                                                                                            | Đóng gói bản web thành app                                                                    |
 
 **Phương án khác:** Unity mạnh hơn về hiệu ứng và công cụ di động, nhưng phải viết C# riêng và khó thử nhanh. Nên chuyển sang Unity nếu bạn đã quen Unity hoặc nhắm thẳng tới cửa hàng ứng dụng.
 
@@ -185,26 +205,29 @@ Mốc quà cuối của sự kiện đặt ở mức chơi khoảng 45 phút m�
 demo-game/
 ├── docs/              tài liệu
 ├── packages/
-│   ├── shared/        công thức, luật di chuyển, kiểu dữ liệu (không phụ thuộc Phaser)
+│   ├── shared/        công thức, luật di chuyển, nội dung game: quái, vật phẩm, nhiệm vụ, bản đồ (không phụ thuộc Phaser)
 │   ├── client/        Phaser: cảnh, giao diện, âm thanh
-│   └── server/        Colyseus: phòng, lưu trữ, lịch boss (từ M2)
-├── content/           quái, vật phẩm, kỹ năng, nhiệm vụ, bản đồ (JSON)
-└── tools/             mô phỏng cân bằng, kiểm tra dữ liệu
+│   └── server/        Colyseus: tài khoản, phòng, lưu trữ
+└── tools/             bot chơi thử, đo cân bằng, thử tải
 ```
 
+Chi tiết từng thư mục và quy chuẩn viết code nằm trong [rule.md](../rule.md).
+
 **Nguyên tắc bắt buộc**
+
 1. Máy chủ quyết định mọi thứ: máy khách chỉ gửi phím bấm, không gửi sát thương hay vị trí cuối.
-2. Mỗi **khu** của bản đồ là một phòng Colyseus, khoảng 20–30 người.
+2. Mỗi **khu** của bản đồ là một phòng Colyseus, tối đa 30 người, mỗi bản đồ tối đa 20 khu.
 3. `shared` không phụ thuộc Phaser, nên bản demo offline chuyển lên máy chủ mà không phải viết lại luật.
 4. Đổi đồ, tiền trong một giao dịch cơ sở dữ liệu duy nhất.
 
-Tài liệu Colyseus nêu mức tham khảo 1.000–2.000 kết nối cho máy chủ 1 vCPU, 1 GB RAM với game **đơn giản**. Game này nặng hơn, nên phải tự đo ở M2.
+Tài liệu Colyseus nêu mức tham khảo 1.000–2.000 kết nối cho máy chủ 1 vCPU, 1 GB RAM với game **đơn giản**. Game này nặng hơn, nên đã tự đo ở M2 (mục 5).
 
 **Cách đồng bộ đã làm ở M2**
+
 - Máy khách gửi phím bấm, tự dự đoán chuyển động của mình rồi đối chiếu với máy chủ. Quái và người khác được vẽ trễ khoảng 0,1 giây cho mượt.
 - Máy chủ chạy 60 nhịp mỗi giây, gửi 20 ảnh chụp mỗi giây, mỗi người chỉ nhận những gì ở gần. Tự viết ảnh chụp thay cho Schema của Colyseus để lọc theo tầm nhìn và theo nhiệm vụ của từng người.
 - Phím chỉ được xử lý theo thời gian thực, nên gửi nhanh hơn không giúp chạy nhanh hơn.
-- Nhân vật được lưu nguyên khối (jsonb). Trước khi có chợ ở M3 phải tách đồ và tiền ra bảng riêng, có sổ giao dịch.
+- Nhân vật được lưu nguyên khối (jsonb). Trước khi có chợ phải tách đồ và tiền ra bảng riêng, có sổ giao dịch.
 - Tổ đội và chat nằm trong bộ nhớ của một tiến trình. Muốn chạy nhiều tiến trình thì cần thêm Redis.
 
 ---
@@ -215,75 +238,83 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 **Tiến độ tới 25/12/2026 (bản v0.4 và đợt mở rộng bản đồ sau đó)**
 
-| Mốc | Trạng thái | Còn thiếu |
-|---|---|---|
-| M0. Khung dự án | Xong | |
-| M1. Demo một người chơi | Làm xong | 5 người ngoài chơi thử |
-| M2. Nhiều người chơi | Làm xong phần kỹ thuật | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu |
-| M2.5. Hình ảnh, giao diện, treo máy | Xong | |
-| M3. Lõi MMO | Đang làm, xong phần đầu | 4 đạo tu, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
-| M4, M5 | Chưa bắt đầu | |
+| Mốc                                 | Trạng thái              | Còn thiếu                                                                                                                 |
+| ----------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| M0. Khung dự án                     | Xong                    |                                                                                                                           |
+| M1. Demo một người chơi             | Làm xong                | 5 người ngoài chơi thử                                                                                                    |
+| M2. Nhiều người chơi                | Làm xong phần kỹ thuật  | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu                                        |
+| M2.5. Hình ảnh, giao diện, treo máy | Xong                    |                                                                                                                           |
+| M3. Lõi MMO                         | Đang làm, xong phần đầu | 4 đạo tu và cấp 21–30 (kế hoạch 1), rồi kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
+| M4, M5                              | Chưa bắt đầu            |                                                                                                                           |
 
-**Thứ tự đề xuất cho phần còn lại của M3**
-1. Chơi thử chương 5–6 để chốt độ khó, nhất là trận Hắc Phong Lang Vương ở nhiệm vụ 15, nơi bot ngã nhiều nhất.
-2. Tính lại vàng, đồ kiếm được khi treo máy: sau đợt mở rộng bản đồ, mỗi giờ treo máy kiếm được nhiều hơn trước (bảng ở mục 5, phần mở rộng bản đồ).
+**Thứ tự cho phần còn lại của M3**
+
+Hai bước đầu đã chốt ngày 26/12/2026, các bước sau là đề xuất.
+
+1. [Kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md), bảy giai đoạn: phần nền (gồm sửa lỗi và tính lại tiền treo máy), Thể Tu và Cung Tu, Cầm Tu, Ảnh Tu, chương 7, 8, 9.
+2. [Kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md), sáu giai đoạn: nền và tẩy luyện, đan và linh văn, linh thú, tọa kỵ, y phục, cân lại.
 3. Nhiệm vụ tông môn hằng ngày và bế quan, để ngày nào vào cũng có việc.
-4. Lần lượt thêm Thể Tu, Cầm Tu, Phi Kiếm Tu, Ảnh Tu.
-5. Tách đồ và tiền ra bảng riêng có sổ giao dịch, rồi mới mở chợ, boss thế giới và PK.
+4. Tách đồ và tiền ra bảng riêng có sổ giao dịch, rồi mới mở chợ, boss thế giới và PK.
+
+Nên cho 2–3 người chơi thử chương 1–6 ngay sau phần nền, để chốt độ khó. Đáng xem nhất là trận Hắc Phong Lang Vương ở nhiệm vụ 16, nơi bot từng ngã nhiều nhất.
 
 ### M0. Khung dự án
+
 - Git, cấu trúc thư mục, Vite + Phaser, test tự động.
 - Nhân vật là khối màu, chạy nhảy trên bản đồ thử.
 - **Qua khi:** gõ một lệnh là chạy; di chuyển mượt 60 FPS trên máy bạn.
 
 ### M1. Demo một người chơi (cấp 1–12)
 
-| # | Việc | Đạt khi |
-|---|---|---|
-| 1 | Di chuyển: chạy, nhảy, bục một chiều (đã bỏ thang) | Không kẹt tường, không rơi khỏi map |
-| 2 | Chiến đấu: chọn mục tiêu, đánh thường, 3 kỹ năng mỗi phái | Hai phái cho cảm giác khác nhau rõ |
-| 3 | 5 loại quái, 1 boss (Hắc Phong Lang Vương) | Boss có 2 chiêu báo trước, né được |
-| 4 | 3 bản đồ: Thanh Vân Thôn, Trúc Lâm, Hắc Phong Động | Nối nhau bằng cổng |
-| 5 | Lên cấp, tiềm năng, kỹ năng | Công thức có test |
-| 6 | Hành trang, 8 ô trang bị, đồ rơi | Lưu và tải lại đúng |
-| 7 | Cường hóa tới +8, có may mắn | Kết quả khớp mô phỏng |
-| 8 | 21 nhiệm vụ chính tuyến, 4 chương | Người mới tự chơi được, không cần giải thích |
-| 9 | **Độ kiếp** ở cấp 10 | Có thể thua, thua vẫn muốn thử lại |
-| 10 | Ngự kiếm, thử ở cấp 11–12 | Có 1 vùng chỉ bay mới tới |
-| 11 | Điều khiển cảm ứng | Chơi được trên trình duyệt điện thoại |
+| #   | Việc                                                      | Đạt khi                                      |
+| --- | --------------------------------------------------------- | -------------------------------------------- |
+| 1   | Di chuyển: chạy, nhảy, bục một chiều (đã bỏ thang)        | Không kẹt tường, không rơi khỏi map          |
+| 2   | Chiến đấu: chọn mục tiêu, đánh thường, 3 kỹ năng mỗi phái | Hai phái cho cảm giác khác nhau rõ           |
+| 3   | 5 loại quái, 1 boss (Hắc Phong Lang Vương)                | Boss có 2 chiêu báo trước, né được           |
+| 4   | 3 bản đồ: Thanh Vân Thôn, Trúc Lâm, Hắc Phong Động        | Nối nhau bằng cổng                           |
+| 5   | Lên cấp, tiềm năng, kỹ năng                               | Công thức có test                            |
+| 6   | Hành trang, 8 ô trang bị, đồ rơi                          | Lưu và tải lại đúng                          |
+| 7   | Cường hóa tới +8, có may mắn                              | Kết quả khớp mô phỏng                        |
+| 8   | 21 nhiệm vụ chính tuyến, 4 chương                         | Người mới tự chơi được, không cần giải thích |
+| 9   | **Độ kiếp** ở cấp 10                                      | Có thể thua, thua vẫn muốn thử lại           |
+| 10  | Ngự kiếm, thử ở cấp 11–12                                 | Có 1 vùng chỉ bay mới tới                    |
+| 11  | Điều khiển cảm ứng                                        | Chơi được trên trình duyệt điện thoại        |
 
-- **Chưa làm:** online, chợ, bang, nạp tiền, 4 đạo tu còn lại.
+- **Ngoài phạm vi M1:** online, chợ, bang, nạp tiền, 4 đạo tu còn lại.
 - **Qua khi:** 5 người ngoài nhóm chơi thử, ít nhất 3 người tự chơi hết và muốn chơi tiếp. Nếu không, sửa cảm giác đánh trước.
 - **Trạng thái:** bản demo đã xong, nhưng chưa có người ngoài chơi thử nên điều kiện này chưa đạt. M2 được làm trước theo yêu cầu.
 
 ### M2. Nhiều người chơi
+
 - Tài khoản, lưu trên PostgreSQL, chuyển khu, chat, nhóm 6 người. **Đã làm xong phần kỹ thuật (25/12/2026).**
 - **Qua khi:** 30 bot trong một khu vẫn ổn; chơi được với độ trễ giả lập 150 ms; sửa máy khách không tạo được đồ hay sát thương.
 
-| Điều kiện | Kết quả đo trên máy phát triển |
-|---|---|
-| 30 bot một khu | 60 giây, không ai rớt; máy chủ dùng khoảng 31–34% một nhân CPU, 13–14 KB/giây mỗi người |
-| Độ trễ 150 ms | Bot chơi hết 21 nhiệm vụ trong khoảng 26 phút, không lần nào bị giật lại vị trí |
-| Sửa máy khách | Có kiểm thử: đổi số trên máy khách, gửi lệnh giả, gửi phím nhanh gấp 10 lần đều không có tác dụng |
+| Điều kiện      | Kết quả đo trên máy phát triển                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| 30 bot một khu | 60 giây, không ai rớt; máy chủ dùng khoảng 31–34% một nhân CPU, 13–14 KB/giây mỗi người           |
+| Độ trễ 150 ms  | Bot chơi hết 21 nhiệm vụ trong khoảng 26 phút, không lần nào bị giật lại vị trí                   |
+| Sửa máy khách  | Có kiểm thử: đổi số trên máy khách, gửi lệnh giả, gửi phím nhanh gấp 10 lần đều không có tác dụng |
 
 - **Chưa kiểm chứng:** người thật chơi cùng nhau, mạng di động thật, điện thoại thật, PostgreSQL cài riêng (mới chạy với PGlite), chạy liên tục nhiều giờ.
 - **Còn thiếu:** lấy lại mật khẩu, chặn từ xấu, báo cáo người chơi.
 
 ### M2.5. Hình ảnh, giao diện, treo máy (làm thêm theo yêu cầu, 25/12/2026)
+
 - **Hoạt ảnh:** vẽ lại nhân vật, yêu thú, trùm và người trong thôn theo khung xương có nhiều khung hình cho từng động tác; đồ đang mặc hiện ngay trên người.
 - **Chiêu thức:** hiệu ứng vẽ tay từng khung thay cho hình phát sáng chồng nhau, có mức "Nhẹ máy" trong Cài đặt.
 - **Giao diện:** bộ da gỗ sơn, đồng, giấy dó, mực; menu chỉ còn biểu tượng; bản đồ vẽ tay; thẻ thưởng dạng cuộn giấy.
 - **Treo máy (phím T):** tự săn, nhặt, uống đan, mặc đồ, chạy tiếp khi ẩn thẻ. Chỉ đưa ra phím bấm nên máy chủ kiểm tra như người chơi thường.
 
-| Kiểm tra | Kết quả đo trên máy phát triển |
-|---|---|
-| Treo máy 4 phút giả lập, 2 đạo tu, 4 bản đồ | Hạ 56–189 con, không lần nào chết |
+| Kiểm tra                                    | Kết quả đo trên máy phát triển                |
+| ------------------------------------------- | --------------------------------------------- |
+| Treo máy 4 phút giả lập, 2 đạo tu, 4 bản đồ | Hạ 56–189 con, không lần nào chết             |
 | Bot chơi hết 21 nhiệm vụ trên giao diện mới | Cả hai đạo tu đều xong, không lỗi trình duyệt |
-| Khung hình khi treo máy (Edge ẩn, 1280×720) | Trung vị 16,7 ms, 99% dưới 34 ms |
+| Khung hình khi treo máy (Edge ẩn, 1280×720) | Trung vị 16,7 ms, 99% dưới 34 ms              |
 
 - **Cần để ý ở M3:** treo máy làm vàng và đồ vào nền kinh tế nhanh hơn, nên phải tính lại nguồn thu trước khi mở chợ. Người treo máy vẫn chiếm chỗ trong khu 30 người.
 
 ### M3 phần đầu. Chương 5–6, bí cảnh, thủ lĩnh (25/12/2026)
+
 - **Truyện cấp 12–20:** 15 nhiệm vụ mới, ba vùng Hội Tiên Phong, Huyết Phong Lâm, Cổ Chiến Trường, kết bằng trận Huyết Nguyệt Hộ Pháp.
 - **Bí cảnh:** Kiếm Trủng, 1–6 người, ba phòng và trùm Thủ Kiếm Giao Long, hai lượt mỗi ngày.
 - **Kỹ năng:** mỗi đạo tu có 6 chiêu chủ động và 2 tâm pháp, vẽ lại toàn bộ biểu tượng.
@@ -293,67 +324,75 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 - **Nhịp chơi:** lên cấp chậm hơn, quái đau hơn, đan dược hồi 8 giây. Cường hóa mở tới +12.
 - **Bù trễ khi chơi mạng:** quái vung tay lâu thêm bằng độ trễ của người bị nhắm, tối đa 0,35 giây. Khi làm PK không được dùng số liệu này, vì máy khách tự khai.
 
-| Kiểm tra | Kết quả đo trên máy phát triển |
-|---|---|
+| Kiểm tra                                           | Kết quả đo trên máy phát triển                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------- |
 | Bot chơi hết 36 nhiệm vụ, 2 đạo tu, mỗi bên 2 lượt | 101–111 phút, ngã 5–9 lần (trước: 21 nhiệm vụ trong khoảng 25 phút) |
-| Bí cảnh một mình, cấp 15 và 20, 24 lượt | Thắng 21, mỗi lượt khoảng 3 phút |
-| Hạ thủ lĩnh khi hơn 2 cấp | 22–37 giây, riêng Cự Nham Tướng 47–234 giây |
-| 40 phút đầu qua mạng giả lập, trễ khứ hồi 0–150 ms | Ngã 2–8 lần, ngang chơi một mình |
-| 30 bot nối thật, trễ 150 ms | 30% một nhân CPU, không ai rớt |
-| Khung hình ở ba cảnh nặng nhất (Edge ẩn, 1280×720) | Trung vị 16,7 ms, 99% dưới 18 ms |
+| Bí cảnh một mình, cấp 15 và 20, 24 lượt            | Thắng 21, mỗi lượt khoảng 3 phút                                    |
+| Hạ thủ lĩnh khi hơn 2 cấp                          | 22–37 giây, riêng Cự Nham Tướng 47–234 giây                         |
+| 40 phút đầu qua mạng giả lập, trễ khứ hồi 0–150 ms | Ngã 2–8 lần, ngang chơi một mình                                    |
+| 30 bot nối thật, trễ 150 ms                        | 30% một nhân CPU, không ai rớt                                      |
+| Khung hình ở ba cảnh nặng nhất (Edge ẩn, 1280×720) | Trung vị 16,7 ms, 99% dưới 18 ms                                    |
 
 - **Chưa làm trong đợt này:** nhiệm vụ tông môn hằng ngày, bế quan, tính lại nguồn thu của treo máy, 4 đạo tu còn lại.
 - **Chưa kiểm chứng:** độ khó mới đo bằng bot, chưa có người thật chơi hết chương 5–6.
 
 ### M3, mở rộng bản đồ và sửa treo máy (25/12/2026)
+
 - **Bản đồ:** sáu vùng hoang dài thêm 30–41%, chèn thêm gò, hầm, bục cao và 6 cơ duyên mới ở giữa đường, không chỉ kéo dài đoạn bằng phẳng.
 - **Yêu thú:** đông khoảng gấp đôi, từ 19–23 lên 39–48 con mỗi vùng.
 - **Không còn quái kẹt trong tường:** quái bay và quái nhảy nay có va chạm với địa hình; quái to hiện ra cạnh vách thì nhích ra cho lọt thân. Bỏ hết khe hẹp dưới 5 ô giữa hai vách.
 - **Treo máy:** viết lại phần tìm đường tới quái ở bục cao và đảo bay, chọn con tới được nhanh nhất, không bỏ dở giữa cú nhảy.
 - **Hắc Phong Lang Vương:** giảm máu 23 → 21 và công 1,25 → 1,15 (hệ số). Ở bản đồ cũ, bầy sói cạnh cửa kéo người chơi vào đánh ở mép sân, nơi trùm khó vồ tới, nên trận dễ hơn dự tính. Bản đồ mới không còn chỗ lợi đó.
 
-| Vùng | Dài (ô) | Số quái | Treo máy, con/phút: Kiếm Tu | Pháp Tu |
-|---|---|---|---|---|
-| Linh Điền | 178 → 240 | 19 → 39 | 37 → 63 | 42 → 61 |
-| U Minh Trúc Lâm | 176 → 240 | 22 → 43 | 40 → 51 | 37 → 35 |
-| Hắc Phong Động | 160 → 224 | 19 → 45 | 20 → 46 | 28 → 45 |
-| Vân Hải Nhai | 142 → 200 | 19 → 48 | 12 → 32 | 19 → 27 |
-| Huyết Phong Lâm | 178 → 242 | 23 → 47 | 31 → 44 | 27 → 36 |
-| Cổ Chiến Trường | 192 → 250 | 23 → 43 | 29 → 31 | 23 → 25 |
+| Vùng            | Dài (ô)   | Số quái | Treo máy, con/phút: Kiếm Tu | Pháp Tu |
+| --------------- | --------- | ------- | --------------------------- | ------- |
+| Linh Điền       | 178 → 240 | 19 → 39 | 37 → 63                     | 42 → 61 |
+| U Minh Trúc Lâm | 176 → 240 | 22 → 43 | 40 → 51                     | 37 → 35 |
+| Hắc Phong Động  | 160 → 224 | 19 → 45 | 20 → 46                     | 28 → 45 |
+| Vân Hải Nhai    | 142 → 200 | 19 → 48 | 12 → 32                     | 19 → 27 |
+| Huyết Phong Lâm | 178 → 242 | 23 → 47 | 31 → 44                     | 27 → 36 |
+| Cổ Chiến Trường | 192 → 250 | 23 → 43 | 29 → 31                     | 23 → 25 |
 
-| Kiểm tra | Kết quả đo trên máy phát triển |
-|---|---|
-| Treo máy, mỗi ổ quái thường chỉ để lại một con, 6 lượt mỗi ổ, 2 đạo tu | Hạ được 6/6 ở mọi ổ (bản cũ có ổ trên cao không bao giờ hạ được) |
-| Thủ lĩnh khi ngang cấp, giới hạn 90 giây | Trư Đại Vương 1–3/6, Cự Nham Tướng 0–2/6, bốn con còn lại 6/6. Nên săn khi hơn chúng 1–2 cấp |
-| Bot chơi hết 36 nhiệm vụ, 2 đạo tu, mỗi bên 3 lượt | 82–103 phút, ngã 1–11 lần. Nhanh hơn trước một phần vì bot nay biết độn thổ quay lại |
-| Hạ thủ lĩnh khi hơn 1 cấp | Phần lớn 26–65 giây; Âm Tướng Quân và Cự Nham Tướng có lượt tới gần 2 phút |
-| 20 người cùng treo máy một khu | 0,31–0,44 → 0,37–0,46 ms mỗi nhịp máy chủ; dữ liệu mỗi người tăng 0–16% |
-| Khung hình lúc treo máy (Edge ẩn, 1280×720) | Trung vị 16,7 ms, 99% dưới 18 ms |
+| Kiểm tra                                                               | Kết quả đo trên máy phát triển                                                               |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Treo máy, mỗi ổ quái thường chỉ để lại một con, 6 lượt mỗi ổ, 2 đạo tu | Hạ được 6/6 ở mọi ổ (bản cũ có ổ trên cao không bao giờ hạ được)                             |
+| Thủ lĩnh khi ngang cấp, giới hạn 90 giây                               | Trư Đại Vương 1–3/6, Cự Nham Tướng 0–2/6, bốn con còn lại 6/6. Nên săn khi hơn chúng 1–2 cấp |
+| Bot chơi hết 36 nhiệm vụ, 2 đạo tu, mỗi bên 3 lượt                     | 82–103 phút, ngã 1–11 lần. Nhanh hơn trước một phần vì bot nay biết độn thổ quay lại         |
+| Hạ thủ lĩnh khi hơn 1 cấp                                              | Phần lớn 26–65 giây; Âm Tướng Quân và Cự Nham Tướng có lượt tới gần 2 phút                   |
+| 20 người cùng treo máy một khu                                         | 0,31–0,44 → 0,37–0,46 ms mỗi nhịp máy chủ; dữ liệu mỗi người tăng 0–16%                      |
+| Khung hình lúc treo máy (Edge ẩn, 1280×720)                            | Trung vị 16,7 ms, 99% dưới 18 ms                                                             |
 
 - **Chưa kiểm chứng:** độ khó mới vẫn chỉ đo bằng bot; chưa thử trên điện thoại thật.
 
 ### M3. Lõi MMO (cấp 1–30)
-- Đủ 6 đạo tu, bí cảnh, boss thế giới, chợ, PK và nghiệp lực, bế quan, cường hóa tới +16.
+
+- Đủ 6 đạo tu và cấp 30 (kế hoạch 1), vật phẩm, linh thú, tọa kỵ, y phục (kế hoạch 2).
+- Bí cảnh (đã có), boss thế giới, chợ, PK và nghiệp lực, bế quan, cường hóa tới +16.
 - **Qua khi:** 100.000 giao dịch ngẫu nhiên không làm sai lệch tổng tiền và đồ; không đạo tu nào thắng quá 55% trong mô phỏng PvP.
 
 ### M4. Xã hội và vận hành (cấp 1–60)
+
 - Bang hội, chiến trường, bộ máy sự kiện, trang quản trị, theo dõi kinh tế.
 - **Qua khi:** tạo được một sự kiện mới chỉ bằng cấu hình.
 
 ### M5. Thử nghiệm kín và phát hành
+
 - Đóng gói Android/iOS, tối ưu, thử tải, pháp lý, sau cùng mới tới nạp tiền.
 - **Qua khi:** đủ giấy phép và tỉ lệ quay lại ngày 1, ngày 7 đạt mức bạn đặt ra.
 
 ---
 
 ## 6. Hình ảnh và âm thanh
+
 - **Hiện tại:** toàn bộ hình là pixel do code vẽ, phong cách chibi, chưa dùng tài nguyên ngoài.
 - **Sau này:** nếu thuê vẽ thì giữ khung xương và cỡ nhân vật đang có để thay dần từng phần.
 - **Ghép lớp** thân, áo, vũ khí riêng để đổi trang bị thấy ngay mà không phải vẽ lại toàn bộ.
-- Khối lượng lớn nhất là hoạt ảnh của 6 đạo tu. Đây là lý do demo chỉ có 2.
+- Khối lượng lớn nhất là hoạt ảnh của 6 đạo tu. Đây là lý do bản đầu chỉ có 2; bốn đạo tu sau dùng chung khung xương để bớt việc.
 
 ## 7. Pháp lý tại Việt Nam
+
 Game nhiều người chơi qua máy chủ thuộc nhóm G1. Theo các bài báo về Nghị định 147/2024 (tháng 11–12/2024):
+
 - Cần giấy phép cung cấp dịch vụ G1. Chân trang NSO còn ghi một quyết định riêng cho trò chơi, nên nhiều khả năng cần cả hai loại.
 - Xác thực tài khoản bằng số điện thoại; người dưới 16 tuổi cần phụ huynh đăng ký.
 - Dưới 18 tuổi: tối đa 60 phút mỗi trò và 180 phút tổng mỗi ngày.
@@ -362,25 +401,29 @@ Vì vậy thiết kế hoạt động ngày gọn trong 60 phút. Tôi chưa đ�
 
 ## 8. Rủi ro
 
-| Rủi ro | Mức | Cách giảm |
-|---|---|---|
-| Ôm quá nhiều tính năng | Cao | Chỉ làm đúng danh sách của từng mốc |
-| Đánh không vui | Cao | Kiểm chứng ở M1, trước khi viết máy chủ |
-| Thiếu hình ảnh | Cao | 2 đạo tu, ghép lớp, tài nguyên CC0 |
-| Nhân đồ, gian lận | Cao | Máy chủ quyết định, sổ giao dịch, test ngẫu nhiên |
-| Phaser 4 còn mới | Trung bình | Luật chơi nằm ở `shared`, đổi bộ hiển thị được |
-| Lạm phát | Trung bình | Tiền khóa, phí chợ, theo dõi hằng ngày |
-| Giấy phép | Trung bình | Hỏi sớm, trước M4 |
+| Rủi ro                    | Mức        | Cách giảm                                             |
+| ------------------------- | ---------- | ----------------------------------------------------- |
+| Ôm quá nhiều tính năng    | Cao        | Chỉ làm đúng danh sách của từng mốc                   |
+| Đánh không vui            | Cao        | Cho người ngoài chơi thử; việc này vẫn chưa làm       |
+| Thiếu hình ảnh            | Cao        | Hình do code vẽ, khung xương chung, ghép lớp          |
+| Nhân đồ, gian lận         | Cao        | Máy chủ quyết định, sổ giao dịch, test ngẫu nhiên     |
+| Phaser 4 còn mới          | Trung bình | Luật chơi nằm ở `shared`, đổi bộ hiển thị được        |
+| Lạm phát                  | Trung bình | Tiền khóa, phí chợ, đo tiền sau các giai đoạn 1, 4, 7 |
+| Chỉ số cộng thêm phình to | Trung bình | Trần chung 12% ở kế hoạch 2, có test chặn             |
+| Giấy phép                 | Trung bình | Hỏi sớm, trước M4                                     |
 
-## 9. Cần bạn quyết định
+## 9. Các quyết định lớn
 
-| Câu hỏi | Tôi đề xuất | Cần trước |
-|---|---|---|
-| Web + TypeScript hay Unity? | Web + TypeScript | M0 |
-| Hai đạo tu đầu tiên? | Kiếm Tu, Pháp Tu | M1 |
-| Phong cách hình? | Chibi pixel | M2 |
-| Mục tiêu học tập hay kinh doanh? | Quyết sau khi thử M1 | M3 |
+| Câu hỏi                                | Kết quả                                                     |
+| -------------------------------------- | ----------------------------------------------------------- |
+| Web + TypeScript hay Unity?            | Đã chọn Web + TypeScript                                    |
+| Hai đạo tu đầu tiên?                   | Đã chọn Kiếm Tu, Pháp Tu                                    |
+| Phong cách hình?                       | Đã chọn chibi pixel, giao diện vẽ tay, ít chữ               |
+| Bốn đạo tu tiếp theo và cách ghép cặp? | Đã chốt 26/12/2026, xem mục 3.2                             |
+| Y phục có chỉ số không?                | Đã chốt 26/12/2026: đồ kiếm trong game có, đồ bán thì không |
+| Mục tiêu học tập hay kinh doanh?       | **Còn mở**, cần trả lời trước khi làm chợ và nạp tiền       |
 
 ## Nguồn
+
 - Công nghệ: [Colyseus netcode](https://docs.colyseus.io/netcode), [mở rộng máy chủ](https://docs.colyseus.io/scalability), [FAQ](https://docs.colyseus.io/faq). Phiên bản lấy từ npm ngày 25/12/2026.
 - Pháp lý: [Tạp chí Luật sư Việt Nam](https://lsvn.vn/nguoi-duoi-18-tuoi-khong-duoc-choi-mot-game-qua-60-phut-ngay-a149774.html), [Thư viện Nhà đất](https://thuviennhadat.vn/phap-luat/gioi-han-thoi-gian-choi-game-doi-voi-nguoi-duoi-18-tuoi-603044.html), [VietnamNet](https://vietnamnet.vn/en/vietnam-tightens-online-gaming-rules-bans-casino-style-and-card-based-games-2346909.html)

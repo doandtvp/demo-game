@@ -1,0 +1,286 @@
+import type { MapId } from '@ctl/shared';
+import { seededRandom } from '../art/drawing/math';
+import { PixelCanvas } from '../art/drawing/pixel-canvas';
+import { cachedImage } from '../art/icons/image-cache';
+
+export const WORLD_MAP_SIZE = { width: 320, height: 156 };
+/** Chỗ đặt từng vùng trên giấy: đi từ thôn ra rìa phải rồi vòng lên tiên môn. */
+export const MAP_POSITIONS: Partial<Record<MapId, [x: number, y: number]>> = {
+  thanh_van: [40, 110],
+  linh_dien: [92, 128],
+  truc_lam: [152, 112],
+  hac_phong: [212, 128],
+  van_hai: [274, 94],
+  tien_mon: [262, 34],
+  huyet_lam: [184, 50],
+  co_chien: [104, 36],
+};
+const INK_BROWN = '#4a3018';
+const WASH = '#b9a06c';
+
+interface Brush {
+  pixels: PixelCanvas;
+  /** Nguồn ngẫu nhiên có hạt giống cố định nên bản đồ lần nào vẽ cũng như nhau. Thứ tự các nét vì thế không đổi tùy tiện được. */
+  random: () => number;
+}
+
+/** Bản đồ vẽ tay trên giấy. Vùng chưa tới thì mây che kín. */
+export const worldMapImage = (visited: readonly MapId[]) =>
+  cachedImage(`world-map-${visited.join()}`, () => drawWorldMap(visited));
+
+function drawWorldMap(visited: readonly MapId[]) {
+  const brush: Brush = {
+    pixels: new PixelCanvas(WORLD_MAP_SIZE.width, WORLD_MAP_SIZE.height),
+    random: seededRandom(21),
+  };
+  drawFarMountains(brush);
+  drawRiver(brush);
+  drawRoad(brush);
+  drawVillage(brush);
+  drawFields(brush);
+  drawBambooForest(brush);
+  drawBlackWindCave(brush);
+  drawFloatingCliff(brush);
+  drawSectPeak(brush);
+  drawMapleForest(brush);
+  drawBattlefield(brush);
+  drawClouds(brush);
+  drawFog(brush, visited);
+  drawCompass(brush);
+  return brush.pixels.canvas;
+}
+
+function drawHill({ pixels }: Brush, x: number, y: number, w: number, h: number, lit: string, shaded: string) {
+  pixels
+    .triangle(x - w - 1, y, x + w + 1, y, x, y - h - 2, INK_BROWN)
+    .triangle(x - w, y, x + w, y, x, y - h, lit)
+    .triangle(x, y, x + w, y, x, y - h, shaded);
+  for (let i = 0; i < h / 4; i++) {
+    pixels.line(x + 1 + i, y - h + 5 + i * 4, x + 3 + i * 1.6, y - h + 9 + i * 4, INK_BROWN);
+  }
+}
+
+function drawCloud({ pixels }: Brush, x: number, y: number, size: number, color = '#f4ead0') {
+  pixels
+    .ellipse(x, y, 9 * size, 4 * size, WASH)
+    .ellipse(x - 5 * size, y - 2 * size, 5 * size, 4 * size, WASH)
+    .ellipse(x + 4 * size, y - 3 * size, 6 * size, 5 * size, WASH)
+    .ellipse(x, y - 1, 9 * size - 1, 4 * size - 1, color)
+    .ellipse(x - 5 * size, y - 2 * size - 1, 5 * size - 1, 4 * size - 1, color)
+    .ellipse(x + 4 * size, y - 3 * size - 1, 6 * size - 1, 5 * size - 1, color);
+}
+
+function drawFarMountains(brush: Brush) {
+  for (const [x, y, w, h] of [
+    [12, 60, 18, 24],
+    [34, 54, 24, 34],
+    [58, 62, 18, 20],
+    [14, 30, 14, 16],
+  ]) {
+    drawHill(brush, x, y, w, h, '#d8c594', '#c4ad76');
+  }
+}
+
+/** Sông từ núi chảy xuống, luồn giữa thôn và ruộng. */
+function drawRiver({ pixels }: Brush) {
+  for (let i = 0; i < 100; i++) {
+    const x = 64 - i * 0.02 + Math.sin(i * 0.09) * 7;
+    const y = 60 + i;
+    pixels.rect(x - 1, y, 8, 1, '#5f7f8c').rect(x, y, 6, 1, '#9cc0c4');
+    if (i % 9 < 4) {
+      pixels.rect(x + 2, y, 2, 1, '#d8ecea');
+    }
+  }
+}
+
+/** Đường nối các vùng, vẽ bằng nét đứt màu son. */
+function drawRoad({ pixels }: Brush) {
+  const stops = Object.values(MAP_POSITIONS);
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [from, to] = [stops[i], stops[i + 1]];
+    const dashCount = Math.hypot(to[0] - from[0], to[1] - from[1]) / 6;
+    // từ vách biển mây lên tiên môn đường gần như dựng đứng nên cong sang bên, các đoạn khác cong lên trên
+    const isClimb = i === 4;
+    for (let k = 2; k < dashCount - 1; k++) {
+      const t = k / dashCount;
+      const bend = Math.sin(t * 3.14);
+      pixels.rect(
+        from[0] + (to[0] - from[0]) * t + (isClimb ? bend * 22 : 0),
+        from[1] + (to[1] - from[1]) * t + (isClimb ? 0 : 8 + bend * 6),
+        3,
+        2,
+        '#8c3a24',
+      );
+    }
+  }
+}
+
+function drawVillage({ pixels }: Brush) {
+  for (const [x, y, roof] of [
+    [22, 108, '#4f6a86'],
+    [46, 109, '#8a4a3a'],
+    [34, 119, '#4a7a66'],
+  ] as const) {
+    pixels
+      .rect(x - 7, y - 7, 15, 9, INK_BROWN)
+      .rect(x - 6, y - 6, 13, 7, '#efe2c0')
+      .rect(x - 1, y - 4, 4, 5, '#6b4022')
+      .triangle(x - 11, y - 6, x + 12, y - 6, x, y - 15, INK_BROWN)
+      .triangle(x - 9, y - 7, x + 10, y - 7, x, y - 14, roof);
+  }
+}
+
+/** Ruộng lúa và cây đào bên bờ ruộng. */
+function drawFields({ pixels }: Brush) {
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 11; x++) {
+      pixels.rect(74 + x * 4 + y, 112 + y * 5, 1, 3, '#7a8a3a').rect(74 + x * 4 + y, 111 + y * 5, 2, 1, '#c8a83a');
+    }
+  }
+  pixels
+    .rect(112, 106, 2, 12, INK_BROWN)
+    .ellipse(112, 102, 7, 6, INK_BROWN)
+    .ellipse(112, 102, 6, 5, '#d888a0')
+    .ellipse(110, 100, 3, 2, '#f0b8c4');
+}
+
+function drawBambooForest({ pixels, random }: Brush) {
+  for (let i = 0; i < 17; i++) {
+    const x = 130 + i * 2.7 + random() * 2;
+    const top = 84 + random() * 9;
+    const bottom = 110 + random() * 14;
+    const color = i % 3 ? '#5f8f4a' : '#3f6b3a';
+    pixels.rect(x, top, 2, bottom - top, color);
+    for (let joint = top + 5; joint < bottom; joint += 7) {
+      pixels.rect(x, joint, 2, 1, '#2f4f2a');
+    }
+    pixels.line(x + 1, top + 2, x + 5, top - 1, color).line(x, top + 8, x - 4, top + 5, color);
+  }
+}
+
+/** Hắc Phong Động: hang tối có hai mắt sói. */
+function drawBlackWindCave(brush: Brush) {
+  drawHill(brush, 202, 124, 20, 34, '#6b5a72', '#4f4058');
+  drawHill(brush, 223, 126, 17, 25, '#5f4f68', '#453850');
+  brush.pixels
+    .ellipse(210, 121, 7, 7, '#1a1018')
+    .rect(206, 119, 2, 1, '#ff4a3a')
+    .rect(211, 119, 2, 1, '#ff4a3a')
+    .triangle(194, 127, 198, 127, 196, 120, '#2f2438');
+}
+
+/** Vân Hải Nhai: vách đá lơ lửng. */
+function drawFloatingCliff({ pixels }: Brush) {
+  pixels
+    .triangle(252, 90, 298, 90, 276, 116, INK_BROWN)
+    .triangle(254, 90, 296, 90, 276, 113, '#8a8f9c')
+    .triangle(276, 90, 296, 90, 276, 113, '#6b7080')
+    .rect(251, 86, 48, 5, INK_BROWN)
+    .rect(252, 86, 46, 3, '#7fae5a')
+    .rect(266, 74, 2, 13, INK_BROWN)
+    .ellipse(267, 72, 6, 3, '#3f7a58')
+    .ellipse(266, 77, 8, 3, '#4f8a60');
+}
+
+/** Hội Tiên Phong: ngọn núi có điện thờ và cổng đá. */
+function drawSectPeak(brush: Brush) {
+  const { pixels } = brush;
+  drawHill(brush, 244, 48, 16, 24, '#b8c0b4', '#8f9a94');
+  drawHill(brush, 284, 50, 18, 28, '#b8c0b4', '#8f9a94');
+  drawHill(brush, 263, 52, 24, 40, '#cfd4c4', '#a0aaa2');
+  for (const [x, y, w] of [
+    [263, 24, 11],
+    [246, 44, 8],
+    [281, 44, 8],
+  ]) {
+    pixels
+      .rect(x - w * 0.6, y - 5, w * 1.2, 8, INK_BROWN)
+      .rect(x - w * 0.6 + 1, y - 4, w * 1.2 - 2, 6, '#efe2c0')
+      .rect(x - 1, y - 2, 3, 4, '#8a2f22')
+      .triangle(x - w, y - 4, x + w, y - 4, x, y - 11, INK_BROWN)
+      .triangle(x - w + 2, y - 5, x + w - 2, y - 5, x, y - 10, '#3f6a8a');
+  }
+  pixels
+    .rect(256, 43, 2, 9, '#b0402f')
+    .rect(268, 43, 2, 9, '#b0402f')
+    .rect(253, 42, 20, 2, '#8a2f22')
+    .line(263, 30, 263, 41, '#8f7a4a', 2);
+}
+
+/** Huyết Phong Lâm: rừng phong đỏ. */
+function drawMapleForest({ pixels, random }: Brush) {
+  for (let i = 0; i < 15; i++) {
+    const x = 162 + (i % 8) * 6 + random() * 3;
+    const y = (i < 8 ? 40 : 50) + random() * 5;
+    const leaves = ['#b8402c', '#d8683a', '#8f2c28'][i % 3];
+    pixels
+      .rect(x, y - 5, 2, 9, INK_BROWN)
+      .ellipse(x + 1, y - 10, 6, 7, INK_BROWN)
+      .ellipse(x + 1, y - 10, 5, 6, leaves)
+      .ellipse(x - 1, y - 13, 2, 2, '#f0a060');
+  }
+}
+
+/** Cổ Chiến Trường: thành đổ dưới trăng máu. */
+function drawBattlefield({ pixels }: Brush) {
+  pixels.ellipse(118, 18, 9, 9, '#8a2430').ellipse(118, 18, 8, 8, '#c84048').ellipse(115, 15, 3, 3, '#e87a70');
+  for (const [x, y, w, h] of [
+    [82, 52, 12, 20],
+    [98, 52, 9, 12],
+    [111, 52, 9, 15],
+    [124, 52, 10, 24],
+  ]) {
+    pixels
+      .rect(x - w / 2 - 1, y - h - 1, w + 2, h + 2, INK_BROWN)
+      .rect(x - w / 2, y - h, w, h, '#8f8272')
+      .rect(x + w / 2 - 3, y - h, 3, h, '#6c6054');
+    for (let offset = 0; offset < w; offset += 4) {
+      pixels.rect(x - w / 2 + offset, y - h - 3, 2, 3, '#8f8272');
+    }
+    pixels.rect(x - 1, y - h + 4, 2, 4, INK_BROWN);
+  }
+  pixels
+    .rect(74, 52, 60, 3, INK_BROWN)
+    .line(90, 50, 96, 38, '#5a4a3a', 2)
+    .line(104, 51, 101, 40, '#5a4a3a', 2)
+    .line(98, 41, 104, 41, '#5a4a3a')
+    .line(118, 50, 121, 34, INK_BROWN)
+    .triangle(121, 34, 121, 42, 131, 38, '#a02a30');
+}
+
+function drawClouds(brush: Brush) {
+  drawCloud(brush, 250, 108, 1);
+  drawCloud(brush, 302, 100, 0.9);
+  drawCloud(brush, 300, 24, 0.8);
+  drawCloud(brush, 226, 22, 0.8);
+  drawCloud(brush, 152, 70, 0.9);
+  drawCloud(brush, 140, 16, 0.7);
+}
+
+function drawFog(brush: Brush, visited: readonly MapId[]) {
+  const { random } = brush;
+  for (const [id, [x, y]] of Object.entries(MAP_POSITIONS)) {
+    if (visited.includes(id as MapId)) continue;
+    for (let i = 0; i < 13; i++) {
+      const angle = random() * 6.28;
+      const distance = random() * 20;
+      drawCloud(
+        brush,
+        x + Math.cos(angle) * distance * 1.4,
+        y - 8 + Math.sin(angle) * distance,
+        0.9 + random() * 0.5,
+        '#e8d9b2',
+      );
+    }
+  }
+}
+
+function drawCompass({ pixels }: Brush) {
+  pixels
+    .ellipse(302, 138, 10, 10, WASH)
+    .ellipse(302, 138, 9, 9, '#efe2bf')
+    .triangle(300, 138, 305, 138, 302, 125, '#b0382a')
+    .triangle(300, 138, 305, 138, 302, 151, INK_BROWN)
+    .triangle(302, 136, 302, 141, 290, 138, INK_BROWN)
+    .triangle(302, 136, 302, 141, 315, 138, INK_BROWN);
+}

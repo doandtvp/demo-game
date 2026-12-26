@@ -1,0 +1,190 @@
+/** Những thứ sống trong một khu: quái, đạn, vùng nguy hiểm, đồ rơi. */
+import { MOBS } from '../content/mobs';
+import type { MobDef } from '../content/mobs';
+import { makeBody } from '../core/physics';
+import type { Body } from '../core/physics';
+import type { Item, MobId, Rank } from '../core/types';
+import type { Game } from '../game/game';
+import type { MobStats } from './mob-stats';
+
+export interface Mob {
+  id: number;
+  type: MobId;
+  def: MobDef;
+  stats: MobStats;
+  hp: number;
+  body: Body;
+  prevX: number;
+  prevY: number;
+  face: 1 | -1;
+  minX: number;
+  maxX: number;
+  homeY: number;
+  state: 'idle' | 'chase' | 'wind' | 'act' | 'rest' | 'dead';
+  stateTimer: number;
+  aggressive: boolean;
+  rootTimer: number;
+  slowTimer: number;
+  burnTimer: number;
+  burnDamage: number;
+  rank: Rank;
+  /** Cấp thật: bí cảnh nâng theo người vào. */
+  level: number;
+  hurtTimer: number;
+  respawnTimer: number;
+  /** Trùm còn dưới nửa máu. */
+  enraged: boolean;
+  /** Đang dạo về bên nào, 0 là đứng nghỉ. */
+  patrolDirection: -1 | 0 | 1;
+  /** Số ngẫu nhiên cố định, để cả bầy không bay nhịp nhàng y như nhau. */
+  seed: number;
+  /** Đồng hồ phụ của từng cách đánh: nhịp chém lặp, hơi thở, thời gian xoay người. */
+  behaviorTimer: number;
+  /** Hồi chiêu riêng và chiêu đang chọn của thủ lĩnh, trùm. */
+  specialCooldown: number;
+  moveIndex: number;
+  /** Chết là hết, không mọc lại. */
+  noRespawn: boolean;
+  /** Đàn em của con nào. */
+  leaderId: number;
+  /** Có bị giữ quanh ổ không. */
+  leashed: boolean;
+  leapFromX: number;
+  leapToX: number;
+  leapToY: number;
+  /** Đòn đang vận, mỗi cách đánh tự đánh số; đòn thường là 0. */
+  attackIndex: number;
+  /** Cú lao này đã trúng ai chưa. */
+  hasRammed: boolean;
+  spawnTimer: number;
+  /** Sát thương từng người đã gây, để chọn mục tiêu và chia thưởng. */
+  threat: Map<Game, number>;
+  burnOwner?: Game;
+  /** Độ trễ của người đang bị nhắm, tính bằng giây. */
+  reactionDelay?: number;
+}
+
+/** Thủ lĩnh to gấp mấy lần đồng loại. */
+export const RANK_SIZE = [1, 1.3, 1.7] as const;
+/** Loài bay: không chịu trọng lực, không cần nền đất. */
+export const isFlying = (mob: { def: MobDef }) => mob.def.ai === 'fly' || mob.def.ai === 'bomb';
+
+export function createMob(
+  base: Pick<Mob, 'id' | 'type' | 'rank' | 'level' | 'stats'> & { x: number; y: number } & Partial<Mob>,
+): Mob {
+  const { x, y, ...given } = base;
+  const def = MOBS[base.type];
+  const size = RANK_SIZE[base.rank];
+  return {
+    def,
+    hp: base.stats.hp,
+    body: makeBody(x, y, def.w * size, def.h * size),
+    prevX: x,
+    prevY: y,
+    face: 1,
+    minX: 0,
+    maxX: 0,
+    homeY: y,
+    state: 'idle',
+    stateTimer: 0,
+    aggressive: false,
+    rootTimer: 0,
+    slowTimer: 0,
+    burnTimer: 0,
+    burnDamage: 0,
+    specialCooldown: 0,
+    moveIndex: 0,
+    noRespawn: false,
+    leaderId: 0,
+    leashed: true,
+    hurtTimer: 0,
+    respawnTimer: 0,
+    enraged: false,
+    patrolDirection: 0,
+    seed: 0,
+    behaviorTimer: 0,
+    leapFromX: 0,
+    leapToX: 0,
+    leapToY: 0,
+    attackIndex: 0,
+    hasRammed: false,
+    spawnTimer: 0,
+    threat: new Map(),
+    ...given,
+  };
+}
+
+export interface Shot {
+  id: number;
+  kind: 'orb' | 'slash' | 'fire' | 'venom' | 'gust' | 'dark' | 'lance' | 'fox' | 'web' | 'blood' | 'moon';
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  radius: number;
+  fromPlayer: boolean;
+  /** Đạn của người chơi: hệ số nhân với công lực của họ. */
+  damageMultiplier: number;
+  /** Đạn của quái: sát thương. */
+  damage: number;
+  /** Đạn của quái: trừ thẳng bấy nhiêu phần máu tối đa, bỏ qua phòng thủ. */
+  hpFraction: number;
+  level: number;
+  accuracy: number;
+  targetId: number;
+  hitIds: number[];
+  piercing: boolean;
+  owner?: Game;
+  source?: Mob;
+  /** Đạn của người chơi khác, chỉ để nhìn. */
+  visualOnly?: boolean;
+  /** Trúng thì chậm chân bấy nhiêu giây. */
+  slowTime?: number;
+}
+
+export const createShot = (
+  base: Pick<Shot, 'id' | 'kind' | 'x' | 'y' | 'vx' | 'vy' | 'life' | 'radius'> & Partial<Shot>,
+): Shot => ({
+  fromPlayer: false,
+  damageMultiplier: 0,
+  damage: 0,
+  hpFraction: 0,
+  level: 0,
+  accuracy: 0,
+  targetId: 0,
+  hitIds: [],
+  piercing: false,
+  ...base,
+});
+
+/** Vùng nguy hiểm: báo trước một lúc rồi giáng xuống. */
+export interface Hazard {
+  id: number;
+  kind: 'bolt' | 'slam' | 'sword' | 'spike' | 'blood' | 'blast';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  timer: number;
+  duration: number;
+  hpFraction: number;
+  damage: number;
+  level: number;
+  done: boolean;
+  source?: Mob;
+  slowTime?: number;
+}
+
+export const createHazard = (
+  base: Pick<Hazard, 'id' | 'kind' | 'x' | 'y' | 'w' | 'h' | 'timer'> & Partial<Hazard>,
+): Hazard => ({ duration: base.timer, hpFraction: 0, damage: 0, level: 0, done: false, ...base });
+
+export interface Drop {
+  id: number;
+  kind: 'gold' | 'stone' | 'hp' | 'mp' | 'item';
+  amount: number;
+  item?: Item;
+  body: Body;
+  age: number;
+}
