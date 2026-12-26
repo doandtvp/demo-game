@@ -118,13 +118,13 @@ export function decorate(m: MapDef, back: Px, front: Px, r: Rnd, col: (x: number
   }
   if (m.theme === 'maple') {
     for (let x = 2; x < T.w; x += 4 + r() * 5) { const X = x * 16, y = g(Math.floor(x)), w = 9 + r() * 12, c = mix('#4c1c30', '#2c1020', r()); for (let j = 0; j < y; j += 2) { const k = j / y, q = w * (0.7 + 0.3 * k) + Math.max(0, k - 0.94) * 260; back.r(X - q / 2 + Math.sin(j * 0.012 + x) * 7, j, q, 2, rgba(c, 0.72)); back.r(X - q / 2 + Math.sin(j * 0.012 + x) * 7, j, 2, 2, rgba('#c8604c', 0.22)); } for (let k = 0; k < 3; k++) { const by = 60 + r() * y * 0.6, d = r() < 0.5 ? -1 : 1; back.l(X, by, X + d * (24 + r() * 30), by - 16 - r() * 20, rgba(c, 0.72), 4); } }
-    for (let k = 0; k < 9; k++) { const x = 58 + r() * 62, y = 20 + r() * 18; web(back, x * 16, y * 16, 26 + r() * 26, r); }
+    for (let k = 0; k < 9; k++) { const x = 62 + r() * 96, y = 20 + r() * 18; web(back, x * 16, y * 16, 26 + r() * 26, r); }
     for (let x = 5; x < T.w - 3; x += 6 + Math.floor(r() * 5)) if (!busy(x, 2) && g(x) > 0) tree(r() < 0.82 ? 'maple' : 'dead', x, x * 16 + r() * 8, g(x));
     for (let x = 9; x < T.w; x += 11 + Math.floor(r() * 9)) if (!busy(x, 2)) { const p = new Px(34, 20), s = 8 + r() * 7; p.e(17, 20, s, s * 0.8, '#6a5458').e(15, 17, s * 0.7, s * 0.5, '#8e7474').r(9, 20 - s * 0.7, 12, 2, '#d8603a'); put(front, p.outline(), x * 16, g(x) + 1); }
   }
   if (m.theme === 'ruin') {
-    put(front, skeleton(), 68 * 16, 44 * 16, 4); put(front, skeleton(), 139 * 16, 44 * 16, 8);
-    for (let x = 12, i = 0; x < T.w - 4; x += 5 + Math.floor(r() * 5), i++) { if (busy(x, 2) || (x > 60 && x < 74) || (x > 133 && x < 145)) continue; const q = r(), y = g(x), boss = x > 153; if (q < 0.3) put(front, greatSword(42 + r() * (boss ? 60 : 38), i), x * 16, y, 6); else if (q < 0.52) put(front, rubble(i), x * 16, y, 3); else if (q < 0.72) { const p = new Px(26, 62); flag(p, 4, 61, 50 + r() * 6, '#8a2434', '#3a141e', true); put(front, p.outline(), x * 16, y); } else tree('dead', i, x * 16, y); }
+    const bones = [212, 141]; for (const x of bones) put(front, skeleton(), x * 16, 44 * 16, x > 200 ? 4 : 8); // hai chỗ đất phẳng đủ dài
+    for (let x = 12, i = 0; x < T.w - 4; x += 5 + Math.floor(r() * 5), i++) { if (busy(x, 2) || bones.some(q => Math.abs(q - x) < 7)) continue; const q = r(), y = g(x), boss = x > (m.arena?.x0 ?? 999); if (q < 0.3) put(front, greatSword(42 + r() * (boss ? 60 : 38), i), x * 16, y, 6); else if (q < 0.52) put(front, rubble(i), x * 16, y, 3); else if (q < 0.72) { const p = new Px(26, 62); flag(p, 4, 61, 50 + r() * 6, '#8a2434', '#3a141e', true); put(front, p.outline(), x * 16, y); } else tree('dead', i, x * 16, y); }
     for (let k = 0; k < 46; k++) { const x = Math.floor(r() * T.w), y = g(x); if (y <= 0) continue; const X = x * 16 + r() * 10, l = 9 + r() * 12, a = -1.57 + (r() - 0.5) * 1.1; front.l(X, y, X + Math.cos(a) * l, y + Math.sin(a) * l, '#2a2028', 3).l(X, y, X + Math.cos(a) * l, y + Math.sin(a) * l, r() < 0.5 ? '#8c8e9c' : '#7a5a44', 1); }
   }
   if (m.theme === 'crystal') {

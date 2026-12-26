@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { clock, computeStats, createCharacter, DUNGEON_LIVES, DUNGEON_TURNS, dungeonLeft, Game, GameEvent, LEAD_RESPAWN, MAPS, MobId, noInput, QUESTS, questIndex, Rng, TILE, upgrade } from '../src';
+import { clock, computeStats, createCharacter, DUNGEON_LIVES, DUNGEON_TURNS, dungeonLeft, Game, GameEvent, LEAD_RESPAWN, leadOf, MAPS, MobId, noInput, QUESTS, questIndex, Rng, TILE, upgrade } from '../src';
 
 const mk = (level = 15, cls: 'kiem' | 'phap' = 'kiem') => { const c = createCharacter('T', cls, 'hoa', new Rng(2)); c.level = level; c.realm = level > 10 ? 1 : 0; c.doubleJump = c.canFly = true; c.quest = { i: QUESTS.length, state: 'offer', step: 0, count: 0, used: [] }; c.seen = Object.keys(MAPS) as never; return c; };
 const at = (map: keyof typeof MAPS, x: number, y: number, level = 15) => { const c = mk(level); Object.assign(c, { map, x, y }); const g = new Game(c, 3); c.hp = g.stats.hp; g.drain(); return g; };
@@ -9,12 +9,12 @@ const real = clock.now; afterEach(() => { clock.now = real; });
 
 describe('thủ lĩnh', () => {
   it('hạ được thì mỗi người có phần, và ba phút sau mới hiện lại', () => {
-    const g = at('linh_dien', 160, 25), m = lead(g); g.me.x = m.b.x; g.world.damageMob(m, 1e9, false, false, g); const ev = g.drain();
+    const g = at('linh_dien', leadOf('linh_dien')!.x0, 25), m = lead(g); g.me.x = m.b.x; g.world.damageMob(m, 1e9, false, false, g); const ev = g.drain();
     expect(ev.some(e => e.t === 'die' && e.rank === 2)).toBe(true); expect(g.c.leads).toBe(1); expect(g.drops.filter(d => d.kind === 'item').length).toBe(2); expect(g.drops.some(d => d.kind === 'stone')).toBe(true);
     expect(wait(g, LEAD_RESPAWN - 5).some(e => e.t === 'spawnLead')).toBe(false); expect(wait(g, 8).some(e => e.t === 'spawnLead')).toBe(true); expect(lead(g).state).not.toBe('dead');
   });
   it('ra vào bản đồ không làm thủ lĩnh vừa hạ hiện lại sớm', () => {
-    const g = at('linh_dien', 160, 25); g.world.damageMob(lead(g), 1e9, false, false, g); g.enter('thanh_van', 20, 22); wait(g, 10); g.enter('linh_dien', 4, 25); expect(lead(g).state).toBe('dead'); expect(lead(g).dead).toBeGreaterThan(LEAD_RESPAWN - 12);
+    const g = at('linh_dien', leadOf('linh_dien')!.x0, 25); g.world.damageMob(lead(g), 1e9, false, false, g); g.enter('thanh_van', 20, 22); wait(g, 10); g.enter('linh_dien', 4, 25); expect(lead(g).state).toBe('dead'); expect(lead(g).dead).toBeGreaterThan(LEAD_RESPAWN - 12);
   });
   it('mọi thủ lĩnh ra đủ các chiêu mà không rời ổ, bỏ đi thì hồi máu từ từ', () => {
     for (const [map, mob] of [['linh_dien', 'son_tru'], ['truc_lam', 'truc_yeu'], ['hac_phong', 'hac_bien'], ['van_hai', 'thach_linh'], ['huyet_lam', 'hong_ho'], ['co_chien', 'am_binh']] as [keyof typeof MAPS, MobId][]) {

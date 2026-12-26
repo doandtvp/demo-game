@@ -67,8 +67,22 @@ export class World {
       px: x, py: y * TILE - (fly ? 52 : 0), face: this.rng.chance(0.5) ? 1 : -1, x0: x0 * TILE, x1: (x1 + 1) * TILE, homeY: y * TILE, state: 'idle', t: this.rng.range(0.5, 2.5),
       aggro: false, root: 0, slow: 0, burn: 0, burnDmg: 0, rank, lvl, cd: this.rng.range(2, 4), mv: 0, once: !!o.once, boss: 0, leash: true, hurt: 0, dead: 0, phase: 0, seed: this.rng.next(), tx: 0, hits: 0, spawn: 0.4, threat: new Map(),
     };
+    if (!this.fits(m, x, m.b.y)) for (let k = 1; k < 40; k++) { const v = [x + k * 8, x - k * 8].find(q => q >= x0 * TILE && q <= (x1 + 1) * TILE && this.fits(m, q, m.b.y)); if (v !== undefined) { m.b.x = m.px = v; break; } } // ổ sát vách: con to nhích vào trong cho lọt thân
     this.mobs.push(m);
     return m;
+  }
+  /** Thân con quái đặt ở đây có vừa không, hay lấn vào tường. */
+  fits(m: Mob, x: number, y: number): boolean {
+    const w = m.b.w / 2 - 2, c1 = Math.floor((x + w) / TILE), r1 = Math.floor((y - 2) / TILE);
+    for (let r = Math.floor((y - m.b.h + 3) / TILE); r <= r1; r++) for (let c = Math.floor((x - w) / TILE); c <= c1; c++) if (tileAt(this.map.tiles, c, r) === SOLID) return false; return true;
+  }
+  /** Từ chỗ đang đứng nhảy tới x có vướng khối đất nào không, và chỗ đáp có nền không. */
+  canLeap(m: Mob, x: number): boolean { const n = Math.ceil(Math.abs(x - m.b.x) / 12); for (let k = 1; k <= n; k++) if (!this.fits(m, m.b.x + (x - m.b.x) * k / n, m.b.y)) return false; return this.floorAt(x, m.b.y); }
+  /** Vừa dời chỗ mà lấn vào tường thì trượt dọc theo vách. Con bay đang đuổi thì bốc lên để vượt qua. */
+  private slide(m: Mob, x: number, y: number, dt: number) {
+    const b = m.b; if (this.fits(m, b.x, b.y)) return; const fly = m.def.ai === 'fly' || m.def.ai === 'bomb';
+    if (this.fits(m, x, b.y)) { b.x = x; if (fly && m.aggro && this.fits(m, x, y - 90 * dt)) b.y = y - 90 * dt; } else if (this.fits(m, b.x, y)) b.y = y; else if (this.fits(m, x, y)) { b.x = x; b.y = y; }
+    else { b.x = x + Math.sign((m.x0 + m.x1) / 2 - x) * 60 * dt; b.y = y - (fly ? 60 * dt : 0); }
   }
   /** Khu đông thì quái mọc lại nhanh hơn để ai cũng có việc làm. */
   private respawnTime(m: Mob) { return m.rank === 2 ? LEAD_RESPAWN : m.def.boss ? m.def.respawn : m.def.respawn / (1 + 0.15 * Math.max(0, this.players.length - 1)); }
@@ -165,7 +179,7 @@ export class World {
       }
       if (!m.aggro && m.leash && m.hp < m.st.hp) { m.hp = Math.min(m.st.hp, m.hp + m.st.hp * 0.12 * dt); if (m.hp >= m.st.hp) m.threat.clear(); } // hết ai đánh thì hồi dần
       const sp = m.def.speed * (m.slow > 0 ? 0.45 : 1) * (m.rank ? 1.12 : 1), s: See = { p, dx, dy, d, sp, dt };
-      const was = m.state, t0 = m.t, u0 = this.uid; this.think(m, s);
+      const was = m.state, t0 = m.t, u0 = this.uid, bx = m.b.x, by = m.b.y; this.think(m, s); this.slide(m, bx, by, dt);
       // chơi mạng: mục tiêu thấy cú vung tay trễ bao nhiêu thì vung lâu thêm bấy nhiêu
       m.pad = p.lag; if (p.lag) { if ((m.state as string) === 'wind' && (was !== 'wind' || m.t > t0)) m.t += p.lag; this.stretch(u0); }
     }

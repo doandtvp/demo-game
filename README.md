@@ -38,7 +38,7 @@ Sáu vùng đất có một thủ lĩnh đứng ở chỗ cố định, hạ r�
 
 ## Treo máy
 
-Bấm T hoặc ô kiếm xoay ở cuối thanh chiêu để nhân vật tự săn quái, nhặt đồ, uống đan và mặc đồ tốt hơn. Bảng Treo máy chọn được săn quái nào, phạm vi, chiêu được dùng, mức máu cần uống đan. Tự bấm phím thì bạn điều khiển ngay, buông ra khoảng một giây máy làm tiếp. Chuyển sang thẻ khác game vẫn chạy và tiêu đề thẻ báo số exp; đóng thẻ thì dừng.
+Bấm T hoặc ô kiếm xoay ở cuối thanh chiêu để nhân vật tự săn quái (kể cả trên bục cao và đảo bay), nhặt đồ, uống đan và mặc đồ tốt hơn. Bảng Treo máy chọn được săn quái nào, phạm vi, chiêu được dùng, mức máu cần uống đan. Tự bấm phím thì bạn điều khiển ngay, buông ra khoảng một giây máy làm tiếp. Chuyển sang thẻ khác game vẫn chạy và tiêu đề thẻ báo số exp; đóng thẻ thì dừng.
 
 Bí cảnh phải tự tay đánh, không treo máy được. Treo máy chỉ bấm phím thay người chơi nên không đánh nhanh hơn hay mạnh hơn, và chạy như nhau khi chơi một mình lẫn chơi mạng.
 
@@ -74,6 +74,9 @@ Khi đưa lên Internet cần đặt sau một proxy có HTTPS, vì mật khẩu
 | `node tools/run.mjs netdeaths 75 40 kiem` | Như trên, in từng lần ngã và nguyên nhân |
 | `node tools/run.mjs dun kiem 15` | Đo độ khó bí cảnh với nhân vật cấp 15 |
 | `node tools/run.mjs lead kiem 2` | Đo thời gian hạ từng thủ lĩnh và trùm khi hơn chúng 2 cấp |
+| `node tools/run.mjs farm kiem 0 van_hai` | Treo máy có tới và hạ được quái ở từng ổ không; thay `0` bằng `5` để đo số quái, exp, vàng mỗi giờ |
+| `node tools/run.mjs mapcheck` | Tìm quái kẹt trong tường và khe hẹp trên mọi bản đồ |
+| `node tools/run.mjs ascii hac_phong` | In bản đồ ra chữ để xem địa hình và chỗ quái đứng |
 | `node tools/run.mjs netui` | Bấm qua mọi bảng khi chơi mạng bằng Edge ẩn (cần `npm run build` trước) |
 
 Thêm `?lag=150` vào địa chỉ trang để tự thử chơi với độ trễ 150 ms.

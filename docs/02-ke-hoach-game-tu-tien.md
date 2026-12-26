@@ -133,7 +133,7 @@ Mô phỏng 20.000 lượt, số lần ép trung bình từ +0 (trong ngoặc: 1
 | +14 | 5.300 (12.062) | 153 (284) | **78 (124)** |
 | +16 | trên 140.000 | 249 (430) | **114 (171)** |
 
-**Trong game hiện nay** (mở tới +12): tỉ lệ +9 tới +12 là 38, 32, 26, 20%. Chạy chính mã của game 20.000 lượt thì tới +8 mất 16 lần (10% xui nhất trên 27), tới +12 mất **134 lần (282)**, nhiều hơn hẳn mức 59 đã chọn. Lý do: khi tụt cấp, may mắn dồn ở cấp cũ bị mất. Cần sửa để may mắn được nhớ riêng cho từng cấp.
+**Trong game hiện nay** (mở tới +12): đúng bảng trên. Chạy chính mã của game thì tới +8 mất 15 lần (23), tới +12 mất **59 lần (102)**. Bản v0.4 từng mất 134 lần (282), vì khi tụt cấp thì may mắn dồn ở cấp cũ bị mất; nay may mắn được nhớ riêng cho từng cấp.
 
 Mốc và may mắn vừa giảm số lần ép, vừa kéo người xui lại gần mức trung bình, mà cảm giác hồi hộp vẫn còn. Cột đầu là tỉ lệ của ta khi bỏ hết bảo vệ, không phải số liệu của NSO.
 
@@ -213,7 +213,7 @@ Tài liệu Colyseus nêu mức tham khảo 1.000–2.000 kết nối cho máy c
 
 Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
-**Tiến độ tới 25/12/2026 (bản v0.4)**
+**Tiến độ tới 25/12/2026 (bản v0.4 và đợt mở rộng bản đồ sau đó)**
 
 | Mốc | Trạng thái | Còn thiếu |
 |---|---|---|
@@ -226,7 +226,7 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 **Thứ tự đề xuất cho phần còn lại của M3**
 1. Chơi thử chương 5–6 để chốt độ khó, nhất là trận Hắc Phong Lang Vương ở nhiệm vụ 15, nơi bot ngã nhiều nhất.
-2. Sửa may mắn khi cường hóa (mục 3.4) và tính lại vàng, đồ kiếm được khi treo máy.
+2. Tính lại vàng, đồ kiếm được khi treo máy: sau đợt mở rộng bản đồ, mỗi giờ treo máy kiếm được nhiều hơn trước (bảng ở mục 5, phần mở rộng bản đồ).
 3. Nhiệm vụ tông môn hằng ngày và bế quan, để ngày nào vào cũng có việc.
 4. Lần lượt thêm Thể Tu, Cầm Tu, Phi Kiếm Tu, Ảnh Tu.
 5. Tách đồ và tiền ra bảng riêng có sổ giao dịch, rồi mới mở chợ, boss thế giới và PK.
@@ -304,6 +304,33 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 - **Chưa làm trong đợt này:** nhiệm vụ tông môn hằng ngày, bế quan, tính lại nguồn thu của treo máy, 4 đạo tu còn lại.
 - **Chưa kiểm chứng:** độ khó mới đo bằng bot, chưa có người thật chơi hết chương 5–6.
+
+### M3, mở rộng bản đồ và sửa treo máy (25/12/2026)
+- **Bản đồ:** sáu vùng hoang dài thêm 30–41%, chèn thêm gò, hầm, bục cao và 6 cơ duyên mới ở giữa đường, không chỉ kéo dài đoạn bằng phẳng.
+- **Yêu thú:** đông khoảng gấp đôi, từ 19–23 lên 39–48 con mỗi vùng.
+- **Không còn quái kẹt trong tường:** quái bay và quái nhảy nay có va chạm với địa hình; quái to hiện ra cạnh vách thì nhích ra cho lọt thân. Bỏ hết khe hẹp dưới 5 ô giữa hai vách.
+- **Treo máy:** viết lại phần tìm đường tới quái ở bục cao và đảo bay, chọn con tới được nhanh nhất, không bỏ dở giữa cú nhảy.
+- **Hắc Phong Lang Vương:** giảm máu 23 → 21 và công 1,25 → 1,15 (hệ số). Ở bản đồ cũ, bầy sói cạnh cửa kéo người chơi vào đánh ở mép sân, nơi trùm khó vồ tới, nên trận dễ hơn dự tính. Bản đồ mới không còn chỗ lợi đó.
+
+| Vùng | Dài (ô) | Số quái | Treo máy, con/phút: Kiếm Tu | Pháp Tu |
+|---|---|---|---|---|
+| Linh Điền | 178 → 240 | 19 → 39 | 37 → 63 | 42 → 61 |
+| U Minh Trúc Lâm | 176 → 240 | 22 → 43 | 40 → 51 | 37 → 35 |
+| Hắc Phong Động | 160 → 224 | 19 → 45 | 20 → 46 | 28 → 45 |
+| Vân Hải Nhai | 142 → 200 | 19 → 48 | 12 → 32 | 19 → 27 |
+| Huyết Phong Lâm | 178 → 242 | 23 → 47 | 31 → 44 | 27 → 36 |
+| Cổ Chiến Trường | 192 → 250 | 23 → 43 | 29 → 31 | 23 → 25 |
+
+| Kiểm tra | Kết quả đo trên máy phát triển |
+|---|---|
+| Treo máy, mỗi ổ quái thường chỉ để lại một con, 6 lượt mỗi ổ, 2 đạo tu | Hạ được 6/6 ở mọi ổ (bản cũ có ổ trên cao không bao giờ hạ được) |
+| Thủ lĩnh khi ngang cấp, giới hạn 90 giây | Trư Đại Vương 1–3/6, Cự Nham Tướng 0–2/6, bốn con còn lại 6/6. Nên săn khi hơn chúng 1–2 cấp |
+| Bot chơi hết 36 nhiệm vụ, 2 đạo tu, mỗi bên 3 lượt | 82–103 phút, ngã 1–11 lần. Nhanh hơn trước một phần vì bot nay biết độn thổ quay lại |
+| Hạ thủ lĩnh khi hơn 1 cấp | Phần lớn 26–65 giây; Âm Tướng Quân và Cự Nham Tướng có lượt tới gần 2 phút |
+| 20 người cùng treo máy một khu | 0,31–0,44 → 0,37–0,46 ms mỗi nhịp máy chủ; dữ liệu mỗi người tăng 0–16% |
+| Khung hình lúc treo máy (Edge ẩn, 1280×720) | Trung vị 16,7 ms, 99% dưới 18 ms |
+
+- **Chưa kiểm chứng:** độ khó mới vẫn chỉ đo bằng bot; chưa thử trên điện thoại thật.
 
 ### M3. Lõi MMO (cấp 1–30)
 - Đủ 6 đạo tu, bí cảnh, boss thế giới, chợ, PK và nghiệp lực, bế quan, cường hóa tới +16.

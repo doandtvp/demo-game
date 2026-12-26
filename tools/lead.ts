@@ -3,7 +3,7 @@ import { Bot } from '../packages/shared/test/bot';
 import { ClassId, Game, LEADERS, leadOf, MAP_ORDER, MAPS, MobId, MOBS, QUESTS } from '../packages/shared/src';
 import { geared } from './dun';
 export function play(cls: ClassId, up: number) {
-  const list: [MobId, 0 | 2, keyof typeof MAPS, number, number][] = MAP_ORDER.map(id => ({ id, s: leadOf(id) })).filter(o => o.s).map(o => [o.s!.mob, 2, o.id, o.s!.x0 - 5, o.s!.y]); list.push(['lang_vuong', 0, 'hac_phong', 126, 40], ['huyet_phap', 0, 'co_chien', 150, 44]);
+  const list: [MobId, 0 | 2, keyof typeof MAPS, number, number][] = MAP_ORDER.map(id => ({ id, s: leadOf(id) })).filter(o => o.s).map(o => [o.s!.mob, 2, o.id, o.s!.x0 - 5, o.s!.y]); list.push(['lang_vuong', 0, 'hac_phong', MAPS.hac_phong.arena!.x0 - 2, 40], ['huyet_phap', 0, 'co_chien', MAPS.co_chien.arena!.x0 - 4, 44]);
   for (const [mob, rank, map, x, y] of list) {
     const r: string[] = []; for (let seed = 1; seed <= 6; seed++) {
       const lv = Math.min(20, Math.max(1, MOBS[mob].level + up)), b = new Bot(cls, seed); b.g = geared(cls, lv, seed); const c = b.g.c; Object.assign(c, { map, x, y, seen: ['thanh_van', map] }); c.quest = { i: QUESTS.length, state: 'offer', step: 0, count: 0, used: [] }; b.g = new Game(c, seed); (b as any).build(); b.g.refresh(); c.hp = b.g.stats.hp; c.mp = b.g.stats.mp;

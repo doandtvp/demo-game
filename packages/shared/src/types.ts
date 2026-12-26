@@ -14,7 +14,7 @@ export type PropKind = 'herb' | 'bell' | 'lamp' | 'stele' | 'chest' | 'altar' | 
 
 export interface Item {
   uid: number; slot: Slot; tier: number; quality: number; plus: number;
-  subs: [StatKey, number][]; fails: number; spent: number; cls?: ClassId;
+  subs: [StatKey, number][]; /** Số lần hỏng dồn lại ở từng cấp, khóa là cấp đang đứng lúc ép. Tụt cấp thì vẫn còn, ép qua được mới xóa. */ luck?: Record<number, number>; spent: number; cls?: ClassId;
 }
 
 export type Objective =

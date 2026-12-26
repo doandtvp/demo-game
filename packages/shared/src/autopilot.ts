@@ -1,7 +1,7 @@
 import { MAPS, Prop } from './content/maps';
-import { Game, Input, navFor, noInput } from './game';
+import { FLY_COST, Game, Input, navFor, noInput } from './game';
 import { cellOf, findFlyPath, findPath, nodeBelow, PathFollower } from './nav';
-import { TILE } from './physics';
+import { PHYS, TILE } from './physics';
 import { Guide, guide, nextPortal } from './quests';
 
 /** Mục tiêu trên bản đồ hiện tại: chính đích, hoặc cổng dẫn tới đích. */
@@ -34,19 +34,21 @@ const dist = (g: Game, p: { x: number; y: number }, k = TILE) => Math.abs(p.x * 
 
 /** Tự chạy tới một điểm trên bản đồ hiện tại, bằng chân hoặc ngự kiếm. */
 export class AutoPilot {
-  private f: PathFollower | null = null; private key = ''; private retry = 0; failed = 0;
+  private f: PathFollower | null = null; private key = ''; private retry = 0; failed = 0; /** Đang đứng hồi linh lực để bay. */ resting = false;
+  /** Đang đi dở một đường. */ get busy() { return !!this.f && !this.f.done; }
   /** null khi đã tới nơi hoặc không có đường. */
   step(g: Game, x: number, y: number, tol = 14): Input | null {
-    const inp = noInput(), me = g.me, gx = x * TILE + 8, gy = y * TILE;
-    if (Math.abs(me.x - gx) < tol && Math.abs(me.y - gy) < 24) { this.f = null; this.failed = 0; return null; }
+    const inp = noInput(), me = g.me, gx = x * TILE + 8, gy = y * TILE, air = !me.onGround && !me.flying; this.resting = false;
+    if (air && me.vy > 60 && g.c.canFly && g.map.allowFly && g.c.mp > 20 && nodeBelow(g.map.tiles, me.x, me.y) === null) { this.f = null; return { ...inp, fly: true }; } // hụt chân khỏi đảo thì gọi phi kiếm
+    if (!air && Math.abs(me.x - gx) < (me.flying ? Math.min(tol, 7) : tol) && Math.abs(me.y - gy) < (me.flying ? 24 : 14)) { this.f = null; this.failed = 0; return null; } // đang giữa cú nhảy thì chưa tính là tới
     const key = `${g.map.id}:${Math.round(x)}:${y}:${me.flying}`;
-    if (this.retry > 0) { this.retry--; return inp; }
-    if (key !== this.key || !this.f || this.f.done) {
-      if (!me.onGround && !me.flying) return inp;
+    if (this.retry > 0) { this.retry--; this.resting = me.onGround; return inp; }
+    if (!this.f || this.f.done || (key !== this.key && !air)) { // đích nhích đi giữa cú nhảy thì cứ đáp xuống đã rồi mới tính lại
+      if (air) return inp;
       this.key = key; this.f = this.plan(g, gx, gy);
       if (!this.f) { this.failed++; this.retry = 20; return this.failed > 6 ? null : inp; }
       if (this.f.steps[0]?.kind === 'fly' && !me.flying) {
-        if (g.c.mp < g.stats.mp * 0.8) { this.f = null; this.retry = 60; return inp; } // nghỉ cho đầy linh lực rồi bay
+        if (g.c.mp < Math.min(g.stats.mp * 0.9, flyMp(this.f.steps.length))) { this.f = null; this.retry = 30; this.resting = true; return inp; } // nghỉ cho đủ linh lực rồi bay
         this.key = ''; return { ...inp, fly: true };
       }
     }
@@ -66,4 +68,6 @@ export class AutoPilot {
     return p?.length ? new PathFollower(p) : null;
   }
 }
+/** Linh lực cần để bay hết ngần ấy ô, đã chừa phần dư. */
+export const flyMp = (cells: number) => cells * TILE / PHYS.fly * FLY_COST * 1.35 + 14;
 export const mapOf = (id: keyof typeof MAPS) => MAPS[id];

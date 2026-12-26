@@ -18,6 +18,7 @@ export function useDungeonTurn(c: Character) { const d = today(); if (c.daily.da
 /** Bổ sung những trường mới cho nhân vật lưu từ bản cũ. */
 export function upgrade(c: Character): Character {
   const n = CLASSES[c.cls].skills.length; while (c.skills.length < n) c.skills.push(0);
+  for (const i of [...c.bag, ...SLOTS.map(s => c.equip[s])]) if (i && 'fails' in i) { const n = i.fails as number; delete i.fails; if (n > 0) i.luck ??= { [i.plus]: n }; } // bản cũ chỉ nhớ một con số chung
   c.daily ??= { day: 0, dungeon: 0 }; c.clears ??= 0; c.leads ??= 0;
   return c;
 }

@@ -87,17 +87,19 @@ export function power(c: Character): number {
 
 // ---------- Cường hóa ----------
 export const MAX_PLUS = 12;
-const RATES = [100, 95, 90, 85, 75, 65, 55, 45, 38, 32, 26, 20];
+const RATES = [100, 95, 90, 85, 75, 65, 55, 45, 40, 35, 30, 25];
 const SAFE = [4, 8];
-export const enhanceRate = (i: Item) => Math.min(1, (RATES[i.plus] / 100) * (1 + 0.2 * i.fails));
+/** Số lần đã hỏng ở đúng cấp này mà chưa ép qua. */
+export const luckOf = (i: Item) => i.luck?.[i.plus] ?? 0;
+export const enhanceRate = (i: Item) => Math.min(1, (RATES[i.plus] / 100) * (1 + 0.2 * luckOf(i)));
 export const enhanceCost = (i: Item) => ({ stones: [1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15][i.plus], gold: (i.plus + 1) * [15, 30, 45, 60, 80, 105][i.tier] });
 export function enhance(i: Item, rng: Rng): { ok: boolean; dropped: boolean } {
   const ok = rng.chance(enhanceRate(i));
   i.spent += enhanceCost(i).stones;
-  if (ok) { i.plus++; i.fails = 0; return { ok, dropped: false }; }
-  i.fails++;
+  if (ok) { if (i.luck) { delete i.luck[i.plus]; if (!Object.keys(i.luck).length) delete i.luck; } i.plus++; return { ok, dropped: false }; }
+  (i.luck ??= {})[i.plus] = luckOf(i) + 1;
   const dropped = i.plus > 4 && !SAFE.includes(i.plus);
-  if (dropped) i.plus--; // may mắn vẫn giữ nguyên
+  if (dropped) i.plus--; // may mắn của cấp vừa hỏng vẫn được nhớ, leo lại tới đó là dùng tiếp
   return { ok, dropped };
 }
 export const dismantleValue = (i: Item) => 1 + i.tier + i.quality * 2 + Math.floor(i.spent / 2);
@@ -110,7 +112,7 @@ export function rollItem(rng: Rng, uid: number, slot: Slot, tier: number, qualit
     const key = keys.splice(rng.int(0, keys.length - 1), 1)[0];
     subs.push([key, Math.max(1, Math.round(SUB_BASE[key] * TIER_MUL[tier] * rng.range(0.75, 1.25)))]);
   }
-  return { uid, slot, tier, quality, plus: 0, subs, fails: 0, spent: 0, ...(slot === 'vu_khi' ? { cls } : {}) };
+  return { uid, slot, tier, quality, plus: 0, subs, spent: 0, ...(slot === 'vu_khi' ? { cls } : {}) };
 }
 export function rollQuality(rng: Rng, rank: Rank, boss: boolean): number {
   if ((boss || rank === 2) && rng.chance(0.012)) return 4;

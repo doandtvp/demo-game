@@ -35,7 +35,7 @@ export function aiBlink(w: World, m: Mob, s: See) {
   m.state = 'chase'; m.face = dx > 0 ? 1 : -1;
   if (Math.abs(dy) < 40 && d < m.def.reach && m.b.onGround) {
     if (d < 100 && w.rng.chance(0.42)) { // tới sau lưng người chơi nếu chỗ đó đứng được
-      const x = p.me.x - p.me.face * 26; if (x > m.x0 - 70 && x < m.x1 + 70 && w.floorAt(x, m.b.y)) { w.emit({ t: 'fx', k: 'smoke', x: m.b.x, y: m.b.y - 10 }); m.b.x = m.px = x; w.emit({ t: 'fx', k: 'smoke', x, y: m.b.y - 10 }); m.state = 'act'; m.t = 0.22; return; }
+      const x = p.me.x - p.me.face * 26; if (x > m.x0 - 70 && x < m.x1 + 70 && w.floorAt(x, m.b.y) && w.fits(m, x, m.b.y)) { w.emit({ t: 'fx', k: 'smoke', x: m.b.x, y: m.b.y - 10 }); m.b.x = m.px = x; w.emit({ t: 'fx', k: 'smoke', x, y: m.b.y - 10 }); m.state = 'act'; m.t = 0.22; return; }
     }
     return wind(m, 0.5);
   }
@@ -52,7 +52,7 @@ export function aiLeap(w: World, m: Mob, s: See) {
   if (m.state === 'wind') {
     w.walk(m, 0, dt); if (m.t > 0) return;
     if (m.hits === 1) { shot(w, m, 'web', aim(m, p), 170, { r: 7, dmg: m.st.atk * 0.5, slow: 2.2 }); return rest(m, 0.9); }
-    const to = Math.max(m.x0 - 80, Math.min(m.x1 + 80, p.me.x)); m.homeX = m.b.x; m.tx = w.floorAt(to, m.b.y) ? to : m.b.x; m.phase = m.b.y; m.hits = 0; m.state = 'act'; m.t = 0.46; return;
+    const to = Math.max(m.x0 - 80, Math.min(m.x1 + 80, p.me.x)); m.homeX = m.b.x; m.tx = w.canLeap(m, to) ? to : m.b.x; m.phase = m.b.y; m.hits = 0; m.state = 'act'; m.t = 0.46; return;
   }
   if (m.state === 'rest') { w.walk(m, 0, dt); if (m.t <= 0) { m.state = m.aggro ? 'chase' : 'idle'; m.phase = 0; } return; }
   if (!m.aggro) return roam(w, m, sp, dt);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  allocate, bountyOffers, breakthrough, createCharacter, critRate, dodgeRate, elementMul, enhance, enhanceRate, expNeed, gainExp, Game, isPerfect, itemStats, learn, LEVEL_CAP, noInput, reduction, rollItem, Rng, tryEnhance,
+  allocate, bountyOffers, breakthrough, createCharacter, critRate, dodgeRate, elementMul, enhance, enhanceRate, expNeed, gainExp, Game, isPerfect, itemStats, learn, LEVEL_CAP, noInput, reduction, rollItem, Rng, tryEnhance, type Item,
 } from '../src';
 const mk = (seed = 1) => createCharacter('T', 'kiem', 'hoa', new Rng(seed));
 
@@ -24,11 +24,22 @@ describe('cường hóa', () => {
   it('không tụt dưới mốc +4 và may mắn tăng dần', () => {
     const r = new Rng(3), i = rollItem(r, 1, 'vu_khi', 1, 1, 'kiem'); let reached = false;
     for (let k = 0; k < 4000 && i.plus < 8; k++) { enhance(i, r); if (i.plus >= 4) reached = true; if (reached) expect(i.plus).toBeGreaterThanOrEqual(4); }
-    expect(i.plus).toBe(8); i.plus = 7; i.fails = 0; const p = enhanceRate(i); i.fails = 2; expect(enhanceRate(i)).toBeCloseTo(p * 1.4);
+    expect(i.plus).toBe(8); i.plus = 7; i.luck = {}; const p = enhanceRate(i); i.luck = { 7: 2 }; expect(enhanceRate(i)).toBeCloseTo(p * 1.4);
   });
   it('số lần ép trung bình tới +8 khoảng 15 lần như trong kế hoạch', () => {
     const r = new Rng(9); let n = 0; for (let t = 0; t < 3000; t++) { const i = rollItem(r, 1, 'vu_khi', 0, 0, 'kiem'); while (i.plus < 8) { enhance(i, r); n++; } }
     expect(n / 3000).toBeGreaterThan(12); expect(n / 3000).toBeLessThan(18);
+  });
+  it('số lần ép tới +12 khớp con số đã chọn trong kế hoạch: trung bình 59, 10% xui nhất 102', () => {
+    const r = new Rng(12), l: number[] = []; for (let t = 0; t < 6000; t++) { const i = rollItem(r, 1, 'vu_khi', 0, 0, 'kiem'); let n = 0; while (i.plus < 12) { enhance(i, r); n++; } l.push(n); }
+    l.sort((a, b) => a - b); const m = l.reduce((a, b) => a + b, 0) / l.length; expect(m).toBeGreaterThan(55); expect(m).toBeLessThan(63); expect(l[l.length * 0.9]).toBeGreaterThan(94); expect(l[l.length * 0.9]).toBeLessThan(110);
+  });
+  it('tụt cấp rồi leo lại thì may mắn cũ vẫn còn, ép qua được mới hết', () => {
+    const i = rollItem(new Rng(1), 1, 'ao', 1, 1, 'kiem'), no = { chance: () => false } as unknown as Rng, yes = { chance: () => true } as unknown as Rng; i.plus = 10; const p = enhanceRate(i);
+    expect(enhance(i, no).dropped).toBe(true); expect(i.plus).toBe(9); expect(enhanceRate(i)).toBeCloseTo(0.35); enhance(i, yes); expect(i.plus).toBe(10); expect(enhanceRate(i)).toBeCloseTo(p * 1.2); enhance(i, yes); expect(i.plus).toBe(11); expect(i.luck).toBeUndefined();
+  });
+  it('nhân vật lưu từ bản cũ giữ nguyên may mắn đang có', () => {
+    const c = mk(), i = c.bag[0] as Item & { fails?: number }; i.plus = 6; i.fails = 3; const g = new Game(JSON.parse(JSON.stringify(c)), 1), k = g.c.bag[0]; expect('fails' in k).toBe(false); expect(k.luck).toEqual({ 6: 3 });
   });
   it('thiếu nguyên liệu thì không mất gì', () => { const c = mk(); const u = c.bag[0].uid; expect(tryEnhance(c, u, new Rng(1))).toBe('Thiếu linh tinh'); expect(c.bag[0].plus).toBe(0); });
   it('cường hóa làm chỉ số tăng', () => { const i = rollItem(new Rng(1), 1, 'ao', 2, 1, 'kiem'), a = itemStats(i)[0][1]; i.plus = 5; expect(itemStats(i)[0][1]).toBeGreaterThan(a); });

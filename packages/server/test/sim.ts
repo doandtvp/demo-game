@@ -26,6 +26,7 @@ export class NetBot extends Bot {
   protected override shop() { const s = this.srv?.(); if (!s) return; const keep = this.g, c = s.g.c, was = [c.gold, c.stones].join(); this.g = s.g; super.shop(); this.g = keep; if (was !== [c.gold, c.stones].join()) s.done(); }
   protected override build() { const c = this.g.c; if (c.free) this.cmd('autoAllocate'); for (const i of [5, 2, 3, 0, 4, 6, 7, 1]) if (c.skillPts) this.cmd('learn', i); }
   protected override tidy() { this.cmd('equipBest'); if (this.g.c.bag.length > 6) this.cmd('junk'); }
+  protected override tele(map: MapId) { if (this.busy) return; this.busy = 30; this.cmd('travel', map); }
   protected override forge(uid: number) { if (this.busy) return; this.busy = 20; this.cmd('enhance', uid); }
   stepNet(i: number) { this.g.tick(this.think(i)); this.events(); }
 }

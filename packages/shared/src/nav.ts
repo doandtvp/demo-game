@@ -145,6 +145,21 @@ export function findPath(g: NavGraph, from: number, to: number): PathStep[] | nu
   return out.reverse();
 }
 
+/** Đi từ một ô tới mọi ô khác mất bao nhiêu giây. Ô không có trong bảng là không tới được. */
+export function travelTimes(g: NavGraph, from: number): Map<number, number> {
+  const dist = new Map([[from, 0]]), h = new Heap(); h.push(0, from);
+  while (h.size) {
+    const [d, n] = h.pop(); if (d > dist.get(n)!) continue;
+    for (const e of g.edges.get(n) ?? []) { const nd = d + e.cost; if (nd < (dist.get(e.to) ?? Infinity)) { dist.set(e.to, nd); h.push(nd, e.to); } }
+  }
+  return dist;
+}
+
+/** Từ x0 tới x1 có một mạch sàn liền ở đúng hàng này không, để cứ thế mà bước chứ không rơi. */
+export function levelFloor(m: TileMap, x0: number, x1: number, row: number): boolean {
+  const a = Math.floor(Math.min(x0, x1) / TILE), b = Math.floor(Math.max(x0, x1) / TILE); for (let c = a; c <= b; c++) if (!standable(m, c, row)) return false; return true;
+}
+
 export function reachable(g: NavGraph, from: number): Set<number> {
   const seen = new Set([from]), st = [from];
   while (st.length) for (const e of g.edges.get(st.pop()!) ?? []) if (!seen.has(e.to)) { seen.add(e.to); st.push(e.to); }
