@@ -341,6 +341,19 @@
   margin: -26px 0 0 -4px;
 }
 
+.map-node.crowded > .player-pin {
+  left: 36%;
+  top: 38%;
+}
+
+.map-node.crowded > .quest-pin {
+  top: 22%;
+}
+
+.map-node.name-above > b {
+  top: 25%;
+}
+
 .quest-pin {
   width: 26px;
   height: 30px;

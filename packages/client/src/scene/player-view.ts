@@ -6,6 +6,7 @@ import type { Aura } from '../effects/class-effects';
 import { parseHexColor, SKY } from '../effects/colors';
 import { sparkleBoost } from '../effects/music-effects';
 import { Actor } from './actor';
+import { HeldItem } from './held-item';
 import { createShadow, leaveGhost, loopFrame, placeShadow, randomAngle } from './scene-kit';
 import type { SceneImage } from './scene-kit';
 import { effectTexture, particleTexture } from './texture-keys';
@@ -20,6 +21,7 @@ const HIDDEN_ALPHA = 0.5;
 
 export class PlayerView {
   readonly actor: Actor;
+  private readonly heldItem: HeldItem;
   private readonly shadow: SceneImage;
   private readonly flyingSword: SceneImage;
   private readonly shieldBubble: SceneImage;
@@ -34,6 +36,7 @@ export class PlayerView {
   constructor(private scene: WorldScene) {
     const { add } = scene;
     this.actor = new Actor(scene, scene.wardrobe, 'kiem', 30);
+    this.heldItem = new HeldItem(scene);
     this.shadow = createShadow(scene);
     this.flyingSword = add.image(0, 0, particleTexture('flightSword')).setDepth(29).setVisible(false);
     this.shieldBubble = add.image(0, 0, effectTexture('spiritShield'), 0).setDepth(32).setVisible(false);
@@ -86,6 +89,7 @@ export class PlayerView {
       sparkleBoost(this.scene.spells, x, bodyY, dt);
     }
     this.drawCharge(x, bodyY);
+    this.heldItem.update(x, bodyY);
   }
   /** Huyết Khí, Tiễn Ý đã tích: mỗi điểm một viên nhỏ dưới chân, chỗ mắt đang nhìn lúc đánh. */
   private drawCharge(x: number, y: number) {

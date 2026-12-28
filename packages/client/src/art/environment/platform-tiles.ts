@@ -1,5 +1,6 @@
 import { ONE_WAY } from '@ctl/shared';
 import { mixHex } from '../drawing/colors';
+import { isleGround } from './isle';
 import { TILE_PIXELS } from './map-canvas';
 import type { MapCanvas } from './map-canvas';
 
@@ -22,7 +23,7 @@ export function paintPlatformTile(canvas: MapCanvas, x: number, y: number) {
     paintLacqueredBeam(canvas, tile);
   } else if (map.theme === 'crystal') {
     paintCrystalLedge(canvas, tile);
-  } else if (canvas.isGrassy && map.theme !== 'village') {
+  } else if (canvas.isGrassy && map.theme !== 'village' && !isWooden(canvas, x, y)) {
     paintGrassyLedge(canvas, tile);
   } else {
     paintPlank(canvas, tile);
@@ -34,6 +35,9 @@ export function paintPlatformTile(canvas: MapCanvas, x: number, y: number) {
     front.rect(tile.left + 15, tile.top, 1, 8, palette.platformDark);
   }
 }
+
+/** Trên thuyền, trong bụng cá và quanh hải đăng thì bậc nhảy là ván gỗ, không có cỏ mọc. */
+const isWooden = ({ map }: MapCanvas, x: number, y: number) => map.theme === 'isle' && isleGround(map, x, y) !== 'moss';
 
 function paintBambooRaft({ front, palette }: MapCanvas, { x, left, top, ends }: PlatformTile) {
   for (let row = 0; row < 2; row++) {

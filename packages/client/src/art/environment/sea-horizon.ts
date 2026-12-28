@@ -37,6 +37,21 @@ export function drawSeaHorizon(scene: FarScene) {
   }
 }
 
+/** Nhìn từ Dạ Minh Đảo: biển tối, lác đác cột buồm của những con thuyền đã tắt đèn. */
+export function drawIsleHorizon(scene: FarScene) {
+  const { layer, pixels } = scene;
+  paintGlints(scene);
+  if (layer === 0) {
+    drawIsland(scene, 210, 58, 16, false);
+    drawIsland(scene, 560, 84, 24, true);
+    return;
+  }
+  for (const share of layer === 1 ? [0.2, 0.44, 0.78] : [0.32, 0.66]) {
+    drawMast(scene, pixels.w * share);
+  }
+  drawReef(scene, pixels.w * (layer === 1 ? 0.6 : 0.86), 12 + layer * 6);
+}
+
 /** Nắng vỡ thành vệt trên mặt nước, càng gần người nhìn vệt càng dài. */
 function paintGlints({ pixels, random, layer, ridgeAt, color }: FarScene) {
   const foam = mixHex(color, '#ffffff', 0.62);

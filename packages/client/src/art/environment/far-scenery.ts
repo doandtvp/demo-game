@@ -3,7 +3,7 @@ import { hexWithAlpha, mixHex } from '../drawing/colors';
 import type { RandomFn } from '../drawing/math';
 import type { PixelCanvas } from '../drawing/pixel-canvas';
 import type { LandTheme } from './palettes';
-import { drawHarborHorizon, drawSeaHorizon } from './sea-horizon';
+import { drawHarborHorizon, drawIsleHorizon, drawSeaHorizon } from './sea-horizon';
 
 export interface FarScene {
   pixels: PixelCanvas;
@@ -190,4 +190,5 @@ export const FAR_SCENES: Record<LandTheme, (scene: FarScene) => void> = {
   crystal: drawCrystals,
   harbor: drawHarborHorizon,
   sea: drawSeaHorizon,
+  isle: drawIsleHorizon,
 };

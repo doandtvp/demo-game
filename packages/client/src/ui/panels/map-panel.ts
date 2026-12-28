@@ -2,7 +2,7 @@ import { MAP_ORDER, MAPS, MOBS, secretPropsOf } from '@ctl/shared';
 import type { MapDef, MapId } from '@ctl/shared';
 import { h, img } from '../dom';
 import { heroPortrait, robeTierOf } from '../hero-portrait';
-import { MAP_POSITIONS, WORLD_MAP_SIZE, worldMapImage } from '../world-map-art';
+import { CROWDED_ISLES, MAP_POSITIONS, WORLD_MAP_SIZE, worldMapImage } from '../world-map-art';
 import { Panel } from './panel';
 
 /** Bản đồ thế giới: xem các vùng đã tới và độn thổ. */
@@ -35,11 +35,15 @@ export class MapPanel extends Panel {
   private renderNode(mapId: MapId, isSelected: boolean) {
     const [x, y] = MAP_POSITIONS[mapId]!;
     const isVisited = this.character.visitedMaps.includes(mapId);
+    const crowding = CROWDED_ISLES[mapId];
     const select = this.onClick(() => {
       this.selected = mapId;
     });
     return h(
-      'button.map-node' + (isSelected ? '.on' : '') + (isVisited ? '' : '.unvisited'),
+      'button.map-node' +
+        (isSelected ? '.on' : '') +
+        (isVisited ? '' : '.unvisited') +
+        (crowding ? `.crowded.${crowding}` : ''),
       {
         style: `left:${(x / WORLD_MAP_SIZE.width) * 100}%;top:${(y / WORLD_MAP_SIZE.height) * 100}%`,
         onclick: select,

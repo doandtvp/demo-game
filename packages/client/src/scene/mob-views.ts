@@ -57,6 +57,7 @@ const LEADER_TINTS: Partial<Record<MobId, number>> = {
   khoi_loi: 0xffd070,
   am_binh: 0x7ff0d0,
   ngao_dao: 0x6ad8d0,
+  diep_hau: 0xc090ff,
 };
 const DEFAULT_LEADER_TINT = 0xffb060;
 export const leaderTint = (type: MobId, fallback = DEFAULT_LEADER_TINT) => LEADER_TINTS[type] ?? fallback;

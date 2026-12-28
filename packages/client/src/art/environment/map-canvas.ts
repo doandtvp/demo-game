@@ -16,7 +16,7 @@ export interface TreePlacement {
   y: number;
 }
 
-const GRASSY_THEMES: MapDef['theme'][] = ['village', 'field', 'bamboo', 'clouds', 'maple'];
+const GRASSY_THEMES: MapDef['theme'][] = ['village', 'field', 'bamboo', 'clouds', 'maple', 'isle'];
 
 /** Bản đồ đang được vẽ: hai lớp ảnh trước và sau nhân vật, cùng vài câu hỏi về địa hình. */
 export class MapCanvas {

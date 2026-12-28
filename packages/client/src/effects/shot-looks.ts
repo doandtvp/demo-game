@@ -45,4 +45,6 @@ export const SHOT_LOOKS: Record<Shot['kind'], ShotLook> = {
   star: { effect: 'starArrow', trailColor: 0xa8c8ff, hitColor: 0xffe9a0 },
   note: { effect: 'musicNote', trailColor: ROSE, scale: 0.8, rotates: false, hitColor: ROSE, origin: [0.58, 0.5] },
   wave: { effect: 'soundBlade', trailColor: ROSE, hitColor: ROSE, origin: [0.82, 0.5] },
+  iron: { effect: 'ironShot', trailColor: 0xff8a38, hitColor: 0xffc070, origin: [0.7, 0.5] },
+  feather: { effect: 'featherShot', trailColor: 0xb8f0e4, hitColor: 0xe8fff8, origin: [0.68, 0.5] },
 };

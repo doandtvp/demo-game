@@ -1,5 +1,53 @@
 /** Đồ vật tương tác và vật rơi. */
+import type { PixelCanvas } from '../drawing/pixel-canvas';
 import { paintAll, sprite } from '../drawing/sprite';
+
+/** Đèn mồi: cọc tre uốn cong, treo chiếc lồng đèn giấy dán cánh bướm. */
+function drawLureLamp(pixels: PixelCanvas, isLit: boolean) {
+  pixels
+    .line(5, 45, 6, 12, '#6a4a30', 2)
+    .line(6, 12, 10, 4, '#7e5a3a', 2)
+    .line(10, 4, 18, 4, '#7e5a3a', 2)
+    .line(3, 44, 9, 44, '#8a92a0', 3)
+    .line(18, 5, 18, 8, '#c8a050');
+  const [paper, light, core] = isLit ? ['#ff9c3c', '#ffd878', '#fffbe0'] : ['#7a5a52', '#94726a', '#5c4440'];
+  pixels
+    .ellipse(18, 15, 6, 6, paper)
+    .ellipse(17, 14, 4, 4, light)
+    .ellipse(17, 15, 2, 3, core)
+    .rect(14, 8, 9, 2, '#4a3226')
+    .rect(14, 21, 9, 2, '#4a3226')
+    .line(18, 23, 18, 27, '#c8493f')
+    .triangle(18, 16, 11, 11, 11, 19, isLit ? '#c8ffd8' : '#5a7a70')
+    .triangle(18, 16, 25, 11, 25, 19, isLit ? '#c8ffd8' : '#5a7a70');
+}
+
+/** Ngọn hải đăng: bệ đá, chảo đồng, lồng kính tám cạnh. */
+function drawBeacon(pixels: PixelCanvas, isLit: boolean) {
+  pixels
+    .rect(8, 58, 32, 7, '#5c6478')
+    .rect(8, 58, 32, 2, '#8c96aa')
+    .rect(14, 44, 20, 14, '#6c7488')
+    .rect(14, 44, 5, 14, '#98a2b4')
+    .rect(29, 44, 5, 14, '#4c5468')
+    .rect(10, 40, 28, 4, '#b07c34')
+    .rect(10, 40, 28, 1, '#f0c870');
+  const [glass, light, core] = isLit ? ['#ffb84c', '#ffe490', '#ffffff'] : ['#2c3a4c', '#3c4e64', '#24303e'];
+  pixels.rect(12, 16, 24, 24, glass).rect(16, 19, 16, 19, light);
+  if (isLit) {
+    pixels.ellipse(24, 30, 5, 7, core).triangle(20, 26, 28, 26, 24, 17, core);
+  } else {
+    pixels.line(24, 38, 24, 33, '#1a222c', 2).line(15, 20, 20, 25, '#6a8098').line(15, 23, 17, 25, '#6a8098');
+  }
+  for (const x of [12, 19, 28, 35]) {
+    pixels.rect(x, 16, 1, 24, '#8a5e24');
+  }
+  pixels
+    .rect(10, 14, 28, 3, '#b07c34')
+    .triangle(9, 13, 39, 13, 24, 3, '#4c7a7c')
+    .triangle(14, 12, 24, 12, 24, 4, '#7cb4b0')
+    .rect(23, 0, 3, 4, '#f0c870');
+}
 
 /** Tên có đuôi _done là hình sau khi đã hái, mở hay phá. */
 const PROP_SPRITES = {
@@ -214,6 +262,40 @@ const PROP_SPRITES = {
     },
     false,
   ),
+  lure_lamp: sprite(30, 47, pixels => drawLureLamp(pixels, false)),
+  lure_lamp_on: sprite(30, 47, pixels => drawLureLamp(pixels, true)),
+  beacon: sprite(48, 66, pixels => drawBeacon(pixels, false)),
+  beacon_on: sprite(48, 66, pixels => drawBeacon(pixels, true)),
+  furnace: sprite(50, 40, pixels => {
+    pixels
+      .rect(4, 34, 34, 5, '#4c4450')
+      .rect(6, 16, 30, 18, '#7a6460')
+      .rect(6, 16, 30, 2, '#a88a80')
+      .rect(6, 18, 4, 16, '#988078')
+      .rect(32, 18, 4, 16, '#5c4a4c')
+      .triangle(8, 16, 34, 16, 21, 5, '#5c4a4c')
+      .rect(17, 0, 8, 8, '#6a5654')
+      .rect(17, 0, 8, 2, '#988078');
+    for (const [x, y] of [
+      [11, 21],
+      [27, 20],
+      [12, 29],
+      [29, 28],
+    ]) {
+      pixels.rect(x, y, 5, 1, '#5c4a4c');
+    }
+    pixels
+      .ellipse(21, 28, 7, 6, '#3a2018')
+      .ellipse(21, 29, 6, 5, '#e04c18')
+      .ellipse(21, 30, 4, 3, '#ffa838')
+      .ellipse(21, 31, 2, 2, '#fff4b8')
+      // thỏi sắt đỏ gác sẵn ngoài miệng lò, tay cầm quấn vải
+      .line(27, 31, 40, 26, '#5a6474', 2)
+      .line(25, 32, 30, 30, '#ff9a3c', 3)
+      .line(26, 31, 29, 30, '#fff0b0')
+      .line(40, 26, 46, 24, '#b98050', 3)
+      .rect(41, 28, 3, 11, '#6b4a2f');
+  }),
   gold: sprite(10, 10, pixels =>
     pixels.ellipse(5, 5, 3, 3, '#ffc840').rect(4, 4, 3, 3, '#b87820').pixel(5, 5, '#ffe890').pixel(3, 3, '#fff4c0'),
   ),

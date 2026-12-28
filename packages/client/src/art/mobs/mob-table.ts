@@ -1,5 +1,8 @@
 import type { MobId } from '@ctl/shared';
 import { amBinh } from './am-binh';
+import { bachKe } from './bach-ke';
+import { daQuangDiep } from './da-quang-diep';
+import { diepHau } from './diep-hau';
 import { giaoLong } from './giao-long';
 import { hacBien } from './hac-bien';
 import { hacLang } from './hac-lang';
@@ -14,10 +17,13 @@ import { linhThu } from './linh-thu';
 import type { MobArt } from './mob-art';
 import { mocNhan } from './moc-nhan';
 import { ngaoDao } from './ngao-dao';
+import { nguTinh } from './ngu-tinh';
 import { quyDang } from './quy-dang';
 import { sonTru } from './son-tru';
 import { thachLinh } from './thach-linh';
 import { thanhXa } from './thanh-xa';
+import { thuyThuMongDu } from './thuy-thu-mong-du';
+import { timCa } from './tim-ca';
 import { toaiGiapGiai } from './toai-giap-giai';
 import { trucYeu } from './truc-yeu';
 import { vanHac } from './van-hac';
@@ -48,4 +54,10 @@ export const MOB_ART: Record<ArtMobId, MobArt> = {
   toai_giap_giai: toaiGiapGiai,
   kiem_ngu: kiemNgu,
   ngao_dao: ngaoDao,
+  da_quang_diep: daQuangDiep,
+  thuy_thu_mong_du: thuyThuMongDu,
+  diep_hau: diepHau,
+  ngu_tinh: nguTinh,
+  tim_ca: timCa,
+  bach_ke: bachKe,
 };

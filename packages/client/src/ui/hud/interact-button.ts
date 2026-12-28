@@ -19,6 +19,9 @@ const PROP_ACTIONS: Record<Prop['kind'], string> = {
   ring: '',
   logbook: 'Đọc nhật ký tàu',
   coral: 'Hái thuốc biển',
+  lure_lamp: 'Thắp đèn mồi',
+  furnace: 'Lấy sắt nung',
+  beacon: 'Thắp lại đèn',
 };
 
 function portalAction({ name, to }: Portal) {

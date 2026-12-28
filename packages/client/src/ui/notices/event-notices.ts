@@ -11,6 +11,7 @@ import {
   QUESTS,
   REALMS,
   realmTitle,
+  TILE,
   TRIBULATIONS,
 } from '@ctl/shared';
 import type { EventOf, GameEvent, MobId } from '@ctl/shared';
@@ -30,6 +31,10 @@ const BOSS_CRIES: Partial<Record<MobId, { roar: string; rage?: string }>> = {
   },
   giao_long: { roar: 'Giao Long mở mắt sau ba trăm năm!', rage: 'Giao Long nổi cuồng, kiếm cổ rơi như mưa!' },
   ngao_dao: { roar: 'Hòn đảo mở mắt nhìn ngươi!' },
+  diep_hau: { roar: 'Điệp Hậu tung cánh, bụi sáng rơi như mưa!' },
+  ngu_tinh: { roar: 'Ngư Tinh gác hàm lên mũi thuyền!', rage: 'Ngư Tinh nổi cuồng, quẫy sóng ngập boong!' },
+  tim_ca: { roar: 'Tim Ngư Tinh đập rung cả khoang bụng!', rage: 'Tim đập dồn, dịch vị sôi lên!' },
+  bach_ke: { roar: 'Con gà trắng ngoảnh nhìn ngọn đèn!' },
 };
 
 /** Lời báo khi vừa nhận những nhiệm vụ mở thêm bản lĩnh. */
@@ -64,7 +69,11 @@ const DUNGEON_NOTICES: { [Phase in DungeonEvent['phase']]?: Notice<DungeonEvent 
   wave: (ui, { index }) => ui.toast(`Lớp quái thứ ${index + 1} tràn vào!`, 'elite'),
   open: (ui, { map, index }) =>
     ui.banners.show(DUNGEONS[map].texts.roomOpen, `Phía trước là ${dungeonRoom(map, index).name}`, 'success'),
-  timeout: (ui, { map }) => ui.banners.show('Hết giờ', DUNGEONS[map].texts.timeUp, 'failure'),
+  timeout: (ui, { map }) => {
+    // còn giờ mà vẫn thua là vì để đèn tắt
+    const isTimeUp = (ui.app.game!.dungeonView?.timeLeft ?? 0) < 1;
+    ui.banners.show(isTimeUp ? 'Hết giờ' : 'Đèn tắt', DUNGEONS[map].texts.timeUp, 'failure');
+  },
   call: (ui, { map, name }) =>
     ui.toast(
       `${name} đã mở ${MAPS[map].name}, gặp ${npcInfo(DUNGEONS[map].gatekeeper, ui.app.game!.character.classId).name} để vào cùng`,
@@ -127,6 +136,13 @@ const EVENT_NOTICES: { [Type in GameEvent['type']]?: Notice<EventOf<Type>> } = {
     }
     if (prop.kind === 'herb') {
       ui.toasts.addGain('gold', 'Linh tệ', 8, miscIcon('gold'));
+    }
+  },
+  device: (ui, { prop }) => {
+    const { motion } = ui.app.game!;
+    const isMine = Math.abs(motion.x - prop.x * TILE) < 60;
+    if (prop.kind === 'furnace' && isMine) {
+      ui.toast('Cầm sắt nung trên tay: đánh là ném đi', 'quest');
     }
   },
   accept: ui => {

@@ -394,6 +394,32 @@
   background: #e0502e;
 }
 
+/* ngọn đèn phải giữ: một vệt lửa chạy dọc mép dưới, cạn dần về giữa */
+.dungeon-bar .lamp-flame {
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  bottom: -3px;
+  display: none;
+  height: 6px;
+  background: #3a2418;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.dungeon-bar.has-lamp .lamp-flame {
+  display: block;
+}
+
+.dungeon-bar .lamp-flame em {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#ffe9a0 50%, #ff9c38 50%);
+}
+
+.dungeon-bar.dying-lamp .lamp-flame {
+  animation: pulse 0.8s steps(4) infinite;
+}
+
 .dungeon-bar.on ~ .boss-bar {
   top: 52px;
 }

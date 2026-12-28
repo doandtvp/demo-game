@@ -1,6 +1,7 @@
 import { SOLID } from '@ctl/shared';
 import { mixHex } from '../drawing/colors';
 import { paintLandTexture } from './ground-texture';
+import { isleGround } from './isle';
 import { TILE_PIXELS } from './map-canvas';
 import type { MapCanvas } from './map-canvas';
 
@@ -29,13 +30,16 @@ export function paintSolidTile(canvas: MapCanvas, x: number, y: number) {
   if (land) {
     paintLandTexture(canvas, land, { x, y, left, top, depth, isSurface });
   }
-  if (isSurface && land !== 'sect') {
+  if (isSurface && land !== 'sect' && !isPaved(canvas, x, y)) {
     paintSurface(canvas, left, top);
   }
   if (isCeiling) {
     paintCeiling(canvas, left, top);
   }
 }
+
+/** Ván thuyền, vách thịt và sân đá đã tự tô mặt trên, không có cỏ mọc. */
+const isPaved = ({ map, land }: MapCanvas, x: number, y: number) => land === 'isle' && isleGround(map, x, y) !== 'moss';
 
 function depthOf(canvas: MapCanvas, x: number, y: number) {
   let depth = 0;

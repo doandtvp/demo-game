@@ -3,7 +3,9 @@ import type { ClassId, NpcId, SectId } from '@ctl/shared';
 import { bakeAtlas } from '../../drawing/atlas';
 import type { Atlas } from '../../drawing/atlas';
 import { clipPainter } from '../body';
+import { caLoc } from './ca-loc';
 import { daiNguu } from './dai-nguu';
+import { giuDen } from './giu-den';
 import { haiBa } from './hai-ba';
 import { hoaLao } from './hoa-lao';
 import { lamTich } from './lam-tich';
@@ -14,6 +16,7 @@ import type { NpcArt } from './npc-kit';
 import { suTonHongHoang } from './su-ton-hong-hoang';
 import { suTonKiem } from './su-ton-kiem';
 import { suTonPhap } from './su-ton-phap';
+import { thamSuong } from './tham-suong';
 import { toLinh } from './to-linh';
 import { toMoc } from './to-moc';
 import { trucOng } from './truc-ong';
@@ -35,6 +38,9 @@ const NPC_ART: Record<Exclude<NpcId, 'su_ton'> | `su_ton_${SectId}`, NpcArt> = {
   to_moc: toMoc,
   hai_ba: haiBa,
   lo_tam: loTam,
+  ca_loc: caLoc,
+  tham_suong: thamSuong,
+  giu_den: giuDen,
 };
 
 const atlases = new Map<string, Atlas>();

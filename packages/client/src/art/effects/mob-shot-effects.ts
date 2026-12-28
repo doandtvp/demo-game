@@ -2,7 +2,7 @@
 import { ramp, rgb } from '../drawing/colors';
 import { hash2d, noise, smooth, TAU } from '../drawing/math';
 import { WHITE } from '../drawing/palette';
-import { BLOOD_STOPS, GREEN_STOPS, paintField, PINK_STOPS, RED_STOPS } from './color-field';
+import { BLOOD_STOPS, FIRE_STOPS, GREEN_STOPS, paintField, PINK_STOPS, RED_STOPS } from './color-field';
 import { createAnimation } from './effect-animation';
 
 export const foxfireEffect = () =>
@@ -116,6 +116,54 @@ export const venomShotEffect = () =>
       },
       GREEN_STOPS,
     );
+  });
+
+/** Thỏi sắt nung đỏ, vừa bay vừa lộn. */
+export const ironShotEffect = () =>
+  createAnimation({ w: 50, h: 32, frameCount: 8, duration: 0.32, loop: true, originX: 35 / 50 }, (raster, i) => {
+    const t = i / 8;
+    paintField(
+      raster,
+      (x, y) => {
+        const back = Math.max(0, 35 - x);
+        const width = 10 * (1 - back / 36);
+        if (x > 46 || width <= 0) return 0;
+        const heat = 1.05 - Math.hypot(Math.max(0, x - 35), y - 16) / width - back * 0.012;
+        return heat + (noise(x * 0.22 + t * 8, y * 0.3, 8) - 0.5) * 0.7;
+      },
+      FIRE_STOPS,
+    );
+    const turn = (t * TAU) / 2;
+    const corner = (x: number, y: number) => [
+      35 + Math.cos(turn) * x - Math.sin(turn) * y,
+      16 + Math.sin(turn) * x + Math.cos(turn) * y,
+    ];
+    raster
+      .beginPart()
+      .polygon(
+        [...corner(-8, -4), ...corner(6, -5), ...corner(8, 3), ...corner(-6, 5)],
+        ramp('#b03a10', '#ff8c30', '#fff2b8'),
+        2,
+      )
+      .line(corner(-5, 0)[0], corner(-5, 0)[1], corner(5, -1)[0], corner(5, -1)[1], WHITE);
+  });
+
+/** Chiếc lông trắng lạnh như xương cá, mũi nhọn đi trước. */
+export const featherShotEffect = () =>
+  createAnimation({ w: 38, h: 18, frameCount: 6, duration: 0.3, loop: true, originX: 26 / 38 }, (raster, i) => {
+    const flutter = Math.sin((i / 6) * TAU) * 1.4;
+    raster
+      .beginPart()
+      .polygon(
+        [36, 9, 26, 5, 12, 4 + flutter, 5, 7 + flutter, 9, 10, 14, 13 - flutter, 27, 12],
+        ramp('#8fb8b8', '#e6f6f0', '#ffffff'),
+        1.4,
+      )
+      .line(2, 9 + flutter, 36, 9, rgb('#5a8c94'));
+    for (const x of [12, 17, 22]) {
+      raster.line(x, 9, x - 4, 6 + flutter * 0.5, rgb('#a8ccc8')).line(x, 9, x - 4, 12 - flutter * 0.5, rgb('#a8ccc8'));
+    }
+    raster.outline();
   });
 
 export const smokeEffect = () =>

@@ -81,6 +81,19 @@ const PARTICLE_SPRITES = {
     pixels.context.fillRect(0, 0, 256, 256);
     return pixels.canvas;
   },
+  /** Màn đêm: chỉ còn thấy vài bước quanh mình. */
+  night: () => {
+    const pixels = new PixelCanvas(512, 512);
+    const gradient = pixels.context.createRadialGradient(256, 256, 30, 256, 256, 256);
+    gradient.addColorStop(0, 'rgba(4,3,14,0)');
+    gradient.addColorStop(0.12, 'rgba(4,3,14,.3)');
+    gradient.addColorStop(0.3, 'rgba(4,3,14,.8)');
+    gradient.addColorStop(0.5, 'rgba(4,3,14,.94)');
+    gradient.addColorStop(1, 'rgba(4,3,14,.97)');
+    pixels.context.fillStyle = gradient;
+    pixels.context.fillRect(0, 0, 512, 512);
+    return pixels.canvas;
+  },
   shadow: () => {
     const pixels = new PixelCanvas(24, 7);
     pixels.ellipse(12, 3, 11, 3, 'rgba(12,8,24,.55)').ellipse(12, 3, 7, 2, 'rgba(12,8,24,.6)');

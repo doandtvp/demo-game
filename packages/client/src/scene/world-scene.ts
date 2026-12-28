@@ -14,6 +14,7 @@ import { SpellEffects } from '../effects/spell-effects';
 import { Ambience } from './ambience';
 import { Backdrop } from './backdrop';
 import { CameraRig } from './camera-rig';
+import { Darkness } from './darkness';
 import { DropViews } from './drop-views';
 import { playEventEffect } from './event-effects';
 import { ExpCounter } from './exp-counter';
@@ -64,6 +65,7 @@ export class WorldScene extends Phaser.Scene {
   mobs!: MobViews;
   ground!: Ground;
   speech!: SpeechBubbles;
+  darkness!: Darkness;
   private remotePlayers!: RemotePlayers;
   private backdrop!: Backdrop;
   private ambience!: Ambience;
@@ -125,6 +127,7 @@ export class WorldScene extends Phaser.Scene {
     this.mapObjects = new MapObjects(this);
     this.ambience = new Ambience(this);
     this.water = new Water(this);
+    this.darkness = new Darkness(this);
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onPointerDown(pointer));
     this.fitZoom();
@@ -214,6 +217,7 @@ export class WorldScene extends Phaser.Scene {
     this.mapObjects.build(map);
     this.ambience.build(map);
     this.water.build(map);
+    this.darkness.build(map);
     const { motion, character } = this.gameState;
     this.camera.jumpTo(motion.x, motion.y - 30);
     this.mobs.preload(map);
@@ -281,6 +285,7 @@ export class WorldScene extends Phaser.Scene {
     this.ground.update(dt, gust);
     this.ambience.update(dt, gust);
     this.water.update(dt);
+    this.darkness.update(dt);
   }
   private adaptToSlowDevice(ms: number) {
     if (ms <= SLOW_FRAME_MS) {

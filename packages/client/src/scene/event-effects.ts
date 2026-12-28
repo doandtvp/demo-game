@@ -1,5 +1,5 @@
 import { CLASSES, TILE } from '@ctl/shared';
-import type { EventOf, GameEvent, MobId } from '@ctl/shared';
+import type { EventOf, GameEvent, MobId, PropKind } from '@ctl/shared';
 import { CLASS_EFFECTS } from '../effects/class-effects';
 import { GOLD, TEAL } from '../effects/colors';
 import { playMobClip } from './mob-animation';
@@ -15,7 +15,13 @@ const ROAR_TINTS: Partial<Record<MobId, number>> = {
   huyet_phap: 0xff7088,
   giao_long: 0x9ff0ff,
   ngao_dao: 0x8ff0d8,
+  diep_hau: 0x9cf8c0,
+  ngu_tinh: 0x8fe8d0,
+  tim_ca: 0xff8a90,
+  bach_ke: 0xf0fff4,
 };
+/** Vật vừa dùng xong thì tia lửa bắn ra ở độ cao này. */
+const DEVICE_LIGHT_HEIGHTS: Partial<Record<PropKind, number>> = { lure_lamp: 30, furnace: 14, beacon: 50 };
 
 const EVENT_EFFECTS: EventEffects = {
   damage: (scene, event) => (event.byPlayer ? showHit(scene, event) : showPlayerHurt(scene, event)),
@@ -45,6 +51,13 @@ const EVENT_EFFECTS: EventEffects = {
     effects.play('hit', x, y, { tint: 0xfff0c0, scale: 1.1 });
     spells.wave(x, y + 8, 38, 0xffe6a0, 0.5);
     effects.burst('spark', x, y, 14, 110, { tint: 0xfff0c0, additive: true, duration: 0.7, gravity: 0 });
+  },
+  device({ effects, spells }, { prop }) {
+    const x = tileCenterX(prop.x);
+    const y = prop.y * TILE - (DEVICE_LIGHT_HEIGHTS[prop.kind] ?? 16);
+    spells.glow(x, y, prop.kind === 'beacon' ? 5 : 2.6, 0xffc060, 0.6);
+    spells.wave(x, y, prop.kind === 'beacon' ? 90 : 36, 0xffe0a0, 0.5);
+    effects.burst('spark', x, y, 16, 120, { tint: 0xffc060, additive: true, duration: 0.6, gravity: 160 });
   },
   boss: showBossCry,
   spawnLeader({ camera, flash }) {

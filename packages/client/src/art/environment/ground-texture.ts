@@ -1,4 +1,5 @@
 import { hexWithAlpha } from '../drawing/colors';
+import { paintIsleGround } from './isle';
 import type { MapCanvas } from './map-canvas';
 import type { LandTheme } from './palettes';
 
@@ -24,6 +25,7 @@ const TEXTURES: Record<LandTheme, (canvas: MapCanvas, tile: GroundTile) => void>
   crystal: paintCrystalVeins,
   harbor: paintBeachSand,
   sea: paintStarRock,
+  isle: paintIsleGround,
 };
 
 /** Càng xuống sâu vân càng mờ. */

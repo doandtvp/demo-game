@@ -8,7 +8,7 @@ import type { SceneImage } from './scene-kit';
 import { effectTexture, particleTexture } from './texture-keys';
 import type { WorldScene } from './world-scene';
 
-/** Không khí của từng vùng: cánh hoa, lá rơi, tro bụi, chim, bướm, đom đóm, tia nắng và bóng tối. */
+/** Không khí của từng vùng: cánh hoa, lá rơi, tro bụi, chim, bướm, đom đóm và tia nắng. */
 type Theme = MapDef['theme'];
 const PARTICLE_COUNT = 34;
 const PARTICLE_SPRITES: Record<Theme, 'petal' | 'leaf' | 'dot'> = {
@@ -24,6 +24,7 @@ const PARTICLE_SPRITES: Record<Theme, 'petal' | 'leaf' | 'dot'> = {
   crystal: 'dot',
   harbor: 'dot',
   sea: 'dot',
+  isle: 'dot',
 };
 const FIREFLY_TINTS: Partial<Record<Theme, number>> = {
   bamboo: 0xd8ff7a,
@@ -31,10 +32,10 @@ const FIREFLY_TINTS: Partial<Record<Theme, number>> = {
   crystal: 0x7ff0e4,
   ruin: 0xff7a5a,
   sea: 0x9ff4ff,
+  isle: 0x9fffc8,
 };
 const BUTTERFLY_TINTS = [0xffd46a, 0x9fdcff, 0xffb0cc];
 const SUNLIT_THEMES: Theme[] = ['bamboo', 'clouds', 'maple'];
-const DARKNESS: Partial<Record<Theme, number>> = { cave: 1, crystal: 0.5, ruin: 0.4 };
 
 interface Critter {
   image: SceneImage;
@@ -50,10 +51,7 @@ export class Ambience {
   private butterflies: Critter[] = [];
   private fireflies: Critter[] = [];
   private lightRays: SceneImage[] = [];
-  private readonly darkness: SceneImage;
-  constructor(private scene: WorldScene) {
-    this.darkness = scene.add.image(0, 0, particleTexture('vignette')).setDepth(50).setVisible(false);
-  }
+  constructor(private scene: WorldScene) {}
 
   build(map: MapDef) {
     this.destroy();
@@ -76,7 +74,6 @@ export class Ambience {
         this.lightRays.push(ray.setOrigin(0.5, 0));
       }
     }
-    this.darkness.setVisible(theme in DARKNESS).setAlpha(DARKNESS[theme] ?? 1);
   }
   private destroy() {
     const critters = [...this.birds, ...this.butterflies, ...this.fireflies];
@@ -160,10 +157,6 @@ export class Ambience {
     this.moveButterflies(dt);
     this.moveFireflies();
     this.moveLightRays();
-    if (this.darkness.visible) {
-      const { playerX, playerY, viewWidth } = this.scene;
-      this.darkness.setPosition(playerX, playerY - 14).setDisplaySize(viewWidth * 2.1, viewWidth * 2.1);
-    }
   }
   /** Hạt nào ra khỏi khung hình thì quay lại ở mép đối diện. */
   private moveParticles(dt: number, gust: number) {

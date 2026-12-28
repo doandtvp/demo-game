@@ -1,7 +1,7 @@
 /** Cảnh quái ngã xuống. Con càng mạnh thì nổ càng lớn và khung hình khựng càng lâu. */
 import * as Phaser from 'phaser';
 import { MOBS } from '@ctl/shared';
-import type { EventOf, Rank } from '@ctl/shared';
+import type { EventOf, MobId, Rank } from '@ctl/shared';
 import { GOLD } from '../effects/colors';
 import { leaderTint } from './mob-views';
 import { randomAngle } from './scene-kit';
@@ -26,9 +26,15 @@ const DEATH_STYLES: Record<DeathTier, DeathStyle> = {
 };
 const RANK_TIERS: Record<Rank, DeathTier> = { 0: 'normal', 1: 'elite', 2: 'leader' };
 
+/** Người bị mộng du: đánh hết máu là tỉnh dậy bỏ chạy về thuyền chứ không chết. */
+const SLEEPWALKER: MobId = 'thuy_thu_mong_du';
+
 export function playMobDeath(scene: WorldScene, event: EventOf<'die'>) {
   const { mobId, mobType, x, y, rank } = event;
   const { effects, spells, camera } = scene;
+  if (mobType === SLEEPWALKER) {
+    scene.damageNumbers.add('Tỉnh!', x, y - 34, { size: 10, top: 0xffffff, bottom: 0x9cf0d8, duration: 1.1 });
+  }
   const tier = MOBS[mobType].boss ? 'boss' : RANK_TIERS[rank];
   const style = DEATH_STYLES[tier];
   collapseBody(scene, mobId);

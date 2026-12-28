@@ -15,6 +15,7 @@ interface ShotView {
 /** Đuôi của các loại chém là vệt sáng dài thay vì đốm tròn, cao bằng ngần này. */
 const BLADE_HEIGHTS: Partial<Record<Shot['kind'], number>> = { slash: 44, moon: 24 };
 const RISING_TRAILS: Shot['kind'][] = ['fire', 'fox', 'sun'];
+const SHOT_DEPTH = 35;
 /** Thứ chạy sát đất để lại bụi ở độ cao này so với tâm của nó. */
 const DUST_TRAILS: Partial<Record<Shot['kind'], number>> = { gust: 9, crack: 8 };
 
@@ -50,7 +51,6 @@ export class ShotViews {
     const animation = effectAnimation(look.effect);
     const image = this.scene.add
       .image(shot.x, shot.y, this.scene.effects.textureOf(look.effect), 0)
-      .setDepth(35)
       .setOrigin(look.origin?.[0] ?? animation.originX, look.origin?.[1] ?? animation.originY)
       .setAlpha(shot.visualOnly ? 0.6 : 1);
     const view = { image, time: 0, trailTimer: 0, kind: shot.kind };
@@ -67,7 +67,10 @@ export class ShotViews {
     const y = shot.y + shot.vy * alpha * TICK_SECONDS;
     const growth = Math.min(1, 0.4 + view.time * 7);
     const frame = Math.floor((view.time / animation.duration) * animation.frameCount) % animation.frameCount;
-    view.image.setPosition(x, y + (look.offsetY ?? 0)).setFrame(frame, false, false);
+    view.image
+      .setPosition(x, y + (look.offsetY ?? 0))
+      .setFrame(frame, false, false)
+      .setDepth(this.scene.darkness.warningDepth(SHOT_DEPTH));
     if (look.rotates === false) {
       view.image.setScale((shot.vx < 0 ? -1 : 1) * growth * scale, growth * (look.scaleY ?? scale));
     } else {

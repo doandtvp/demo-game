@@ -95,7 +95,9 @@ export function drawMist(t: Theme): HTMLCanvasElement {
                 ? '#cfe8c8'
                 : t === 'sea'
                   ? '#e8c4b8'
-                  : '#ffffff';
+                  : t === 'isle'
+                    ? '#8a9ad0'
+                    : '#ffffff';
   for (let k = 0; k < 34; k++) {
     const x = random() * 512;
     const y = 25 + random() * 45;

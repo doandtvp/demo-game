@@ -19,6 +19,7 @@ const TREES = {
   maple: { size: [122, 158], sway: 2.2, bark: ['#46262a', '#704440'], leaf: ['#8c1f2c', '#c8382e', '#ff7a48'] },
   ginkgo: { size: [96, 124], sway: 2, bark: BROWN_BARK, leaf: ['#c08428', '#eab440', '#fff0a0'] },
   palm: { size: [104, 112], sway: 3, bark: ['#6a4c34', '#a8845c'], leaf: ['#2c6a4c', '#4a9a58', '#9ccc6c'] },
+  glow: { size: [92, 128], sway: 2.4, bark: ['#241f3c', '#5a5282'], leaf: ['#1f5a6c', '#3fa096', '#c8ffd8'] },
   dead: { size: [78, 104], sway: 0.8, bark: ['#2c2028', '#54404a'], leaf: ['#5a2430', '#8a3440', '#c85a58'] },
 } satisfies Record<string, TreeStyle>;
 export type TreeKind = keyof typeof TREES;

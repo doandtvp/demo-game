@@ -35,6 +35,12 @@ const EFFECT_SOUNDS: Partial<Record<EventOf<'effect'>['effect'], SoundName>> = {
   shatter: 'boom',
   fire: 'thunder',
   flood: 'wave',
+  acid: 'acid',
+  powder: 'powder',
+  spout: 'splash',
+  tail: 'boom',
+  crow: 'crow',
+  whale: 'whale',
 };
 const SWING_SOUNDS: Record<ClassId, SoundName> = {
   kiem: 'swing',
@@ -118,6 +124,7 @@ const EVENT_SOUNDS: { [Type in GameEvent['type']]?: SoundOf<EventOf<Type>> } = {
   accept: 'accept',
   secret: 'secret',
   prop: ({ prop }) => (prop.kind === 'bell' || prop.kind === 'ring' ? 'bell' : 'item'),
+  device: ({ prop }) => (prop.kind === 'furnace' ? 'clang' : 'fire'),
   map: 'portal',
   heal: 'heal',
   warn: 'warn',

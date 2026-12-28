@@ -18,7 +18,7 @@ export interface Palette {
   particle: string;
 }
 
-export type LandTheme = 'sect' | 'maple' | 'ruin' | 'crystal' | 'harbor' | 'sea';
+export type LandTheme = 'sect' | 'maple' | 'ruin' | 'crystal' | 'harbor' | 'sea' | 'isle';
 
 const LAND_PALETTES: Record<LandTheme, Palette> = {
   sect: {
@@ -104,10 +104,24 @@ const LAND_PALETTES: Record<LandTheme, Palette> = {
     platformDark: '#3e2c28',
     particle: '#c4f0ff',
   },
+  isle: {
+    sky: ['#141a40', '#38487e', '#a894b8'],
+    hills: ['#45608e', '#2c4472', '#1a2c54'],
+    sun: '#dfe8ff',
+    top: '#3f7a6c',
+    topLight: '#8fe0b8',
+    dirt: '#474264',
+    dirtDark: '#28243e',
+    dirtLight: '#655f8a',
+    platform: '#5c4f64',
+    platformLight: '#a894a8',
+    platformDark: '#322a40',
+    particle: '#ffe6a0',
+  },
 };
 
 /** Nơi nhìn ra biển: nền xa là mặt nước phẳng chứ không phải núi. */
-export const isSeaside = (theme: Theme) => theme === 'harbor' || theme === 'sea';
+export const isSeaside = (theme: Theme) => theme === 'harbor' || theme === 'sea' || theme === 'isle';
 export const isLandTheme = (t: string): t is LandTheme => t in LAND_PALETTES;
 
 export const PALETTES: Record<Theme, Palette> = {

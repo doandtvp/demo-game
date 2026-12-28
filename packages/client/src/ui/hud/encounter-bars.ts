@@ -6,6 +6,8 @@ import { setBar, setImage, setPips, setText } from './live-dom';
 
 const BOSS_BAR_RANGE = 420;
 const LOW_TIME_SECONDS = 60;
+/** Đèn còn ít hơn chừng này thì thanh lửa nhấp nháy. */
+const DYING_FLAME = 0.35;
 
 /** Thanh máu của trùm hoặc thủ lĩnh đang giao chiến gần nhất. */
 export class BossBar {
@@ -55,18 +57,27 @@ export class TribulationTitle {
   }
 }
 
-/** Tình hình bí cảnh: phòng, đợt quái, thời gian và số mạng còn lại. */
+/** Tình hình bí cảnh: phòng, đợt quái, thời gian, số mạng còn lại và ngọn đèn phải giữ. */
 export class DungeonBar {
   private room = h('b');
   private waves = h('i.wave-pips');
   private clock = h('span');
   private lives = h('i.life-pips');
-  readonly element = h('div.dungeon-bar', {}, this.room, this.waves, this.clock, this.lives);
+  private flame = h('em');
+  readonly element = h(
+    'div.dungeon-bar',
+    {},
+    this.room,
+    this.waves,
+    this.clock,
+    this.lives,
+    h('div.lamp-flame', { title: 'Lửa còn trong hải đăng' }, this.flame),
+  );
 
   update({ dungeonView, map }: Game) {
     this.element.classList.toggle('on', !!dungeonView);
     if (!dungeonView || !isDungeonId(map.id)) return;
-    const { room, wave, waveCount, roomsCleared, timeLeft, lives } = dungeonView;
+    const { room, wave, waveCount, roomsCleared, timeLeft, lives, flame } = dungeonView;
     const minutes = Math.floor(timeLeft / 60);
     const seconds = Math.floor(timeLeft % 60);
     setText(this.room, dungeonRoom(map.id, room).name);
@@ -74,5 +85,8 @@ export class DungeonBar {
     this.element.classList.toggle('low', timeLeft < LOW_TIME_SECONDS);
     setPips(this.waves, waveCount, roomsCleared > room ? waveCount : wave);
     setPips(this.lives, DUNGEONS[map.id].lives, lives);
+    this.element.classList.toggle('has-lamp', flame !== undefined);
+    this.element.classList.toggle('dying-lamp', flame !== undefined && flame < DYING_FLAME);
+    setBar(this.flame, flame ?? 0);
   }
 }

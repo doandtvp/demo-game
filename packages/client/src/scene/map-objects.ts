@@ -9,7 +9,7 @@ import {
   TILE,
   visibleNpcs,
 } from '@ctl/shared';
-import type { MapDef, NpcId, Prop } from '@ctl/shared';
+import type { MapDef, NpcId, Prop, PropKind } from '@ctl/shared';
 import { NPC_FRAME, npcArtKey, npcAtlas } from '../art/characters/npcs/npc-atlas';
 import type { PropSpriteName } from '../art/environment/prop-sprites';
 import { GOLD } from '../effects/colors';
@@ -42,6 +42,13 @@ interface NpcView {
   phase: number;
 }
 const PORTAL_FRAMES = 18;
+/** Vật có lửa để soi: đang sáng thì quầng sáng to và chập chờn. */
+const LAMP_GLOW_SCALES: Partial<Record<PropKind, number>> = { lamp: 2.4, lure_lamp: 3, beacon: 5 };
+/** Độ cao của ngọn lửa hay lòng đèn so với chân vật. */
+const GLOW_HEIGHTS: Partial<Record<PropKind, number>> = { lure_lamp: 31, beacon: 37, furnace: 11 };
+/** Vật cao quá đầu người thì tên phải treo cao hơn. */
+const LABEL_HEIGHTS: Partial<Record<PropKind, number>> = { lure_lamp: 50, beacon: 70 };
+const FLAME_BAR_WIDTH = 48;
 export class MapObjects {
   private portals: PortalView[] = [];
   private props: PropView[] = [];
@@ -88,11 +95,11 @@ export class MapObjects {
         .setOrigin(0.5, isHanging ? 0.5 : 1)
         .setDepth(prop.kind === 'ring' ? 32 : 10),
       glow: add
-        .image(x, y - 14, particleTexture('glowGold'))
+        .image(x, y - (GLOW_HEIGHTS[prop.kind] ?? 14), particleTexture('glowGold'))
         .setDepth(9)
         .setBlendMode('ADD'),
       label: createLabel(this.scene, prop.name, 7, '#ffe9b8')
-        .setPosition(x, y - 42)
+        .setPosition(x, y - (LABEL_HEIGHTS[prop.kind] ?? 42))
         .setDepth(44),
     };
   }
@@ -154,15 +161,17 @@ export class MapObjects {
     sprite.setTexture(propTexture(propSprite(prop, state))).setVisible(!isHidden);
     animateProp(sprite, prop, state, clock);
 
-    const isLamp = prop.kind === 'lamp';
-    const isLit = (state === 'on' && prop.kind !== 'board') || (isLamp && state === 'done');
+    const lampGlowScale = LAMP_GLOW_SCALES[prop.kind];
+    // linh đăng chưa thắp vẫn tỏa sáng để gọi người tới
+    const isBurning = !!lampGlowScale && (state === 'done' || (state === 'on' && prop.kind === 'lamp'));
+    const isLit = (state === 'on' && prop.kind !== 'board') || isBurning;
     const pulse = Math.sin(clock * 3);
-    const flicker = isLamp ? Math.sin(clock * 17 + prop.x) * 0.05 : 0;
+    const flicker = isBurning ? Math.sin(clock * 17 + prop.x) * 0.05 : 0;
     glow
       .setVisible(isLit)
       .setAlpha(prop.kind === 'herb' ? 0.24 + pulse * 0.1 : 0.45 + pulse * 0.2 + flicker)
-      .setScale(isLamp ? 2.4 : prop.kind === 'ring' ? 1.1 : 0.9);
-    if (isLit && !isLamp && Math.random() < dt * 2.4) {
+      .setScale(isBurning ? lampGlowScale : prop.kind === 'ring' ? 1.1 : 0.9);
+    if (isLit && !isBurning && Math.random() < dt * 2.4) {
       effects.sprite('spark', sprite.x + (Math.random() - 0.5) * 20, prop.y * TILE - 6 - Math.random() * 10, {
         tint: GOLD,
         additive: true,
@@ -172,6 +181,20 @@ export class MapObjects {
       });
     }
     label.setVisible(isNearest && prop.kind !== 'herb');
+    const { dungeonView } = this.scene.gameState;
+    if (prop.kind === 'beacon' && dungeonView?.flame !== undefined) {
+      this.drawFlameBar(sprite.x, prop.y * TILE - LABEL_HEIGHTS.beacon!, dungeonView.flame);
+    }
+  }
+  /** Ngọn đèn phải giữ còn bao nhiêu lửa, treo ngay trên đèn. */
+  private drawFlameBar(x: number, y: number, flame: number) {
+    this.scene.overlay
+      .fillStyle(0x17131f, 0.95)
+      .fillRect(x - FLAME_BAR_WIDTH / 2 - 1, y - 1, FLAME_BAR_WIDTH + 2, 6)
+      .fillStyle(flame < 0.35 ? 0xff5040 : 0xffa838)
+      .fillRect(x - FLAME_BAR_WIDTH / 2, y, FLAME_BAR_WIDTH * flame, 4)
+      .fillStyle(0xffffff, 0.4)
+      .fillRect(x - FLAME_BAR_WIDTH / 2, y, FLAME_BAR_WIDTH * flame, 1);
   }
   /** Cổng còn khóa thì xám và quay chậm; lại gần thì quay nhanh và hiện tên. */
   private updatePortal(view: PortalView, dt: number) {
@@ -226,6 +249,8 @@ const DONE_SPRITES: Partial<Record<Prop['kind'], PropSpriteName>> = {
   ring: 'ring_done',
   logbook: 'logbook_done',
   coral: 'coral_done',
+  lure_lamp: 'lure_lamp_on',
+  beacon: 'beacon_on',
 };
 /** Vật có hình riêng, khác những vật cùng loại. */
 const OWN_SPRITES: Record<string, PropSpriteName | undefined> = {

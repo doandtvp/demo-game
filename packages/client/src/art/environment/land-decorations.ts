@@ -3,6 +3,7 @@ import { hexWithAlpha, mixHex } from '../drawing/colors';
 import { PixelCanvas } from '../drawing/pixel-canvas';
 import { drawMountainGate } from './buildings';
 import { drawCenser, drawFlag, drawLampPost } from './courtyard-decor';
+import { decorateIsle } from './isle';
 import { placeSprite, TILE_PIXELS } from './map-canvas';
 import type { MapCanvas } from './map-canvas';
 import type { LandTheme } from './palettes';
@@ -23,6 +24,7 @@ const DECORATE: Record<LandTheme, (canvas: MapCanvas) => void> = {
   crystal: decorateSwordCave,
   harbor: decorateHarbor,
   sea: decorateSea,
+  isle: decorateIsle,
 };
 
 /** Mặt đất ở cột x, tính bằng điểm ảnh. */

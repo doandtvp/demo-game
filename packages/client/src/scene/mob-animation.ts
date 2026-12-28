@@ -1,4 +1,18 @@
-import { HEART_DEMON_ULTIMATE, ISLAND_DIVE, ISLAND_EMERGE, isFlying, PHYSICS } from '@ctl/shared';
+import {
+  FISH_CHOKE,
+  FISH_GAPE,
+  FISH_SPRAY,
+  HEART_ACID,
+  HEART_BEAT,
+  HEART_DEMON_ULTIMATE,
+  ISLAND_DIVE,
+  ISLAND_EMERGE,
+  isFlying,
+  MOTH_LURED,
+  PHYSICS,
+  ROOSTER_CROW,
+  ROOSTER_DIVE,
+} from '@ctl/shared';
 import type { ClassId, Mob, MobAi } from '@ctl/shared';
 import { heroFrameAt } from '../art/characters/hero/hero-clips';
 import type { MobClip } from '../art/mobs/mob-art';
@@ -62,20 +76,49 @@ export function sunkFraction({ stateTime }: MobAnimation, { def, state, attackIn
   return state === 'rest' && attackIndex === ISLAND_EMERGE ? Math.max(0, 1 - stateTime / RISE_SECONDS) : 0;
 }
 
+/** Đòn báo trước bằng điệu gầm, há miệng hay rướn cổ thay vì điệu lấy đà thường. */
+const HOWLING_ATTACKS: Partial<Record<MobAi, number>> = {
+  boss: 2,
+  blood: 3,
+  island: ISLAND_DIVE,
+  fishHead: FISH_GAPE,
+  heart: HEART_ACID,
+  rooster: ROOSTER_CROW,
+};
 /** Đoạn báo trước đòn đánh. Trùm có nhiều đòn nên mỗi đòn một điệu bộ. */
 function windUpClip({ def, attackIndex }: Mob): MobClip {
-  switch (def.ai) {
-    case 'boss':
-      return attackIndex === 2 ? 'howl' : 'wind';
-    case 'blood':
-      return attackIndex === 3 ? 'howl' : 'wind';
-    case 'island':
-      return attackIndex === ISLAND_DIVE ? 'howl' : 'wind';
-    case 'dragon':
-      return attackIndex % 2 ? 'howl' : attackIndex === 2 ? 'tail' : 'wind';
-    default:
-      return 'wind';
-  }
+  if (def.ai === 'dragon') return attackIndex % 2 ? 'howl' : attackIndex === 2 ? 'tail' : 'wind';
+  return HOWLING_ATTACKS[def.ai] === attackIndex ? 'howl' : 'wind';
+}
+
+/** Mấy loài không nghỉ sau đòn này mà quay lại rình ngay: lấy đà xong vẫn phải diễn nốt cú đánh. */
+const QUICK_ATTACKS: Partial<Record<MobAi, number>> = {
+  moth: 0,
+  fishHead: FISH_SPRAY,
+  heart: HEART_BEAT,
+  rooster: 0,
+};
+const strikesWithoutRest = ({ def, state, attackIndex }: Mob, previous: Mob['state']) =>
+  previous === 'wind' && state === 'chase' && QUICK_ATTACKS[def.ai] === attackIndex;
+
+/** Lúc quái nằm bẹp chịu đòn suốt quãng nghỉ: cháy cánh, nghẹn sắt nung, ngã sau cú bổ nhào. */
+const DOWNED_ATTACKS: Partial<Record<MobAi, number | 'any'>> = {
+  moth: MOTH_LURED,
+  fishHead: FISH_CHOKE,
+  rooster: 'any',
+};
+function isDowned({ def, state, attackIndex }: Mob) {
+  const attack = DOWNED_ATTACKS[def.ai];
+  return state === 'rest' && (attack === 'any' || attack === attackIndex);
+}
+/** Ngã xuống một lần, rồi thoi thóp qua lại ở mấy khung cuối. */
+const GASP_FRAMES = 4;
+const GASP_FRAME_SECONDS = 0.11;
+function downedFrame({ stateTime }: MobAnimation, { tail }: MobSheet['clips']) {
+  const played = Math.floor((stateTime / tail.duration) * tail.frameCount);
+  if (played < tail.frameCount) return tail.firstFrame + played;
+  const step = Math.floor((stateTime - tail.duration) / GASP_FRAME_SECONDS) % (GASP_FRAMES * 2 - 2);
+  return tail.firstFrame + tail.frameCount - 1 - (step < GASP_FRAMES ? step : GASP_FRAMES * 2 - 2 - step);
 }
 
 function onStateChange(animation: MobAnimation, mob: Mob, clips: MobSheet['clips']) {
@@ -87,7 +130,7 @@ function onStateChange(animation: MobAnimation, mob: Mob, clips: MobSheet['clips
   if (mob.state === 'wind') {
     play(windUpClip(mob));
   } else if (mob.state === 'act') {
-    if (mob.def.ai === 'blink') {
+    if (keepsMoving(mob)) {
       animation.action = null;
     } else {
       play(clips.rush ? 'rush' : 'act');
@@ -96,6 +139,10 @@ function onStateChange(animation: MobAnimation, mob: Mob, clips: MobSheet['clips
     if (action !== 'howl' && action !== 'tail') {
       play('act');
     }
+  } else if (strikesWithoutRest(mob, previous)) {
+    play('act');
+  } else if (mob.def.ai === 'fishHead' && previous === 'act' && mob.state === 'chase') {
+    snapShut(animation, clips.howl.duration);
   } else if (!UNINTERRUPTIBLE.includes(action)) {
     animation.action = null;
   }
@@ -109,6 +156,16 @@ function onStateChange(animation: MobAnimation, mob: Mob, clips: MobSheet['clips
   if (mob.def.ai === 'island') {
     changeDisguise(animation, mob, previous);
   }
+}
+/** Đang ở trạng thái ra đòn mà thực ra chỉ là đi chuyển chỗ: biến đi, bay tới đèn, lượn trong bóng tối. */
+const keepsMoving = ({ def, attackIndex }: Mob) =>
+  def.ai === 'blink' || (def.ai === 'rooster' && attackIndex !== ROOSTER_DIVE);
+/** Phần đầu của điệu há miệng diễn ngược là miệng vẫn mở to, bỏ qua để cú đớp sập xuống ngay. */
+const OPEN_JAW_SHARE = 0.3;
+function snapShut(animation: MobAnimation, duration: number) {
+  playMobClip(animation, 'howl');
+  animation.isBackward = true;
+  animation.actionTime = duration * OPEN_JAW_SHARE;
 }
 /** Rùa đảo tỉnh dậy hay trồi lên thì thò đầu ra, hết giận thì rụt lại thành đảo. */
 function changeDisguise(animation: MobAnimation, { state }: Mob, previous: Mob['state']) {
@@ -151,6 +208,10 @@ export function nextMobFrame(animation: MobAnimation, mob: Mob, clips: MobSheet[
     playMobClip(animation, 'hurt');
   }
   animation.lastHurtTimer = mob.hurtTimer;
+  if (isDowned(mob)) {
+    animation.action = null;
+    return downedFrame(animation, clips);
+  }
   if (animation.action) {
     const frame = actionFrame(animation, mob, clips, dt);
     if (frame !== null) return frame;

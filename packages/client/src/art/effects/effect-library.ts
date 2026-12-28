@@ -52,7 +52,9 @@ import {
   bloodShotEffect,
   crescentEffect,
   darkOrbEffect,
+  featherShotEffect,
   foxfireEffect,
+  ironShotEffect,
   smokeEffect,
   venomShotEffect,
   webShotEffect,
@@ -65,6 +67,7 @@ import {
   soundBladeEffect,
   zitherStringsEffect,
 } from './music-effects';
+import { fishTailEffect, powderCloudEffect, waterFallEffect, whaleBackEffect } from './sea-effects';
 import {
   chainBindEffect,
   chainLinkEffect,
@@ -175,6 +178,12 @@ const LATE_BUILDERS = {
   ghostClaw: ghostClawEffect,
   orbitingPlate: orbitingPlateEffect,
   orbitingGhost: orbitingGhostEffect,
+  ironShot: ironShotEffect,
+  featherShot: featherShotEffect,
+  powderCloud: powderCloudEffect,
+  waterFall: waterFallEffect,
+  fishTail: fishTailEffect,
+  whaleBack: whaleBackEffect,
 };
 
 export type EffectId = keyof typeof CORE_BUILDERS | keyof typeof LATE_BUILDERS;

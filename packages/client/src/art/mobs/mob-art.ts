@@ -31,6 +31,10 @@ export interface MobArt {
   dissolveColor?: string;
   draw?: (raster: Raster, pose: MobPose, centerX: number, groundY: number) => void;
   rig?: (isLeader: boolean, groundY: number) => { look: BodyLook; clips: Partial<Record<MobClip, PoseClip>> };
+  /** Chừa thêm chỗ dưới mặt đất: cánh quạt xuống quá chân, cổ cá trồi lên từ dưới nước. */
+  below?: number;
+  /** Thấp hơn mặt đất từng này điểm ảnh là mặt nước: từ đó trở xuống mờ dần cho tới hết khung. */
+  sinksAt?: number;
   scale?: number;
   rushDuration?: number;
   hasHowl?: boolean;

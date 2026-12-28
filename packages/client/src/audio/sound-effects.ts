@@ -171,6 +171,34 @@ export const SOUND_EFFECTS = {
     synth.noiseSweep({ from: 500 * pitch, to: 1300, duration: 0.22, gain: 0.42 }, 1.2);
     synth.tone({ from: 90, to: 160, duration: 0.2, gain: 0.3 }, 'sawtooth');
   },
+  splash: (synth, pitch) => {
+    synth.noiseSweep({ from: 2600 * pitch, to: 420, duration: 0.3, gain: 0.5 }, 0.6);
+    synth.noiseSweep({ from: 900, to: 2400, duration: 0.22, gain: 0.2, delay: 0.1 }, 0.9);
+  },
+  acid: synth => {
+    synth.noiseSweep({ from: 260, to: 1100, duration: 0.9, gain: 0.5 }, 0.8);
+    for (let bubble = 0; bubble < 7; bubble++) {
+      synth.tone({ from: 170 + bubble * 26, to: 420 + bubble * 40, duration: 0.09, gain: 0.16, delay: bubble * 0.11 });
+    }
+  },
+  powder: (synth, pitch) => {
+    for (const [index, frequency] of [2090, 2640, 1760, 3140].entries()) {
+      synth.tone({ from: frequency * pitch, to: frequency * 0.96, duration: 0.3, gain: 0.05, delay: index * 0.06 });
+    }
+    synth.noiseSweep({ from: 5200, to: 3000, duration: 0.4, gain: 0.1 });
+  },
+  // ò ó o: hai tiếng ngắn đi lên, tiếng cuối kéo dài rồi tụt xuống như cá thở
+  crow: synth => {
+    synth.tone({ from: 430, to: 640, duration: 0.16, gain: 0.3 }, 'sawtooth');
+    synth.tone({ from: 600, to: 860, duration: 0.2, gain: 0.32, delay: 0.2 }, 'sawtooth');
+    synth.tone({ from: 940, to: 190, duration: 1.1, gain: 0.36, delay: 0.44 }, 'sawtooth');
+    synth.noiseSweep({ from: 1800, to: 200, duration: 1.2, gain: 0.3, delay: 0.44 }, 0.7);
+  },
+  whale: synth => {
+    synth.tone({ from: 92, to: 168, duration: 0.9, gain: 0.5 });
+    synth.tone({ from: 168, to: 74, duration: 1.3, gain: 0.45, delay: 0.7 });
+    synth.noiseSweep({ from: 500, to: 2600, duration: 0.5, gain: 0.3, delay: 0.1 }, 0.6);
+  },
   roar: synth => {
     synth.tone({ from: 150, to: 52, duration: 0.9, gain: 0.7 }, 'sawtooth');
     synth.noiseSweep({ from: 420, to: 110, duration: 0.9, gain: 0.7 }, 0.5);

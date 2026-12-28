@@ -106,7 +106,18 @@ function framePainter(id: ArtMobId, plan: ClipPlan, isLeader: boolean): FramePai
 }
 
 /** Điểm chạm đất của con quái trong khung, tính ở cỡ gốc. */
-const anchorOf = ({ w, h }: MobArt) => ({ centerX: w / 2, groundY: h - 3 });
+const anchorOf = ({ w, h, below = 0 }: MobArt) => ({ centerX: w / 2, groundY: h - 3 - below });
+
+/** Từ hàng `top` xuống đáy khung thì nhạt dần, như thân chìm sâu xuống nước. */
+function fadeBelow({ pixels, w, h }: Raster, top: number) {
+  for (let y = top; y < h; y++) {
+    const share = 1 - (y - top + 1) / (h - top);
+    for (let index = y * w; index < (y + 1) * w; index++) {
+      const color = pixels[index];
+      pixels[index] = (((color >>> 24) * share) << 24) | (color & 0xffffff);
+    }
+  }
+}
 
 interface SheetJob {
   job: BakeJob;
@@ -119,6 +130,7 @@ function createSheetJob(id: ArtMobId, rank: Rank): SheetJob {
   const scale = RANK_SIZE[rank] * (art.scale ?? 1);
   const w = Math.ceil(art.w * scale);
   const h = Math.ceil(art.h * scale);
+  const { centerX, groundY } = anchorOf(art);
   const clips = {} as MobSheet['clips'];
   const frames: ((raster: Raster) => void)[] = [];
   for (const plan of planClips(art)) {
@@ -134,10 +146,12 @@ function createSheetJob(id: ArtMobId, rank: Rank): SheetJob {
         if (name === 'die') {
           dissolve(raster, t, rgb(art.dissolveColor ?? '#c8b0ff'));
         }
+        if (art.sinksAt !== undefined) {
+          fadeBelow(raster, Math.round((groundY + art.sinksAt) * scale));
+        }
       });
     }
   }
-  const { centerX, groundY } = anchorOf(art);
   return {
     job: createBakeJob(w, h, frames.length, (raster, index) => frames[index](raster), false),
     finish: atlas => ({ atlas, w, h, anchorX: centerX * scale, anchorY: groundY * scale + 0.5, clips }),

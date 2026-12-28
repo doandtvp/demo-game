@@ -24,6 +24,7 @@ const MOODS: Record<string, Mood> = {
   crystal: { rootNote: 48, noteGap: 0.5, loudness: 0.7 },
   harbor: { rootNote: 59, noteGap: 0.52, loudness: 0.95 },
   sea: { rootNote: 50, noteGap: 0.58, loudness: 0.85 },
+  isle: { rootNote: 47, noteGap: 0.7, loudness: 0.8 },
   title: { rootNote: 57, noteGap: 0.6, loudness: 1 },
 };
 

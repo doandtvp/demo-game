@@ -16,6 +16,12 @@ export const MAP_POSITIONS: Partial<Record<MapId, [x: number, y: number]>> = {
   co_chien: [104, 36],
   vong_hai: [64, 48],
   toai_tinh: [24, 24],
+  da_minh: [22, 57],
+};
+/** Mấy hòn đảo nằm sát nhau: ghim đứng ngay trên đảo để khỏi lấn sang đảo phía trên, tên có khi phải ghi ở trên. */
+export const CROWDED_ISLES: Partial<Record<MapId, 'name-above' | 'name-below'>> = {
+  toai_tinh: 'name-above',
+  da_minh: 'name-below',
 };
 const INK_BROWN = '#4a3018';
 const WASH = '#b9a06c';
@@ -49,6 +55,7 @@ function drawWorldMap(visited: readonly MapId[]) {
   drawBattlefield(brush);
   drawHarbor(brush);
   drawStarIslets(brush);
+  drawLighthouseIsle(brush);
   drawClouds(brush);
   drawFog(brush, visited);
   drawCompass(brush);
@@ -305,6 +312,30 @@ function drawStarIslets({ pixels }: Brush) {
       .triangle(x - size * 0.4, y, x + size * 0.4, y, x + lean, y - size, '#39477a')
       .triangle(x - size * 0.4, y, x - 1, y, x + lean, y - size, '#8fb0ee')
       .rect(x - size * 0.6, y, size * 1.2, 1, '#e8f4ec');
+  }
+}
+
+/** Dạ Minh Đảo: hòn đảo có hải đăng, tia đèn quét lên trời. */
+function drawLighthouseIsle({ pixels }: Brush) {
+  pixels
+    .ellipse(20, 68, 15, 4, INK_BROWN)
+    .ellipse(20, 67, 14, 3, '#4c6a58')
+    .ellipse(17, 66, 8, 1, '#7fae7a')
+    .triangle(27, 57, 42, 53, 42, 59, '#f4e4a0')
+    .triangle(21, 57, 6, 53, 6, 59, '#f4e4a0')
+    .rect(20, 58, 9, 9, INK_BROWN)
+    .rect(21, 58, 7, 8, '#efe2c0')
+    .rect(21, 61, 7, 2, '#a83c30')
+    .rect(21, 55, 7, 4, INK_BROWN)
+    .rect(22, 56, 5, 2, '#ffd45a')
+    .triangle(19, 55, 30, 55, 24, 50, INK_BROWN);
+  // nấm phát sáng ven bờ
+  for (const [x, y] of [
+    [9, 65],
+    [13, 64],
+    [33, 65],
+  ]) {
+    pixels.rect(x, y - 1, 1, 3, '#e8f4ec').rect(x - 1, y - 2, 3, 1, '#b088e0');
   }
 }
 

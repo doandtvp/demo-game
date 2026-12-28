@@ -5,6 +5,7 @@ import { randomAngle } from '../scene/scene-kit';
 import { AMBER, ICE, LEAF, SKY, TEAL } from './colors';
 import { CORE_SKILL_EFFECTS } from './core-skill-effects';
 import { MUSIC_EFFECTS } from './music-effects';
+import { SEA_EFFECTS } from './sea-effects';
 import { SHADOW_EFFECTS } from './shadow-effects';
 import type { SpellEffects } from './spell-effects';
 
@@ -98,20 +99,9 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
   },
   sword: dropAncientSword,
   fire: igniteGround,
-  flood({ stage }, x, y, radius) {
-    stage.shake(0.8);
-    for (let drop = 0; drop < 40 * stage.effects.amount; drop++) {
-      stage.effects.sprite('dot', x + (Math.random() * 2 - 1) * radius, y - 30, {
-        tint: 0xc8f4ff,
-        vy: -80 - Math.random() * 120,
-        vx: (Math.random() - 0.5) * 60,
-        gravity: 340,
-        duration: 0.9,
-        scale: 0.7,
-        depth: 46,
-      });
-    }
-  },
+
+  // biển và đảo Dạ Minh
+  ...SEA_EFFECTS,
 };
 
 /** Bụi đổi bên theo tọa độ để một dãy gai không tung bụi cùng một phía. */

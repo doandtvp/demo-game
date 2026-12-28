@@ -1,4 +1,6 @@
 import type { Hazard } from '@ctl/shared';
+import { effectAnimation } from '../art/effects/effect-library';
+import { TAIL_RAISE_FRAMES } from '../art/effects/sea-effects';
 import { BLOOD, TEAL } from '../effects/colors';
 import { loopFrame } from './scene-kit';
 import type { SceneImage } from './scene-kit';
@@ -15,19 +17,36 @@ const HAZARD_COLORS: Record<Hazard['kind'], number> = {
   blast: 0xff8a40,
   fire: 0xff9040,
   flood: 0x58c8e8,
+  powder: 0x8cf8b0,
+  spout: 0x7fd4ff,
+  tail: 0x8ff0d8,
+  acid: 0xd0f060,
 };
-/** Nước dâng thì vẽ cả mặt sóng, không vẽ vòng trận. */
-const WATER = { body: 0x2a8cb8, light: 0x7fdcf0, foam: 0xeafcff };
+/** Nước hay dịch vị dâng thì vẽ cả mặt sóng, không vẽ vòng trận. */
+const RISING_LIQUIDS: Partial<Record<Hazard['kind'], { body: number; light: number; foam: number }>> = {
+  flood: { body: 0x2a8cb8, light: 0x7fdcf0, foam: 0xeafcff },
+  acid: { body: 0x7e9c1c, light: 0xcdec58, foam: 0xf8ffc8 },
+};
 /** Trước khi ập tới, nước rịn lên chừng này phần chiều cao. */
 const SEEP = 0.22;
 const RECEDE_SECONDS = 0.3;
+const RUNE_DEPTH = 17;
+const BEAM_DEPTH = 16;
 const WAVE_COLUMN = 8;
 /** Chiều cao cột sáng báo trước đòn từ trên xuống hoặc từ dưới lên. */
-const BEAM_HEIGHTS: Partial<Record<Hazard['kind'], number>> = { bolt: 240, sword: 240, blood: 150, fire: 240 };
+const BEAM_HEIGHTS: Partial<Record<Hazard['kind'], number>> = {
+  bolt: 240,
+  sword: 240,
+  blood: 150,
+  fire: 240,
+  spout: 220,
+};
 
 interface HazardView {
   rune: SceneImage;
   beam: SceneImage | null;
+  /** Đuôi Ngư Tinh đang giơ lên. */
+  tail: SceneImage | null;
 }
 
 export class HazardViews {
@@ -40,15 +59,16 @@ export class HazardViews {
     }
     this.views.clear();
   }
-  private destroy({ rune, beam }: HazardView) {
+  private destroy({ rune, beam, tail }: HazardView) {
     rune.destroy();
     beam?.destroy();
+    tail?.destroy();
   }
   update(dt: number) {
     const { hazards } = this.scene.gameState;
     for (const hazard of hazards) {
-      if (hazard.kind === 'flood') {
-        this.drawFlood(hazard);
+      if (RISING_LIQUIDS[hazard.kind]) {
+        this.drawRisingLiquid(hazard);
         continue;
       }
       this.draw(hazard, this.views.get(hazard.id) ?? this.create(hazard), dt);
@@ -62,8 +82,9 @@ export class HazardViews {
     }
   }
   /** Mặt nước rịn lên lúc báo trước, dâng hẳn lúc sóng tới rồi rút. */
-  private drawFlood({ x, y, w, h, timer, duration, linger }: Hazard) {
+  private drawRisingLiquid({ kind, x, y, w, h, timer, duration, linger }: Hazard) {
     const { clock, overlay } = this.scene;
+    const { body, light, foam } = RISING_LIQUIDS[kind]!;
     const receding = Math.max(0, 1 - Math.max(0, -timer - linger) / RECEDE_SECONDS);
     const level = timer > 0 ? SEEP * (1 - timer / duration) ** 2 : Math.min(1, SEEP - timer * 6) * receding;
     const left = Math.round(x - w / 2);
@@ -72,11 +93,11 @@ export class HazardViews {
       const height = Math.max(1, Math.round(h * level + swell * 2 * (0.4 + level)));
       const top = y - height;
       overlay
-        .fillStyle(WATER.body, 0.62)
+        .fillStyle(body, 0.62)
         .fillRect(left + column, top, WAVE_COLUMN, height)
-        .fillStyle(WATER.light, 0.5)
+        .fillStyle(light, 0.5)
         .fillRect(left + column, top + 2, WAVE_COLUMN, 2)
-        .fillStyle(WATER.foam, 0.9)
+        .fillStyle(foam, 0.9)
         .fillRect(left + column, top, WAVE_COLUMN, 2);
     }
   }
@@ -84,30 +105,40 @@ export class HazardViews {
     const { add } = this.scene;
     const color = HAZARD_COLORS[kind];
     const beamHeight = BEAM_HEIGHTS[kind];
-    const rune = add.image(x, y, effectTexture('runeCircle'), 0).setDepth(17).setTint(color);
+    const rune = add.image(x, y, effectTexture('runeCircle'), 0).setTint(color);
     const beam = beamHeight
       ? add
           .image(x, y, particleTexture('beam'))
           .setOrigin(0.5, 1)
-          .setDepth(16)
           .setTint(color)
           .setBlendMode('ADD')
           .setDisplaySize(w, beamHeight)
       : null;
-    const view = { rune, beam };
+    const tail =
+      kind === 'tail'
+        ? add
+            .image(x, y + 2, this.scene.effects.textureOf('fishTail'), 0)
+            .setOrigin(0.5, effectAnimation('fishTail').originY)
+            .setDepth(BEAM_DEPTH)
+        : null;
+    const view = { rune, beam, tail };
     this.views.set(id, view);
     return view;
   }
-  private draw(hazard: Hazard, { rune, beam }: HazardView, dt: number) {
+  private draw(hazard: Hazard, { rune, beam, tail }: HazardView, dt: number) {
     const { x, y, w, kind, done } = hazard;
-    const { clock, overlay } = this.scene;
+    const { clock, overlay, darkness } = this.scene;
     const color = HAZARD_COLORS[kind];
+    rune.setDepth(darkness.warningDepth(RUNE_DEPTH));
+    beam?.setDepth(darkness.warningDepth(BEAM_DEPTH));
     const progress = 1 - Math.max(0, hazard.timer) / hazard.duration;
     rune
       .setDisplaySize(w * (1.5 - progress * 0.45), Math.max(12, w * 0.3))
       .setFrame(loopFrame(clock, 0.03, 16), false, false)
       .setAlpha(done ? 0 : 0.45 + progress * 0.55 + Math.sin(clock * 30) * 0.12 * progress);
     beam?.setAlpha(done ? 0 : 0.08 + progress * 0.3);
+    const tailFrame = Math.min(TAIL_RAISE_FRAMES - 1, Math.floor(progress * TAIL_RAISE_FRAMES));
+    tail?.setVisible(!done && hazard.timer > 0).setFrame(tailFrame, false, false);
     if (done) return;
     if (hazard.timer <= 0) {
       rune.setAlpha(0.35);
@@ -120,9 +151,19 @@ export class HazardViews {
       .strokeRect(x - w / 2, y - 1, w, 3);
     this.leakDebris(hazard, progress, dt);
   }
-  /** Máu hoặc đất đá bắn lên lấm tấm trước khi đòn trồi lên. */
-  private leakDebris({ x, y, w, kind }: Hazard, progress: number, dt: number) {
+  /** Máu hoặc đất đá bắn lên lấm tấm trước khi đòn trồi lên; phấn thì rắc từ trên xuống. */
+  private leakDebris({ x, y, w, h, kind, timer }: Hazard, progress: number, dt: number) {
     const { effects } = this.scene;
+    if (kind === 'powder' && timer > 0.2 && Math.random() < dt * 34) {
+      effects.sprite('spark', x + (Math.random() - 0.5) * w, y - h - 10 + Math.random() * 20, {
+        tint: Math.random() < 0.5 ? 0xb8ffc8 : 0xf4ffd8,
+        additive: true,
+        vx: (Math.random() - 0.5) * 14,
+        vy: h * 1.3,
+        duration: 0.7,
+        fade: 'in',
+      });
+    }
     if (kind === 'blood' && Math.random() < dt * (10 + progress * 30)) {
       effects.sprite('dot', x + (Math.random() - 0.5) * w, y - 1, {
         tint: 0xe02848,
