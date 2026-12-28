@@ -1,18 +1,19 @@
 /** Hình của quái: thân, bóng, tên, thanh máu và dấu hiệu sắp ra đòn. */
 import * as Phaser from 'phaser';
-import { isFlying, LEADER_MOVE, levelThreat, mobName, MOBS, RANK_SIZE } from '@ctl/shared';
-import type { MapDef, Mob, MobId, Rank } from '@ctl/shared';
+import { elementMultiplier, ELEMENTS, isFlying, LEADER_MOVE, levelThreat, mobName, MOBS, RANK_SIZE } from '@ctl/shared';
+import type { ElementId, MapDef, Mob, MobId, Rank } from '@ctl/shared';
 import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
 import { lerp } from '../art/drawing/math';
+import { drawElementSign } from '../art/icons/element-sign';
 import { mobSheet } from '../art/mobs/mob-sheets';
 import type { MobSheet } from '../art/mobs/mob-sheets';
 import type { ArtMobId } from '../art/mobs/mob-table';
 import { createMobAnimation, hasJustLanded, nextHeartDemonFrame, nextMobFrame } from './mob-animation';
 import type { MobAnimation } from './mob-animation';
 import { leakDemonAura, leakStatusParticles, playMobEffects } from './mob-effects';
-import { createLabel, createShadow, ensureAtlasTexture, loopFrame, placeShadow } from './scene-kit';
+import { createLabel, createShadow, ensureAtlasTexture, ensureTexture, loopFrame, placeShadow } from './scene-kit';
 import type { SceneImage, SceneLabel } from './scene-kit';
-import { effectTexture, particleTexture } from './texture-keys';
+import { effectTexture, elementTexture, particleTexture } from './texture-keys';
 import type { WorldScene } from './world-scene';
 
 export interface MobView {
@@ -56,6 +57,7 @@ const TRAINING_DUMMY: MobId = 'moc_nhan';
 const LABEL_COLORS = { elite: '#ffb84d', dangerous: '#ff8a7a', normal: '#f0e8e0' };
 /** Tên thủ lĩnh nói ngay có nên đánh không: đỏ là nó hơn cấp, vàng là ngang sức, xanh là đã dễ. */
 const LEADER_LABEL_COLORS = { deadly: '#ff7a6a', even: '#ffd45a', easy: '#8cf0a0' };
+const UNLIT_ELEMENT_TINT = 0x8a8a94;
 const LABEL_SIZES: Record<Rank, number> = { 0: 7, 1: 8, 2: 9 };
 
 function labelColor({ rank, level }: Mob, playerLevel: number) {
@@ -67,12 +69,18 @@ function labelColor({ rank, level }: Mob, playerLevel: number) {
 export class MobViews {
   private views = new Map<number, MobView>();
   private readonly targetRing: SceneImage;
+  /** Dấu ngũ hành cạnh tên con đang nhắm, sáng lên khi linh căn của người chơi khắc nó. */
+  private readonly targetElement: SceneImage;
   constructor(private scene: WorldScene) {
     this.targetRing = scene.add
       .image(0, 0, effectTexture('runeCircle'), 0)
       .setDepth(18)
       .setTint(0xff6a5a)
       .setVisible(false);
+    for (const element of Object.keys(ELEMENTS) as ElementId[]) {
+      ensureTexture(scene, elementTexture(element), () => drawElementSign(element));
+    }
+    this.targetElement = scene.add.image(0, 0, elementTexture('kim')).setDepth(44).setVisible(false);
   }
 
   get(mobId: number) {
@@ -206,6 +214,7 @@ export class MobViews {
     const game = this.scene.gameState;
     const liveIds = new Set<number>();
     this.targetRing.setVisible(false);
+    this.targetElement.setVisible(false);
     for (const mob of game.mobs) {
       if (!game.isMobActive(mob)) continue;
       liveIds.add(mob.id);
@@ -242,6 +251,7 @@ export class MobViews {
     this.drawStatus(mob, view, dt);
     if (mob.id === this.scene.gameState.targetId) {
       this.placeTargetRing(mob, view);
+      this.placeTargetElement(mob, view.label);
     }
   }
   private nextFrame(mob: Mob, view: MobView, dt: number): number {
@@ -358,6 +368,18 @@ export class MobViews {
       .setScale((mob.body.w + 20) / 114)
       .setFrame(loopFrame(clock, 0.06, 16), false, false)
       .setAlpha(0.8 + Math.sin(clock * 6) * 0.2);
+  }
+  /** Trùm không có tên trên đầu, dấu của nó nằm ở thanh máu lớn. */
+  private placeTargetElement({ def }: Mob, label: SceneLabel) {
+    if (!label.visible) return;
+    const { clock, gameState } = this.scene;
+    const isCountered = elementMultiplier(gameState.character.spiritRoot, def.element) > 1;
+    this.targetElement
+      .setVisible(true)
+      .setTexture(elementTexture(def.element))
+      .setPosition(label.x - label.displayWidth / 2 - 5, label.y - label.displayHeight / 2)
+      .setTint(isCountered ? 0xffffff : UNLIT_ELEMENT_TINT)
+      .setScale(isCountered ? 1.1 + Math.sin(clock * 5) * 0.1 : 0.85);
   }
 }
 

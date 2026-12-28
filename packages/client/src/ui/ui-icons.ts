@@ -1,6 +1,8 @@
 import type { ElementId } from '@ctl/shared';
 import { mixHex } from '../art/drawing/colors';
 import { PixelCanvas } from '../art/drawing/pixel-canvas';
+import { ELEMENT_COLORS } from '../art/icons/element-sign';
+import type { ElementColors } from '../art/icons/element-sign';
 import { cachedImage } from '../art/icons/image-cache';
 
 const INK = '#1c0f0a';
@@ -174,18 +176,6 @@ const MENU_ICONS: Record<MenuIcon, (pixels: PixelCanvas) => void> = {
 };
 export const menuIcon = (icon: MenuIcon) => inkedIcon(`menu-${icon}`, MENU_ICONS[icon]);
 
-interface ElementColors {
-  base: string;
-  light: string;
-  dark: string;
-}
-const ELEMENT_COLORS: Record<ElementId, ElementColors> = {
-  kim: { base: '#d8c070', light: '#fff4c0', dark: '#8a7030' },
-  moc: { base: '#5fae50', light: '#c0f0a0', dark: '#2f6a30' },
-  thuy: { base: '#4a9ae0', light: '#c8ecff', dark: '#1f5aa0' },
-  hoa: { base: '#e8562e', light: '#ffd070', dark: '#a02a18' },
-  tho: { base: '#b07c48', light: '#ecc890', dark: '#6e4720' },
-};
 const ELEMENT_SIGNS: Record<ElementId, (pixels: PixelCanvas, colors: ElementColors) => void> = {
   kim: (pixels, { base, light }) => {
     pixels.line(8, 18, 17, 8, base, 3).line(8, 17, 16, 8, light, 1).line(7, 14, 12, 19, '#c8402f', 2);

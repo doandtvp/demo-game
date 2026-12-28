@@ -1,7 +1,8 @@
-import { dungeonRoom, DUNGEONS, isDungeonId, levelThreat, mobName, TRIBULATIONS } from '@ctl/shared';
+import { dungeonRoom, DUNGEONS, elementMultiplier, isDungeonId, levelThreat, mobName, TRIBULATIONS } from '@ctl/shared';
 import type { Game, Mob } from '@ctl/shared';
 import { formatNumber, h } from '../dom';
-import { setBar, setPips, setText } from './live-dom';
+import { elementIcon } from '../ui-icons';
+import { setBar, setImage, setPips, setText } from './live-dom';
 
 const BOSS_BAR_RANGE = 420;
 const LOW_TIME_SECONDS = 60;
@@ -12,7 +13,8 @@ export class BossBar {
   private trail = h('i.bar-trail');
   private fill = h('i');
   private hp = h('span');
-  readonly element = h('div.boss-bar', {}, this.name, h('div.bar.hp', {}, this.trail, this.fill, this.hp));
+  private sign = h<HTMLImageElement>('img.element-sign', { alt: '' });
+  readonly element = h('div.boss-bar', {}, this.sign, this.name, h('div.bar.hp', {}, this.trail, this.fill, this.hp));
 
   update(game: Game) {
     const boss = findCurrentBoss(game);
@@ -21,6 +23,9 @@ export class BossBar {
     const isRaging = !!boss.def.boss && boss.enraged;
     setText(this.name, mobName(boss.type, boss.rank) + (isRaging ? ', cuồng nộ' : ''));
     this.element.dataset.threat = boss.type === 'tam_ma' ? 'even' : levelThreat(game.character.level, boss.level);
+    const { element } = boss.def;
+    setImage(this.sign, elementIcon(element));
+    this.sign.classList.toggle('lit', elementMultiplier(game.character.spiritRoot, element) > 1);
     setBar(this.trail, boss.hp / boss.stats.hp);
     setBar(this.fill, boss.hp / boss.stats.hp);
     setText(this.hp, formatNumber(Math.max(0, boss.hp)));

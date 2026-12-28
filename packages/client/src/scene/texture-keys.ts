@@ -1,3 +1,4 @@
+import type { ElementId } from '@ctl/shared';
 import type { EffectId } from '../art/effects/effect-library';
 import type { ParticleName } from '../art/environment/particle-sprites';
 import type { PropSpriteName } from '../art/environment/prop-sprites';
@@ -8,4 +9,5 @@ import type { PropSpriteName } from '../art/environment/prop-sprites';
  */
 export const effectTexture = (effect: EffectId) => `effect_${effect}`;
 export const particleTexture = (particle: ParticleName) => `particle_${particle}`;
+export const elementTexture = (element: ElementId) => `element_${element}`;
 export const propTexture = (prop: PropSpriteName) => `prop_${prop}`;

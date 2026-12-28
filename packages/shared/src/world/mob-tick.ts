@@ -1,4 +1,5 @@
 /** Một nhịp của mọi con quái: hiệu ứng trên người, chọn con mồi, rồi giao cho cách đánh riêng. */
+import { elementMultiplier } from '../character/stats';
 import { LEADERS } from '../content/mobs';
 import { TILE } from '../core/physics';
 import type { Game } from '../game/game';
@@ -75,13 +76,15 @@ function tickAlive(world: World, mob: Mob, dt: number) {
   actForLatency(world, mob, { target, dx, dy, distance, speed, dt });
 }
 
-/** Cháy mỗi giây một nhịp. Trả về true nếu cháy tới chết. */
+/** Cháy mỗi giây một nhịp, cũng tính khắc hệ như đòn đánh. Trả về true nếu cháy tới chết. */
 function tickBurn(world: World, mob: Mob, dt: number): boolean {
   if (mob.burnTimer <= 0) return false;
   const secondsLeft = Math.ceil(mob.burnTimer);
   mob.burnTimer -= dt;
   if (Math.ceil(mob.burnTimer) < secondsLeft) {
-    world.damageMob(mob, mob.burnDamage, false, false, mob.burnOwner);
+    const { burnOwner: owner } = mob;
+    const element = owner ? elementMultiplier(owner.character.spiritRoot, mob.def.element) : 1;
+    world.damageMob(mob, Math.round(mob.burnDamage * element), false, element > 1, owner);
   }
   return mob.state === 'dead';
 }

@@ -309,6 +309,17 @@
   color: #8cf0a0;
 }
 
+.boss-bar .element-sign {
+  width: 26px;
+  margin-right: 6px;
+  vertical-align: -5px;
+  filter: grayscale(0.85) brightness(0.8);
+}
+
+.boss-bar .element-sign.lit {
+  filter: drop-shadow(0 0 4px #ffe9a6);
+}
+
 .boss-bar .bar {
   height: 26px;
 }

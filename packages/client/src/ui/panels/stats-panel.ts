@@ -61,6 +61,7 @@ export class StatsPanel extends Panel {
       h('b', {}, name),
       h('small', {}, `${CLASSES[classId].name}, ${realm}`),
       h('span.element-line', {}, img(elementIcon(spiritRoot)), `${root.name}, khắc ${ELEMENTS[root.beats].name}`),
+      h('small', {}, root.trait),
       h('small', {}, `Chiến lực ${formatNumber(combatPower(character))}`),
     );
   }

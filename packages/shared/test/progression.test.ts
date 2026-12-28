@@ -4,6 +4,7 @@ import {
   altarOf,
   bountyOffers,
   breakthrough,
+  computeStats,
   critRate,
   damageReduction,
   dodgeRate,
@@ -21,9 +22,12 @@ import {
   realmTitle,
   TRIBULATIONS,
 } from '../src';
+import type { ElementId, StatId } from '../src';
 import { equip } from '../src/game/character-actions';
+import type { GameEvent } from '../src/game/game-events';
 import { noInput } from '../src/game/input';
-import { newCharacter } from './helpers/test-games';
+import { ignite } from '../src/world/projectiles';
+import { createVeteran, newCharacter, startVeteranAt, wait } from './helpers/test-games';
 
 describe('công thức', () => {
   it('mọi chỉ số đều có trần', () => {
@@ -35,6 +39,55 @@ describe('công thức', () => {
   it('ngũ hành khắc nhau thì đánh đau hơn', () => {
     expect(elementMultiplier('hoa', 'kim')).toBe(1.15);
     expect(elementMultiplier('kim', 'hoa')).toBe(1);
+  });
+  it('mỗi linh căn mạnh hơn người khác đúng ở một nét, không quá 6%', () => {
+    const attributes = { can: 60, linh: 40, the: 40, than: 30 };
+    const statsOf = (spiritRoot: ElementId) => computeStats({ ...createVeteran(20), attributes, spiritRoot });
+    const plain = statsOf('moc');
+    const gains = {
+      hoa: statsOf('hoa').atk / plain.atk - 1,
+      tho: statsOf('tho').def / plain.def - 1,
+      thuy: statsOf('thuy').mp / plain.mp - 1,
+      kim: critRate(statsOf('kim').crit) - critRate(plain.crit),
+    };
+    for (const [root, gain] of Object.entries(gains)) {
+      expect(gain, root).toBeGreaterThan(0.02);
+      expect(gain, root).toBeLessThan(0.06);
+      const better = Object.entries(statsOf(root as ElementId)).filter(
+        ([stat, value]) => value !== plain[stat as StatId],
+      );
+      expect(better.length, root).toBe(1);
+    }
+  });
+  it('linh căn Mộc hồi máu cả khi đang giao chiến, linh căn khác thì không', () => {
+    const healedInCombat = (spiritRoot: ElementId) => {
+      const game = startVeteranAt('tien_mon', 64, 32);
+      game.character.spiritRoot = spiritRoot;
+      game.character.hp = 50;
+      wait(game, 10, () => {
+        game.combatTimer = 5;
+      });
+      return (game.character.hp - 50) / game.stats.hp;
+    };
+    expect(healedInCombat('moc')).toBeCloseTo(0.02, 2);
+    expect(healedInCombat('hoa')).toBe(0);
+  });
+  it('lửa cháy cũng tính khắc hệ', () => {
+    const burnBy = (spiritRoot: ElementId) => {
+      const game = startVeteranAt('linh_dien', 80, 25);
+      game.character.spiritRoot = spiritRoot;
+      const mob = game.mobs.find(({ rank }) => !rank)!;
+      mob.def = { ...mob.def, element: 'kim' };
+      mob.hp = mob.stats.hp = 1e6;
+      ignite(game.world, mob, game, 2.5, 5);
+      const hits = wait(game, 2).filter(event => event.type === 'damage' && event.mobId === mob.id);
+      return hits as Extract<GameEvent, { type: 'damage' }>[];
+    };
+    const [countered] = burnBy('hoa');
+    const [plain] = burnBy('thuy');
+    expect(countered.amount / plain.amount).toBeCloseTo(1.15, 1);
+    expect(countered.elemental).toBe(true);
+    expect(plain.elemental).toBe(false);
   });
 });
 

@@ -9,6 +9,12 @@ export function setText(element: HTMLElement, text: string) {
   element.textContent = text;
 }
 
+export function setImage(element: HTMLImageElement, url: string) {
+  if (shownValues.get(element) === url) return;
+  shownValues.set(element, url);
+  element.src = url;
+}
+
 /** Kéo dài thanh theo tỉ lệ 0–1. */
 export function setBar(element: HTMLElement, ratio: number) {
   const transform = `scaleX(${Math.max(0, Math.min(1, ratio)).toFixed(3)})`;

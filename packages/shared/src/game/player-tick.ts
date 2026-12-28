@@ -1,4 +1,5 @@
 /** Một nhịp của người chơi: đi lại, ngự kiếm, uống đan, hồi sức, ra đòn. */
+import { ELEMENTS } from '../content/classes';
 import { PHYSICS, SOLID, stepMotion, TILE, tileAt } from '../core/physics';
 import { basicAttack, hurtPlayer, tickShield } from './combat';
 import type { Game } from './game';
@@ -121,7 +122,7 @@ function returnToSafePlace(player: Game) {
   hurtPlayer(player, player.stats.hp * FALL_DAMAGE, true);
 }
 
-/** Mỗi giây hồi một nhịp: linh lực hồi cả khi đánh, máu chỉ hồi khi đã yên. */
+/** Mỗi giây hồi một nhịp: linh lực hồi cả khi đánh, máu chỉ hồi khi đã yên, trừ linh căn Mộc. */
 function regenerate(player: Game, dt: number) {
   player.regenTimer += dt;
   if (player.regenTimer < 1) return;
@@ -131,9 +132,9 @@ function regenerate(player: Game, dt: number) {
   if (!player.motion.flying) {
     character.mp = Math.min(stats.mp, character.mp + stats.mp * (calm ? 0.05 : 0.018) + 1);
   }
-  if (calm && !player.tribulation) {
-    character.hp = Math.min(stats.hp, character.hp + stats.hp * (player.map.safe ? 0.12 : 0.028));
-  }
+  const { healPerSecond = 0 } = ELEMENTS[character.spiritRoot];
+  const rest = calm && !player.tribulation ? (player.map.safe ? 0.12 : 0.028) : 0;
+  character.hp = Math.min(stats.hp, character.hp + stats.hp * (rest + healPerSecond));
 }
 
 function toggleFly(player: Game) {

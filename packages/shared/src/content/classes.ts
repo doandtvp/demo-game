@@ -1,12 +1,27 @@
 /** Các phái và chiêu thức. */
 import type { ClassId, ElementId, SectId, StatId } from '../core/types';
 
-export const ELEMENTS: Record<ElementId, { name: string; color: string; beats: ElementId; desc: string }> = {
-  kim: { name: 'Kim', color: '#e8d9a0', beats: 'moc', desc: 'Sắc bén. Khắc Mộc.' },
-  moc: { name: 'Mộc', color: '#7ccf6b', beats: 'tho', desc: 'Sinh trưởng. Khắc Thổ.' },
-  tho: { name: 'Thổ', color: '#c99a5b', beats: 'thuy', desc: 'Vững chãi. Khắc Thủy.' },
-  thuy: { name: 'Thủy', color: '#6bb8f0', beats: 'hoa', desc: 'Uyển chuyển. Khắc Hỏa.' },
-  hoa: { name: 'Hỏa', color: '#ff7a52', beats: 'kim', desc: 'Bộc phát. Khắc Kim.' },
+/** Cộng vào chỉ số: [số thẳng, phần trăm]. */
+export type StatBonus = Partial<Record<StatId, [flat: number, pct: number]>>;
+
+export interface ElementDef {
+  name: string;
+  color: string;
+  beats: ElementId;
+  /** Nét riêng của linh căn, nói bằng lời cho người chơi. Con số nằm ở hai mục dưới. */
+  trait: string;
+  stats?: StatBonus;
+  /** Mỗi giây hồi bấy nhiêu phần máu, kể cả khi đang giao chiến. */
+  healPerSecond?: number;
+}
+
+/** Ngũ hành. Khắc thì mạnh thêm, không có chiều bị khắc ngược vì linh căn không đổi được. */
+export const ELEMENTS: Record<ElementId, ElementDef> = {
+  kim: { name: 'Kim', color: '#e8d9a0', beats: 'moc', trait: 'chí mạng khoảng +5%', stats: { crit: [22, 0] } },
+  moc: { name: 'Mộc', color: '#7ccf6b', beats: 'tho', trait: 'mỗi 5 giây hồi 1% máu', healPerSecond: 0.002 },
+  tho: { name: 'Thổ', color: '#c99a5b', beats: 'thuy', trait: 'phòng thủ +5%', stats: { def: [0, 0.05] } },
+  thuy: { name: 'Thủy', color: '#6bb8f0', beats: 'hoa', trait: 'linh lực +5%', stats: { mp: [0, 0.05] } },
+  hoa: { name: 'Hỏa', color: '#ff7a52', beats: 'kim', trait: 'sức đánh +3%', stats: { atk: [0, 0.03] } },
 };
 
 export interface SkillDef {
@@ -21,8 +36,8 @@ export interface SkillDef {
   description: string;
   /** Chiêu thân pháp: lướt bao nhiêu giây. */
   dashTime?: number;
-  /** Tâm pháp bị động: mỗi cấp cộng [số thẳng, phần trăm]. */
-  passive?: Partial<Record<StatId, [flat: number, pct: number]>>;
+  /** Tâm pháp bị động: mỗi cấp cộng thêm bấy nhiêu. */
+  passive?: StatBonus;
 }
 
 /** Đòn thường. Có `shot` là bắn từ xa, không có là quét ngay trước mặt. */

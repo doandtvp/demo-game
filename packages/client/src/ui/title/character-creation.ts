@@ -111,17 +111,17 @@ export class CharacterCreation {
   }
 
   private renderSpiritRoots() {
-    const { name, beats } = ELEMENTS[this.spiritRoot];
+    const { name, beats, trait } = ELEMENTS[this.spiritRoot];
     return h(
       'div.spirit-roots',
       { role: 'radiogroup', 'aria-label': 'Linh căn' },
       ...SPIRIT_ROOTS.map(root => this.renderSpiritRoot(root)),
-      h('p', {}, h('b', {}, `Linh căn ${name}`), `, khắc ${ELEMENTS[beats].name}`),
+      h('p', {}, h('b', {}, `Linh căn ${name}`), `, khắc ${ELEMENTS[beats].name}, ${trait}`),
     );
   }
 
   private renderSpiritRoot(root: ElementId) {
-    const { name, desc } = ELEMENTS[root];
+    const { name, trait } = ELEMENTS[root];
     const isChosen = root === this.spiritRoot;
     const choose = () => {
       this.spiritRoot = root;
@@ -129,7 +129,7 @@ export class CharacterCreation {
     };
     return h(
       'button' + (isChosen ? '.on' : ''),
-      { role: 'radio', 'aria-checked': String(isChosen), title: desc, 'aria-label': name, onclick: choose },
+      { role: 'radio', 'aria-checked': String(isChosen), title: trait, 'aria-label': name, onclick: choose },
       img(elementIcon(root)),
     );
   }

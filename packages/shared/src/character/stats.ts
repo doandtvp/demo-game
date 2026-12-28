@@ -1,5 +1,6 @@
 /** Chỉ số chiến đấu của người chơi và công thức trúng đòn. */
 import { CLASSES, ELEMENTS } from '../content/classes';
+import type { StatBonus } from '../content/classes';
 import { ATTRIBUTES } from '../content/items';
 import { SLOTS } from '../core/types';
 import type { AttributeId, Character, ElementId, StatId } from '../core/types';
@@ -7,6 +8,12 @@ import { AWAKENED_STATS, itemStats } from './items';
 import { REALMS } from './progression';
 
 export type Stats = Record<StatId, number>;
+
+function addBonus(stats: Stats, bonus: StatBonus = {}, times: number) {
+  for (const [stat, [flat, pct]] of Object.entries(bonus) as [StatId, [number, number]][]) {
+    stats[stat] = (stats[stat] + flat * times) * (1 + pct * times);
+  }
+}
 
 export function computeStats(character: Character): Stats {
   const attributes = character.attributes;
@@ -35,15 +42,9 @@ export function computeStats(character: Character): Stats {
       }
     }
   }
-  // tâm pháp bị động nhân lên sau cùng
-  CLASSES[character.classId].skills.forEach((skill, i) => {
-    const lv = character.skills[i];
-    if (skill.passive && lv) {
-      for (const [stat, [flat, pct]] of Object.entries(skill.passive) as [StatId, [number, number]][]) {
-        stats[stat] = (stats[stat] + flat * lv) * (1 + pct * lv);
-      }
-    }
-  });
+  // tâm pháp bị động và linh căn nhân lên sau cùng
+  CLASSES[character.classId].skills.forEach((skill, i) => addBonus(stats, skill.passive, character.skills[i]));
+  addBonus(stats, ELEMENTS[character.spiritRoot].stats, 1);
   for (const stat of Object.keys(stats) as StatId[]) {
     stats[stat] = Math.round(stats[stat]);
   }
