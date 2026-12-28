@@ -1,6 +1,6 @@
 # Kế hoạch 1: đủ sáu phái và chương Kim Đan
 
-**Trạng thái:** đã chốt ngày 26/12/2026, không thêm gì nữa. Giai đoạn 1 làm xong ngày 28/12/2026, đã gộp vào `master`. Giai đoạn 2 làm xong và gộp cùng ngày. Giai đoạn 3 cũng làm xong ngày 28/12/2026 trên nhánh `m3-cam-tu`, chờ chơi thử rồi mới gộp. Kết quả đo nằm ở [tài liệu 02](02-ke-hoach-game-tu-tien.md), các mục "M3, phần nền cho sáu phái", "M3, Thể Tu và Cung Tu" và "M3, Cầm Tu".
+**Trạng thái:** đã chốt ngày 26/12/2026, không thêm gì nữa. Giai đoạn 1 làm xong ngày 28/12/2026, đã gộp vào `master`. Giai đoạn 2 làm xong và gộp cùng ngày. Giai đoạn 3 cũng làm xong và gộp cùng ngày. Giai đoạn 4 làm xong ngày 28/12/2026 trên nhánh `m3-anh-tu`, chờ chơi thử rồi mới gộp. Kết quả đo nằm ở [tài liệu 02](02-ke-hoach-game-tu-tien.md), các mục "M3, phần nền cho sáu phái", "M3, Thể Tu và Cung Tu", "M3, Cầm Tu" và "M3, Ảnh Tu".
 **Làm trước** [kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md) về vật phẩm, linh thú, tọa kỵ, y phục.
 
 Bức tranh chung của cả game nằm ở [tài liệu 02](02-ke-hoach-game-tu-tien.md). Nếu hai bên nói khác nhau thì theo tài liệu này.
@@ -12,7 +12,7 @@ Bức tranh chung của cả game nằm ở [tài liệu 02](02-ke-hoach-game-tu
 | 1. Phần nền          | Code chứa được 6 phái và nhiều cảnh giới, 6 ô nhân vật, ngũ hành, sân riêng, sửa lỗi cũ | Game cũ ổn hơn, truyện chương 1–6 liền mạch | 45–60 phút                           |
 | 2. Thể Tu và Cung Tu | Đại rìu, linh cung, Hồng Hoang Môn và sư tôn mới, tẩy điểm, kho đồ                      | Chơi được 4 phái                            | 60–90 phút                           |
 | 3. Cầm Tu            | Cổ cầm, hồi máu và tăng sức cho tổ đội                                                  | 5 phái                                      | 30–45 phút                           |
-| 4. Ảnh Tu            | Liềm xích, ẩn thân, đánh sau lưng, đo lại tiền                                          | Đủ 6 phái                                   | 30–45 phút                           |
+| 4. Ảnh Tu            | Nguyệt nha, ẩn thân, đánh sau lưng, đo lại tiền                                         | Đủ 6 phái                                   | 30–45 phút                           |
 | 5. Chương 7 (20–21)  | Vọng Hải Trấn, Toái Tinh Hải, Kim Đan kiếp, chiêu thứ 7, Ngao Đảo, chuyển cấp cường hóa | Nhiệm vụ 37–43, lên Kim Đan                 | 3,5–4,5 giờ cho cả giai đoạn 5, 6, 7 |
 | 6. Chương 8 (22–26)  | Dạ Minh Đảo, Xuyên bão, Giữ hải đăng, Điệp Hậu, trùm Ngư Tinh                           | Nhiệm vụ 44–52                              | (tính chung ở trên)                  |
 | 7. Chương 9 (26–30)  | Trầm Thiên Cung, Giao Nhân Hậu, đấu Tâm Ma, trùm Tả Sứ, đo lại tiền                     | Nhiệm vụ 53–60, tới cấp 30                  | (tính chung ở trên)                  |
@@ -62,11 +62,11 @@ Tổng khoảng **6,5–8,5 giờ làm việc của Claude**, chưa tính lúc c
 
 ## 3. Sáu phái
 
-| Tông môn               | Cận chiến              | Tầm xa                  | Vì sao hợp                                             |
-| ---------------------- | ---------------------- | ----------------------- | ------------------------------------------------------ |
-| Thiên Kiếm Tông        | Kiếm Tu (kiếm)         | **Cầm Tu** (cổ cầm)     | Kiếm Tu trụ giữa bầy, Cầm Tu hồi máu và tăng công ở đó |
-| **Hồng Hoang Môn** mới | **Thể Tu** (đại rìu)   | **Cung Tu** (linh cung) | Thể Tu gom và giữ quái, Cung Tu đứng xa bắn cả cụm     |
-| Vạn Pháp Cốc           | **Ảnh Tu** (liềm xích) | Pháp Tu (trượng)        | Pháp Tu đóng băng, Ảnh Tu vòng ra sau kết liễu         |
+| Tông môn               | Cận chiến               | Tầm xa                  | Vì sao hợp                                             |
+| ---------------------- | ----------------------- | ----------------------- | ------------------------------------------------------ |
+| Thiên Kiếm Tông        | Kiếm Tu (kiếm)          | **Cầm Tu** (cổ cầm)     | Kiếm Tu trụ giữa bầy, Cầm Tu hồi máu và tăng công ở đó |
+| **Hồng Hoang Môn** mới | **Thể Tu** (đại rìu)    | **Cung Tu** (linh cung) | Thể Tu gom và giữ quái, Cung Tu đứng xa bắn cả cụm     |
+| Vạn Pháp Cốc           | **Ảnh Tu** (nguyệt nha) | Pháp Tu (trượng)        | Pháp Tu đóng băng, Ảnh Tu vòng ra sau kết liễu         |
 
 Không có thưởng riêng cho đồng môn. Nhân vật cũ không đổi phái, muốn chơi phái mới thì tạo nhân vật mới.
 
@@ -75,22 +75,22 @@ Không có thưởng riêng cho đồng môn. Nhân vật cũ không đổi phá
 - **Thể Tu, càng ăn đòn càng nặng tay:** ngoại công, đánh chậm, nhát nào cũng trúng cả đám, nhịp thứ ba bổ đất và gây chảy máu. Trúng đòn tích **Huyết Khí**, đầy thì chiêu kế mạnh hơn.
 - **Cung Tu, càng xa càng đau:** nội công, máu mỏng. Chỉ bắn trúng từ xa mới tích **Tiễn Ý**, tối đa 6, chiêu kế dùng hết.
 - **Cầm Tu, nuôi cả đội:** nội công. Đủ 3 **nốt nhạc** thì chiêu kế có hồi âm.
-- **Ảnh Tu, luôn ở sau lưng địch:** ngoại công, nhanh và mỏng. Tích **Hồn Ấn**, tối đa 5, đánh sau lưng tích gấp đôi, dồn vào một chiêu kết liễu.
+- **Ảnh Tu, luôn ở sau lưng địch:** ngoại công, nhanh và mỏng. Tích **Hồn Ấn**, tối đa 5, đánh sau lưng tích gấp đôi, dồn vào một chiêu kết liễu. Vũ khí là đôi nguyệt nha, thay cho liềm xích ngày 28/12/2026 vì liềm lên hình không đẹp; luật chơi giữ nguyên.
 
 ### 3.2 Bộ chiêu
 
 Mốc mở chiêu giữ như hai phái cũ, vì nhiệm vụ 4, 23 và 32 bắt học đúng ô chiêu đó.
 
-| Cấp         | Thể Tu                                                             | Cung Tu                                               | Cầm Tu                                         | Ảnh Tu                                                   |
-| ----------- | ------------------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
-| 2           | **Khai Sơn Phủ:** bổ xuống, vết nứt chạy sát đất                   | **Truy Hồn Tiễn:** tên tự đuổi                        | **Sát Âm:** sóng âm xuyên                      | **Câu Hồn:** móc kéo quái lại, với trùm thì kéo mình tới |
-| 5           | **Huyền Thiết Thân:** giảm sát thương, không bị làm chậm           | **Định Thân Tiễn:** ghim chân một mục tiêu            | **Hồi Xuân Khúc:** hồi máu cả tổ đội           | **Độn Ảnh:** ẩn thân, đòn kế chắc chắn chí mạng          |
-| 8           | **Chấn Địa:** nhảy bổ xuống, choáng quanh mình                     | **Xuyên Vân Tiễn:** xuyên cả hàng                     | **Thất Huyền:** bảy dây cắt vùng               | **Nguyệt Liêm Vũ:** vung xích cắt quanh mình             |
-| 10 tâm pháp | **Huyền Cốt:** máu, thủ                                            | **Ưng Nhãn:** chí mạng, chính xác                     | Linh lực, công                                 | **Vô Ảnh Tâm:** chí mạng, né                             |
-| 12          | **Man Ngưu Xung:** vác rìu húc tới, cuốn quái theo                 | **Hồi Yến Bộ:** lướt lùi, bắn trả ba mũi              | **Lăng Ba:** lướt, để lại sóng âm              | **Di Hình Hoán Vị:** hiện sau lưng địch rồi chém         |
-| 14 tâm pháp | **Huyết Nộ:** công, máu                                            | **Phong Thể:** né, công                               | Máu, linh lực                                  | **Sát Ý:** công                                          |
-| 15          | **Toàn Phong Phủ:** xoay rìu hút quái và bắt chúng đánh mình       | **Lạc Tinh Tiễn Vũ:** mưa tên xuống một vùng          | **Trấn Hồn Khúc:** ru ngủ                      | **Tỏa Hồn Liên:** xích trồi từ bóng, trói cả nhóm        |
-| 18          | **Khai Thiên Nhất Phủ:** rìu khổng lồ, mất máu càng nhiều càng đau | **Xạ Nhật:** giương cung một nhịp, chắc chắn chí mạng | **Cửu Tiêu Hoàn Bội:** vùng tăng công, hồi máu | **Vô Thường Đoạt Mệnh:** địch càng ít máu càng đau       |
+| Cấp         | Thể Tu                                                             | Cung Tu                                               | Cầm Tu                                         | Ảnh Tu                                                     |
+| ----------- | ------------------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| 2           | **Khai Sơn Phủ:** bổ xuống, vết nứt chạy sát đất                   | **Truy Hồn Tiễn:** tên tự đuổi                        | **Sát Âm:** sóng âm xuyên                      | **Câu Hồn:** móc kéo quái lại, với trùm thì kéo mình tới   |
+| 5           | **Huyền Thiết Thân:** giảm sát thương, không bị làm chậm           | **Định Thân Tiễn:** ghim chân một mục tiêu            | **Hồi Xuân Khúc:** hồi máu cả tổ đội           | **Độn Ảnh:** ẩn thân, đòn kế chắc chắn chí mạng            |
+| 8           | **Chấn Địa:** nhảy bổ xuống, choáng quanh mình                     | **Xuyên Vân Tiễn:** xuyên cả hàng                     | **Thất Huyền:** bảy dây cắt vùng               | **Nguyệt Nha Vũ:** phóng hai lưỡi theo xích cắt quanh mình |
+| 10 tâm pháp | **Huyền Cốt:** máu, thủ                                            | **Ưng Nhãn:** chí mạng, chính xác                     | Linh lực, công                                 | **Vô Ảnh Tâm:** chí mạng, né                               |
+| 12          | **Man Ngưu Xung:** vác rìu húc tới, cuốn quái theo                 | **Hồi Yến Bộ:** lướt lùi, bắn trả ba mũi              | **Lăng Ba:** lướt, để lại sóng âm              | **Di Hình Hoán Vị:** hiện sau lưng địch rồi chém           |
+| 14 tâm pháp | **Huyết Nộ:** công, máu                                            | **Phong Thể:** né, công                               | Máu, linh lực                                  | **Sát Ý:** công                                            |
+| 15          | **Toàn Phong Phủ:** xoay rìu hút quái và bắt chúng đánh mình       | **Lạc Tinh Tiễn Vũ:** mưa tên xuống một vùng          | **Trấn Hồn Khúc:** ru ngủ                      | **Tỏa Hồn Liên:** xích trồi từ bóng, trói cả nhóm          |
+| 18          | **Khai Thiên Nhất Phủ:** rìu khổng lồ, mất máu càng nhiều càng đau | **Xạ Nhật:** giương cung một nhịp, chắc chắn chí mạng | **Cửu Tiêu Hoàn Bội:** vùng tăng công, hồi máu | **Vô Thường Đoạt Mệnh:** địch càng ít máu càng đau         |
 
 **Chiêu thứ 7, mở khi lên Kim Đan:**
 

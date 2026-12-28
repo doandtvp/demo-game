@@ -85,27 +85,27 @@ Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhi�
 
 ### 3.2 Tông môn và đạo tu
 
-| Tông môn        | Đạo tu        | Vũ khí    | Sát thương | Vai trò                          | Kỹ năng đặc trưng             |
-| --------------- | ------------- | --------- | ---------- | -------------------------------- | ----------------------------- |
-| Thiên Kiếm Tông | **Kiếm Tu** ★ | Kiếm      | Ngoại, cận | Bền, né, phản đòn                | Kiếm khí, hộ thể kiếm trận    |
-| Thiên Kiếm Tông | **Cầm Tu** ★  | Cổ cầm    | Nội, xa    | Hồi máu, tăng ích                | Hồi Xuân Khúc, Sát Âm         |
-| Hồng Hoang Môn  | **Thể Tu** ★  | Đại rìu   | Ngoại, cận | HP cao, choáng, giữ quái         | Chấn Địa, Toàn Phong Phủ      |
-| Hồng Hoang Môn  | **Cung Tu** ★ | Linh cung | Nội, xa    | Dồn một mục tiêu, chí mạng       | Truy Hồn Tiễn, Xạ Nhật        |
-| Vạn Pháp Cốc    | Ảnh Tu        | Liềm xích | Ngoại, cận | Cơ động, đánh sau lưng, kết liễu | Câu Hồn, Độn Ảnh              |
-| Vạn Pháp Cốc    | **Pháp Tu** ★ | Trượng    | Nội, xa    | Diện rộng, khống chế             | Hỏa cầu, băng phược, lôi trận |
+| Tông môn        | Đạo tu        | Vũ khí     | Sát thương | Vai trò                          | Kỹ năng đặc trưng             |
+| --------------- | ------------- | ---------- | ---------- | -------------------------------- | ----------------------------- |
+| Thiên Kiếm Tông | **Kiếm Tu** ★ | Kiếm       | Ngoại, cận | Bền, né, phản đòn                | Kiếm khí, hộ thể kiếm trận    |
+| Thiên Kiếm Tông | **Cầm Tu** ★  | Cổ cầm     | Nội, xa    | Hồi máu, tăng ích                | Hồi Xuân Khúc, Sát Âm         |
+| Hồng Hoang Môn  | **Thể Tu** ★  | Đại rìu    | Ngoại, cận | HP cao, choáng, giữ quái         | Chấn Địa, Toàn Phong Phủ      |
+| Hồng Hoang Môn  | **Cung Tu** ★ | Linh cung  | Nội, xa    | Dồn một mục tiêu, chí mạng       | Truy Hồn Tiễn, Xạ Nhật        |
+| Vạn Pháp Cốc    | **Ảnh Tu** ★  | Nguyệt nha | Ngoại, cận | Cơ động, đánh sau lưng, kết liễu | Câu Hồn, Độn Ảnh              |
+| Vạn Pháp Cốc    | **Pháp Tu** ★ | Trượng     | Nội, xa    | Diện rộng, khống chế             | Hỏa cầu, băng phược, lôi trận |
 
-★ là năm đạo tu đã làm. Ảnh Tu chưa có trong game; bộ chiêu đầy đủ ở mục 3 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md).
+★ là đạo tu đã làm, nay đủ cả sáu. Nguyệt nha là hai lưỡi trăng khuyết cầm trước nắm tay, phóng ra được bằng xích.
 
-| Mở ở cấp      | Kiếm Tu             | Pháp Tu              | Thể Tu              | Cung Tu          | Cầm Tu            |
-| ------------- | ------------------- | -------------------- | ------------------- | ---------------- | ----------------- |
-| 2             | Kiếm Khí Trảm       | Hỏa Cầu Thuật        | Khai Sơn Phủ        | Truy Hồn Tiễn    | Sát Âm            |
-| 5             | Hộ Thể Kiếm Trận    | Băng Phược           | Huyền Thiết Thân    | Định Thân Tiễn   | Hồi Xuân Khúc     |
-| 8             | Vạn Kiếm Quy Tông   | Thiên Lôi Trận       | Chấn Địa            | Xuyên Vân Tiễn   | Thất Huyền        |
-| 10 (tâm pháp) | Kiếm Tâm Thông Minh | Tụ Linh Quyết        | Huyền Cốt           | Ưng Nhãn         | Tri Âm            |
-| 12            | Truy Ảnh Kiếm Bộ    | Long Quyển Phong     | Man Ngưu Xung       | Hồi Yến Bộ       | Lăng Ba           |
-| 14 (tâm pháp) | Kim Cang Kiếm Cốt   | Nguyên Thần Ngưng Tụ | Huyết Nộ            | Phong Thể        | Thanh Tâm         |
-| 15            | Ngự Kiếm Thuật      | Thuấn Di             | Toàn Phong Phủ      | Lạc Tinh Tiễn Vũ | Trấn Hồn Khúc     |
-| 18            | Kiếm Vực            | Thiên Hỏa Lưu Tinh   | Khai Thiên Nhất Phủ | Xạ Nhật          | Cửu Tiêu Hoàn Bội |
+| Mở ở cấp      | Kiếm Tu             | Pháp Tu              | Thể Tu              | Cung Tu          | Cầm Tu            | Ảnh Tu              |
+| ------------- | ------------------- | -------------------- | ------------------- | ---------------- | ----------------- | ------------------- |
+| 2             | Kiếm Khí Trảm       | Hỏa Cầu Thuật        | Khai Sơn Phủ        | Truy Hồn Tiễn    | Sát Âm            | Câu Hồn             |
+| 5             | Hộ Thể Kiếm Trận    | Băng Phược           | Huyền Thiết Thân    | Định Thân Tiễn   | Hồi Xuân Khúc     | Độn Ảnh             |
+| 8             | Vạn Kiếm Quy Tông   | Thiên Lôi Trận       | Chấn Địa            | Xuyên Vân Tiễn   | Thất Huyền        | Nguyệt Nha Vũ       |
+| 10 (tâm pháp) | Kiếm Tâm Thông Minh | Tụ Linh Quyết        | Huyền Cốt           | Ưng Nhãn         | Tri Âm            | Vô Ảnh Tâm          |
+| 12            | Truy Ảnh Kiếm Bộ    | Long Quyển Phong     | Man Ngưu Xung       | Hồi Yến Bộ       | Lăng Ba           | Di Hình Hoán Vị     |
+| 14 (tâm pháp) | Kim Cang Kiếm Cốt   | Nguyên Thần Ngưng Tụ | Huyết Nộ            | Phong Thể        | Thanh Tâm         | Sát Ý               |
+| 15            | Ngự Kiếm Thuật      | Thuấn Di             | Toàn Phong Phủ      | Lạc Tinh Tiễn Vũ | Trấn Hồn Khúc     | Tỏa Hồn Liên        |
+| 18            | Kiếm Vực            | Thiên Hỏa Lưu Tinh   | Khai Thiên Nhất Phủ | Xạ Nhật          | Cửu Tiêu Hoàn Bội | Vô Thường Đoạt Mệnh |
 
 **Linh căn:** chọn một trong ngũ hành khi tạo nhân vật (không quay ngẫu nhiên, tránh cảnh tạo lại nhân vật nhiều lần). Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim. Khắc hệ tăng 15% sát thương, tính cả lửa cháy; không có chiều bị khắc ngược. Dấu hệ hiện cạnh tên quái đang nhắm, sáng lên khi mình khắc nó. Mỗi linh căn có một nét riêng: Kim chí mạng khoảng +5%, Mộc hồi 1% máu mỗi 5 giây kể cả khi đang đánh, Thổ phòng thủ +5%, Thủy linh lực +5%, Hỏa sức đánh +3%.
 
@@ -460,6 +460,49 @@ Số quái bot hạ mỗi phút, đo như bảng trên. Mức cho phép của C�
 
 - **Chưa giải quyết:** Trư Đại Vương khi ngang cấp vẫn quá sức, bot thắng 5 trên 6 lượt nhưng ngã 2–7 lần mỗi lượt. Âm Tướng Quân thắng cả 6, có lượt ngã 6 lần.
 - **Chưa kiểm chứng:** mọi số trên đo bằng bot đánh một mình. Chưa đo tổ đội có Cầm Tu nhanh hơn bao nhiêu, chưa có người chơi thử, chưa thử điện thoại thật.
+
+### M3, Ảnh Tu (28/12/2026)
+
+Giai đoạn 4 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Đủ sáu phái.
+
+- **Ảnh Tu:** đôi nguyệt nha nối xích, đánh gần và nhanh, mỏng máu, thuộc Vạn Pháp Cốc. Đòn trúng tích Hồn Ấn lên quái, đánh từ sau lưng tích gấp đôi; đủ 5 thì chiêu kế là nhát kết liễu.
+- **Luôn ở sau lưng địch:** Độn Ảnh tan vào bóng để quái mất dấu, Di Hình Hoán Vị đổi chỗ ra sau lưng, Câu Hồn phóng nguyệt nha kéo quái lại gần, Tỏa Hồn Liên xích cả đám.
+- **Vũ khí đổi so với kế hoạch:** liềm xích lên hình không ổn nên thay bằng đôi nguyệt nha có xích. Chiêu thức và chỉ số giữ nguyên.
+- **Lỗi đã sửa:** đang lướt xuyên qua quái mà vẫn giữ nút đánh thì cú lướt bị quay ngược lại. Lỗi này phái nào cũng gặp.
+- **Bot chơi truyện:** trước đây bot không đánh trả khi đi tới bảng treo thưởng, có lượt Cung Tu bị quái vây ở Cổ Chiến Trường tới hết giờ. Nay bot đánh trả trên đường đi như người chơi. Luật chơi không đổi.
+
+Số quái bot hạ mỗi phút, trung bình 3 lượt, mỗi lượt 8 phút. Mức cho phép là lệch không quá 15% so với trung bình Kiếm Tu và Pháp Tu.
+
+| Bản đồ, cấp         | Kiếm Tu | Pháp Tu | Ảnh Tu     |
+| ------------------- | ------- | ------- | ---------- |
+| Linh Điền, 3        | 63,4    | 61,7    | 57,6 (−8%) |
+| U Minh Trúc Lâm, 7  | 49,5    | 38,1    | 42,1 (−4%) |
+| Hắc Phong Động, 10  | 42,5    | 42,6    | 43,5 (+2%) |
+| Vân Hải Nhai, 12    | 32,3    | 26,5    | 27,5 (−6%) |
+| Huyết Phong Lâm, 15 | 43,5    | 37,2    | 38,9 (−4%) |
+| Cổ Chiến Trường, 18 | 30,0    | 25,5    | 28,3 (+2%) |
+
+| Kiểm tra                              | Ảnh Tu                      |
+| ------------------------------------- | --------------------------- |
+| Bot chơi hết 36 nhiệm vụ, 4 lượt      | 75–77 phút, ngã 2–4 lần     |
+| Hạ Hộ Pháp khi ngang cấp              | 45–50 giây                  |
+| Hạ Trư Đại Vương khi ngang cấp        | 51–193 giây, thắng 5 trên 6 |
+| Hạ các thủ lĩnh còn lại khi ngang cấp | 20–69 giây                  |
+| Bí cảnh cấp 15 một mình, 6 lượt       | Thắng cả 6, 136–154 giây    |
+
+Đo lại tiền khi đã đủ sáu phái, treo máy ở Cổ Chiến Trường cấp 18. Mục tiêu là cường hóa trọn bộ +12 mất 15–20 giờ.
+
+| Phái    | Linh tệ mỗi giờ | Tinh thạch mỗi giờ | Giờ để đủ linh tệ +12 trọn bộ |
+| ------- | --------------- | ------------------ | ----------------------------- |
+| Kiếm Tu | 56.293          | 938                | 15,4                          |
+| Pháp Tu | 42.600          | 813                | 20,4                          |
+| Thể Tu  | 50.468          | 1.065              | 17,2                          |
+| Cung Tu | 46.393          | 760                | 18,7                          |
+| Cầm Tu  | 60.258          | 1.158              | 14,4                          |
+| Ảnh Tu  | 50.610          | 875                | 17,2                          |
+
+- **Chưa giải quyết:** Trư Đại Vương khi ngang cấp vẫn quá sức với mọi phái. Về tiền, Cầm Tu nhanh hơn mục tiêu nửa giờ, Pháp Tu chậm hơn nửa giờ; để nguyên vì lệch ít.
+- **Chưa kiểm chứng:** mọi số trên đo bằng bot đánh một mình. Chưa có người chơi thử, chưa thử điện thoại thật.
 
 ### M3. Lõi MMO (cấp 1–30)
 
