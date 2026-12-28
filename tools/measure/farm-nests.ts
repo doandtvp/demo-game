@@ -1,6 +1,6 @@
 /**
  * Treo máy tới từng ổ quái: chỉ để lại một con trong ổ, in bao lâu thì đánh trúng và hạ được nó.
- * Tham số: <kiem|phap|the|cung> [bản đồ]
+ * Tham số: <kiem|phap|the|cung|cam> [bản đồ]
  * Ví dụ: measure/farm-nests phap van_hai
  */
 import { AutoFarm, DEFAULT_FARM_OPTIONS, MAPS, MOBS, TILE } from '@ctl/shared';

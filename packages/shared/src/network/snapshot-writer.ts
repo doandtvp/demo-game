@@ -159,6 +159,7 @@ const packVitals = (game: Game) => [
   round2(game.travelCooldown),
   round2(game.slowTimer),
   game.charge,
+  round2(game.boostTimer),
 ];
 
 /** Bí cảnh chỉnh cấp và máu theo người vào nên phải gửi kèm; nơi khác máy khách tự tính được. */
@@ -198,13 +199,14 @@ const packPlayer = (player: Game) => [
   Math.round(player.motion.vx),
   Math.round(player.motion.vy),
 ];
-const packPlayerFlags = ({ motion, deadTimer, shieldTimer }: Game) =>
+const packPlayerFlags = ({ motion, deadTimer, shieldTimer, boostTimer }: Game) =>
   flag(motion.face > 0, PLAYER_FLAGS.facingRight) |
   flag(motion.onGround, PLAYER_FLAGS.onGround) |
   flag(motion.flying, PLAYER_FLAGS.flying) |
   flag(motion.dashTimer > 0, PLAYER_FLAGS.dashing) |
   flag(deadTimer > 0, PLAYER_FLAGS.dead) |
-  flag(shieldTimer > 0, PLAYER_FLAGS.shielded);
+  flag(shieldTimer > 0, PLAYER_FLAGS.shielded) |
+  flag(boostTimer > 0, PLAYER_FLAGS.boosted);
 
 const packShot = (shot: Shot) => [
   shot.id,

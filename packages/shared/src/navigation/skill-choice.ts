@@ -1,6 +1,7 @@
 /** Tự đánh và người chơi máy chọn chiêu nào lúc nào. */
 import type { SkillDef } from '../content/classes/class-types';
 import type { Game } from '../game/game';
+import { alliesAround } from '../game/support';
 import { isFlying } from '../world/entities';
 import type { Mob } from '../world/entities';
 import { hasFloorAt } from '../world/terrain';
@@ -77,6 +78,10 @@ const retreatRule: CastRule = (game, target, { gap }) => {
   return gap < 45 && target.aggressive && hasFloorAt(game.world, landingX, y);
 };
 
+/** Hồi máu: mình hoặc đồng đội đứng gần đã sứt mẻ nhiều. */
+const healRule: CastRule = (game, _target, _situation, skill) =>
+  alliesAround(game, game.motion, skill.range).some(({ character, stats }) => character.hp < stats.hp * 0.7);
+
 /** Chiêu không có trong bảng thì theo luật chung của chiêu tấn công. */
 const CAST_RULES: Partial<Record<string, CastRule>> = {
   kiem_khi: horizontalRule,
@@ -96,6 +101,11 @@ const CAST_RULES: Partial<Record<string, CastRule>> = {
   dinh_than: (game, target, situation, skill) =>
     target.aggressive && (situation.isTough || situation.gap < 70) && attackRule(game, target, situation, skill),
   hoi_yen: retreatRule,
+  hoi_xuan: healRule,
+  lang_ba: dashRule(-20),
+  tran_hon: (game, target, situation, skill) =>
+    isWorthBigSkill(target, situation) && attackRule(game, target, situation, skill),
+  cuu_tieu: closeRule(85),
   xa_nhat: (game, target, situation, skill) =>
     isWorthBigSkill(target, situation) && attackRule(game, target, situation, skill),
 };

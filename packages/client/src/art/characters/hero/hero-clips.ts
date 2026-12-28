@@ -11,6 +11,7 @@ import { conditionClips } from './condition-clips';
 import { movementClips } from './movement-clips';
 import { SPELL_MOVES } from './spell-moves';
 import { SWORD_MOVES } from './sword-moves';
+import { ZITHER_MOVES } from './zither-moves';
 
 export type ClipName =
   | 'idle'
@@ -77,6 +78,7 @@ const CLASS_MOVES: Record<ClassId, ClassMoves> = {
   phap: SPELL_MOVES,
   the: AXE_MOVES,
   cung: BOW_MOVES,
+  cam: ZITHER_MOVES,
 };
 
 const forEachClass = <T>(build: (classId: ClassId) => T) =>

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  castSkill,
   DUNGEON_RUNS_PER_DAY,
   dungeonRunsLeft,
   hurtPlayer,
@@ -20,8 +21,8 @@ import { NetworkSimulation, newCharacter } from './helpers/network-simulation';
 const TICK_MS = 1000 / 60;
 const createZone = (mapId: MapId = 'linh_dien') => new Zone(mapId, { onSnapshot() {}, onLeaving() {} }, 3);
 
-function seatPlayer(zone: Zone, id: number, { party = '', level = 3 } = {}): Seat {
-  const character = newCharacter('Người ' + id, 'kiem', id);
+function seatPlayer(zone: Zone, id: number, { party = '', level = 3, classId = 'kiem' as ClassId } = {}): Seat {
+  const character = newCharacter('Người ' + id, classId, id);
   character.map = zone.mapId;
   character.level = level;
   const seat = zone.addSeat('k' + id, id, character);
@@ -100,6 +101,37 @@ describe('chia công hạ quái', () => {
     farTeammate.game.motion.x = mob.body.x + 700;
     zone.world.damageMob(mob, 1e6, false, false, killer.game);
     expect(killsOf([farTeammate])).toEqual([0]);
+  });
+});
+
+describe('Cầm Tu nuôi cả đội', () => {
+  test('khúc hồi máu và tăng công tới đồng đội đứng gần, người ngoài và đồng đội ở xa thì không', () => {
+    const zone = createZone();
+    const musician = seatPlayer(zone, 1, { party: 'p1', level: 18, classId: 'cam' });
+    const teammate = seatPlayer(zone, 2, { party: 'p1' });
+    const outsider = seatPlayer(zone, 3);
+    const farTeammate = seatPlayer(zone, 4, { party: 'p1' });
+    const everyone = [musician, teammate, outsider, farTeammate];
+    const { x, y } = musician.game.motion;
+    for (const { game } of everyone) {
+      Object.assign(game.motion, { x, y });
+      game.character.hp = Math.round(game.stats.hp / 2);
+    }
+    farTeammate.game.motion.x = x + 900;
+    const startHp = everyone.map(({ game }) => game.character.hp);
+
+    const { game } = musician;
+    const { skills } = game.classDef;
+    game.character.skills = skills.map(() => 1);
+    game.character.mp = game.stats.mp = 500;
+    castSkill(
+      game,
+      skills.findIndex(({ heal, attackBoost }) => heal && attackBoost),
+    );
+    runZone(zone, 60);
+    const isHealed = everyone.map((seat, i) => seat.game.character.hp > startHp[i]);
+    expect(isHealed).toEqual([true, true, false, false]);
+    expect(everyone.map(seat => seat.game.boostTimer > 0)).toEqual([true, true, false, false]);
   });
 });
 
@@ -248,7 +280,7 @@ describe('bí cảnh', () => {
 });
 
 describe('chơi qua đường truyền có độ trễ', () => {
-  test.each<{ classIds: ClassId[] }>([{ classIds: ['kiem', 'phap', 'the'] }, { classIds: ['cung'] }])(
+  test.each<{ classIds: ClassId[] }>([{ classIds: ['kiem', 'phap', 'the'] }, { classIds: ['cung', 'cam'] }])(
     'trễ 150 ms có dao động: nhân vật không bị giật lại, vẫn làm được nhiệm vụ ($classIds)',
     ({ classIds }) => {
       const simulation = new NetworkSimulation(75, 20);

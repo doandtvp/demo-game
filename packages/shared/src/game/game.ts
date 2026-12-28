@@ -59,6 +59,7 @@ const COUNTDOWNS = [
   'travelCooldown',
   'portalLockTimer',
   'shieldTimer',
+  'boostTimer',
   'slowTimer',
 ] as const;
 const isBossLike = (mob: Mob) => mob.rank === 2 || !!mob.def.boss;
@@ -102,6 +103,9 @@ export class Game {
   potionCooldowns: [hp: number, mp: number] = [0, 0];
   shieldTimer = 0;
   shieldTickTimer = 0;
+  /** Đang được tăng công: còn bao lâu và thêm bấy nhiêu phần. */
+  boostTimer = 0;
+  attackBoost = 0;
   /** Huyết Khí, Tiễn Ý… đang tích được, xem charge.ts. */
   charge = 0;
   /** Còn đang giao chiến: chưa hồi sức, chưa độn thổ được. */

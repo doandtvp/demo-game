@@ -88,6 +88,18 @@ export const SOUND_EFFECTS = {
     synth.tone({ from: 320 * pitch, to: 140, duration: 0.09, gain: 0.3 }, 'triangle');
     synth.noiseSweep({ from: 2400, to: 5200, duration: 0.13, gain: 0.2, delay: 0.03 }, 1.6);
   },
+  pluck: (synth, pitch) => {
+    synth.tone({ from: 660 * pitch, to: 655 * pitch, duration: 0.34, gain: 0.24 }, 'triangle');
+    synth.tone({ from: 1320 * pitch, to: 1310 * pitch, duration: 0.16, gain: 0.1 });
+    synth.noiseSweep({ from: 3200, to: 1800, duration: 0.03, gain: 0.12 });
+  },
+  strum: synth => {
+    synth.notes([57, 62, 64, 69, 71, 76, 81], 0.045, 0.42);
+    synth.noiseSweep({ from: 1400, to: 4200, duration: 0.16, gain: 0.16 });
+  },
+  lullaby: synth => {
+    synth.notes([81, 76, 72, 69, 64], 0.16, 0.36);
+  },
   die: (synth, pitch) => {
     synth.noiseSweep({ from: 1100, to: 160, duration: 0.24, gain: 0.36 }, 0.7);
     synth.tone({ from: 320 * pitch, to: 60, duration: 0.22, gain: 0.24 }, 'triangle');

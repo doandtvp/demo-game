@@ -1,6 +1,6 @@
 /**
  * Độ khó của bí cảnh: bot mặc đồ đúng cấp vào sáu lượt, in tới đợt quái nào, còn mấy mạng, mất bao lâu.
- * Tham số: <kiem|phap|the|cung> [cấp]
+ * Tham số: <kiem|phap|the|cung|cam> [cấp]
  * Ví dụ: measure/dungeon phap 15
  */
 import { questIndex } from '@ctl/shared';

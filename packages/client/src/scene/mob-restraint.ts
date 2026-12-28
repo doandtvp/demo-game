@@ -1,4 +1,4 @@
-/** Dấu hiệu một con quái đang bị giữ: khối băng, sao quay trên đầu, hay tên cắm dưới chân. */
+/** Dấu hiệu một con quái đang bị giữ: khối băng, sao quay trên đầu, tên cắm dưới chân, hay chữ z bay lên. */
 import type { HoldKind, Mob } from '@ctl/shared';
 import type { EffectId } from '../art/effects/effect-library';
 import { effectAnimation } from '../art/effects/effect-library';
@@ -33,6 +33,12 @@ const RESTRAINT_LOOKS: Record<HoldKind, RestraintLook> = {
     originY: 34 / 44,
     size: width => [width * 1.3 + 26, width * 0.95 + 19],
     offsetY: () => 1,
+  },
+  sleep: {
+    effect: 'sleep',
+    originY: 1,
+    size: () => [38, 32],
+    offsetY: height => -height + 4,
   },
 };
 

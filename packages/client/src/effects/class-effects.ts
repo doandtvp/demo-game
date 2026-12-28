@@ -2,7 +2,7 @@
 import type { ClassId } from '@ctl/shared';
 import type { Point } from '../art/drawing/math';
 import type { EffectId } from '../art/effects/effect-library';
-import { AMBER, GOLD, LEAF, SKY, VIOLET } from './colors';
+import { AMBER, GOLD, LEAF, ROSE, SKY, VIOLET } from './colors';
 import type { SpellEffects } from './spell-effects';
 
 interface Swing {
@@ -87,6 +87,25 @@ export const CLASS_EFFECTS: Record<ClassId, ClassEffects> = {
           scale: 0.3,
           duration: 0.24,
           delay: 0.12,
+        });
+      }
+    },
+  },
+  // mặt đàn lóe sáng; nhịp quét thứ ba bật ra một vòng sóng
+  cam: {
+    color: ROSE,
+    swing(spells, { combo, follow, face, isMine }) {
+      if (!isMine) return;
+      const { effects } = spells.stage;
+      effects.play('hit', face * 12, -17, { follow, tint: ROSE, scale: 0.4, delay: 0.09 });
+      if (combo === 2) {
+        effects.play('shockwave', face * 14, -17, {
+          follow,
+          tint: ROSE,
+          rotation: Math.PI / 2,
+          scale: 0.32,
+          duration: 0.26,
+          delay: 0.1,
         });
       }
     },

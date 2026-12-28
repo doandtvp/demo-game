@@ -15,6 +15,12 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
             'Kiếm nặng ở tay, nhẹ ở lòng. Ngươi đang cầm ngược.',
             'Luyện một vạn lần rồi hẵng hỏi ta lần thứ nhất.',
           ],
+          linesFor: {
+            cam: [
+              'Đàn bảy dây. Sáu dây để gảy, một dây để nhịn. Ngươi chưa biết dây nào đâu.',
+              'Sư huynh ta gảy đàn, ta múa kiếm. Hàng xóm chỉ sang mắng mình ta.',
+            ],
+          },
         },
         {
           from: 'q29',
@@ -22,6 +28,12 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
             'Cổ Chiến Trường không thiếu kiếm gãy. Đừng để có thêm một thanh.',
             'Luyện một vạn lần rồi hẵng hỏi ta lần thứ nhất.',
           ],
+          linesFor: {
+            cam: [
+              'Dưới đó nhiều người chưa ngủ được. Gảy cho họ một khúc, khẽ thôi.',
+              'Dây đứt thì thay. Đừng thay bằng tóc, sư huynh ta thử rồi.',
+            ],
+          },
         },
         {
           from: 'q36+',
@@ -29,6 +41,12 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
             'Mang bốn mảnh ngọc mà bước chân vẫn nhẹ. Khá.',
             'Muốn kết đan thì trước hết phải ngủ cho đủ. Ta nói thật.',
           ],
+          linesFor: {
+            cam: [
+              'Đêm qua ngươi gảy đàn, cả tông ngủ quên giờ luyện kiếm. Ta không phạt. Lần này thôi.',
+              'Muốn kết đan thì phải nghe được tiếng của chính mình. Nghe xong đừng cãi lại nó.',
+            ],
+          },
         },
       ],
     },

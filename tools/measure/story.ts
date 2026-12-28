@@ -1,6 +1,6 @@
 /**
  * Bot chơi hết cốt truyện: thời gian, cấp, số lần ngã ở từng nhiệm vụ, và chỗ hay ngã.
- * Tham số: <kiem|phap|the|cung> [hạt giống]
+ * Tham số: <kiem|phap|the|cung|cam> [hạt giống]
  * Ví dụ: measure/story kiem 1
  */
 import { mobName, QUESTS } from '@ctl/shared';

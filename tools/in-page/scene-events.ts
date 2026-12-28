@@ -7,7 +7,7 @@ const FLAG_EFFECTS: WorldEffectName[] = ['blink', 'tornado', 'guard', 'shadowSwi
 const EFFECTS: WorldEffectName[] = [
   'boom', 'puff', 'ice', 'thunder', 'bolt', 'swords', 'slam', 'shadowSwing', 'domain', 'tornado',
   'blink', 'field', 'meteor', 'impact', 'guard', 'smoke', 'omen', 'spike', 'blood', 'sword',
-  'quake', 'cleave', 'arrows',
+  'quake', 'cleave', 'arrows', 'ripple', 'strings', 'lull', 'bloom', 'sanctum',
 ];
 
 /** Mọi sự kiện có hình kèm theo, mỗi phần tử tạo một sự kiện ngay cạnh người chơi lúc được gọi. */

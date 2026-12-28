@@ -82,6 +82,19 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
     sash: ramp('#2c5a80', '#4a90c0', '#a0d8f4'),
     whiteRobeCollar: '#4a9c68',
   },
+  cam: {
+    weapon: 'zither',
+    robes: [
+      ramp('#7a5664', '#a87c8c', '#dcb0bc'),
+      ramp('#4a7468', '#78ac98', '#c0e8d4'),
+      ramp('#3c3058', '#5e4c84', '#a890d0'),
+      ramp('#e0b0c8', '#fbe8f0', '#ffffff'),
+      ramp('#84283c', '#c44458', '#ffa090'),
+      ramp('#2c3c70', '#4c68a8', '#b0d4f8'),
+    ],
+    sash: ramp('#a83c6c', '#f078a4', '#ffc0d8'),
+    whiteRobeCollar: '#e070a0',
+  },
 };
 
 const BLADES = [

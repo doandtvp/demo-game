@@ -4,7 +4,7 @@ import { allSceneEvents } from './scene-events';
 import type { SceneScript } from '../lib/scenes';
 import type { VirtualTime } from '../lib/virtual-time';
 
-const FRAME_COUNT = 435;
+const FRAME_COUNT = 480;
 const FRAME_MS = 1000 / 60;
 const FRAMES_PER_PRINT = 15;
 /** Lúc mọi hình đã nướng xong, bắt đầu diễn. */

@@ -17,7 +17,7 @@ export interface WeaponStroke {
   angle: number;
   /** Đang vận chiêu thì phần phát sáng phình thêm bao nhiêu. */
   lift: number;
-  /** Dây cung kéo tới đâu, từ 0 tới 1, và tay đang kéo nó. */
+  /** Dây cung kéo tới đâu, từ 0 tới 1, và tay đang kéo nó. Đàn thì 1 là đặt hẳn trên tay kia. */
   pull: number;
   otherHand: Point;
 }

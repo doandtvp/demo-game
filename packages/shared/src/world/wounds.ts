@@ -1,6 +1,7 @@
 /** Vết thương mất máu dần trên người quái: lửa cháy, chảy máu. */
 import { elementMultiplier } from '../character/stats';
 import type { Game } from '../game/game';
+import { attackNow } from '../game/support';
 import type { Mob, Wound } from './entities';
 import type { World } from './world';
 
@@ -17,7 +18,7 @@ export function inflictWound(
   if (mob.def.ai === 'dummy') return;
   mob[kind] = {
     timer: Math.max(mob[kind].timer, wound.seconds),
-    damage: Math.max(1, Math.round(attacker.stats.atk * wound.damageMultiplier)),
+    damage: Math.max(1, Math.round(attackNow(attacker) * wound.damageMultiplier)),
     owner: attacker,
   };
 }

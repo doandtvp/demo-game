@@ -7,8 +7,15 @@ import { BOW } from './bow';
 import { STAFF } from './staff';
 import { SWORD } from './sword';
 import type { WeaponArt, WeaponStroke } from './weapon-kit';
+import { ZITHER } from './zither';
 
-export const WEAPON_ART: Record<WeaponKind, WeaponArt> = { sword: SWORD, staff: STAFF, axe: AXE, bow: BOW };
+export const WEAPON_ART: Record<WeaponKind, WeaponArt> = {
+  sword: SWORD,
+  staff: STAFF,
+  axe: AXE,
+  bow: BOW,
+  zither: ZITHER,
+};
 
 /** Vẽ vũ khí trên tay `hand`. */
 export function drawWeapon(

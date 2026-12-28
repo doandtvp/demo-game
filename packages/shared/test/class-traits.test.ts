@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLASS_IDS, CLASSES, defenseOf, Game, holdMob, hurtPlayer, tauntMob } from '../src';
+import { attackNow, CLASS_IDS, CLASSES, defenseOf, Game, hitMob, holdMob, hurtPlayer, tauntMob } from '../src';
 import type { ClassId, MobId } from '../src';
 import { noInput } from '../src/game/input';
 import { createVeteran, wait } from './helpers/test-games';
@@ -150,6 +150,88 @@ describe('Cung Tu', () => {
     wait(game, 0.3);
     expect(mob.body.x - game.motion.x).toBeGreaterThan(90);
     expect(game.motion.face).toBe(1);
+  });
+});
+
+/** Thêm một người đứng cách `game` bấy nhiêu điểm ảnh trong cùng một khu. */
+function addCompanion(game: Game, distance: number, partyId: string): Game {
+  const companion = new Game(createVeteran(20, 'kiem'), 7);
+  companion.enterMap('linh_dien', 80, 25, game.world);
+  Object.assign(companion.motion, { x: game.motion.x + distance, y: game.motion.y });
+  companion.partyId = partyId;
+  companion.stats.acc = 1e9;
+  companion.character.hp = 100;
+  return companion;
+}
+
+describe('Cầm Tu', () => {
+  it('ba đòn thường trúng đích thì chiêu kế ngân lại lần nữa, chưa đủ nốt thì giữ lại', () => {
+    const { game, mob } = faceMob('cam', 60);
+    const { max, echo } = CLASSES.cam.charge!;
+    attackFor(game, mob, 0.4);
+    expect(game.charge).toBe(1);
+    const plain = damageOf(game, mob, 'sat_am');
+    expect(game.charge, 'chưa đủ nốt').toBe(1);
+    attackFor(game, mob, 2);
+    expect(game.charge).toBe(max);
+    wait(game, 1);
+    const echoed = damageOf(game, mob, 'sat_am');
+    expect(game.charge).toBe(0);
+    expect(Math.abs(echoed / plain - (1 + echo!.power))).toBeLessThan(0.15);
+  });
+  it('Hồi Xuân Khúc hồi máu cho đồng đội đứng gần, không hồi cho người ngoài hay người ở xa', () => {
+    const { game } = faceMob('cam', 200);
+    game.partyId = 'đội';
+    const near = addCompanion(game, -60, 'đội');
+    const stranger = addCompanion(game, -60, '');
+    const far = addCompanion(game, -400, 'đội');
+    game.character.hp = 100;
+    game.tick({ ...noInput(), skill: slotOf('cam', 'hoi_xuan') });
+    wait(game, 0.5);
+    const { base, perLevel } = CLASSES.cam.skills[slotOf('cam', 'hoi_xuan')].heal!;
+    const healed = 100 + near.stats.hp * (base + perLevel * 4);
+    expect(near.character.hp).toBeCloseTo(healed, -1);
+    expect(game.character.hp).toBeGreaterThan(100 + game.stats.hp * base);
+    expect(stranger.character.hp).toBe(100);
+    expect(far.character.hp).toBe(100);
+  });
+  it('đứng trong Cửu Tiêu Hoàn Bội thì đồng đội đánh đau hơn, hết vùng thì thôi', () => {
+    const { game, mob } = faceMob('cam', 60);
+    game.partyId = 'đội';
+    const friend = addCompanion(game, 0, 'đội');
+    const stranger = addCompanion(game, 0, '');
+    const before = attackNow(friend);
+    game.tick({ ...noInput(), skill: slotOf('cam', 'cuu_tieu'), targetId: mob.id });
+    wait(game, 0.6);
+    expect(attackNow(friend) / before).toBeCloseTo(1.23, 2);
+    expect(attackNow(stranger)).toBe(before);
+    wait(friend, 2);
+    expect(attackNow(friend)).toBe(before);
+  });
+  it('Trấn Hồn Khúc ru ngủ; đòn đánh thức đau hơn và kẻ vừa tỉnh thì chậm chân', () => {
+    const { game, mob } = faceMob('cam', 80);
+    const lostToHit = () => {
+      const hpBefore = mob.hp;
+      hitMob(game, mob, 1, 0);
+      return hpBefore - mob.hp;
+    };
+    const awake = lostToHit();
+    game.tick({ ...noInput(), skill: slotOf('cam', 'tran_hon'), targetId: mob.id });
+    wait(game, 1);
+    expect(mob.heldBy).toBe('sleep');
+    expect(mob.rootTimer).toBeGreaterThan(3);
+    expect(lostToHit() / awake).toBeGreaterThan(1.4);
+    expect(mob.rootTimer).toBe(0);
+    expect(mob.slowTimer).toBeGreaterThan(0);
+    expect(lostToHit() / awake).toBeLessThan(1.2);
+  });
+  it('Lăng Ba để lại sóng âm ở chỗ vừa rời đi', () => {
+    const { game, mob } = faceMob('cam', 20);
+    const hpBefore = mob.hp;
+    game.tick({ ...noInput(), skill: slotOf('cam', 'lang_ba'), targetId: mob.id });
+    wait(game, 0.6);
+    expect(game.motion.x - mob.body.x).toBeGreaterThan(50);
+    expect(mob.hp).toBeLessThan(hpBefore);
   });
 });
 

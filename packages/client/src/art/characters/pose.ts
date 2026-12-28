@@ -26,7 +26,7 @@ export interface Pose {
   /** Từ 0,5 trở lên thì cầm vũ khí. */
   weaponShown: number;
   glow: number;
-  /** Dây cung kéo tới đâu: 0 là dây thẳng, 1 là sát tay sau. */
+  /** Dây cung kéo tới đâu: 0 là dây thẳng, 1 là sát tay sau. Đàn: 0 là ôm bằng tay trước, 1 là đặt trên tay sau. */
   pull: number;
 }
 

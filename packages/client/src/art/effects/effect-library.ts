@@ -48,6 +48,14 @@ import {
   webShotEffect,
 } from './mob-shot-effects';
 import {
+  lotusBloomEffect,
+  musicNoteEffect,
+  musicSanctumEffect,
+  sleepEffect,
+  soundBladeEffect,
+  zitherStringsEffect,
+} from './music-effects';
+import {
   fallingSwordEffect,
   flyingSwordEffect,
   orbitingSwordEffect,
@@ -92,6 +100,7 @@ const CORE_BUILDERS = {
   butterfly: butterflyEffect,
   spiritArrow: spiritArrowEffect,
   groundCrack: groundCrackEffect,
+  musicNote: musicNoteEffect,
 };
 
 /** Nướng dần trong lúc chơi. */
@@ -127,6 +136,11 @@ const LATE_BUILDERS = {
   pierceArrow: pierceArrowEffect,
   sunArrow: sunArrowEffect,
   pinSeal: pinSealEffect,
+  soundBlade: soundBladeEffect,
+  zitherStrings: zitherStringsEffect,
+  lotusBloom: lotusBloomEffect,
+  musicSanctum: musicSanctumEffect,
+  sleep: sleepEffect,
 };
 
 export type EffectId = keyof typeof CORE_BUILDERS | keyof typeof LATE_BUILDERS;

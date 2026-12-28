@@ -1,6 +1,6 @@
 /** Đạn bay và vùng nguy hiểm. */
 import { EMPTY, PHYSICS, SOLID, TILE, tileAt } from '../core/physics';
-import { chargeFromFarShot } from '../game/charge';
+import { chargeFromShot } from '../game/charge';
 import { hitMob, hurtPlayer, slowPlayer } from '../game/combat';
 import type { Game } from '../game/game';
 import { holdMob } from './control';
@@ -91,7 +91,7 @@ function landShot(owner: Game, shot: Shot, mob: Mob) {
   const hasHit = hitMob(owner, mob, shot.damageMultiplier, shot.knock ?? SHOT_KNOCK, shot.isSureCrit);
   if (!hasHit) return;
   if (shot.isBasic) {
-    chargeFromFarShot(owner, mob);
+    chargeFromShot(owner, mob);
   }
   if (shot.pinSeconds && mob.state !== 'dead') {
     holdMob(mob, shot.pinSeconds, 'pin');

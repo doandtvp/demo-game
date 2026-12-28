@@ -3,6 +3,7 @@ import type { WorldEffectName } from '@ctl/shared';
 import type { Point } from '../art/drawing/math';
 import { randomAngle } from '../scene/scene-kit';
 import { AMBER, ICE, LEAF, SKY, TEAL } from './colors';
+import { MUSIC_EFFECTS } from './music-effects';
 import type { SpellEffects } from './spell-effects';
 
 /**
@@ -51,6 +52,9 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
   quake: breakGround,
   cleave: cleaveSky,
   arrows: rainArrows,
+
+  // đàn
+  ...MUSIC_EFFECTS,
 
   // quái, thủ lĩnh, trùm
   guard({ stage: { effects } }, x, y, direction) {

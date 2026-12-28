@@ -16,6 +16,7 @@ import {
   paintRays,
 } from './skill-icon-kit';
 import type { IconPainter } from './skill-icon-kit';
+import { drawLotus, drawNote, drawZither } from './zither-skill-icons';
 
 /** Bị động: huy hiệu tròn trên nền tối để phân biệt với chiêu bấm. */
 function drawBadge(raster: Raster, colors: string[], rim: Ramp) {
@@ -244,6 +245,25 @@ export const PASSIVE_SKILL_ICONS: Record<ClassId, IconPainter[]> = {
         .line(17, 26, 15, 22, rgb('#5c9ca0'))
         .line(22, 20, 20, 15, rgb('#5c9ca0'));
       paintGlow(raster, 28, 13, 8, '#ffffff', 0.55);
+    },
+  ],
+  cam: [
+    // Tri Âm: cây đàn dưới trăng, một nốt nhạc bay lên
+    raster => {
+      drawBadge(raster, ['#ffd0e0', '#b04c88', '#3c1848'], BRONZE);
+      raster.beginPart().ellipse(27, 16, 7.4, 7.4, ramp('#e0b870', '#fff4cc', '#ffffff'));
+      paintGlow(raster, 27, 16, 12, '#ffffff', 0.5);
+      drawZither(raster, 8, 32, 36, 25, 4);
+      drawNote(raster, 14, 22, 3.2);
+    },
+    // Thanh Tâm: sen trên mặt hồ lặng
+    raster => {
+      drawBadge(raster, ['#c8f4ff', '#4c94b8', '#143454'], SILVER);
+      for (const width of [6, 10, 14]) {
+        drawRing(raster, CENTER, 31, width, width * 0.26, '#d8f8ff');
+      }
+      drawLotus(raster, CENTER, 30, 15);
+      paintGlow(raster, CENTER, 21, 8, '#ffffff', 0.5);
     },
   ],
 };

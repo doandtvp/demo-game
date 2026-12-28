@@ -27,7 +27,9 @@ export const SCENES: Scene[] = [
   { name: 'su-kien-phap', save: 'phap-end', place: at('van_hai', 12, 46), script: 'events' },
   { name: 'the-tu', save: 'the-end', place: at('huyet_lam', 60, 30), script: 'keys' },
   { name: 'cung-tu', save: 'cung-end', place: at('van_hai', 12, 46), script: 'fly' },
+  { name: 'cam-tu', save: 'cam-end', place: at('hac_phong', 60, 30), script: 'keys' },
   { name: 'su-kien-the', save: 'the-end', place: at('linh_dien', 60, 30), script: 'events' },
   { name: 'su-kien-cung', save: 'cung-end', place: at('truc_lam', 60, 30), script: 'events' },
+  { name: 'su-kien-cam', save: 'cam-end', place: at('huyet_lam', 40, 30), script: 'events' },
   { name: 'trum-huyet-phap', save: 'phap-q36+', place: at('co_chien', 225, 30), script: 'keys' },
 ];

@@ -1,6 +1,7 @@
 import { isWithin } from '../../world/terrain';
 import { fireShot, hitMob, mobsAround, mobsInFront } from '../combat';
 import type { Game } from '../game';
+import { healByFraction } from '../support';
 import { targetMob } from '../targeting';
 import { dash, nearestMobs, raiseGuard, repeat, strikeWhileDashing } from './cast-kit';
 import type { SkillBook } from './cast-kit';
@@ -79,12 +80,8 @@ export const KIEM_TU_SKILLS: SkillBook = {
 };
 
 function healInDomain(player: Game, announce: boolean) {
-  if (player.deadTimer > 0 || player.world.replica) return;
-  const { character, stats } = player;
-  const amount = Math.min(stats.hp - character.hp, Math.round(stats.hp * 0.014));
-  if (amount <= 0) return;
-  character.hp += amount;
-  if (announce) {
+  const amount = healByFraction(player, 0.014);
+  if (amount && announce) {
     player.emit({ type: 'heal', amount: amount * 3 }); // gộp ba nhịp thành một con số
   }
 }

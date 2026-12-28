@@ -9,6 +9,7 @@ import { ICON_SIZE } from './skill-icon-kit';
 import type { IconPainter } from './skill-icon-kit';
 import { SPELL_SKILL_ICONS } from './spell-skill-icons';
 import { SWORD_SKILL_ICONS } from './sword-skill-icons';
+import { ZITHER_SKILL_ICONS } from './zither-skill-icons';
 
 /** Theo thứ tự chiêu trong bảng kỹ năng: chiêu bấm trước, tâm pháp sau. */
 const SKILL_ICONS: Record<ClassId, IconPainter[]> = {
@@ -16,6 +17,7 @@ const SKILL_ICONS: Record<ClassId, IconPainter[]> = {
   phap: [...SPELL_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.phap],
   the: [...AXE_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.the],
   cung: [...BOW_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.cung],
+  cam: [...ZITHER_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.cam],
 };
 
 function drawSkillIcon(classId: ClassId, index: number): HTMLCanvasElement {

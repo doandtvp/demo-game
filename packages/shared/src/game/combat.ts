@@ -1,7 +1,7 @@
 /** Đòn đánh của người chơi và lúc người chơi trúng đòn. */
 import { critRate, damageReduction, dodgeRate, elementMultiplier } from '../character/stats';
 import type { BasicAttack } from '../content/classes/class-types';
-import { defenseOf } from '../world/control';
+import { defenseOf, wakeSleeper } from '../world/control';
 import { createShot } from '../world/entities';
 import type { Mob, Shot } from '../world/entities';
 import { canFit, isWithin } from '../world/terrain';
@@ -9,6 +9,7 @@ import { inflictWound } from '../world/wounds';
 import { chargeFromWound } from './charge';
 import type { Game } from './game';
 import { skillDamage } from './skills/skills';
+import { attackNow } from './support';
 import { targetMob } from './targeting';
 import { loseTribulation } from './tribulation';
 
@@ -123,7 +124,8 @@ export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: 
     world.emit({ type: 'effect', effect: 'guard', x, y: mob.body.y - mob.body.h * 0.55, radius: mob.face });
   }
   const amount =
-    stats.atk *
+    attackNow(player) *
+    wakeSleeper(mob) *
     damageMultiplier *
     farMultiplier(player, mob) *
     (1 - damageReduction(defenseOf(mob), character.level)) *

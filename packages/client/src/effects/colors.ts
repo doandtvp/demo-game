@@ -9,6 +9,7 @@ export const BLOOD = 0xff4058;
 export const TEAL = 0x7ff0e4;
 export const AMBER = 0xffa860;
 export const LEAF = 0xa8f08a;
+export const ROSE = 0xff9fc6;
 
 /** '#ffd870' → 0xffd870 */
 export const parseHexColor = (hex: string) => parseInt(hex.slice(1), 16);

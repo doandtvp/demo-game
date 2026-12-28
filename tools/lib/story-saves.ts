@@ -8,6 +8,7 @@ const NAMES: Record<ClassId, string> = {
   phap: 'Hàn Nguyệt',
   the: 'Thạch Sơn',
   cung: 'Yến Phi',
+  cam: 'Tố Cầm',
 };
 type StorySaves = Record<string, Character>;
 

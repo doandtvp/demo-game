@@ -15,6 +15,12 @@ export interface Cast {
   player: Game;
   skill: SkillDef;
   damageMultiplier: number;
+  /** Phần máu tối đa hồi được, với chiêu hồi máu. */
+  healing: number;
+  /** Phần công tăng thêm, với chiêu tăng công. */
+  attackBoost: number;
+  /** Lượt ngân lại của hồi âm: thân người không chuyển động nữa. */
+  isEcho: boolean;
   /** Mục tiêu trong tầm, nếu có. */
   target?: Mob;
 }

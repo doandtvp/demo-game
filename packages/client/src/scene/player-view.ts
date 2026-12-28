@@ -2,6 +2,7 @@
 import * as Phaser from 'phaser';
 import { CLASS_EFFECTS } from '../effects/class-effects';
 import { parseHexColor, SKY } from '../effects/colors';
+import { sparkleBoost } from '../effects/music-effects';
 import { Actor } from './actor';
 import { createShadow, leaveGhost, loopFrame, placeShadow, randomAngle } from './scene-kit';
 import type { SceneImage } from './scene-kit';
@@ -79,6 +80,9 @@ export class PlayerView {
     }
     this.updateMeditation(x, y, wasSeated);
     this.updateShield(x, y, dt);
+    if (this.scene.gameState.boostTimer > 0) {
+      sparkleBoost(this.scene.spells, x, bodyY, dt);
+    }
     this.drawCharge(x, bodyY);
   }
   /** Huyết Khí, Tiễn Ý đã tích: mỗi điểm một viên nhỏ dưới chân, chỗ mắt đang nhìn lúc đánh. */

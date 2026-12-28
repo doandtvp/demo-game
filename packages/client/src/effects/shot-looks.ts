@@ -1,6 +1,6 @@
 import type { Shot } from '@ctl/shared';
 import type { EffectId } from '../art/effects/effect-library';
-import { AMBER, BLOOD, ICE, LEAF, SKY, VIOLET, WIND } from './colors';
+import { AMBER, BLOOD, ICE, LEAF, ROSE, SKY, VIOLET, WIND } from './colors';
 
 /** Kiểu dáng từng loại đạn. */
 export interface ShotLook {
@@ -42,4 +42,6 @@ export const SHOT_LOOKS: Record<Shot['kind'], ShotLook> = {
   pin: { effect: 'pinArrow', trailColor: ICE, hitColor: ICE },
   pierce: { effect: 'pierceArrow', trailColor: LEAF, hitColor: LEAF },
   sun: { effect: 'sunArrow', trailColor: 0xffb040, hitColor: 0xffd070 },
+  note: { effect: 'musicNote', trailColor: ROSE, scale: 0.8, rotates: false, hitColor: ROSE, origin: [0.58, 0.5] },
+  wave: { effect: 'soundBlade', trailColor: ROSE, hitColor: ROSE, origin: [0.82, 0.5] },
 };

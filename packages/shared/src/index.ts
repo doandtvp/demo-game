@@ -94,6 +94,7 @@ export * from './game/interaction';
 export * from './game/player-tick';
 export * from './game/rewards';
 export * from './game/skills/skills';
+export * from './game/support';
 export * from './game/targeting';
 export * from './game/travel';
 export * from './game/tribulation';

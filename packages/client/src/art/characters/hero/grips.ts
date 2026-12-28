@@ -2,13 +2,13 @@
 import { sinTurn } from '../../drawing/math';
 import type { Pose } from '../pose';
 
-type ArmPose = Pick<Pose, 'upperArm' | 'forearm' | 'weaponAngle'>;
+type ArmPose = Pick<Pose, 'upperArm' | 'forearm' | 'weaponAngle'> & Partial<Pick<Pose, 'pull'>>;
 
 export interface Grip {
   /** Đứng yên thì đầu vũ khí đung đưa bao nhiêu. */
   idleSway: number;
   /** Tay cầm lúc chạy; swing đi từ -1 tới 1 theo nhịp chân. Không ghi bắp tay thì tay vung theo nhịp. */
-  running: (swing: number) => Pick<Pose, 'forearm' | 'weaponAngle'> & Partial<Pick<Pose, 'upperArm'>>;
+  running: (swing: number) => Pick<Pose, 'forearm' | 'weaponAngle'> & Partial<Pick<Pose, 'upperArm' | 'pull'>>;
   /** Góc vũ khí lúc nhún chân sắp nhảy. */
   crouchAngle: number;
   rising: ArmPose;
@@ -75,4 +75,23 @@ export const BOW_GRIP: Grip = {
   hurtAngle: 0.9,
   lyingAngle: 1.5,
   flying: { upperArm: 2.2, forearm: 1.8, weaponAngle: 1.1 },
+};
+
+/** Đàn: đứng thì đặt ngang tay sau, di chuyển thì tay trước cắp ngang hông, đuôi đàn chĩa về sau. */
+export const ZITHER_GRIP: Grip = {
+  idleSway: 0.03,
+  running: swing => ({
+    pull: 0,
+    upperArm: 2.2 - swing * 0.1,
+    forearm: 1.5 - swing * 0.15,
+    weaponAngle: 2.95 + swing * 0.06,
+  }),
+  crouchAngle: -0.2,
+  rising: { pull: 0, upperArm: 2.2, forearm: 1.6, weaponAngle: 2.7 },
+  falling: t => ({ pull: 0, upperArm: 2.3, forearm: 1.8 + sinTurn(t) * 0.1, weaponAngle: 2.85 + sinTurn(t) * 0.05 }),
+  flipAngle: 0.3,
+  dashEndAngle: 2.9,
+  hurtAngle: 0.35,
+  lyingAngle: 1.5,
+  flying: { pull: 0, upperArm: 2.2, forearm: 1.6, weaponAngle: 2.9 },
 };

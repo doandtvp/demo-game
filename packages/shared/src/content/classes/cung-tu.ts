@@ -22,7 +22,7 @@ export const CUNG_TU: ClassDef = {
     description: 'Đòn thường bắn trúng từ xa tích một điểm. Chiêu kế dùng hết, càng nhiều càng đau.',
     max: 6,
     bonus: 0.08,
-    farShotFrom: 80,
+    shotFrom: 80,
   },
   physique: { hp: [0, -0.05], eva: [14, 0.35] },
   farDamage: { near: 50, far: 180, bonus: 0.3 },

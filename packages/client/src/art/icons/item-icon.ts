@@ -40,6 +40,14 @@ const WEAPON_ICONS: Record<ClassId, (pixels: PixelCanvas, middle: string, light:
       .rect(15, 5, 4, 4, '#e0b24a')
       .line(4, 20, 14, 10, '#c89a60', 1)
       .rect(3, 19, 3, 3, '#c8493f'),
+  cam: (pixels, middle, light) =>
+    pixels
+      .line(4, 16, 19, 7, middle, 6)
+      .line(4, 17, 20, 8, '#3c2430', 1)
+      .line(5, 14, 19, 6, light, 1)
+      .line(5, 16, 19, 8, light, 1)
+      .line(18, 5, 20, 9, '#e0b24a', 1)
+      .line(4, 18, 4, 22, '#c8493f', 2),
 };
 
 export function itemIcon(item: Pick<Item, 'slot' | 'tier' | 'classId'>): string {

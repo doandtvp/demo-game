@@ -269,7 +269,7 @@ export class NetGame extends Game {
     const afterSkills = 7 + ACTIVE_SKILL_COUNT;
     const skillCooldowns = vitals.slice(7, afterSkills);
     const potionCooldowns = vitals.slice(afterSkills, afterSkills + 2);
-    const [attack, tribulation, travel, slow, charge] = vitals.slice(afterSkills + 2);
+    const [attack, tribulation, travel, slow, charge, boost] = vitals.slice(afterSkills + 2);
     character.hp = hp;
     if (!pendingInputs.some(pending => pending.skillUsed >= 0)) {
       this.charge = charge;
@@ -278,6 +278,7 @@ export class NetGame extends Game {
     this.deadTimer = dead;
     this.invulnerableTimer = Math.max(invulnerable - elapsed, this.motion.dashTimer > 0 ? this.invulnerableTimer : 0);
     this.shieldTimer = shield;
+    this.boostTimer = boost;
     this.hurtTimer = Math.max(this.hurtTimer, hurt - elapsed);
     this.combatTimer = combat;
     character.tribulationCooldown = tribulation;

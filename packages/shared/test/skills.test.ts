@@ -15,13 +15,13 @@ describe.each(CLASS_IDS)('kỹ năng của %s', classId => {
     expect(after.some((value, i) => value > before[i])).toBe(true);
     expect(after.every((value, i) => value >= before[i])).toBe(true);
   });
-  it.each(ACTIVE_SKILLS)('chiêu số %i trừ đúng linh lực và gây sát thương hoặc đổi trạng thái', skill => {
+  it.each(ACTIVE_SKILLS)('chiêu số %i trừ đúng linh lực và gây sát thương, hồi máu hoặc đổi trạng thái', skill => {
     const character = createVeteran(20, classId);
     character.skills = [5, 5, 5, 5, 5, 5, 0, 0];
     Object.assign(character, { map: 'linh_dien', x: 80, y: 25 });
     const game = new Game(character, 4);
     const { motion, stats } = game;
-    character.hp = stats.hp;
+    character.hp = stats.hp * 0.6; // còn chỗ cho chiêu hồi máu
     character.mp = stats.mp;
     const target = game.mobs.find(mob => mob.type === 'son_tru' && !mob.rank)!;
     target.hp = target.stats.hp = 1e7;
@@ -34,8 +34,9 @@ describe.each(CLASS_IDS)('kỹ năng của %s', classId => {
     game.tick({ ...noInput(), skill, targetId: target.id });
     expect(character.mp).toBeLessThan(mpBefore);
     expect(game.skillCooldowns[skill]).toBeGreaterThan(0);
-    wait(game, 2.5);
-    const hasEffect = target.hp < 1e7 || game.shieldTimer > 0 || Math.abs(motion.x - xBefore) > 30;
+    const events = wait(game, 2.5);
+    const hasHealed = events.some(({ type }) => type === 'heal');
+    const hasEffect = target.hp < 1e7 || game.shieldTimer > 0 || hasHealed || Math.abs(motion.x - xBefore) > 30;
     expect(hasEffect).toBe(true);
   });
 });

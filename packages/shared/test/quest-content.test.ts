@@ -20,7 +20,7 @@ import {
   talkTo,
   visibleNpcs,
 } from '../src';
-import type { Character, MapId, NpcId } from '../src';
+import type { Character, ClassId, MapId, NpcId } from '../src';
 import { newCharacter } from './helpers/test-games';
 
 type Quest = (typeof QUESTS)[number];
@@ -171,6 +171,17 @@ describe('nhiệm vụ chính tuyến', () => {
       return talkTo(character, 'dai_nguu').lines[0].text;
     };
     expect(linesAt(0)).not.toBe(linesAt(QUESTS.length));
+  });
+  it('Kiếm Tôn Vô Trần có câu riêng cho Cầm Tu ở mọi đoạn truyện', () => {
+    const linesOf = (classId: ClassId, index: number) => {
+      const character = newCharacter(classId);
+      character.quest = { index, state: 'offer', step: 0, count: 0, used: [] };
+      return talkTo(character, 'su_ton').lines[0].text;
+    };
+    expect(linesOf('cam', 0)).not.toBe(linesOf('kiem', 0));
+    expect(linesOf('cam', QUESTS.length)).not.toBe(linesOf('kiem', QUESTS.length));
+    const { everyday } = SECTS.thien_kiem.master;
+    expect(everyday.filter(({ linesFor }) => !linesFor?.cam?.length)).toEqual([]);
   });
   it('thôn và tiên môn lúc nào cũng có người bán đan', () => {
     const character = newCharacter();

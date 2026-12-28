@@ -16,6 +16,12 @@ export interface GuardDef {
   blades?: { interval: number; radius: number };
 }
 
+/** Con số lớn dần theo cấp chiêu. */
+export interface LeveledValue {
+  base: number;
+  perLevel: number;
+}
+
 export interface SkillDef {
   id: string;
   name: string;
@@ -33,6 +39,10 @@ export interface SkillDef {
   /** Đang đứng đất thì bật lên với vận tốc này. */
   leapSpeed?: number;
   guard?: GuardDef;
+  /** Hồi bấy nhiêu phần máu tối đa cho mỗi người. */
+  heal?: LeveledValue;
+  /** Tăng công thêm bấy nhiêu phần. */
+  attackBoost?: LeveledValue;
   /** Tâm pháp bị động: mỗi cấp cộng thêm bấy nhiêu. */
   passive?: StatBonus;
 }
@@ -47,7 +57,7 @@ export interface BasicAttack {
   /** Đòn quét trúng nhiều nhất mấy con. */
   targets: number;
   /** isAimed: bắn chếch thẳng vào mục tiêu, không thì bắn ngang rồi mới lượn theo. */
-  shot?: { kind: 'orb' | 'arrow'; speed: number; life: number; isAimed?: true };
+  shot?: { kind: 'orb' | 'arrow' | 'note'; speed: number; life: number; isAimed?: true };
   /** Lực đẩy lùi của mũi thứ ba, để quái không áp sát được. */
   finalKnock?: number;
   /** Nhịp thứ ba bổ xuống đất: trúng cả hai bên trong bán kính này rồi chảy máu, mỗi giây mất bấy nhiêu phần công. */
@@ -65,8 +75,10 @@ export interface ChargeDef {
   needsFull?: true;
   /** Mỗi lần trúng đòn được một điểm. */
   whenHurt?: true;
-  /** Đòn thường bắn trúng từ khoảng này trở ra được một điểm. */
-  farShotFrom?: number;
+  /** Đòn thường bắn trúng từ khoảng này trở ra được một điểm; 0 là trúng ở đâu cũng được. */
+  shotFrom?: number;
+  /** Chiêu dùng điểm ngân lại lần nữa sau `delay` giây, chỉ còn `power` phần sức. */
+  echo?: { delay: number; power: number };
 }
 
 export interface ClassDef {

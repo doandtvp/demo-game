@@ -17,10 +17,13 @@ export interface Talk {
 }
 
 /** Câu nói thường ngày hợp với đoạn truyện đang đi. */
-const everydayLines = (character: Character, npc: NpcId) =>
-  npcInfo(npc, character.classId)
+function everydayLines(character: Character, npc: NpcId): string[] {
+  const { classId } = character;
+  const { lines, linesFor } = npcInfo(npc, classId)
     .everyday.filter(({ from }) => progressAtLeast(character, from))
-    .at(-1)!.lines;
+    .at(-1)!;
+  return linesFor?.[classId] ?? lines;
+}
 
 export function talkTo(character: Character, npc: NpcId): Talk {
   const quest = currentQuest(character);

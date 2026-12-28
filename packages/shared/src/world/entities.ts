@@ -14,8 +14,8 @@ export interface Wound {
   owner?: Game;
 }
 
-/** Bị giữ chân kiểu nào, để vẽ cho đúng: đóng băng, choáng, bị tên ghim. */
-export type HoldKind = 'ice' | 'stun' | 'pin';
+/** Bị giữ chân kiểu nào: đóng băng, choáng, bị tên ghim, ngủ. Ngủ thì trúng đòn là tỉnh. */
+export type HoldKind = 'ice' | 'stun' | 'pin' | 'sleep';
 
 export interface Mob {
   id: number;
@@ -152,7 +152,9 @@ export interface Shot {
     | 'seeker'
     | 'pin'
     | 'pierce'
-    | 'sun';
+    | 'sun'
+    | 'note'
+    | 'wave';
   x: number;
   y: number;
   vx: number;
@@ -183,7 +185,7 @@ export interface Shot {
   knock?: number;
   /** Chắc chắn chí mạng. */
   isSureCrit?: boolean;
-  /** Đòn thường, bắn trúng từ xa thì được tích lực. */
+  /** Đòn thường, bắn trúng thì có phái được tích điểm. */
   isBasic?: boolean;
   /** Chạy sát đất, hết đất là tắt. */
   hugsGround?: boolean;

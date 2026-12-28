@@ -2,6 +2,7 @@ import { ACT_CODES } from '@ctl/shared';
 import type { NetGame, RemotePlayer } from '@ctl/shared';
 import { lerp } from '../art/drawing/math';
 import { CLASS_EFFECTS } from '../effects/class-effects';
+import { sparkleBoost } from '../effects/music-effects';
 import { Actor } from './actor';
 import { createLabel, createShadow, loopFrame, placeShadow } from './scene-kit';
 import type { SceneImage, SceneLabel } from './scene-kit';
@@ -92,6 +93,9 @@ export class RemotePlayers {
       .setPosition(x, y - 17)
       .setAlpha(0.6)
       .setFrame(loopFrame(clock, 0.075, 16), false, false);
+    if (player.boosted) {
+      sparkleBoost(this.scene.spells, x, bodyY, dt);
+    }
     this.drawNameAndHp(game, player, view.label, x, y);
   }
   private drawNameAndHp(game: NetGame, player: RemotePlayer, label: SceneLabel, x: number, y: number) {

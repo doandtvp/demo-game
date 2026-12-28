@@ -7,6 +7,8 @@ import { SECTS } from './sects';
 export interface EverydayLines {
   from: string;
   lines: string[];
+  /** Câu riêng cho đệ tử phái này, thay cho câu chung. */
+  linesFor?: Partial<Record<ClassId, string[]>>;
 }
 export interface NpcInfo {
   name: string;
