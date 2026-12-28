@@ -1,0 +1,46 @@
+/** Biểu tượng vũ khí: vẽ thẳng từ hình vũ khí cầm trên tay, nên bậc nào ra đúng dáng bậc đó. */
+import type { ClassId } from '@ctl/shared';
+import { bodyLookOf } from '../characters/hero/hero-look';
+import type { WeaponKind } from '../characters/skeleton';
+import { drawWeapon } from '../characters/weapons/weapons';
+import { bakeAtlas } from '../drawing/atlas';
+import { ScaledRaster } from '../drawing/raster';
+
+const ICON_SIZE = 24;
+const RISING = -Math.PI / 4;
+
+/** Chỗ đặt vũ khí trong ô: tay cầm nằm đâu, quay hướng nào, thu nhỏ còn bao nhiêu để lọt ô. */
+interface Placement {
+  x: number;
+  y: number;
+  angle: number;
+  scale: number;
+  /** Dây cung kéo tới đâu. */
+  pull?: number;
+}
+
+/** Vũ khí đôi thì đặt hai chiếc. */
+const PLACEMENTS: Record<WeaponKind, Placement[]> = {
+  sword: [{ x: 5.5, y: 17.8, angle: RISING, scale: 0.9 }],
+  staff: [{ x: 8, y: 16, angle: RISING, scale: 0.85 }],
+  axe: [{ x: 6, y: 17, angle: RISING, scale: 0.8 }],
+  bow: [{ x: 13.5, y: 10.5, angle: RISING, scale: 0.76, pull: 0.55 }],
+  zither: [{ x: 6, y: 15, angle: -0.45, scale: 0.82 }],
+  crescents: [
+    { x: 9, y: 14, angle: Math.PI, scale: 0.76 },
+    { x: 14, y: 9, angle: 0, scale: 0.76 },
+  ],
+};
+/** Tay kéo dây cách tay cầm cung bao xa. */
+const DRAW_LENGTH = 13;
+
+export function weaponIcon(classId: ClassId, tier: number): HTMLCanvasElement {
+  const look = bodyLookOf({ classId, robe: tier, weapon: tier });
+  return bakeAtlas(ICON_SIZE, ICON_SIZE, 1, raster => {
+    for (const { x, y, angle, scale, pull = 0 } of PLACEMENTS[look.weapon!.kind]) {
+      const hand = { x: x / scale, y: y / scale };
+      const otherHand = { x: hand.x - Math.cos(angle) * DRAW_LENGTH, y: hand.y - Math.sin(angle) * DRAW_LENGTH };
+      drawWeapon(new ScaledRaster(raster, scale), look, hand, { angle, lift: 0, pull, otherHand });
+    }
+  }).canvas;
+}
