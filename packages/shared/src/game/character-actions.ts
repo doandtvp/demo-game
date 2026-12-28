@@ -38,6 +38,7 @@ export function allocate(player: Game, attribute: AttributeId, points: number) {
 
 export function learn(player: Game, i: number) {
   if (learnSkill(player.character, i)) {
+    player.refreshStats(); // tâm pháp cộng thẳng vào chỉ số
     player.advanceQuest({ type: 'check' });
     return true;
   }
