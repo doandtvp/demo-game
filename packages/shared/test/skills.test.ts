@@ -40,3 +40,28 @@ describe.each(CLASS_IDS)('kỹ năng của %s', classId => {
     expect(hasEffect).toBe(true);
   });
 });
+
+it('đang lướt xuyên qua địch mà vẫn giữ nút đánh thì cú lướt không bị quay ngược', () => {
+  const character = createVeteran(20, 'kiem');
+  character.skills = [5, 5, 5, 5, 5, 5, 0, 0];
+  Object.assign(character, { map: 'linh_dien', x: 80, y: 25 });
+  const game = new Game(character, 4);
+  const { motion, stats } = game;
+  character.mp = stats.mp;
+  const target = game.mobs.find(mob => mob.type === 'son_tru' && !mob.rank)!;
+  target.hp = target.stats.hp = 1e7;
+  game.world.mobs = [target];
+  motion.x = target.body.x - 30;
+  motion.y = target.homeY;
+  motion.face = 1;
+  const chase = game.classDef.skills.findIndex(({ id }) => id === 'truy_anh');
+  game.tick({ ...noInput(), skill: chase, targetId: target.id });
+  expect(motion.dashTimer).toBeGreaterThan(0);
+  let furthest = motion.x;
+  while (motion.dashTimer > 0) {
+    game.tick({ ...noInput(), attack: true, targetId: target.id });
+    expect(motion.x).toBeGreaterThanOrEqual(furthest);
+    furthest = motion.x;
+  }
+  expect(furthest).toBeGreaterThan(target.body.x + 30);
+});

@@ -22,7 +22,9 @@ export function applyAimAssist(player: Game, input: Input): Input {
   }
   autoTarget(player);
   const target = targetMob(player);
-  if (input.attack && Math.abs(move) < 0.1 && target && !motion.flying) {
+  // đang lướt xuyên qua mục tiêu mà xoay mặt lại thì cú lướt bị quay ngược
+  const isFree = !motion.flying && motion.dashTimer <= 0;
+  if (input.attack && Math.abs(move) < 0.1 && target && isFree) {
     const dx = target.body.x - motion.x;
     const gap = Math.abs(dx) - target.body.w / 2;
     const near = gap > player.classDef.basic.range * 0.8 && gap < 210 && Math.abs(target.body.y - motion.y) < 40;
