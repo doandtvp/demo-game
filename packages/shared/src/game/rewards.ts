@@ -81,7 +81,7 @@ export function dropLoot(player: Game, mob: Mob, scale = 1) {
   const tier = lootTier(mob);
   const itemCount = boss ? 3 : rank === 2 ? 2 : 1;
   for (let i = 0; i < itemCount; i++) {
-    if (guaranteed ? scale === 1 || rng.chance(scale) : rng.chance(0.06)) {
+    if (guaranteed ? scale === 1 || rng.chance(scale) : rng.chance(0.08)) {
       const uid = character.nextUid++;
       const slot = rng.pick(SLOTS);
       drop('item', 1, rollItem(rng, uid, slot, tier, rollQuality(rng, rank, boss), character.classId));
