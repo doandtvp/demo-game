@@ -255,6 +255,8 @@ export class WorldScene extends Phaser.Scene {
     this.guideArrow.update();
     this.updateScenery(dt);
     this.flash.update(dt);
+    // sau khi mọi người đã báo đang mặc gì, không thì gỡ nhầm bộ đang mặc
+    this.wardrobe.discardUnworn(dt);
     this.adaptToSlowDevice(ms);
   }
   private placePlayer(game: Game) {

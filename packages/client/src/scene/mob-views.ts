@@ -250,6 +250,7 @@ export class MobViews {
       const { classId } = scene.gameState.character;
       const frame = nextHeartDemonFrame(view.animation, mob, classId, scene.clock, dt);
       leakDemonAura(scene, view, dt);
+      scene.wardrobe.markWorn(view.sprite.texture.key);
       return frame;
     }
     if (hasJustLanded(view.animation, mob)) {

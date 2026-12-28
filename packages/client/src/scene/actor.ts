@@ -97,6 +97,9 @@ export class Actor {
     const texture =
       this.wardrobe.textureFor(look, drawNow) ??
       (this.texture ? null : this.wardrobe.textureFor({ classId, robe: 0, weapon: 0 }, true));
+    if (this.texture) {
+      this.wardrobe.markWorn(this.texture);
+    }
     if (texture && texture !== this.texture) {
       this.texture = texture;
       this.sprite
