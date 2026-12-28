@@ -74,7 +74,7 @@ export const huyetLam: MapDef = {
       name: 'Hang cáo cũ',
       secret: {
         title: 'Tổ cáo bỏ hoang',
-        text: 'Lông đỏ, xương gà và một chiếc trâm bạc. Trên trâm khắc hai chữ: "Tô gia".',
+        text: 'Lông đỏ, xương gà và một chiếc trâm bạc. Trên trâm khắc một ngọn sóng và hai chữ "Tô gia".',
         stones: 16,
         itemTier: 4,
       },

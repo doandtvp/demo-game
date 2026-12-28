@@ -76,6 +76,7 @@ export const chapter6: Quest[] = [
     ],
     end: [
       toLinh('Nét chữ này... là cha ta. "Linh nhi, hòm thuốc cha để trên vách đá, con lớn rồi hãy leo."'),
+      toLinh('Con leo rồi, cha. Con tự leo.'),
       toLinh('Ông còn sống. Ông ở trong đám người đó. {ten}, đưa ông về cho ta. Rồi muốn mắng gì thì để ta mắng.'),
     ],
     reward: {
@@ -138,7 +139,7 @@ export const chapter6: Quest[] = [
     journal:
       'Sau dãy tường đổ có một người áo đỏ ngồi sắc thuốc. Ông không quay lại, chỉ hỏi: "Linh nhi có còn sợ sấm không?"',
     start: [
-      toMoc('Ngươi leo được tới hòm thuốc của ta, vậy là đọc được chữ. Tốt. Ngồi xuống, ta không có nhiều thời gian.'),
+      toMoc('Thư của ta tới được tay con bé rồi phải không? Tốt. Ngồi xuống, ta không có nhiều thời gian.'),
       toMoc('Mười ba năm trước chúng bắt ta, vì ta biết đường linh mạch. Ta mặc áo đỏ để chúng khỏi tìm tới con bé.'),
       toMoc('Đêm nay Hộ Pháp ghép mảnh ngọc vào trăng. Lính gác quanh đàn tế phải bớt đi thì ta mới phá trận được.'),
     ],
@@ -175,8 +176,12 @@ export const chapter6: Quest[] = [
     ],
     steps: [{ type: 'kill', mob: 'huyet_phap', count: 1, text: 'Đánh bại Huyết Nguyệt Hộ Pháp' }],
     end: [
+      me('Mũi tên khắc ngược của ông quay đầu giữa chừng, găm trúng mảnh ngọc. Trăng tắt ngay.'),
       me('Hắn cười: "Ngươi cứu được một vầng trăng. Trên kia còn tám tầng nữa." Rồi hắn tan thành tro.'),
       toMoc('Mảnh ngọc của chúng, giờ là mảnh thứ tư của ngươi. Còn ta... ta vẫn còn đứng đây được này.'),
+      toMoc(
+        'Nhưng tiếng sáo sai khiến lũ nhện không phải của hắn. Là của Tả Sứ. Người đó đã đi về phía biển từ tuần trước.',
+      ),
       toMoc('Áo này nên đốt đi thôi. Ngươi có lửa không?'),
     ],
     reward: { exp: 0.35, gold: 4000, stones: 30, items: [{ slot: 'nhan', tier: 5, quality: 3 }] },
@@ -206,11 +211,13 @@ export const chapter6: Quest[] = [
             speaker: 'to_linh',
             text: '...Muộn mười ba năm. Thuốc đâu? Đưa đây. Ngồi xuống, tay cha run thế kia, để con sắc.',
           },
+          { speaker: 'to_linh', text: 'Mẹ mà ở đây thì mẹ mắng cha trước rồi mới tới lượt con.' },
         ],
       },
     ],
     end: [
       suTon('Bốn mảnh ngọc trong tay ngươi. Đêm qua ta thấy tầng trời thứ nhất khép lại một vết nứt.'),
+      me('Đêm qua con lại mơ thấy chín tầng trời. Lần này có một tầng đứng yên.'),
       me('Còn năm mảnh nữa. Hộ Pháp nói trên kia còn tám tầng.'),
       suTon(
         'Biển Đông có một hòn đảo sáng cả đêm, thuyền đi không thấy về. Nhưng trước đó, ngươi phải kết Kim Đan. Nghỉ đi, {ten}. Đường còn dài.',

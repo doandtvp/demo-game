@@ -6,11 +6,14 @@ import {
   MAP_ORDER,
   MAPS,
   MOBS,
+  npcInfo,
   NPCS,
   portalLock,
   potionSellers,
   progressAtLeast,
+  questIndex,
   QUESTS,
+  talkTo,
   visibleNpcs,
 } from '../src';
 import type { Character, MapId, NpcId } from '../src';
@@ -133,6 +136,27 @@ describe('nhiệm vụ chính tuyến', () => {
     }
     character.quest = { index: QUESTS.length, state: 'offer', step: 0, count: 0, used: [] };
     expect(npcs.filter(npc => !placesOf(character, npc).length)).toEqual([]);
+  });
+  it('câu nói thường ngày xếp đúng thứ tự truyện, luôn có câu cho người mới', () => {
+    const order = (mark: string) => questIndex(mark.replace('+', '')) + (mark.endsWith('+') ? 0.5 : 0);
+    const people = [...Object.values(NPCS), npcInfo('su_ton', 'phap')];
+    for (const { name, everyday } of people) {
+      const marks = everyday.map(({ from }) => order(from));
+      expect(marks[0], name).toBe(0);
+      expect(marks, name).toEqual([...new Set(marks)].sort((a, b) => a - b));
+      expect(
+        everyday.every(({ lines }) => lines.length > 0),
+        name,
+      ).toBe(true);
+    }
+  });
+  it('gặp lại ở chương sau thì người quen nói câu khác', () => {
+    const character = newCharacter();
+    const linesAt = (index: number) => {
+      character.quest = { index, state: 'offer', step: 0, count: 0, used: [] };
+      return talkTo(character, 'dai_nguu').lines[0].text;
+    };
+    expect(linesAt(0)).not.toBe(linesAt(QUESTS.length));
   });
   it('thôn và tiên môn lúc nào cũng có người bán đan', () => {
     const character = newCharacter();

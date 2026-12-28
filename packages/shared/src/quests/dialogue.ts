@@ -6,7 +6,7 @@ import { expToLevelUp } from '../character/progression';
 import { npcInfo } from '../content/npcs';
 import type { Rng } from '../core/rng';
 import type { Character, DialogueLine, Item, NpcId, Quest } from '../core/types';
-import { advanceQuest, currentQuest, currentStep, fillNames } from './quest-progress';
+import { advanceQuest, currentQuest, currentStep, fillNames, progressAtLeast } from './quest-progress';
 import type { QuestNote } from './quest-progress';
 
 export interface Talk {
@@ -15,6 +15,12 @@ export interface Talk {
   action: 'accept' | 'turnin' | 'talk' | null;
   quest?: Quest;
 }
+
+/** Câu nói thường ngày hợp với đoạn truyện đang đi. */
+const everydayLines = (character: Character, npc: NpcId) =>
+  npcInfo(npc, character.classId)
+    .everyday.filter(({ from }) => progressAtLeast(character, from))
+    .at(-1)!.lines;
 
 export function talkTo(character: Character, npc: NpcId): Talk {
   const quest = currentQuest(character);
@@ -34,8 +40,8 @@ export function talkTo(character: Character, npc: NpcId): Talk {
   if (quest && st === 'ready' && quest.turnIn === npc) {
     return { npc, lines: fmt(quest.end), action: 'turnin', quest: quest };
   }
-  const idle = npcInfo(npc, character.classId).idle;
-  let text = idle[Math.floor(character.playTime / 20) % idle.length];
+  const lines = everydayLines(character, npc);
+  let text = lines[Math.floor(character.playTime / 20) % lines.length];
   if (quest && quest.giver === npc && st === 'offer') {
     text = `Tu vi của ngươi còn mỏng. Đạt cấp ${quest.level} rồi hãy quay lại gặp ta.`;
   } else if (quest && quest.turnIn === npc && step) {

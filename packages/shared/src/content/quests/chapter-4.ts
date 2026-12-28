@@ -84,7 +84,7 @@ export const chapter4: Quest[] = [
       { type: 'use', props: ['stele_ma'], count: 1, text: 'Tìm nguồn ánh đỏ trên đảo xa phía đông' },
     ],
     end: [
-      me('Cùng một ma văn với mũi tên trong bụng Lang Vương. Bên dưới khắc: "Mảnh thứ ba đã về tay."'),
+      me('Cùng một ma văn với mũi tên trong bụng Lang Vương. Bên dưới khắc: "Một mảnh đã về tay."'),
       langVan('Huyết Nguyệt Giáo... Vậy là chúng cũng đang gom Cửu Thiên Ngọc.'),
     ],
     reward: { exp: 0.3, gold: 900, stones: 12, items: [{ slot: 'phap_bao', tier: 3, quality: 2 }] },

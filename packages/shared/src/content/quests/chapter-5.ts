@@ -23,7 +23,7 @@ export const chapter5: Quest[] = [
       suTon('Ngươi là đứa trẻ mang hai mảnh Cửu Thiên Ngọc? Trông gầy hơn ta nghĩ.'),
       me('Con là {ten}, người Thanh Vân Thôn.'),
       suTon(
-        'Thanh Vân... Ba trăm năm rồi mới lại có người từ hướng ấy đi lên. Vào đi. Từ hôm nay ngươi là đệ tử {tong}.',
+        'Thanh Vân... Ba trăm năm rồi mới có người mang ngọc từ hướng ấy đi lên. Vào đi. Từ hôm nay ngươi là đệ tử {tong}.',
       ),
     ],
     reward: {
@@ -70,8 +70,10 @@ export const chapter5: Quest[] = [
     start: [
       toLinh('Ngươi tưởng chỉ mình ngươi biết đi xa à? Dược Các nhận ta rồi. Từ giờ hết đan thì tìm ta, giá như cũ.'),
       me('Chiếc hòm đó... là của phụ thân ngươi?'),
+      toLinh('Ừ, ông để quên trên vách đá, mãi ta mới leo tới. Năm ta bảy tuổi ông đi hái thuốc rồi không về.'),
+      toLinh('Mẹ thì ra biển chữa bệnh từ trước đó nữa. Trong nhà còn mỗi ta với cái hòm này.'),
       toLinh(
-        'Ừ. Ông đi hái thuốc năm ta bảy tuổi rồi không về. Có người nói từng thấy ông trong rừng phong đỏ. Ta cần hồ hỏa để soi mực cũ trên lá thư này.',
+        'Có người từng thấy cha trong rừng phong đỏ. Trong hòm có lá thư mực phai gần hết, ta cần hồ hỏa để soi cho hiện chữ.',
       ),
     ],
     steps: [
