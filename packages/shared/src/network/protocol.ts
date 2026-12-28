@@ -10,7 +10,7 @@ import type { DungeonView } from '../world/dungeon';
 import type { Hazard, Mob, Shot } from '../world/entities';
 
 /** Đổi số này khi đổi định dạng gói tin, để máy khách cũ được báo tải lại trang. */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 export const SNAPSHOT_INTERVAL_TICKS = 3;
 

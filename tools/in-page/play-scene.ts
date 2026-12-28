@@ -57,7 +57,7 @@ function weakenNearestMobs() {
 function startScript(script: SceneScript) {
   const app = gameApp();
   if (script === 'dungeon') {
-    app.runCommand('dungeon', []);
+    app.runCommand('dungeon', ['bi_canh']);
   }
   if (script === 'tribulation') {
     app.game!.character.exp = 1e9;

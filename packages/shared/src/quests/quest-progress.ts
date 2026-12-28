@@ -7,7 +7,7 @@ import { npcInfo } from '../content/npcs';
 import { SECTS } from '../content/sects';
 import { questIndex, QUESTS } from '../content/quests/quests';
 import type { Rng } from '../core/rng';
-import type { Character, MapId, MobId, NpcId, Objective, Quest, Rank } from '../core/types';
+import type { Character, DungeonId, MapId, MobId, NpcId, Objective, Quest, Rank } from '../core/types';
 
 export const currentQuest = (character: Character): Quest | null => QUESTS[character.quest.index] ?? null;
 
@@ -66,7 +66,7 @@ export type QuestEvent =
   | { type: 'enhance'; slot: string; level: number }
   | { type: 'fly' }
   | { type: 'tribulation' }
-  | { type: 'dungeon' }
+  | { type: 'dungeon'; map: DungeonId }
   | { type: 'check' };
 
 export type QuestNote = { kind: 'progress' | 'step' | 'ready'; text: string };
@@ -85,8 +85,9 @@ function countsToward(character: Character, step: Objective, event: QuestEvent, 
       return step.type === 'talk' && event.npc === step.npc;
     case 'fly':
     case 'tribulation':
-    case 'dungeon':
       return step.type === event.type;
+    case 'dungeon':
+      return step.type === 'dungeon' && step.map === event.map;
     default:
       return false;
   }

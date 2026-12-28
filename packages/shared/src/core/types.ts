@@ -12,6 +12,8 @@ export type MapId =
   | 'huyet_lam'
   | 'co_chien'
   | 'bi_canh';
+/** Những bản đồ riêng đánh theo phòng, xem content/dungeons.ts. */
+export type DungeonId = Extract<MapId, 'bi_canh'>;
 export type NpcId =
   'moc_lao' | 'to_linh' | 'dai_nguu' | 'truc_ong' | 'lang_van' | 'su_ton' | 'lam_tich' | 'hoa_lao' | 'to_moc';
 export type MobId =
@@ -67,7 +69,7 @@ export type Objective =
     }
   | { type: 'kill'; mob: MobId; count: number; text: string }
   | { type: 'leader'; mob: MobId; count: number; text: string }
-  | { type: 'dungeon'; text: string }
+  | { type: 'dungeon'; map: DungeonId; text: string }
   | { type: 'collect'; mob: MobId; count: number; chance: number; item: string; text: string }
   | { type: 'use'; props: string[]; count: number; text: string }
   | { type: 'equip'; count: number; text: string }

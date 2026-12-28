@@ -1,4 +1,4 @@
-import { MAPS, nearestInteractable, npcInfo } from '@ctl/shared';
+import { isDungeonId, MAPS, nearestInteractable, npcInfo } from '@ctl/shared';
 import type { ClassId, Game, Portal, Prop } from '@ctl/shared';
 import { isTouch } from '../../input/controls';
 import { h } from '../dom';
@@ -21,7 +21,7 @@ const PROP_ACTIONS: Record<Prop['kind'], string> = {
 
 function portalAction({ name, to }: Portal) {
   if (!name) return `Đi tới ${MAPS[to].name}`;
-  return to === 'bi_canh' ? `Vào ${name}` : name;
+  return isDungeonId(to) ? `Vào ${name}` : name;
 }
 
 function interactionLabel(target: NonNullable<ReturnType<typeof nearestInteractable>>, classId: ClassId) {

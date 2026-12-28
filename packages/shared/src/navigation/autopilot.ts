@@ -1,5 +1,5 @@
-import type { Prop } from '../content/maps/map-types';
-import { DUNGEON_ROOMS, MAPS } from '../content/maps/maps';
+import { dungeonDoor, dungeonRoom, DUNGEONS, isDungeonId } from '../content/dungeons';
+import type { Portal, Prop } from '../content/maps/map-types';
 import { PHYSICS, TILE } from '../core/physics';
 import type { Motion } from '../core/physics';
 import type { Game } from '../game/game';
@@ -48,41 +48,29 @@ export function nextWaypoint(game: Game, guide: Guide = currentGuide(game)): Way
 /** Chỉ dẫn hiện tại: trong bí cảnh thì theo từng phòng, ngoài ra theo mạch truyện. */
 export function currentGuide(game: Game): Guide {
   const dungeon = game.dungeonView;
-  if (!dungeon) return questGuide(game.character);
-  const room = DUNGEON_ROOMS[Math.min(3, Math.max(dungeon.room, 0))];
-  const base = { title: MAPS.bi_canh.name, map: 'bi_canh' as const };
+  const map = game.map.id;
+  if (!dungeon || !isDungeonId(map)) return questGuide(game.character);
+  const base = { title: game.map.name, map };
+  const toDoor = (text: string, door: Portal): Guide => ({
+    ...base,
+    text,
+    action: 'use',
+    x: door.x,
+    y: door.y,
+    portal: door,
+  });
   if (dungeon.outcome) {
-    const exit = MAPS.bi_canh.portals[4];
-    return {
-      ...base,
-      text: dungeon.outcome === 1 ? 'Rồng đã yên giấc. Bước vào cổng để ra' : 'Trận pháp đang đẩy ngươi ra',
-      action: 'use',
-      x: exit.x,
-      y: exit.y,
-      portal: exit,
-    };
+    const { cleared, expelled } = DUNGEONS[map].texts;
+    return toDoor(dungeon.outcome === 1 ? cleared : expelled, dungeonDoor(map, game.map.rooms!.length));
   }
   if (dungeon.roomsCleared > dungeon.room) {
-    const cleared = dungeon.roomsCleared;
-    const door = MAPS.bi_canh.portals[cleared];
-    if (game.motion.x < (DUNGEON_ROOMS[cleared].entryX - 6) * TILE) {
-      return {
-        ...base,
-        text: `Cửa đã mở, sang ${DUNGEON_ROOMS[cleared].name}`,
-        action: 'use',
-        x: door.x,
-        y: door.y,
-        portal: door,
-      };
+    const next = dungeonRoom(map, dungeon.roomsCleared);
+    if (game.motion.x < (next.entryX - 6) * TILE) {
+      return toDoor(`Cửa đã mở, sang ${next.name}`, dungeonDoor(map, dungeon.roomsCleared));
     }
-    return {
-      ...base,
-      text: `Tiến vào ${DUNGEON_ROOMS[cleared].name}`,
-      action: 'use',
-      x: DUNGEON_ROOMS[cleared].entryX + 4,
-      y: DUNGEON_ROOMS[cleared].y,
-    };
+    return { ...base, text: `Tiến vào ${next.name}`, action: 'use', x: next.entryX + 4, y: next.y };
   }
+  const room = dungeonRoom(map, dungeon.room);
   const mob = game.mobs.find(candidate => game.isMobActive(candidate));
   return {
     ...base,

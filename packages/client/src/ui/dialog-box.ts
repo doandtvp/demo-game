@@ -1,7 +1,9 @@
 import {
   CLASSES,
-  currentStep,
+  DUNGEON_IDS,
   dungeonRunsLeft,
+  DUNGEONS,
+  isFreeEntry,
   npcInfo,
   potionSellers,
   progressAtLeast,
@@ -166,13 +168,15 @@ export class DialogBox {
       return button('Mở lò luyện khí', () => this.ui.openPanel('forge'));
     }
     if (potionSellers(this.character).includes(npc)) return button('Mua đan dược', () => this.ui.openPanel('shop'));
-    if (npc === 'lam_tich' && progressAtLeast(this.character, 'q27+')) {
-      const isFree = currentStep(this.character)?.type === 'dungeon';
-      const runsLeft = dungeonRunsLeft(this.character);
-      const label = isFree ? 'Vào bí cảnh' : runsLeft ? `Vào bí cảnh, còn ${runsLeft} lượt` : 'Hôm nay hết lượt';
-      return button(label, () => this.ui.runAndReport('dungeon'), !isFree && !runsLeft);
-    }
-    return null;
+    const dungeon = DUNGEON_IDS.find(
+      id => DUNGEONS[id].gatekeeper === npc && progressAtLeast(this.character, DUNGEONS[id].opensAt),
+    );
+    if (!dungeon) return null;
+    const { enter } = DUNGEONS[dungeon].texts;
+    const isFree = isFreeEntry(this.character, dungeon);
+    const runsLeft = dungeonRunsLeft(this.character);
+    const label = isFree ? enter : runsLeft ? `${enter}, còn ${runsLeft} lượt` : 'Hôm nay hết lượt';
+    return button(label, () => this.ui.runAndReport('dungeon', [dungeon]), !isFree && !runsLeft);
   }
 
   private confirm() {

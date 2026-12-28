@@ -158,7 +158,7 @@ export const chapter5: Quest[] = [
       lamTich('Đi một mình được, đi cùng tổ đội cũng được. Cần mở thì nói với ta. Ta sẽ ghi tên ngươi vào cột "vào".'),
       me('Cột "ra" nhớ chừa chỗ cho ta.'),
     ],
-    steps: [{ type: 'dungeon', text: 'Vượt qua Kiếm Trủng Bí Cảnh' }],
+    steps: [{ type: 'dungeon', map: 'bi_canh', text: 'Vượt qua Kiếm Trủng Bí Cảnh' }],
     end: [
       me('Con rồng không muốn giết con. Nó chỉ không cho ai mang mảnh ngọc đi.'),
       suTon(

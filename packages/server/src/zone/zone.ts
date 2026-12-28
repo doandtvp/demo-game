@@ -58,7 +58,7 @@ export class Zone {
         seat.destination = { map, x, y };
         Object.assign(character, seat.destination);
       },
-      openDungeon: (visitor, level) => this.dungeonRuns.open(visitor, level),
+      openDungeon: (visitor, id, level) => this.dungeonRuns.open(visitor, id, level),
     });
     const snapshots = new SnapshotWriter(game, player => this.seatByGame.get(player)?.characterId ?? 0);
     const seat = new Seat(key, characterId, game, snapshots);

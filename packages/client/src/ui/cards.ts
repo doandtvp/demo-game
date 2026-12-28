@@ -63,11 +63,11 @@ export class Cards {
     );
   }
 
-  showDungeonClear({ time, exp, gold, stones, items }: DungeonClear) {
+  showDungeonClear({ map, time, exp, gold, stones, items }: DungeonClear) {
     this.show(
       'reward-card',
       h('small', {}, `Phá trận trong ${Math.floor(time / 60)} phút ${time % 60} giây`),
-      h('h2', {}, MAPS.bi_canh.name),
+      h('h2', {}, MAPS[map].name),
       h(
         'div.chips',
         {},

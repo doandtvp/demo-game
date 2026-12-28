@@ -4,17 +4,18 @@ import { computeStats } from '../character/stats';
 import type { Stats } from '../character/stats';
 import { ACTIVE_SKILL_COUNT, CLASSES } from '../content/classes';
 import type { ClassDef } from '../content/classes';
+import { dungeonRoom } from '../content/dungeons';
 import type { MapDef } from '../content/maps/map-types';
-import { DUNGEON_ROOMS, MAPS, PRIVATE_MAPS } from '../content/maps/maps';
+import { MAPS, PRIVATE_MAPS } from '../content/maps/maps';
 import { makeMotion, SOLID, TICK_SECONDS, TILE, tileAt } from '../core/physics';
 import type { Motion, MoveInput } from '../core/physics';
 import { Rng } from '../core/rng';
 import { Scheduler } from '../core/scheduler';
-import type { Character, MapId, MobId } from '../core/types';
+import type { Character, DungeonId, MapId, MobId } from '../core/types';
 import { isStandable, nodeBelow } from '../navigation/nav-graph';
 import { advanceQuest, progressAtLeast } from '../quests/quest-progress';
 import type { QuestEvent } from '../quests/quest-progress';
-import type { DungeonView } from '../world/dungeon';
+import type { Dungeon, DungeonView } from '../world/dungeon';
 import type { Drop, Hazard, Mob, Shot } from '../world/entities';
 import { populate } from '../world/spawning';
 import { World } from '../world/world';
@@ -39,8 +40,8 @@ function savedStandingPlace({ map, x, y }: Character): { map: MapId; x: number; 
 export interface Host {
   world: World;
   moveTo(id: MapId, x: number, y: number): void;
-  /** Tìm hoặc mở lượt bí cảnh cho người này; mang theo cả tổ đội nếu có. */
-  openDungeon(player: Game, level: number): World;
+  /** Tìm hoặc mở lượt vượt ải cho người này; mang theo cả tổ đội nếu có. */
+  openDungeon(player: Game, id: DungeonId, level: number): World;
 }
 /** Trọng thương mất bấy nhiêu phần exp của cấp hiện tại. */
 const DEATH_EXP_LOSS = 0.02;
@@ -172,7 +173,7 @@ export class Game {
       return host.moveTo(id, x, y);
     }
     this.standAt(id, x, y);
-    const sameWorld = host ? oldWorld === host.world : id === 'bi_canh' && oldWorld?.map.id === id && !into;
+    const sameWorld = host ? oldWorld === host.world : !!oldWorld?.dungeon && oldWorld.map.id === id && !into;
     if (sameWorld) return this.savePosition();
     this.rememberFallenBosses(oldWorld);
     this.herbRegrowTimes.clear();
@@ -291,7 +292,7 @@ export class Game {
   /** Đứng dậy sau khi trọng thương. */
   protected revive() {
     const { character, map } = this;
-    if (this.world.dungeon) return this.reviveInDungeon(this.world.dungeon.room);
+    if (this.world.dungeon) return this.reviveInDungeon(this.world.dungeon);
     if (!atBarrier(character)) {
       character.exp = Math.max(0, Math.round(character.exp - expToLevelUp(character.level) * DEATH_EXP_LOSS));
     }
@@ -302,11 +303,11 @@ export class Game {
     this.standUp(map.id, place.x, place.y, { hp: 0.7, mp: 0.5, safeSeconds: 2 });
   }
   /** Ngã trong bí cảnh: đứng dậy ở cửa phòng, hết lượt thì bị trận pháp đẩy ra. */
-  private reviveInDungeon(room: number) {
+  private reviveInDungeon({ id, room }: Dungeon) {
     this.dungeonLives--;
     if (this.dungeonLives <= 0) return leaveDungeon(this);
-    const { entryX, y } = DUNGEON_ROOMS[Math.max(0, Math.min(3, room))];
-    this.standUp('bi_canh', entryX, y, { hp: 0.8, mp: 0.6, safeSeconds: 2.5 });
+    const { entryX, y } = dungeonRoom(id, room);
+    this.standUp(id, entryX, y, { hp: 0.8, mp: 0.6, safeSeconds: 2.5 });
   }
   private standUp(map: MapId, x: number, y: number, vitals: { hp: number; mp: number; safeSeconds: number }) {
     const { character, stats } = this;

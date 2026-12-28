@@ -1,11 +1,12 @@
 import { buyPotion, dismantleItem, dismantleJunk, sellItem, setItemLock } from '../character/inventory';
 import { ATTRIBUTE_IDS } from '../character/stats';
 import { CLASSES } from '../content/classes';
+import { DUNGEON_IDS, DUNGEONS } from '../content/dungeons';
 import { MAPS } from '../content/maps/maps';
 import { NPCS } from '../content/npcs';
 import { TILE } from '../core/physics';
 import { SLOTS } from '../core/types';
-import type { AttributeId, MapId, NpcId, SlotId } from '../core/types';
+import type { AttributeId, DungeonId, MapId, NpcId, SlotId } from '../core/types';
 import { bountyOffers } from '../quests/bounties';
 import { potionSellers, visibleNpcs } from '../quests/quest-progress';
 import { acceptBounty, allocate, confirmTalk, enhance, equip, equipBest, learn, unequip } from './character-actions';
@@ -32,7 +33,7 @@ export interface Commands {
   buy: [[potion: 'hpPotions' | 'mpPotions', count: number], boolean];
   travel: [[map: MapId], string | null];
   tribulation: [[], string | null];
-  dungeon: [[], string | null];
+  dungeon: [[map: DungeonId], string | null];
 }
 export type CommandName = keyof Commands;
 export class InvalidCommandError extends Error {}
@@ -102,9 +103,10 @@ const HANDLERS: CommandHandlers = {
     requirePropNearby(game, 'altar');
     return startTribulation(game);
   },
-  dungeon: game => {
-    requireNpcNearby(game, 'lam_tich');
-    return openDungeon(game);
+  dungeon: (game, [map]) => {
+    const id = requireOneOf(map, DUNGEON_IDS);
+    requireNpcNearby(game, DUNGEONS[id].gatekeeper);
+    return openDungeon(game, id);
   },
 };
 

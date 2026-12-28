@@ -25,8 +25,6 @@ export const MAPS: Record<MapId, MapDef> = {
   bi_canh: biCanh,
 };
 export const isMapId = (value: unknown): value is MapId => typeof value === 'string' && Object.hasOwn(MAPS, value);
-/** Bốn phòng của bí cảnh, theo thứ tự phải phá. */
-export const DUNGEON_ROOMS = MAPS.bi_canh.rooms!;
 /** Bản đồ riêng của một người hoặc một tổ đội: mở ngay trong khu, thoát ra thì về đúng chỗ này. */
 export const PRIVATE_MAPS: Partial<Record<MapId, { map: MapId; x: number; y: number }>> = {
   do_kiep: { map: 'truc_lam', x: 144, y: 8 },

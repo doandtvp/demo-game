@@ -1,4 +1,4 @@
-import type { GameEvent, NpcId } from '@ctl/shared';
+import type { Commands, GameEvent, NpcId } from '@ctl/shared';
 import type { App } from '../app/app';
 import { PANEL_OF_KEY } from '../input/controls';
 import type { UiKey } from '../input/controls';
@@ -114,9 +114,9 @@ export class Ui {
   onEvent(event: GameEvent) {
     showEventNotice(this, event);
   }
-  /** Gửi một lệnh không tham số, bị từ chối thì báo lý do. */
-  runAndReport(command: 'dungeon' | 'tribulation') {
-    this.app.runCommand(command, [], refusal => {
+  /** Gửi một lệnh, bị từ chối thì báo lý do. */
+  runAndReport<Name extends 'dungeon' | 'tribulation'>(command: Name, args: Commands[Name][0]) {
+    this.app.runCommand(command, args, refusal => {
       if (refusal) {
         this.toast(refusal, 'warn');
       }

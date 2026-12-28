@@ -1,4 +1,4 @@
-import { DUNGEON_LIVES, DUNGEON_ROOMS, levelThreat, mobName, TRIBULATIONS } from '@ctl/shared';
+import { dungeonRoom, DUNGEONS, isDungeonId, levelThreat, mobName, TRIBULATIONS } from '@ctl/shared';
 import type { Game, Mob } from '@ctl/shared';
 import { formatNumber, h } from '../dom';
 import { setBar, setPips, setText } from './live-dom';
@@ -58,16 +58,16 @@ export class DungeonBar {
   private lives = h('i.life-pips');
   readonly element = h('div.dungeon-bar', {}, this.room, this.waves, this.clock, this.lives);
 
-  update({ dungeonView }: Game) {
+  update({ dungeonView, map }: Game) {
     this.element.classList.toggle('on', !!dungeonView);
-    if (!dungeonView) return;
+    if (!dungeonView || !isDungeonId(map.id)) return;
     const { room, wave, waveCount, roomsCleared, timeLeft, lives } = dungeonView;
     const minutes = Math.floor(timeLeft / 60);
     const seconds = Math.floor(timeLeft % 60);
-    setText(this.room, DUNGEON_ROOMS[Math.min(DUNGEON_ROOMS.length - 1, room)].name);
+    setText(this.room, dungeonRoom(map.id, room).name);
     setText(this.clock, `${minutes}:${String(seconds).padStart(2, '0')}`);
     this.element.classList.toggle('low', timeLeft < LOW_TIME_SECONDS);
     setPips(this.waves, waveCount, roomsCleared > room ? waveCount : wave);
-    setPips(this.lives, DUNGEON_LIVES, lives);
+    setPips(this.lives, DUNGEONS[map.id].lives, lives);
   }
 }

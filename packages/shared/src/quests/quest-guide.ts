@@ -1,5 +1,6 @@
 /** Chỉ đường: bước hiện tại cần làm gì, ở đâu. */
 import { CLASSES } from '../content/classes';
+import { DUNGEONS } from '../content/dungeons';
 import { ATTRIBUTES } from '../content/items';
 import type { MapDef, Prop } from '../content/maps/map-types';
 import { MAP_ORDER, MAPS } from '../content/maps/maps';
@@ -129,11 +130,13 @@ function guideForStep(character: Character, step: Objective): Guide {
         ...findSpawnOf(step.mob, true)[0],
         tip: `${LEADERS[step.mob]!.name} ngã rồi chừng ba phút sau mới hiện lại`,
       };
-    case 'dungeon':
+    case 'dungeon': {
+      const { gatekeeper, isDaily } = DUNGEONS[step.map];
       return {
-        ...guideToNpc(character, 'lam_tich', text),
-        tip: 'Mang đủ đan dược. Lượt vào vì nhiệm vụ này không tính vào hai lượt trong ngày',
+        ...guideToNpc(character, gatekeeper, text),
+        tip: `Mang đủ đan dược${isDaily ? '. Lượt vào vì nhiệm vụ này không tính vào hai lượt trong ngày' : ''}`,
       };
+    }
     case 'use':
       return { ...base, action: 'use', ...remainingProps(character, step.props) };
     case 'equip':

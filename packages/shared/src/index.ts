@@ -8,6 +8,7 @@ export * from './core/types';
 
 // Nội dung: phái, quái, nhân vật, vật phẩm, bản đồ, nhiệm vụ
 export * from './content/classes';
+export * from './content/dungeons';
 export * from './content/items';
 export * from './content/maps/bi-canh';
 export * from './content/maps/co-chien';

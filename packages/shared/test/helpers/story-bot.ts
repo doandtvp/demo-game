@@ -7,6 +7,7 @@ import {
   createCharacter,
   currentGuide,
   currentStep,
+  DUNGEONS,
   enhanceCost,
   findItem,
   findNpc,
@@ -20,7 +21,7 @@ import {
   SLOTS,
   TILE,
 } from '../../src';
-import type { ClassId, MapId } from '../../src';
+import type { ClassId, DungeonId, MapId } from '../../src';
 import { acceptBounty, allocate, confirmTalk, enhance, equipBest, learn } from '../../src/game/character-actions';
 import { noInput } from '../../src/game/input';
 import type { Input } from '../../src/game/input';
@@ -181,15 +182,16 @@ export class StoryBot {
   }
   private talkTo(npc: Parameters<typeof confirmTalk>[1]) {
     const { game } = this;
-    if (npc === 'lam_tich' && currentStep(game.character)?.type === 'dungeon') {
-      this.enterDungeon();
+    const step = currentStep(game.character);
+    if (step?.type === 'dungeon' && DUNGEONS[step.map].gatekeeper === npc) {
+      this.enterDungeon(step.map);
       return;
     }
     for (let page = 0; page < 4; page++) {
       if (!confirmTalk(game, npc).talk.action) return;
     }
   }
-  private enterDungeon() {
+  private enterDungeon(id: DungeonId) {
     const { game } = this;
     const { character } = game;
     const shop = findNpc(character, 'to_linh');
@@ -198,7 +200,7 @@ export class StoryBot {
       travel(game, shop.map);
       return;
     }
-    if (!openDungeon(game)) {
+    if (!openDungeon(game, id)) {
       this.dungeonRuns++;
     }
   }

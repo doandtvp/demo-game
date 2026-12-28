@@ -1,6 +1,6 @@
 /** Mọi sự kiện mà luật chơi báo ra cho giao diện, âm thanh và máy khách. */
 import type { Prop } from '../content/maps/map-types';
-import type { Bounty, Item, MapId, MobId, NpcId, Rank } from '../core/types';
+import type { Bounty, DungeonId, Item, MapId, MobId, NpcId, Rank } from '../core/types';
 import type { TurnInResult } from '../quests/dialogue';
 import type { QuestNote } from '../quests/quest-progress';
 import type { Drop, Hazard } from '../world/entities';
@@ -24,6 +24,14 @@ export type WorldEffectName =
   | 'thunder'
   | 'tornado';
 
+export type DungeonPhase =
+  | { phase: 'enter'; level: number }
+  | { phase: 'room'; index: number; name: string }
+  | { phase: 'wave' | 'open'; index: number }
+  | { phase: 'timeout' | 'exit' }
+  | { phase: 'call'; name: string }
+  | { phase: 'clear'; time: number; exp: number; gold: number; stones: number; items: Item[] };
+
 export type GameEvent =
   | {
       type: 'damage';
@@ -44,12 +52,7 @@ export type GameEvent =
   | { type: 'die'; mobId: number; mobType: MobId; x: number; y: number; rank: Rank }
   | { type: 'spawnElite'; name: string }
   | { type: 'spawnLeader'; mobType: MobId; name: string; text: string }
-  | { type: 'dungeon'; phase: 'enter'; level: number }
-  | { type: 'dungeon'; phase: 'room'; index: number; name: string }
-  | { type: 'dungeon'; phase: 'wave' | 'open'; index: number }
-  | { type: 'dungeon'; phase: 'timeout' | 'exit' }
-  | { type: 'dungeon'; phase: 'call'; name: string }
-  | { type: 'dungeon'; phase: 'clear'; time: number; exp: number; gold: number; stones: number; items: Item[] }
+  | ({ type: 'dungeon'; map: DungeonId } & DungeonPhase)
   | { type: 'exp'; amount: number }
   | { type: 'level'; level: number }
   | { type: 'loot'; kind: Drop['kind']; amount: number; item?: Item }

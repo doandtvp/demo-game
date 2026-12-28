@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildNavGraph,
+  DUNGEON_IDS,
+  dungeonDoor,
+  DUNGEONS,
   EMPTY,
   isStandable,
   LEADERS,
@@ -8,6 +11,7 @@ import {
   MAP_ORDER,
   MAPS,
   nodeBelow,
+  PRIVATE_MAPS,
   reachableNodes,
   SOLID,
   TILE,
@@ -168,23 +172,28 @@ describe('đường đi', () => {
       }
     }
   });
-  it('mỗi phòng bí cảnh đi được từ cửa tới cổng, quái đứng trên nền', () => {
-    const { rooms, portals } = MAPS.bi_canh;
-    const graph = graphOf('bi_canh', DOUBLE_JUMP);
-    const reachableByRoom = rooms!.map(room =>
-      reachableNodes(graph, nodeAt('bi_canh', { x: room.entryX, y: room.y })!),
-    );
+  it.each(DUNGEON_IDS)('%s: mỗi phòng đi được từ cửa tới cổng, quái đứng trên nền', id => {
+    const { rooms, portals } = MAPS[id];
+    const graph = graphOf(id, DOUBLE_JUMP);
+    const reachableByRoom = rooms!.map(room => reachableNodes(graph, nodeAt(id, { x: room.entryX, y: room.y })!));
     for (const [index, { name, x0, x1, y }] of rooms!.entries()) {
       for (let x = x0; x <= x1; x++) {
-        expect(reachableByRoom[index].has(nodeAt('bi_canh', { x, y })!), `${name} cột ${x}`).toBe(true);
+        expect(reachableByRoom[index].has(nodeAt(id, { x, y })!), `${name} cột ${x}`).toBe(true);
       }
     }
     for (const portal of portals) {
-      const node = nodeAt('bi_canh', portal)!;
+      const node = nodeAt(id, portal)!;
       expect(
         reachableByRoom.some(reachable => reachable.has(node)),
         `cổng ${portal.x}`,
       ).toBe(true);
     }
+  });
+  it.each(DUNGEON_IDS)('%s: dọn xong phòng nào cũng có cửa, người giữ cửa đứng ở nơi trả người chơi về', id => {
+    for (let roomsCleared = 1; roomsCleared <= MAPS[id].rooms!.length; roomsCleared++) {
+      expect(dungeonDoor(id, roomsCleared)?.lockedText, `cửa ${roomsCleared}`).toBeTruthy();
+    }
+    const outside = MAPS[PRIVATE_MAPS[id]!.map];
+    expect(outside.npcs.map(npc => npc.id)).toContain(DUNGEONS[id].gatekeeper);
   });
 });

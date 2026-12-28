@@ -1,4 +1,4 @@
-import { currentStep } from '@ctl/shared';
+import { currentStep, DUNGEONS } from '@ctl/shared';
 import type { Game, GameEvent, MapId, NetGame } from '@ctl/shared';
 import { StoryBot } from '../../../shared/test/helpers/story-bot';
 
@@ -41,15 +41,17 @@ export class NetBot extends StoryBot {
   private reactTo(event: GameEvent) {
     const { character } = this.game;
     switch (event.type) {
-      case 'talk':
-        if (event.npc === 'lam_tich' && currentStep(character)?.type === 'dungeon') {
-          this.sendCommand('dungeon');
+      case 'talk': {
+        const step = currentStep(character);
+        if (step?.type === 'dungeon' && DUNGEONS[step.map].gatekeeper === event.npc) {
+          this.sendCommand('dungeon', step.map);
           return;
         }
         this.sendCommand('talk', event.npc);
         this.sendCommand('talk', event.npc);
         this.waitTicks = 20;
         return;
+      }
       case 'dungeon':
         this.dungeonPhases.push(event.phase);
         this.dungeonClears += Number(event.phase === 'clear');

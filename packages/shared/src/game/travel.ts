@@ -1,10 +1,11 @@
 /** Qua cổng, độn thổ, ra vào bí cảnh. */
 import { dungeonRunsLeft, spendDungeonRun } from '../character/daily';
+import { dungeonLevel, dungeonRoom, DUNGEONS } from '../content/dungeons';
 import type { Portal } from '../content/maps/map-types';
-import { DUNGEON_ROOMS, MAPS, PRIVATE_MAPS } from '../content/maps/maps';
-import type { MapId } from '../core/types';
+import { MAPS, PRIVATE_MAPS } from '../content/maps/maps';
+import type { Character, DungeonId, MapId } from '../core/types';
 import { currentStep, portalLock, progressAtLeast } from '../quests/quest-progress';
-import { Dungeon, DUNGEON_LIVES } from '../world/dungeon';
+import { Dungeon } from '../world/dungeon';
 import type { World } from '../world/world';
 import type { Game } from './game';
 import { nearestInteractable } from './interaction';
@@ -37,7 +38,7 @@ export function usePortal(player: Game) {
     player.portalLockTimer = 1;
     return player.emit({ type: 'locked', text });
   }
-  if (player.world.dungeon && portal.to !== 'bi_canh') return leaveDungeon(player);
+  if (player.world.dungeon && portal.to !== player.map.id) return leaveDungeon(player);
   player.enterMap(portal.to, portal.toX, portal.toY);
 }
 
@@ -48,43 +49,51 @@ export function portalLockReason(player: Game, portal: Portal): string | null {
   return portalLock(player.character, portal);
 }
 
-/** Vào bí cảnh. Bước nhiệm vụ yêu cầu vào thì không tốn lượt trong ngày. */
-export function openDungeon(player: Game): string | null {
-  const character = player.character;
+/** Lượt này có tốn lượt trong ngày không. Bước nhiệm vụ đòi vào thì miễn. */
+export function isFreeEntry(character: Character, id: DungeonId): boolean {
+  const step = currentStep(character);
+  return !DUNGEONS[id].isDaily || (step?.type === 'dungeon' && step.map === id);
+}
+
+/** Vào bí cảnh hoặc sân riêng của trùm. Trả về lý do nếu chưa vào được. */
+export function openDungeon(player: Game, id: DungeonId): string | null {
+  const { character } = player;
+  const { opensAt, texts, lives } = DUNGEONS[id];
   if (player.dungeonView || player.tribulation) return 'Ngươi đang ở trong đó rồi';
-  if (!progressAtLeast(character, 'q27+')) return 'Kiếm Trủng chưa mở cho người ngoài';
+  if (!progressAtLeast(character, opensAt)) return texts.closed;
   if (player.combatTimer > 0) return 'Đang giao chiến, hãy lui ra trước';
-  const free = currentStep(character)?.type === 'dungeon';
-  if (!free && dungeonRunsLeft(character) <= 0) {
+  const isFree = isFreeEntry(character, id);
+  if (!isFree && dungeonRunsLeft(character) <= 0) {
     return 'Hôm nay ngươi đã hết lượt. Sau nửa đêm trận pháp mới tụ lại';
   }
-  const level = Math.max(12, Math.min(20, character.level));
+  const level = dungeonLevel(id, character.level);
   let world: World;
   if (player.host) {
-    world = player.host.openDungeon(player, level);
+    world = player.host.openDungeon(player, id, level);
   } else {
-    world = player.createWorld(MAPS.bi_canh);
-    world.dungeon = new Dungeon(world, level);
+    world = player.createWorld(MAPS[id]);
+    world.dungeon = new Dungeon(id, world, level);
   }
-  if (!free) {
+  if (!isFree) {
     spendDungeonRun(character);
   }
-  player.dungeonLives = DUNGEON_LIVES;
-  const room = DUNGEON_ROOMS[Math.min(3, world.dungeon!.roomsCleared)];
-  player.enterMap('bi_canh', room.entryX, room.y, world);
+  player.dungeonLives = lives;
+  const room = dungeonRoom(id, world.dungeon!.roomsCleared);
+  player.enterMap(id, room.entryX, room.y, world);
   player.invulnerableTimer = 2;
-  player.emit({ type: 'dungeon', phase: 'enter', level: world.dungeon!.level });
+  player.emit({ type: 'dungeon', map: id, phase: 'enter', level: world.dungeon!.level });
   return null;
 }
 
 export function leaveDungeon(player: Game) {
-  if (!player.world.dungeon) return;
+  const { dungeon } = player.world;
+  if (!dungeon) return;
   if (player.deadTimer > 0 || player.character.hp <= 0) {
     player.deadTimer = 0;
     player.character.hp = Math.round(player.stats.hp * 0.5);
   }
   player.combatTimer = 0;
-  const { map, x, y } = PRIVATE_MAPS.bi_canh!;
+  const { map, x, y } = PRIVATE_MAPS[dungeon.id]!;
   player.enterMap(map, x, y);
-  player.emit({ type: 'dungeon', phase: 'exit' });
+  player.emit({ type: 'dungeon', map: dungeon.id, phase: 'exit' });
 }

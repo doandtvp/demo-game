@@ -189,7 +189,7 @@ describe('bí cảnh', () => {
     const second = seatVeteran(zone, 2, 'p1');
     const loner = seatVeteran(zone, 3);
     for (const seat of [first, second, loner]) {
-      zone.runCommand(seat, 'dungeon', []);
+      zone.runCommand(seat, 'dungeon', ['bi_canh']);
     }
     expect(first.game.world).toBe(second.game.world);
     expect(first.game.world).not.toBe(loner.game.world);
@@ -216,7 +216,7 @@ describe('bí cảnh', () => {
     const zone = createZone('tien_mon');
     const seats = [seatVeteran(zone, 1, 'p1'), seatVeteran(zone, 2, 'p1')];
     for (const seat of seats) {
-      zone.runCommand(seat, 'dungeon', []);
+      zone.runCommand(seat, 'dungeon', ['bi_canh']);
     }
     const [{ game: leader }, { game: teammate }] = seats;
     const { world } = leader;

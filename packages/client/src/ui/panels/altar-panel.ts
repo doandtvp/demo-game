@@ -39,7 +39,7 @@ export class AltarPanel extends Panel {
         disabled: !isReady || isCoolingDown,
         onclick: () => {
           this.ui.closePanel();
-          this.ui.runAndReport('tribulation');
+          this.ui.runAndReport('tribulation', []);
         },
       },
       label,

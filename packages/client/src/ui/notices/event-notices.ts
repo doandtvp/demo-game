@@ -1,9 +1,11 @@
 import {
   currentQuest,
-  DUNGEON_ROOMS,
+  dungeonRoom,
+  DUNGEONS,
   firstLevelOf,
   itemName,
   MAPS,
+  npcInfo,
   PRIVATE_MAPS,
   QUALITIES,
   QUESTS,
@@ -54,12 +56,19 @@ const TRIBULATION_NOTICES: Partial<Record<EventOf<'tribulation'>['phase'], Notic
 
 type DungeonEvent = EventOf<'dungeon'>;
 const DUNGEON_NOTICES: { [Phase in DungeonEvent['phase']]?: Notice<DungeonEvent & { phase: Phase }> } = {
-  enter: (ui, { level }) => ui.banners.show(MAPS.bi_canh.name, `Quái cấp ${level}. Ngã ba lần thì phải ra`, 'realm'),
-  room: (ui, { name, index }) => ui.banners.show(name, `Phòng ${index + 1} trên ${DUNGEON_ROOMS.length}`, 'map'),
+  enter: (ui, { map, level }) =>
+    ui.banners.show(MAPS[map].name, `Quái cấp ${level}. Ngã ${DUNGEONS[map].lives} lần thì phải ra`, 'realm'),
+  room: (ui, { map, name, index }) =>
+    ui.banners.show(name, `Phòng ${index + 1} trên ${MAPS[map].rooms!.length}`, 'map'),
   wave: (ui, { index }) => ui.toast(`Lớp quái thứ ${index + 1} tràn vào!`, 'elite'),
-  open: (ui, { index }) => ui.banners.show('Kiếm trận đã mở', `Phía trước là ${DUNGEON_ROOMS[index].name}`, 'success'),
-  timeout: ui => ui.banners.show('Hết giờ', 'Kiếm trận khép lại, đẩy ngươi ra ngoài', 'failure'),
-  call: (ui, { name }) => ui.toast(`${name} đã mở bí cảnh, gặp Lâm Tịch để vào cùng`, 'quest'),
+  open: (ui, { map, index }) =>
+    ui.banners.show(DUNGEONS[map].texts.roomOpen, `Phía trước là ${dungeonRoom(map, index).name}`, 'success'),
+  timeout: (ui, { map }) => ui.banners.show('Hết giờ', DUNGEONS[map].texts.timeUp, 'failure'),
+  call: (ui, { map, name }) =>
+    ui.toast(
+      `${name} đã mở ${MAPS[map].name}, gặp ${npcInfo(DUNGEONS[map].gatekeeper, ui.app.game!.character.classId).name} để vào cùng`,
+      'quest',
+    ),
   clear: (ui, event) => {
     ui.queueModal(() => ui.cards.showDungeonClear(event));
     setTimeout(() => ui.showNextModal(), DUNGEON_CARD_DELAY_MS);
