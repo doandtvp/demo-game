@@ -1,43 +1,183 @@
 import { rgb } from '../../drawing/colors';
 import { WHITE } from '../../drawing/palette';
 import { HANDLE_WOOD, HILT_GOLD } from './weapon-kit';
-import type { WeaponArt } from './weapon-kit';
+import type { WeaponArt, WeaponStroke } from './weapon-kit';
 
-const swordLength = (tier: number) => 17 + Math.min(4, tier);
+/** Mép lưỡi: cách tay cầm bao xa thì nửa bề ngang rộng bao nhiêu. */
+type BladeEdge = [along: number, halfWidth: number][];
+
+interface SwordShape {
+  /** Từ tay tới mũi. */
+  length: number;
+  edge: BladeEdge;
+  /** Hoa văn trên lưỡi và chắn tay, vẽ sau khi đã có lưỡi. */
+  detail: (stroke: WeaponStroke) => void;
+}
+
+/** Lưỡi bắt đầu ngay sau chắn tay. */
+const BLADE_FROM = 3;
+const POMMEL_AT = -4.6;
+const EMBER = rgb('#ffd060');
+const DARK_FLAME = rgb('#a83018');
+const DARK_IRON = rgb('#38385c');
+const BLOOD_GEM = rgb('#ff6a7a');
+const LEAF = rgb('#7fb85c');
+const JADE = rgb('#2cb8b0');
+const MOON = rgb('#d8fff8');
+
+/** Hai bên lưỡi giống nhau thì vẽ một lần cho cả hai. */
+const onBothSides = (paint: (side: 1 | -1) => void) => {
+  paint(-1);
+  paint(1);
+};
+
+/** Mỗi bậc một thanh kiếm: kiếm gỗ, kiếm trúc, trọng kiếm sắt đen, kiếm mây, kiếm lửa, kiếm trăng. */
+const SHAPES: SwordShape[] = [
+  {
+    length: 20.5,
+    edge: [
+      [BLADE_FROM, 1.4],
+      [19, 1.4],
+      [20.5, 0.6],
+    ],
+    detail({ raster, weapon, at }) {
+      raster
+        .line(...at(6, 0.4), ...at(11, 0.4), weapon.blade[0])
+        .line(...at(14, -0.5), ...at(17, -0.5), weapon.blade[0])
+        .line(...at(2.4, -2.6), ...at(2.4, 2.6), HANDLE_WOOD[1], 2);
+    },
+  },
+  {
+    length: 22.5,
+    edge: [
+      [BLADE_FROM, 1.4],
+      [18, 1.4],
+      [22.5, 0],
+    ],
+    detail({ raster, weapon, at }) {
+      for (const d of [8, 14]) {
+        raster.line(...at(d, -1.8), ...at(d, 1.8), weapon.blade[0]).line(...at(d + 1, -1), ...at(d + 1, 1), WHITE);
+      }
+      raster
+        .line(...at(2.4, -2.4), ...at(2.4, 2.4), HILT_GOLD)
+        .line(...at(2.6, 2), ...at(6, 4.6), LEAF, 2)
+        .line(...at(2.6, -2), ...at(5, -3.8), LEAF);
+    },
+  },
+  {
+    length: 23.5,
+    edge: [
+      [BLADE_FROM, 1.6],
+      [5.4, 2.3],
+      [19, 2.1],
+      [23.5, 0],
+    ],
+    detail({ raster, at }) {
+      raster.line(...at(6), ...at(18), DARK_IRON);
+      onBothSides(side =>
+        raster.line(...at(2.4, side), ...at(4.2, side * 4.4), DARK_IRON, 2).dot(...at(5.4, side * 4.8), DARK_IRON),
+      );
+      raster
+        .dot(...at(2.6), BLOOD_GEM)
+        .dot(...at(8), BLOOD_GEM)
+        .dot(...at(12), BLOOD_GEM);
+    },
+  },
+  {
+    length: 25,
+    edge: [
+      [BLADE_FROM, 1.5],
+      [20, 1.5],
+      [25, 0],
+    ],
+    detail({ raster, weapon, at }) {
+      raster.line(...at(4), ...at(20), weapon.blade[0]);
+      // chắn tay là hai cuộn mây
+      onBothSides(side =>
+        raster
+          .line(...at(2.2, 0), ...at(2.2, side * 3), HILT_GOLD, 2)
+          .line(...at(2.4, side * 4), ...at(4.6, side * 4.4), HILT_GOLD)
+          .line(...at(4.8, side * 3.4), ...at(4.4, side * 2.6), HILT_GOLD),
+      );
+    },
+  },
+  {
+    length: 25.5,
+    edge: [
+      [BLADE_FROM, 1.8],
+      [6, 2.5],
+      [9, 1],
+      [12.5, 2.3],
+      [15.5, 0.8],
+      [19, 1.7],
+      [21.5, 0.7],
+      [25.5, 0],
+    ],
+    detail({ raster, weapon, at }) {
+      raster.line(...at(4), ...at(19), weapon.glow);
+      // chắn tay là đôi cánh lửa
+      onBothSides(side =>
+        raster
+          .line(...at(2.2, side), ...at(3.6, side * 4), DARK_FLAME, 2)
+          .line(...at(3.6, side * 4), ...at(7, side * 5.4), EMBER)
+          .line(...at(2.4, side * 3.4), ...at(4, side * 5.4), EMBER),
+      );
+      raster.dot(...at(2.4), WHITE);
+    },
+  },
+  {
+    length: 26,
+    edge: [
+      [BLADE_FROM, 1.4],
+      [10, 1.4],
+      [18, 2.1],
+      [21, 1.7],
+      [26, 0],
+    ],
+    detail({ raster, at }) {
+      raster.line(...at(6), ...at(20), JADE).dot(...at(17), WHITE);
+      // chắn tay là vầng trăng khuyết ôm lấy gốc lưỡi
+      onBothSides(side =>
+        raster
+          .line(...at(1.8, side), ...at(3, side * 3.4), MOON, 2)
+          .line(...at(3, side * 3.6), ...at(5.4, side * 4.8), MOON, 2)
+          .line(...at(5.6, side * 4.8), ...at(8, side * 4.6), MOON),
+      );
+      raster.dot(...at(2.4), JADE);
+    },
+  },
+];
+
+/** Lưỡi hai màu: nửa hướng lên trời sáng, nửa dưới tối. */
+function paintBlade({ raster, weapon, at }: WeaponStroke, edge: BladeEdge) {
+  const { blade, glow } = weapon;
+  const upper = at(0, 1)[1] < at(0, -1)[1] ? 1 : -1;
+  const half = (side: number) => edge.flatMap(([along, width]) => at(along, width * side));
+  const spine = [...edge].reverse().flatMap(([along]) => at(along));
+  raster.beginPart().polygon([...half(-upper), ...spine], [blade[0], blade[0], blade[1]], 0);
+  raster.polygon([...half(upper), ...spine], [blade[1], blade[1], blade[2]], 0);
+  const last = edge.length - 1;
+  for (let i = 0; i < last; i++) {
+    const [[from, fromWidth], [to, toWidth]] = [edge[i], edge[i + 1]];
+    raster.line(...at(from, fromWidth * upper), ...at(to, toWidth * upper), glow);
+  }
+}
 
 export const SWORD: WeaponArt = {
-  reach: swordLength,
-  trailLength: 24,
-  floating: { height: 25, angle: Math.PI / 2 },
-  paint({ raster, look, weapon, at }) {
-    const length = swordLength(weapon.tier);
-    const wd = [1.15, 1, 1.35, 1.1, 1.5, 1.2][weapon.tier];
-    raster.capsule(...at(-3.4), 0.9, ...at(0.5), 0.9, HANDLE_WOOD);
-    raster.capsule(...at(3), wd, ...at(length), 0.55, weapon.blade);
-    raster.line(...at(4), ...at(length - 2), weapon.glow);
-    raster.line(...at(2, -2.2), ...at(2, 2.2), HILT_GOLD);
-    raster.dot(...at(-4.4), HILT_GOLD);
-    if (weapon.tier === 2) {
-      raster.dot(...at(6), rgb('#ff6a7a')).dot(...at(9), rgb('#ff6a7a'));
+  reach: tier => SHAPES[tier].length,
+  trailLength: 27,
+  floating: { height: 30, angle: Math.PI / 2 },
+  paint(stroke) {
+    const { raster, look, weapon, at, lift } = stroke;
+    const { edge, length, detail } = SHAPES[weapon.tier];
+    const [pommelX, pommelY] = at(POMMEL_AT);
+    raster.line(pommelX, pommelY, pommelX - 1, pommelY + 4, look.sash[1]).dot(pommelX - 1, pommelY + 5, look.sash[2]);
+    raster.beginPart().capsule(...at(-3.8), 1, ...at(2), 1, HANDLE_WOOD);
+    paintBlade(stroke, edge);
+    detail(stroke);
+    raster.dot(pommelX, pommelY, HILT_GOLD);
+    if (lift > 0.5) {
+      raster.line(...at(BLADE_FROM + 1), ...at(length), WHITE);
     }
-    if (weapon.tier === 3) {
-      raster.dot(...at(length + 1), WHITE);
-    }
-    if (weapon.tier === 4) {
-      for (const d of [6, 10, 14]) {
-        raster.line(...at(d, 1.4), ...at(d + 2, 2.6), rgb('#ffd060'));
-      }
-      raster.line(...at(2.4, -3.2), ...at(0.8, -4), HILT_GOLD).line(...at(2.4, 3.2), ...at(0.8, 4), HILT_GOLD);
-    }
-    if (weapon.tier === 5) {
-      raster
-        .line(...at(2.2, -3), ...at(4.4, -4), rgb('#d8fff8'))
-        .line(...at(2.2, 3), ...at(4.4, 4), rgb('#d8fff8'))
-        .dot(...at(2.2), rgb('#5cf0dc'));
-      for (const d of [7, 11, 15]) {
-        raster.dot(...at(d), rgb('#2cb8b0'));
-      }
-    }
-    raster.line(...at(-4.4), at(-4.4)[0] - 1, at(-4.4)[1] + 3, look.sash[1]);
   },
 };

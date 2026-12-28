@@ -6,9 +6,9 @@ import { BOW_GRIP } from './grips';
 
 const REST: Pose = {
   ...BASE_POSE,
-  upperArm: 1.25,
-  forearm: 0.55,
-  weaponAngle: 0.42,
+  upperArm: 0.6,
+  forearm: 0,
+  weaponAngle: 0.24,
   backUpperArm: 1.95,
   backForearm: 1.45,
   frontFootX: 3.8,

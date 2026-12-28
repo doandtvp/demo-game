@@ -7,8 +7,8 @@ import { BLADE_GRIP } from './grips';
 const REST: Pose = {
   ...BASE_POSE,
   upperArm: 1.95,
-  forearm: 1.0,
-  weaponAngle: 0.62,
+  forearm: 0.9,
+  weaponAngle: 0.46,
   backUpperArm: 1.95,
   backForearm: 1.5,
   frontFootX: 4,

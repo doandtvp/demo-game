@@ -93,18 +93,18 @@ export const CRESCENT_GRIP: Grip = {
   flying: { upperArm: 1.5, forearm: 1.2, weaponAngle: 1.2 },
 };
 
-/** Cung: đứng thì cầm trước mặt, chạy thì xuôi theo hông. */
+/** Cung: lúc nào cũng chìa ra trước người để thấy cả cánh cung lẫn dây. */
 export const BOW_GRIP: Grip = {
   idleSway: 0.04,
-  running: swing => ({ forearm: 1.9 - swing * 0.2, weaponAngle: 1.15 + swing * 0.08 }),
-  crouchAngle: 0.9,
+  running: swing => ({ upperArm: 0.8 - swing * 0.12, forearm: 0.1 - swing * 0.1, weaponAngle: 0.42 + swing * 0.06 }),
+  crouchAngle: 0.5,
   rising: { upperArm: 0.7, forearm: 0.2, weaponAngle: 0.25 },
   falling: t => ({ upperArm: 0.5, forearm: 0.1, weaponAngle: 0.35 + sinTurn(t) * 0.05 }),
   flipAngle: 0.6,
   dashEndAngle: 1.4,
   hurtAngle: 0.9,
   lyingAngle: 1.5,
-  flying: { upperArm: 2.2, forearm: 1.8, weaponAngle: 1.1 },
+  flying: { upperArm: 0.7, forearm: 0, weaponAngle: 0.38 },
 };
 
 /** Đàn: đứng thì đặt ngang tay sau, di chuyển thì tay trước cắp ngang hông, đuôi đàn chĩa về sau. */
