@@ -1,9 +1,9 @@
 /**
  * Độ khó của thủ lĩnh và trùm: bot mặc đồ đúng cấp săn từng con, in thời gian hạ, số lần ngã, số đan đã uống.
- * Tham số: <kiem|phap|the|cung|cam|anh> [chênh cấp so với quái]
- * Ví dụ: measure/leaders kiem 2
+ * Tham số: <kiem|phap|the|cung|cam|anh> [chênh cấp so với quái] [chỉ đo một con]
+ * Ví dụ: measure/leaders kiem 2 ngao_dao
  */
-import { LEADERS, leaderSpawnOf, MAP_ORDER, MAPS, MOBS } from '@ctl/shared';
+import { isStandable, LEADERS, leaderSpawnOf, LEVEL_CAP, MAP_ORDER, MAPS, MOBS } from '@ctl/shared';
 import type { ClassId, MapId, MobId } from '@ctl/shared';
 import { createGearedBot } from '../lib/geared-hero';
 import { parseClassId } from '../lib/format';
@@ -17,12 +17,18 @@ interface Target {
 }
 const SEEDS = [1, 2, 3, 4, 5, 6];
 const TIME_LIMIT_SECONDS = 300;
-const MAX_LEVEL = 20;
+
+/** Đứng cách ổ năm ô, hoặc gần hơn nếu chỗ ấy là vực. */
+function startNextTo(map: MapId, { x0, y }: { x0: number; y: number }) {
+  let x = x0 - 5;
+  while (!isStandable(MAPS[map].tiles, x, y)) x++;
+  return x;
+}
 
 function listTargets(): Target[] {
   const leaders = MAP_ORDER.flatMap<Target>(map => {
     const spawn = leaderSpawnOf(map);
-    return spawn ? [{ mob: spawn.mob, rank: 2, map, x: spawn.x0 - 5, y: spawn.y }] : [];
+    return spawn ? [{ mob: spawn.mob, rank: 2, map, x: startNextTo(map, spawn), y: spawn.y }] : [];
   });
   return [
     ...leaders,
@@ -32,7 +38,7 @@ function listTargets(): Target[] {
 }
 
 function measureFight(classId: ClassId, { mob: mobId, rank, map, x, y }: Target, levelGap: number, seed: number) {
-  const level = Math.min(MAX_LEVEL, Math.max(1, MOBS[mobId].level + levelGap));
+  const level = Math.min(LEVEL_CAP, Math.max(1, MOBS[mobId].level + levelGap));
   const bot = createGearedBot({ classId, level, seed, map, x, y });
   bot.onlyTarget = { mob: mobId, rank };
   const { game } = bot;
@@ -62,9 +68,9 @@ function measureFight(classId: ClassId, { mob: mobId, rank, map, x, y }: Target,
   return `KHÔNG(${hpLeft}% ${character.deaths}†)`;
 }
 
-export default function measureLeaders(classText = 'kiem', levelGapText = '0') {
+export default function measureLeaders(classText = 'kiem', levelGapText = '0', onlyMob = '') {
   const classId = parseClassId(classText);
-  for (const target of listTargets()) {
+  for (const target of listTargets().filter(({ mob }) => !onlyMob || mob === onlyMob)) {
     const name = target.rank ? LEADERS[target.mob]!.name : MOBS[target.mob].name;
     const results = SEEDS.map(seed => measureFight(classId, target, Number(levelGapText), seed));
     console.log(`${name.padEnd(22)} ${results.join('  ')}`);

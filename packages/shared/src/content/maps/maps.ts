@@ -3,13 +3,16 @@ import { biCanh } from './bi-canh';
 import { coChien } from './co-chien';
 import { doKiep } from './do-kiep';
 import { hacPhong } from './hac-phong';
+import { haiKiep } from './hai-kiep';
 import { huyetLam } from './huyet-lam';
 import { linhDien } from './linh-dien';
 import type { MapDef } from './map-types';
 import { thanhVan } from './thanh-van';
 import { tienMon } from './tien-mon';
+import { toaiTinh } from './toai-tinh';
 import { trucLam } from './truc-lam';
 import { vanHai } from './van-hai';
+import { vongHai } from './vong-hai';
 
 /** Mọi bản đồ. Thứ tự các dòng dưới đây là mã số bản đồ trong gói tin: thêm mới thì thêm vào cuối. */
 export const MAPS: Record<MapId, MapDef> = {
@@ -23,12 +26,16 @@ export const MAPS: Record<MapId, MapDef> = {
   huyet_lam: huyetLam,
   co_chien: coChien,
   bi_canh: biCanh,
+  vong_hai: vongHai,
+  toai_tinh: toaiTinh,
+  hai_kiep: haiKiep,
 };
 export const isMapId = (value: unknown): value is MapId => typeof value === 'string' && Object.hasOwn(MAPS, value);
 /** Bản đồ riêng của một người hoặc một tổ đội: mở ngay trong khu, thoát ra thì về đúng chỗ này. */
 export const PRIVATE_MAPS: Partial<Record<MapId, { map: MapId; x: number; y: number }>> = {
   do_kiep: { map: 'truc_lam', x: 144, y: 8 },
   bi_canh: { map: 'tien_mon', x: 64, y: 32 },
+  hai_kiep: { map: 'toai_tinh', x: 95, y: 40 },
 };
 /** Quãng hiện thân của thủ lĩnh trên từng bản đồ, để dán bảng và chỉ đường. */
 export const leaderSpawnOf = (id: MapId) => MAPS[id].spawns.find(spawn => spawn.leader);
@@ -41,5 +48,7 @@ export const MAP_ORDER: MapId[] = [
   'tien_mon',
   'huyet_lam',
   'co_chien',
+  'vong_hai',
+  'toai_tinh',
 ];
 export const secretPropsOf = (id: MapId) => MAPS[id].props.filter(prop => prop.secret);

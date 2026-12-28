@@ -10,9 +10,13 @@ import { altarOf } from '../content/tribulations';
 import type { Character, MapId, MobId, NpcId, Objective } from '../core/types';
 import { currentQuest, currentStep, fillNames, findNpc, portalLock } from './quest-progress';
 
-/** Nơi rèn đồ gần nhất trong mạch truyện: lò của tiên môn khi đã tới, còn không thì về thôn. */
+/** Các lò theo thứ tự gặp trong truyện. Tới vùng nào thì dùng lò gần vùng ấy, chưa tới đâu thì về thôn. */
+const FORGES: { map: MapId; npc: NpcId }[] = [
+  { map: 'vong_hai', npc: 'lo_tam' },
+  { map: 'tien_mon', npc: 'hoa_lao' },
+];
 export const forgeNpc = (character: Character): NpcId =>
-  character.visitedMaps.includes('tien_mon') ? 'hoa_lao' : 'dai_nguu';
+  FORGES.find(({ map }) => character.visitedMaps.includes(map))?.npc ?? 'dai_nguu';
 
 export interface Guide {
   title: string;

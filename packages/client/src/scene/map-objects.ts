@@ -217,7 +217,6 @@ export class MapObjects {
 }
 
 type PropState = ReturnType<typeof propState>;
-/** Vật có hình riêng khi đã dùng xong. */
 /** Vật đã dùng xong thì đổi sang hình này. */
 const DONE_SPRITES: Partial<Record<Prop['kind'], PropSpriteName>> = {
   herb: 'herb_done',
@@ -225,10 +224,17 @@ const DONE_SPRITES: Partial<Record<Prop['kind'], PropSpriteName>> = {
   chest: 'chest_done',
   cocoon: 'cocoon_done',
   ring: 'ring_done',
+  logbook: 'logbook_done',
+  coral: 'coral_done',
+};
+/** Vật có hình riêng, khác những vật cùng loại. */
+const OWN_SPRITES: Record<string, PropSpriteName | undefined> = {
+  stele_ma: 'stele_ma',
+  thuoc2: 'lamp_weed',
+  thuoc3: 'star_salt',
 };
 function propSprite(prop: Prop, state: PropState): PropSpriteName {
-  if (prop.id === 'stele_ma') return 'stele_ma';
-  return (state === 'done' && DONE_SPRITES[prop.kind]) || prop.kind;
+  return (state === 'done' && DONE_SPRITES[prop.kind]) || OWN_SPRITES[prop.id] || prop.kind;
 }
 
 function animateProp(sprite: SceneImage, prop: Prop, state: PropState, clock: number) {
@@ -245,6 +251,7 @@ function animateProp(sprite: SceneImage, prop: Prop, state: PropState, clock: nu
       sprite.setRotation(Math.sin(clock * 2 + prop.x) * (state === 'done' ? 0.25 : 0.08));
       break;
     case 'herb':
+    case 'coral':
       sprite.setRotation(Math.sin(clock * 1.8 + prop.x) * 0.07);
       break;
     case 'chest':

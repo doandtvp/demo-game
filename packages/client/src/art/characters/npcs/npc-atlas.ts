@@ -4,9 +4,11 @@ import { bakeAtlas } from '../../drawing/atlas';
 import type { Atlas } from '../../drawing/atlas';
 import { clipPainter } from '../body';
 import { daiNguu } from './dai-nguu';
+import { haiBa } from './hai-ba';
 import { hoaLao } from './hoa-lao';
 import { lamTich } from './lam-tich';
 import { langVan } from './lang-van';
+import { loTam } from './lo-tam';
 import { mocLao } from './moc-lao';
 import type { NpcArt } from './npc-kit';
 import { suTonHongHoang } from './su-ton-hong-hoang';
@@ -31,6 +33,8 @@ const NPC_ART: Record<Exclude<NpcId, 'su_ton'> | `su_ton_${SectId}`, NpcArt> = {
   lam_tich: lamTich,
   hoa_lao: hoaLao,
   to_moc: toMoc,
+  hai_ba: haiBa,
+  lo_tam: loTam,
 };
 
 const atlases = new Map<string, Atlas>();

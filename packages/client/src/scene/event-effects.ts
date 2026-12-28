@@ -11,7 +11,11 @@ import type { WorldScene } from './world-scene';
 type EventEffects = { [Type in GameEvent['type']]?: (scene: WorldScene, event: EventOf<Type>) => void };
 
 /** Trùm gầm thì sóng âm có màu riêng. */
-const ROAR_TINTS: Partial<Record<MobId, number>> = { huyet_phap: 0xff7088, giao_long: 0x9ff0ff };
+const ROAR_TINTS: Partial<Record<MobId, number>> = {
+  huyet_phap: 0xff7088,
+  giao_long: 0x9ff0ff,
+  ngao_dao: 0x8ff0d8,
+};
 
 const EVENT_EFFECTS: EventEffects = {
   damage: (scene, event) => (event.byPlayer ? showHit(scene, event) : showPlayerHurt(scene, event)),

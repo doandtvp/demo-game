@@ -18,7 +18,7 @@ const GRASS_THRESHOLD = 0.42;
 const GRASS_SWAY_FRAMES = 12;
 const GRASS_BENT_LEFT = 12;
 const GRASS_BENT_RIGHT = 13;
-const BARE_THEMES: MapDef['theme'][] = ['cave', 'storm', 'crystal', 'sect'];
+const BARE_THEMES: MapDef['theme'][] = ['cave', 'storm', 'crystal', 'sect', 'harbor', 'sea'];
 /** Điện thoại: phần đất nối thêm bên dưới, che chỗ các nút bấm. */
 const FLOOR_STRIP_HEIGHT = 64;
 const FLOOR_STRIP_COUNT = 3;

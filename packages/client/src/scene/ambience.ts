@@ -1,6 +1,6 @@
 import { TILE } from '@ctl/shared';
 import type { MapDef } from '@ctl/shared';
-import { PALETTES } from '../art/environment/palettes';
+import { isSeaside, PALETTES } from '../art/environment/palettes';
 import { parseHexColor } from '../effects/colors';
 import { isGloomy } from './backdrop';
 import { loopFrame, wrap } from './scene-kit';
@@ -22,12 +22,15 @@ const PARTICLE_SPRITES: Record<Theme, 'petal' | 'leaf' | 'dot'> = {
   maple: 'leaf',
   ruin: 'dot',
   crystal: 'dot',
+  harbor: 'dot',
+  sea: 'dot',
 };
 const FIREFLY_TINTS: Partial<Record<Theme, number>> = {
   bamboo: 0xd8ff7a,
   cave: 0x8ab0ff,
   crystal: 0x7ff0e4,
   ruin: 0xff7a5a,
+  sea: 0x9ff4ff,
 };
 const BUTTERFLY_TINTS = [0xffd46a, 0x9fdcff, 0xffb0cc];
 const SUNLIT_THEMES: Theme[] = ['bamboo', 'clouds', 'maple'];
@@ -59,6 +62,8 @@ export class Ambience {
     this.addParticles(theme, tint);
     if (!isGloomy(theme)) {
       this.addBirds();
+    }
+    if (!isGloomy(theme) && !isSeaside(theme)) {
       this.addButterflies(map);
     }
     const fireflyTint = FIREFLY_TINTS[theme];

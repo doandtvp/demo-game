@@ -165,10 +165,10 @@ export function tickHazards(world: World, dt: number) {
 }
 
 function strikeArea(world: World, hazard: Hazard) {
-  const { kind, x, y, w, source, strikeCount } = hazard;
+  const { kind, look, x, y, w, source, strikeCount } = hazard;
   const height = strikeCount ? hazardHeight(hazard) : hazard.h;
   if (!strikeCount) {
-    world.emit({ type: 'effect', effect: kind, x, y, radius: w / 2 });
+    world.emit({ type: 'effect', effect: kind, x, y, radius: w / 2, ...look });
   }
   if (!hazard.damage && !hazard.hpFraction) return;
   for (const player of world.players) {

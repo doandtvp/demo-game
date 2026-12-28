@@ -22,6 +22,8 @@ const tiles = new TileMapBuilder(250, 52)
     [141, 28, 6],
     [216, 40, 5],
     [234, 40, 5],
+    [195, 40, 4],
+    [199, 36, 10],
   )
   .fill(67, 42, 75, 43)
   .fill(82, 40, 92, 43)
@@ -46,7 +48,18 @@ export const coChien: MapDef = {
   theme: 'ruin',
   entrance: { x: 6, y: 44 },
   tiles: tiles,
-  portals: [{ x: 3, y: 44, to: 'huyet_lam', toX: 206, toY: 44 }],
+  portals: [
+    { x: 3, y: 44, to: 'huyet_lam', toX: 206, toY: 44 },
+    {
+      x: 206,
+      y: 36,
+      to: 'vong_hai',
+      toX: 6,
+      toY: 20,
+      requiredQuest: 'q38+',
+      lockedText: 'Sương mặn che kín lối xuống biển. Chưa có hải đồ thì đừng đi.',
+    },
+  ],
   npcs: [
     { id: 'lang_van', x: 9, y: 44, from: 'q29+', until: 'q36+' },
     { id: 'to_moc', x: 204, y: 44, from: 'q34', until: 'q36+' },

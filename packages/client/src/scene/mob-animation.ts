@@ -1,4 +1,4 @@
-import { isFlying, PHYSICS } from '@ctl/shared';
+import { HEART_DEMON_ULTIMATE, ISLAND_DIVE, ISLAND_EMERGE, isFlying, PHYSICS } from '@ctl/shared';
 import type { ClassId, Mob, MobAi } from '@ctl/shared';
 import { heroFrameAt } from '../art/characters/hero/hero-clips';
 import type { MobClip } from '../art/mobs/mob-art';
@@ -12,6 +12,8 @@ export interface MobAnimation {
   /** Đoạn hoạt ảnh diễn một lần đang chạy, null là đang đi hoặc đứng yên. */
   action: MobClip | null;
   actionTime: number;
+  /** Diễn ngược từ khung cuối: hòn đảo thò đầu thò chân ra. */
+  isBackward: boolean;
   walkCycle: number;
   idleCycle: number;
   lastHurtTimer: number;
@@ -21,6 +23,7 @@ export const createMobAnimation = (state: Mob['state']): MobAnimation => ({
   stateTime: 0,
   action: null,
   actionTime: 0,
+  isBackward: false,
   walkCycle: Math.random(),
   idleCycle: Math.random(),
   lastHurtTimer: 0,
@@ -30,13 +33,33 @@ export const createMobAnimation = (state: Mob['state']): MobAnimation => ({
 const UNINTERRUPTIBLE: (MobClip | null)[] = ['hurt', 'howl', 'act', 'tail'];
 
 /** Quái lao hoặc nhảy tới: dừng lại là đứng khựng ngay, bụi tung lên dưới chân. */
-const LUNGING_AIS: MobAi[] = ['charge', 'guard', 'leap'];
+const LUNGING_AIS: MobAi[] = ['charge', 'guard', 'leap', 'lunge'];
+/** Đánh xong thì kẹt nguyên thế đó cho tới hết lúc nghỉ: càng cua cắm trong cát, cá mắc cạn. */
+const STUCK_CLIPS: Partial<Record<MobAi, MobClip>> = { pincer: 'act', lunge: 'tail' };
 export const hasJustLanded = (animation: MobAnimation, mob: Mob) =>
   animation.state === 'act' && mob.state !== 'act' && LUNGING_AIS.includes(mob.def.ai);
 
 export function playMobClip(animation: MobAnimation, clip: MobClip) {
   animation.action = clip;
   animation.actionTime = 0;
+  animation.isBackward = false;
+}
+
+/** Rùa đảo đang giả làm hòn đảo, hoặc đang lặn: không hiện tên, không hiện vòng nhắm. */
+export const isDisguised = ({ def, state }: Mob) => def.ai === 'island' && (state === 'idle' || state === 'act');
+
+/** Rùa rụt cổ xong mới chìm, chìm dần trong bấy lâu; trồi lên thì rất nhanh. */
+const SINK_DELAY = 0.45;
+const SINK_SECONDS = 1.4;
+const RISE_SECONDS = 0.22;
+/** Phần thân đang chìm dưới nước: 0 là nổi hẳn, 1 là khuất hẳn. */
+export function sunkFraction({ stateTime }: MobAnimation, { def, state, attackIndex }: Mob): number {
+  if (def.ai !== 'island') return 0;
+  if (state === 'act') return 1;
+  if (state === 'wind' && attackIndex === ISLAND_DIVE) {
+    return Math.max(0, Math.min(1, (stateTime - SINK_DELAY) / SINK_SECONDS));
+  }
+  return state === 'rest' && attackIndex === ISLAND_EMERGE ? Math.max(0, 1 - stateTime / RISE_SECONDS) : 0;
 }
 
 /** Đoạn báo trước đòn đánh. Trùm có nhiều đòn nên mỗi đòn một điệu bộ. */
@@ -46,6 +69,8 @@ function windUpClip({ def, attackIndex }: Mob): MobClip {
       return attackIndex === 2 ? 'howl' : 'wind';
     case 'blood':
       return attackIndex === 3 ? 'howl' : 'wind';
+    case 'island':
+      return attackIndex === ISLAND_DIVE ? 'howl' : 'wind';
     case 'dragon':
       return attackIndex % 2 ? 'howl' : attackIndex === 2 ? 'tail' : 'wind';
     default:
@@ -77,17 +102,43 @@ function onStateChange(animation: MobAnimation, mob: Mob, clips: MobSheet['clips
   if (landed) {
     animation.action = null;
   }
+  const stuckClip = STUCK_CLIPS[mob.def.ai];
+  if (landed && stuckClip) {
+    play(stuckClip);
+  }
+  if (mob.def.ai === 'island') {
+    changeDisguise(animation, mob, previous);
+  }
+}
+/** Rùa đảo tỉnh dậy hay trồi lên thì thò đầu ra, hết giận thì rụt lại thành đảo. */
+function changeDisguise(animation: MobAnimation, { state }: Mob, previous: Mob['state']) {
+  const isWaking = state === 'rest' && (previous === 'idle' || previous === 'act');
+  if (!isWaking && state !== 'idle') return;
+  playMobClip(animation, 'howl');
+  animation.isBackward = isWaking;
 }
 
 /** Khung của đoạn diễn một lần, null khi đã diễn xong. */
 function actionFrame(animation: MobAnimation, mob: Mob, clips: MobSheet['clips'], dt: number): number | null {
   const clip = clips[animation.action!];
-  const isHolding = (animation.action === 'wind' || animation.action === 'howl') && mob.state === 'wind';
+  const isHolding =
+    ((animation.action === 'wind' || animation.action === 'howl') && mob.state === 'wind') ||
+    (mob.state === 'rest' && animation.action === STUCK_CLIPS[mob.def.ai]);
   animation.actionTime += dt;
   const isPlaying = clip.loop ? mob.state === 'act' : isHolding || animation.actionTime < clip.duration;
   if (!isPlaying) return null;
-  const frame = Math.floor((animation.actionTime / clip.duration) * clip.frameCount);
-  return clip.firstFrame + (clip.loop ? frame % clip.frameCount : Math.min(clip.frameCount - 1, frame));
+  const played = Math.floor((animation.actionTime / clip.duration) * clip.frameCount);
+  const frame = clip.loop ? played % clip.frameCount : Math.min(clip.frameCount - 1, played);
+  return clip.firstFrame + (animation.isBackward ? clip.frameCount - 1 - frame : frame);
+}
+
+/** Mấy khung cuối của điệu rụt cổ đều là hòn đảo, chỉ khác nhịp cây lay và vàng lóe. */
+const ISLAND_FRAMES = 3;
+const ISLAND_FRAME_SECONDS = 0.45;
+function islandFrame({ stateTime }: MobAnimation, { howl }: MobSheet['clips']) {
+  const step = Math.floor(stateTime / ISLAND_FRAME_SECONDS) % (ISLAND_FRAMES * 2 - 2);
+  const offset = step < ISLAND_FRAMES ? step : ISLAND_FRAMES * 2 - 2 - step;
+  return howl.firstFrame + howl.frameCount - ISLAND_FRAMES + offset;
 }
 
 export function nextMobFrame(animation: MobAnimation, mob: Mob, clips: MobSheet['clips'], dt: number): number {
@@ -105,6 +156,7 @@ export function nextMobFrame(animation: MobAnimation, mob: Mob, clips: MobSheet[
     if (frame !== null) return frame;
     animation.action = null;
   }
+  if (isDisguised(mob)) return islandFrame(animation, clips);
   const speed = Math.abs(mob.body.vx);
   if (speed > 4 || (isFlying(mob) && mob.state === 'chase')) {
     // bước chân khớp với tốc độ thật; con bay thì vỗ cánh đều
@@ -131,8 +183,11 @@ export function nextHeartDemonFrame(
   animation.stateTime += dt;
   const speed = Math.abs(mob.body.vx);
   animation.walkCycle += (dt * speed) / PHYSICS.run;
+  const isUltimate = mob.attackIndex === HEART_DEMON_ULTIMATE;
+  if (mob.state === 'act') return heroFrameAt(classId, 'dash', animation.stateTime);
+  if (mob.state === 'wind' && isUltimate) return heroFrameAt(classId, 'cast5', animation.stateTime);
   if (mob.state === 'wind') return heroFrameAt(classId, 'atk2', Math.min(0.12, animation.stateTime * 0.4));
-  if (mob.state === 'rest' && animation.stateTime < 0.38) {
+  if (mob.state === 'rest' && !isUltimate && animation.stateTime < 0.38) {
     return heroFrameAt(classId, 'atk2', 0.13 + animation.stateTime);
   }
   return speed > 8 ? heroFrameAt(classId, 'run', animation.walkCycle) : heroFrameAt(classId, 'idle', clock);

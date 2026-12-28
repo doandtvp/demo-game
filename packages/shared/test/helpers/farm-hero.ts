@@ -10,6 +10,7 @@ import {
   Game,
   MAPS,
   QUESTS,
+  realmOfLevel,
   Rng,
   rollItem,
   SLOTS,
@@ -24,6 +25,8 @@ export function createFarmHero(classId: ClassId, level: number, mapId: MapId, se
   const { entrance } = MAPS[mapId];
   Object.assign(character, {
     level,
+    realm: realmOfLevel(level),
+    canFly: level > 10,
     doubleJump: level >= 6,
     attributePoints: (level - 1) * 10,
     skillPoints: level - 1,
@@ -34,10 +37,6 @@ export function createFarmHero(classId: ClassId, level: number, mapId: MapId, se
     y: entrance.y,
     visitedMaps: ['thanh_van', mapId],
   });
-  if (level > 10) {
-    character.realm = 1;
-    character.canFly = true;
-  }
   character.quest.index = QUESTS.length;
   character.quest.state = 'active';
   for (const slot of SLOTS) {

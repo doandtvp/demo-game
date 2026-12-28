@@ -8,7 +8,14 @@ import { drawElementSign } from '../art/icons/element-sign';
 import { mobSheet } from '../art/mobs/mob-sheets';
 import type { MobSheet } from '../art/mobs/mob-sheets';
 import type { ArtMobId } from '../art/mobs/mob-table';
-import { createMobAnimation, hasJustLanded, nextHeartDemonFrame, nextMobFrame } from './mob-animation';
+import {
+  createMobAnimation,
+  hasJustLanded,
+  isDisguised,
+  nextHeartDemonFrame,
+  nextMobFrame,
+  sunkFraction,
+} from './mob-animation';
 import type { MobAnimation } from './mob-animation';
 import { leakDemonAura, leakStatusParticles, playMobEffects } from './mob-effects';
 import { drawRestraint } from './mob-restraint';
@@ -49,6 +56,7 @@ const LEADER_TINTS: Partial<Record<MobId, number>> = {
   hong_ho: 0xff8ac8,
   khoi_loi: 0xffd070,
   am_binh: 0x7ff0d0,
+  ngao_dao: 0x6ad8d0,
 };
 const DEFAULT_LEADER_TINT = 0xffb060;
 export const leaderTint = (type: MobId, fallback = DEFAULT_LEADER_TINT) => LEADER_TINTS[type] ?? fallback;
@@ -248,10 +256,11 @@ export class MobViews {
       ?.setPosition(view.x, view.y + (isFlying(mob) ? 14 : 2))
       .setScale(mob.body.w / 46 + 0.25)
       .setFrame(loopFrame(this.scene.clock, 0.0625, 16), false, false)
-      .setAlpha(0.62 * spawnProgress(mob));
+      .setAlpha(0.62 * spawnProgress(mob))
+      .setVisible(!isDisguised(mob));
     playMobEffects(this.scene, mob, view, dt);
     this.drawStatus(mob, view, dt);
-    if (mob.id === this.scene.gameState.targetId) {
+    if (mob.id === this.scene.gameState.targetId && !isDisguised(mob)) {
       this.placeTargetRing(mob, view);
       this.placeTargetElement(mob, view.label);
     }
@@ -298,6 +307,19 @@ export class MobViews {
     tintMob(sprite, mob, view.flashTimer > 0 || isBlinkingWhite);
     const shadowWidth = mob.body.w * (ai === 'dragon' ? 2.1 : 1.5);
     placeShadow(view.shadow, this.scene.gameState.map.tiles, x, isFlying(mob) ? y - 6 : y, shadowWidth);
+    this.sink(view, sunkFraction(animation, mob));
+  }
+  /** Chìm xuống nước: hạ cả hình xuống rồi cắt bỏ phần đã qua mặt nước. */
+  private sink({ sprite, shadow, sheet, scale }: MobView, fraction: number) {
+    sprite.setVisible(fraction < 1);
+    if (sheet && fraction > 0) {
+      shadow.setVisible(false);
+      const visibleHeight = Math.round(sheet.anchorY * (1 - fraction));
+      sprite.setCrop(0, 0, sheet.w, visibleHeight);
+      sprite.y += (sheet.anchorY - visibleHeight) * scale;
+    } else if (sprite.isCropped) {
+      sprite.setCrop();
+    }
   }
   /** Tên, thanh máu và dấu chấm than trên đầu. Trùm và thủ lĩnh đang đánh có thanh máu lớn ở mép màn hình. */
   private drawStatus(mob: Mob, view: MobView, dt: number) {
@@ -309,7 +331,7 @@ export class MobViews {
     const hpRatio = Math.max(0, mob.hp / mob.stats.hp);
     view.shownHp = Math.max(hpRatio, view.shownHp - dt * 0.55);
     const isTarget = mob.id === this.scene.gameState.targetId;
-    const isNoticed = isTarget || mob.hp < mob.stats.hp || mob.rank > 0;
+    const isNoticed = (isTarget || mob.hp < mob.stats.hp || mob.rank > 0) && !isDisguised(mob);
     const hasBar = isNoticed && !isBoss && !(isLeader && mob.aggressive);
     view.label.setPosition(x, top - (hasBar ? 5 : 0)).setVisible(isNoticed && !isBoss);
     const color = labelColor(mob, this.scene.gameState.character.level);

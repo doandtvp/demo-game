@@ -18,7 +18,7 @@ export interface NpcInfo {
 }
 
 /** Những người mở lò luyện khí, xếp theo thứ tự gặp trong truyện. */
-export const SMITHS: NpcId[] = ['dai_nguu', 'hoa_lao'];
+export const SMITHS: NpcId[] = ['dai_nguu', 'hoa_lao', 'lo_tam'];
 
 const SCRAP_LINE = 'Đồ thừa cứ đem đây, ta phân giải thành tinh thạch cho.';
 
@@ -134,6 +134,13 @@ export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
         lines: [
           'Cha sắc thuốc vụng hơn ta rồi. Ấm nào ta cũng phải làm lại.',
           'Cha kể chuyện mẹ, kể được nửa câu lại thôi. Ta chờ được.',
+        ],
+      },
+      {
+        from: 'q38',
+        lines: [
+          'Tên mẹ ta là Thẩm Sương. Ngươi gặp ai biết hát ru mà hát dở thì hỏi thử xem.',
+          'Biển thì gió to, mang dư đan vào. Rơi xuống nước là đan tan hết đấy.',
         ],
       },
     ],
@@ -285,6 +292,13 @@ export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
           'Đại Ngưu là đồ đệ ta đấy. Nó có kể ta hay mắng không?',
         ],
       },
+      {
+        from: 'q41',
+        lines: [
+          'Muối biển ăn lửa lò lắm. Dưới đó có Lò Tám, tay nghề thường thôi nhưng thật thà.',
+          'Lò này cháy ba trăm năm chưa tắt. Ta mà tắt trước nó thì xấu hổ lắm.',
+        ],
+      },
     ],
   },
   to_moc: {
@@ -300,6 +314,60 @@ export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
         lines: [
           'Con bé bắt ta sắc lại ba lần rồi. Nó giống mẹ nó quá.',
           'Áo đỏ ta đốt rồi. Tro thì giữ lại một nhúm, để nhớ.',
+        ],
+      },
+      {
+        from: 'q37+',
+        lines: [
+          'Nói ra được rồi, đêm qua ta ngủ thẳng giấc. Lần đầu sau mười ba năm.',
+          'Bà ấy vẽ hải đồ rất đẹp. Còn đi thì toàn lạc.',
+        ],
+      },
+    ],
+  },
+  hai_ba: {
+    name: 'Hải Bà',
+    title: 'Chủ quán trọ',
+    everyday: [
+      {
+        from: 'q1',
+        lines: [
+          'Quán còn mười phòng trống. Phòng nào cũng nhìn ra biển, phòng nào cũng treo rèm dày.',
+          'Hồi Xuân Đan, Tụ Khí Đan, cá khô. Hai thứ đầu bán, thứ ba cho.',
+        ],
+      },
+      {
+        from: 'q39+',
+        lines: [
+          'Ta vẫn để cửa. Gió vào thì kệ gió.',
+          'Thằng cả nhà ta hay cười to lắm. Ngoài đảo có ai cười to thì để ý giúp ta.',
+        ],
+      },
+      {
+        from: 'q42+',
+        lines: [
+          'Khách bước vào mà ngọn đèn trên quầy cháy thẳng hẳn lên. Kết đan rồi phải không?',
+          'Đêm qua cái đèn ngoài đảo nháy một cái. Mười mấy năm nay ta mới thấy nó chớp mắt.',
+        ],
+      },
+    ],
+  },
+  lo_tam: {
+    name: 'Lò Tám',
+    title: 'Thợ rèn mỏ neo',
+    everyday: [
+      {
+        from: 'q1',
+        lines: [
+          'Nhà ta tám anh em, ta thứ tám. Bảy ông kia đi biển, có mỗi ta sợ nước.',
+          'Kiếm với mỏ neo khác gì nhau đâu. Đều để khỏi trôi cả.',
+        ],
+      },
+      {
+        from: 'q43+',
+        lines: [
+          'Mỏ neo Phúc Lộc là ta rèn đấy. Nó mà gãy thì ta bỏ nghề.',
+          'Mai Ngao Đảo đem mài ra thì thành cái gì nhỉ? Thử không?',
         ],
       },
     ],

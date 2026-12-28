@@ -22,13 +22,14 @@ import type { Ui } from '../ui';
 type Notice<Event> = (ui: Ui, event: Event) => void;
 
 /** Lời báo khi trùm vào trận và khi nổi cuồng. */
-const BOSS_CRIES: Partial<Record<MobId, { roar: string; rage: string }>> = {
+const BOSS_CRIES: Partial<Record<MobId, { roar: string; rage?: string }>> = {
   lang_vuong: { roar: 'Lang Vương gầm vang cả động!', rage: 'Lang Vương nổi cuồng, gọi thêm sói!' },
   huyet_phap: {
     roar: 'Hộ Pháp giơ lưỡi hái, trăng đỏ sáng rực!',
     rage: 'Hộ Pháp nổi cuồng, thân ảnh lúc ẩn lúc hiện!',
   },
   giao_long: { roar: 'Giao Long mở mắt sau ba trăm năm!', rage: 'Giao Long nổi cuồng, kiếm cổ rơi như mưa!' },
+  ngao_dao: { roar: 'Hòn đảo mở mắt nhìn ngươi!' },
 };
 
 /** Lời báo khi vừa nhận những nhiệm vụ mở thêm bản lĩnh. */
@@ -144,7 +145,12 @@ const EVENT_NOTICES: { [Type in GameEvent['type']]?: Notice<EventOf<Type>> } = {
   tribulation: (ui, event) => TRIBULATION_NOTICES[event.phase]?.(ui, event),
   dungeon: (ui, event) => (DUNGEON_NOTICES[event.phase] as Notice<DungeonEvent> | undefined)?.(ui, event),
   dead: ui => ui.hud.defeatScreen.chooseHint(ui.app.game!),
-  boss: (ui, { mobType, cry }) => ui.toast(BOSS_CRIES[mobType]?.[cry] ?? '', 'elite'),
+  boss: (ui, { mobType, cry }) => {
+    const text = BOSS_CRIES[mobType]?.[cry];
+    if (text) {
+      ui.toast(text, 'elite');
+    }
+  },
 };
 
 export const showEventNotice = (ui: Ui, event: GameEvent) =>

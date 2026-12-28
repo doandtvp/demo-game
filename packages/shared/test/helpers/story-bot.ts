@@ -13,7 +13,9 @@ import {
   forgeNpc,
   Game,
   Hunter,
+  MAP_ORDER,
   nextWaypoint,
+  potionSellers,
   questGuide,
   QUESTS,
   Rng,
@@ -50,7 +52,7 @@ const CHORE_INTERVAL_TICKS = 120;
 /** Không tiến thêm được gì trong ngần này giây thì coi như kẹt. */
 const STUCK_SECONDS = 200;
 /** Thứ tự cộng điểm chiêu khi còn dư. */
-const SKILL_PRIORITY = [5, 2, 3, 0, 4, 6, 7, 1];
+const SKILL_PRIORITY = [8, 5, 2, 3, 0, 4, 6, 7, 1];
 /** Nhiệm vụ thứ 19 dạy ngự kiếm qua Vân Hải. */
 const FLYING_QUEST_INDEX = 18;
 
@@ -195,7 +197,7 @@ export class StoryBot {
   private enterDungeon(id: DungeonId) {
     const { game } = this;
     const { character } = game;
-    const shop = findNpc(character, 'to_linh');
+    const shop = this.nearestShop();
     // cạn đan thì về mua đã, đừng vào tay không
     if (character.hpPotions < 6 && character.gold > 500 && shop && this.canTravel()) {
       this.command('travel', shop.map);
@@ -252,11 +254,18 @@ export class StoryBot {
       }
     }
   }
-  /** Đi ngang Tô Linh thì mua đan; cạn đan mà còn tiền thì độn thổ về mua, như người chơi thật. */
+  /** Chỗ bán đan ở vùng xa nhất đã tới: đang ở biển thì không ai chạy về tiên môn mua. */
+  private nearestShop() {
+    const { character } = this.game;
+    const shops = potionSellers(character).map(npc => findNpc(character, npc));
+    const visited = shops.filter(shop => shop && character.visitedMaps.includes(shop.map));
+    return visited.sort((a, b) => MAP_ORDER.indexOf(a!.map) - MAP_ORDER.indexOf(b!.map)).at(-1);
+  }
+  /** Đi ngang chỗ bán thì mua đan; cạn đan mà còn tiền thì độn thổ về mua, như người chơi thật. */
   protected buyPotions() {
     const { game } = this;
     const { character } = game;
-    const shop = findNpc(character, 'to_linh');
+    const shop = this.nearestShop();
     if (!shop || game.dungeonView || game.tribulation) return;
     const isAtShop = game.map.id === shop.map;
     if (isAtShop) {

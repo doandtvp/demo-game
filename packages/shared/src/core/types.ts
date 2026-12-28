@@ -11,11 +11,24 @@ export type MapId =
   | 'tien_mon'
   | 'huyet_lam'
   | 'co_chien'
-  | 'bi_canh';
+  | 'bi_canh'
+  | 'vong_hai'
+  | 'toai_tinh'
+  | 'hai_kiep';
 /** Những bản đồ riêng đánh theo phòng, xem content/dungeons.ts. */
 export type DungeonId = Extract<MapId, 'bi_canh'>;
 export type NpcId =
-  'moc_lao' | 'to_linh' | 'dai_nguu' | 'truc_ong' | 'lang_van' | 'su_ton' | 'lam_tich' | 'hoa_lao' | 'to_moc';
+  | 'moc_lao'
+  | 'to_linh'
+  | 'dai_nguu'
+  | 'truc_ong'
+  | 'lang_van'
+  | 'su_ton'
+  | 'lam_tich'
+  | 'hoa_lao'
+  | 'to_moc'
+  | 'hai_ba'
+  | 'lo_tam';
 export type MobId =
   | 'linh_thu'
   | 'son_tru'
@@ -35,7 +48,10 @@ export type MobId =
   | 'quy_dang'
   | 'huyet_tu'
   | 'huyet_phap'
-  | 'giao_long';
+  | 'giao_long'
+  | 'toai_giap_giai'
+  | 'kiem_ngu'
+  | 'ngao_dao';
 /** 0 thường, 1 tinh anh, 2 thủ lĩnh. */
 export type Rank = 0 | 1 | 2;
 export type SlotId = 'vu_khi' | 'mu' | 'ao' | 'quan' | 'giay' | 'nhan' | 'ngoc' | 'phap_bao';
@@ -44,7 +60,8 @@ export type AttributeId = 'can' | 'linh' | 'the' | 'than';
 export type StatId = 'atk' | 'hp' | 'mp' | 'def' | 'crit' | 'acc' | 'eva';
 /** Cộng vào chỉ số: [số thẳng, phần trăm]. */
 export type StatBonus = Partial<Record<StatId, [flat: number, pct: number]>>;
-export type PropKind = 'herb' | 'bell' | 'lamp' | 'stele' | 'chest' | 'altar' | 'board' | 'ring' | 'jade' | 'cocoon';
+export type PropKind =
+  'herb' | 'bell' | 'lamp' | 'stele' | 'chest' | 'altar' | 'board' | 'ring' | 'jade' | 'cocoon' | 'logbook' | 'coral';
 
 export interface Item {
   uid: number;

@@ -26,7 +26,7 @@ export const biCanh: MapDef = {
   id: 'bi_canh',
   name: 'Kiếm Trủng Bí Cảnh',
   subtitle: 'Vạn kiếm ngủ, một rồng thức',
-  levels: [12, 20],
+  levels: [12, 30],
   theme: 'crystal',
   entrance: { x: 6, y: 25 },
   tiles: tiles,

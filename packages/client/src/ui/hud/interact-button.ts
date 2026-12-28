@@ -12,11 +12,13 @@ const PROP_ACTIONS: Record<Prop['kind'], string> = {
   stele: 'Đọc bia',
   lamp: 'Thắp linh đăng',
   board: 'Xem lệnh treo thưởng',
-  altar: 'Bước lên Vọng Thiên Đài',
+  altar: 'Bước lên đài',
   jade: 'Nhặt mảnh ngọc',
   cocoon: 'Phá kén tơ',
   bell: '',
   ring: '',
+  logbook: 'Đọc nhật ký tàu',
+  coral: 'Hái thuốc biển',
 };
 
 function portalAction({ name, to }: Portal) {

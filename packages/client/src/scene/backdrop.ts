@@ -3,7 +3,7 @@ import * as Phaser from 'phaser';
 import { TILE } from '@ctl/shared';
 import type { MapDef } from '@ctl/shared';
 import { drawHills } from '../art/environment/hills';
-import { PALETTES } from '../art/environment/palettes';
+import { isSeaside, PALETTES } from '../art/environment/palettes';
 import { drawBloodMoon, drawCloud, drawMist, drawSky, drawSun } from '../art/environment/sky';
 import { ensureTexture, wrap } from './scene-kit';
 import type { SceneImage } from './scene-kit';
@@ -19,6 +19,8 @@ interface ParallaxLayer {
 }
 const HILL_LAYERS = 3;
 const HILL_OFFSETS = [-26, -8, 14];
+/** Nhìn ra biển thì kéo đường chân trời lên khỏi mặt nước của bản đồ. */
+const SEASIDE_OFFSETS = [-56, -30, 14];
 const MIST_LAYERS = 2;
 const CLOUD_COUNT = 6;
 const CLOUD_SHAPES = 3;
@@ -84,7 +86,7 @@ export class Backdrop {
         scrollX: 0.08 + i * 0.11,
         scrollY: 0.03 + i * 0.05,
         driftSpeed: 0,
-        offsetY: HILL_OFFSETS[i],
+        offsetY: (isSeaside(theme) ? SEASIDE_OFFSETS : HILL_OFFSETS)[i],
       });
     }
   }

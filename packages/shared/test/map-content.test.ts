@@ -26,7 +26,7 @@ interface Spot {
 const DOUBLE_JUMP = true;
 const SINGLE_JUMP = false;
 /** Từ cấp 12 ai cũng có Khinh Công, nên những bản đồ này tính theo nhảy hai lần. */
-const DOUBLE_JUMP_MAPS: MapId[] = ['tien_mon', 'huyet_lam', 'co_chien'];
+const DOUBLE_JUMP_MAPS: MapId[] = ['tien_mon', 'huyet_lam', 'co_chien', 'vong_hai'];
 const SINGLE_JUMP_MAPS: MapId[] = ['thanh_van', 'linh_dien', 'truc_lam', 'hac_phong'];
 
 /** Đỉnh trong đồ thị đường đi ứng với một ô đứng được, null khi không đứng được. */
@@ -158,6 +158,22 @@ describe('đường đi', () => {
         expect(reachable.has(nodeBelow(tiles, x0 * TILE + 8, y * TILE)!), `${mapId}/${mob}`).toBe(true);
       }
     }
+  });
+  it('Toái Tinh Hải: bãi cạn đi bộ được đủ đồ nhiệm vụ, nước sâu thì phải bay', () => {
+    const { props, spawns } = MAPS.toai_tinh;
+    const reachable = reachableFromEntrance('toai_tinh', DOUBLE_JUMP);
+    const deepWaterX = 118;
+    for (const thing of props) {
+      expect(reachable.has(nodeAt('toai_tinh', thing)!), thing.id).toBe(thing.x < deepWaterX);
+    }
+    expect(props.filter(({ questId, kind }) => questId || kind === 'altar').every(({ x }) => x < deepWaterX)).toBe(
+      true,
+    );
+    const fishSpawns = spawns.filter(({ mob }) => mob === 'kiem_ngu');
+    expect(
+      fishSpawns.every(({ x0 }) => x0 > deepWaterX),
+      'Kiếm Ngư chỉ ở nước sâu',
+    ).toBe(true);
   });
   it('ở bất kỳ đâu cũng quay về được cổng, không có hố chết', () => {
     const cases = [

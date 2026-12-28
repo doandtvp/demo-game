@@ -18,6 +18,7 @@ const TREES = {
   willow: { size: [78, 104], sway: 2.6, bark: BROWN_BARK, leaf: ['#5a8f48', '#84b85a', '#b8dc80'] },
   maple: { size: [122, 158], sway: 2.2, bark: ['#46262a', '#704440'], leaf: ['#8c1f2c', '#c8382e', '#ff7a48'] },
   ginkgo: { size: [96, 124], sway: 2, bark: BROWN_BARK, leaf: ['#c08428', '#eab440', '#fff0a0'] },
+  palm: { size: [104, 112], sway: 3, bark: ['#6a4c34', '#a8845c'], leaf: ['#2c6a4c', '#4a9a58', '#9ccc6c'] },
   dead: { size: [78, 104], sway: 0.8, bark: ['#2c2028', '#54404a'], leaf: ['#5a2430', '#8a3440', '#c85a58'] },
 } satisfies Record<string, TreeStyle>;
 export type TreeKind = keyof typeof TREES;
@@ -53,7 +54,9 @@ function drawTree(kind: TreeKind, seed: number): PixelCanvas {
     drawDeadTree(pixels, random);
     return pixels.outline('#170f18');
   }
-  if (kind === 'pine') {
+  if (kind === 'palm') {
+    drawPalm(pixels, random);
+  } else if (kind === 'pine') {
     drawPine(pixels, random);
   } else {
     drawBroadleafTree(pixels, kind, seed, random);
@@ -103,6 +106,55 @@ function drawPine(pixels: PixelCanvas, random: RandomFn) {
     for (let k = 0; k < 9; k++) {
       pixels.rect(x - radius + 5 + random() * (radius * 2 - 10), y - 4 + random() * 3, 3, 1, leaf[2]);
     }
+  }
+}
+
+/** Dừa ven biển: thân cong có đốt, tàu lá rủ xuống bốn phía. */
+function drawPalm(pixels: PixelCanvas, random: RandomFn) {
+  const { bark, leaf } = TREES.palm;
+  const groundY = pixels.h - 1;
+  const lean = 10 + random() * 12;
+  const crown = { x: pixels.w / 2 + lean * 0.7, y: 30 };
+  const trunkAt = (t: number) => pixels.w / 2 - 8 + (lean * 0.7 + 8) * t * t;
+  for (let y = groundY; y > crown.y; y--) {
+    const t = (groundY - y) / (groundY - crown.y);
+    const x = trunkAt(t);
+    const width = 6 - t * 2.4 + (t < 0.06 ? 3 : 0);
+    pixels.rect(x - width / 2, y, width, 1, y % 7 === 0 ? bark[0] : bark[1]).rect(x + width / 2 - 1, y, 1, 1, bark[0]);
+  }
+  for (const [angle, length] of [
+    [-2.7, 40],
+    [-0.4, 40],
+    [-2.2, 34],
+    [-0.9, 34],
+    [-3.2, 34],
+    [0.1, 34],
+    [-1.6, 24],
+  ]) {
+    drawFrond(pixels, crown, angle + (random() - 0.5) * 0.24, length, leaf);
+  }
+  for (const [x, y] of [
+    [-3, 3],
+    [2, 5],
+    [5, 2],
+  ]) {
+    pixels.ellipse(crown.x + x, crown.y + y, 3, 3, '#7a4e2c').pixel(crown.x + x - 1, crown.y + y - 1, '#c08a50');
+  }
+}
+/** Một tàu dừa: sống lá cong xuống, lá chét rủ hai bên. */
+function drawFrond(
+  pixels: PixelCanvas,
+  { x, y }: { x: number; y: number },
+  angle: number,
+  length: number,
+  leaf: string[],
+) {
+  for (let i = 0; i < length; i++) {
+    const t = i / length;
+    const spineX = x + Math.cos(angle) * i;
+    const spineY = y + Math.sin(angle) * i * 0.9 + t * t * length * 0.62;
+    const drop = 3 + Math.sin(t * Math.PI) * 9;
+    pixels.rect(spineX, spineY, 1, drop, i % 3 === 0 ? leaf[0] : leaf[1]).rect(spineX, spineY - 1, 1, 2, leaf[2]);
   }
 }
 

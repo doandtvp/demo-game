@@ -105,14 +105,18 @@ describe('lên cấp', () => {
     breakthrough(character);
     expect(character).toMatchObject({ level: 11, realm: 1, exp: 0 });
     gainExp(character, 1e9);
-    expect(character.level).toBe(LEVEL_CAP);
+    expect(character.level).toBe(20);
+    breakthrough(character);
+    expect(character).toMatchObject({ level: 21, realm: 2, exp: 0 });
   });
   it('mỗi cảnh giới nối liền cấp cuối của cảnh giới trước', () => {
-    expect([1, 10, 11, 20].map(realmTitle)).toEqual([
+    expect([1, 10, 11, 20, 21, 30].map(realmTitle)).toEqual([
       'Luyện Khí tầng 1',
       'Luyện Khí tầng 10',
       'Trúc Cơ tầng 1',
       'Trúc Cơ tầng 10',
+      'Kim Đan tầng 1',
+      'Kim Đan tầng 10',
     ]);
     for (const [realm, { topLevel }] of REALMS.entries()) {
       expect([realmOfLevel(firstLevelOf(realm)), realmOfLevel(topLevel)]).toEqual([realm, realm]);

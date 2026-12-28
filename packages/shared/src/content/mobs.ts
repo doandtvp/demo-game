@@ -16,7 +16,10 @@ export type MobAi =
   | 'bomb'
   | 'cast'
   | 'blood'
-  | 'dragon';
+  | 'dragon'
+  | 'pincer'
+  | 'lunge'
+  | 'island';
 
 export interface MobDef {
   name: string;
@@ -355,6 +358,56 @@ export const MOBS: Record<MobId, MobDef> = {
     hint: 'Nó hít vào là sắp phun. Đứng sau lưng, hoặc nhảy lên bục đá mà tránh hơi băng.',
     boss: true,
   },
+  toai_giap_giai: {
+    name: 'Toái Giáp Giải',
+    level: 21,
+    element: 'tho',
+    ai: 'pincer',
+    hp: 1.3,
+    atk: 1.15,
+    def: 1.4,
+    speed: 40,
+    w: 32,
+    h: 22,
+    aggroRange: 100,
+    attackRange: 34,
+    respawnTime: 8,
+    hint: 'Càng giơ lên thì đánh trước mặt không ăn thua. Vòng ra sau, hoặc đợi nó bổ càng kẹt xuống cát.',
+    shield: { side: 'front', leak: 0.3, leaderLeak: 0.5 },
+  },
+  kiem_ngu: {
+    name: 'Kiếm Ngư',
+    level: 23,
+    element: 'kim',
+    ai: 'lunge',
+    hp: 0.95,
+    atk: 1.15,
+    def: 0.9,
+    speed: 58,
+    w: 34,
+    h: 18,
+    aggroRange: 150,
+    attackRange: 130,
+    respawnTime: 8,
+    hint: 'Nó cong mình là sắp phóng thẳng một đường. Nhảy qua đầu, rồi đánh lúc nó mắc cạn.',
+  },
+  ngao_dao: {
+    name: 'Ngao Đảo',
+    level: 19,
+    element: 'tho',
+    ai: 'island',
+    hp: 1.2,
+    atk: 1.1,
+    def: 1.2,
+    speed: 26,
+    w: 62,
+    h: 30,
+    aggroRange: 80,
+    attackRange: 34,
+    respawnTime: 60,
+    hint: 'Mai nó đánh không thủng, chỉ đánh được đầu. Thấy nước dâng thì nhảy lên xác thuyền.',
+    shield: { side: 'back', leak: 0.05, leaderLeak: 0.05, isFixed: true },
+  },
 };
 
 /** Thủ lĩnh: mỗi vùng một con, có tên riêng, chiêu riêng và phần thưởng cho từng người góp công. */
@@ -398,6 +451,8 @@ export const LEADERS: Partial<Record<MobId, LeaderDef>> = {
     shotKind: 'gust',
     arrivalText: 'Trống trận nổi lên giữa bãi xương...',
   },
+  // luật riêng nằm cả ở world/mob-ai/island-turtle.ts
+  ngao_dao: { name: 'Ngao Đảo', moves: [], arrivalText: 'Ngoài rạn vừa có thêm một hòn đảo...' },
 };
 
 /** Thủ lĩnh hơn đồng loại một cấp. */

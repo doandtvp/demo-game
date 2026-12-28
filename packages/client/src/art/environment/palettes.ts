@@ -18,7 +18,7 @@ export interface Palette {
   particle: string;
 }
 
-export type LandTheme = 'sect' | 'maple' | 'ruin' | 'crystal';
+export type LandTheme = 'sect' | 'maple' | 'ruin' | 'crystal' | 'harbor' | 'sea';
 
 const LAND_PALETTES: Record<LandTheme, Palette> = {
   sect: {
@@ -76,8 +76,38 @@ const LAND_PALETTES: Record<LandTheme, Palette> = {
     platformDark: '#1b3947',
     particle: '#8af0ff',
   },
+  harbor: {
+    sky: ['#4a9ac6', '#a6d8de', '#ffe8c4'],
+    hills: ['#86c2ce', '#4f9fb8', '#2f7a98'],
+    sun: '#fff4d4',
+    top: '#d6bc8a',
+    topLight: '#f8e6b8',
+    dirt: '#a4835c',
+    dirtDark: '#6a5240',
+    dirtLight: '#c6a678',
+    platform: '#8e6a48',
+    platformLight: '#d2a670',
+    platformDark: '#553c2e',
+    particle: '#ffffff',
+  },
+  sea: {
+    sky: ['#1d3260', '#54779e', '#f2bd98'],
+    hills: ['#5d8aa6', '#356888', '#1f4866'],
+    sun: '#ffe2b8',
+    top: '#b8a888',
+    topLight: '#ecdcb0',
+    dirt: '#434f7a',
+    dirtDark: '#252c4c',
+    dirtLight: '#6474a4',
+    platform: '#74563f',
+    platformLight: '#b48a62',
+    platformDark: '#3e2c28',
+    particle: '#c4f0ff',
+  },
 };
 
+/** Nơi nhìn ra biển: nền xa là mặt nước phẳng chứ không phải núi. */
+export const isSeaside = (theme: Theme) => theme === 'harbor' || theme === 'sea';
 export const isLandTheme = (t: string): t is LandTheme => t in LAND_PALETTES;
 
 export const PALETTES: Record<Theme, Palette> = {

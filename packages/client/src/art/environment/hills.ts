@@ -3,7 +3,7 @@ import { seededRandom } from '../drawing/math';
 import type { RandomFn } from '../drawing/math';
 import { PixelCanvas } from '../drawing/pixel-canvas';
 import { FAR_SCENES } from './far-scenery';
-import { isLandTheme, PALETTES } from './palettes';
+import { isLandTheme, isSeaside, PALETTES } from './palettes';
 import type { Theme } from './palettes';
 
 const WIDTH = 768;
@@ -13,11 +13,16 @@ const SEAM_WIDTH = 60;
 const LOW_HILLS: Theme[] = ['cave', 'crystal'];
 const MEDIUM_HILLS: Theme[] = ['ruin', 'maple'];
 const DIM_THEMES: Theme[] = ['cave', 'storm', 'ruin', 'crystal'];
+/** Mép trên của ba dải biển, dải xa nhất chính là đường chân trời. */
+const SEA_LINES = [108, 134, 166];
 /** Những vùng có cây mọc trên sống núi. */
 const isWooded = (theme: Theme) => theme !== 'clouds' && theme !== 'cave' && (!isLandTheme(theme) || theme === 'sect');
 
-/** Đường sống núi: cộng vài đợt sóng gập, càng dày càng thấp. */
+/** Đường sống núi: cộng vài đợt sóng gập, càng dày càng thấp. Nhìn ra biển thì chỉ gợn nhẹ. */
 function createRidge(theme: Theme, layer: number, random: RandomFn): (x: number) => number {
+  if (isSeaside(theme)) {
+    return x => Math.round(SEA_LINES[layer] + Math.sin((x / WIDTH) * Math.PI * 2 * (5 + layer * 3)) * layer * 0.9);
+  }
   const amplitude = LOW_HILLS.includes(theme) ? 16 : MEDIUM_HILLS.includes(theme) ? 24 : 34;
   const waves = Array.from({ length: 6 }, (_, i) => ({
     frequency: i + 1 + (i > 2 ? Math.floor(random() * 4) : 0),

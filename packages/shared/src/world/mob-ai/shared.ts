@@ -49,6 +49,20 @@ export function faceToward(mob: Mob, dx: number) {
   mob.face = dx > 0 ? 1 : -1;
 }
 
+/** Quay người chậm: chạy vòng ra sau là đánh được lưng. Trả về đã nhìn đúng phía chưa. */
+export function turnSlowly(mob: Mob, dx: number, dt: number, seconds: number): boolean {
+  const wantedFace = dx > 0 ? 1 : -1;
+  if (wantedFace === mob.face) {
+    mob.behaviorTimer = 0;
+    return true;
+  }
+  mob.behaviorTimer += dt;
+  if (mob.behaviorTimer <= seconds) return false;
+  mob.face = wantedFace;
+  mob.behaviorTimer = 0;
+  return true;
+}
+
 // ---------- Đi lại ----------
 export function fall(world: World, mob: Mob, dt: number) {
   mob.body.vy = Math.min(400, mob.body.vy + 900 * dt);
@@ -65,6 +79,25 @@ export function walk(world: World, mob: Mob, vx: number, dt: number, low = mob.m
   body.vx = blocked ? 0 : vx;
   fall(world, mob, dt);
   return !blocked && body.wallSide === 0;
+}
+
+/** Nhún xong thì bay theo vòng cung tới x trong bấy nhiêu giây. */
+export function startLeap(mob: Mob, x: number, seconds: number) {
+  mob.leapFromX = mob.body.x;
+  mob.leapToX = x;
+  mob.leapToY = mob.body.y;
+  startAct(mob, seconds);
+}
+/** Một nhịp giữa cú nhảy. Trả về true khi đã đáp xuống. */
+export function followLeap(mob: Mob, seconds: number, height: number): boolean {
+  const { body, leapFromX, leapToX, leapToY } = mob;
+  const progress = Math.min(1, 1 - mob.stateTimer / seconds);
+  body.x = leapFromX + (leapToX - leapFromX) * progress;
+  body.y = leapToY - Math.sin(Math.PI * progress) * height;
+  if (mob.stateTimer > 0) return false;
+  body.y = leapToY;
+  body.vy = 0;
+  return true;
 }
 
 /** Đi quanh nhà khi chưa thấy ai. */
@@ -123,7 +156,9 @@ export function fireMobShot(
 export function placeHazard(
   world: World,
   mob: Mob,
-  area: Pick<Hazard, 'kind' | 'x' | 'y' | 'w' | 'h'> & { delay: number; power: number },
+  area: Pick<Hazard, 'kind' | 'x' | 'y' | 'w' | 'h'> & { delay: number; power: number } & Partial<
+      Pick<Hazard, 'linger' | 'lingerPower'>
+    >,
 ) {
   const { delay, power, ...place } = area;
   world.hazards.push(

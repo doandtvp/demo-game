@@ -18,6 +18,7 @@ const MAX_MINIONS = 2;
 /** Trả về true nếu nhịp này đã dùng cho chiêu. */
 export function tryLeaderMove(world: World, mob: Mob, turn: MobTurn): boolean {
   const leader = LEADERS[mob.type]!;
+  if (!leader.moves.length) return false;
   const flying = isFlying(mob);
   mob.specialCooldown -= turn.dt;
   if (mob.state === 'wind' && mob.attackIndex === LEADER_MOVE) {

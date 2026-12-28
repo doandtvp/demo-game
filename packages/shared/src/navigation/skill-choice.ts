@@ -84,9 +84,11 @@ const retreatRule: CastRule = (game, target, { gap }) => {
 const healRule: CastRule = (game, _target, _situation, skill) =>
   alliesAround(game, game.motion, skill.range).some(({ character, stats }) => character.hp < stats.hp * 0.7);
 
-/** Vòng ra sau lưng: thủ lĩnh và trùm đang vận đòn thì không quay lại kịp, nên canh đúng lúc đó mà tránh luôn. */
+/** Vòng ra sau lưng: con có mai che lưng thì đừng. Thủ lĩnh và trùm đang vận đòn thì không quay lại kịp, nên canh đúng lúc đó mà tránh luôn. */
 const slipBehindRule: CastRule = (game, target, situation, skill) =>
-  (!isTooHeavy(target) || target.state === 'wind') && attackRule(game, target, situation, skill);
+  target.def.shield?.side !== 'back' &&
+  (!isTooHeavy(target) || target.state === 'wind') &&
+  attackRule(game, target, situation, skill);
 
 /** Nhát kết liễu: đợi địch vơi máu, trừ khi gặt được cả bầy. */
 const reapRule: CastRule = (game, target, situation, skill) =>

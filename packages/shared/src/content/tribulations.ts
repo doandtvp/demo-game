@@ -3,7 +3,7 @@ import type { MapId } from '../core/types';
 import { MAPS, PRIVATE_MAPS } from './maps/maps';
 
 /** Kiểu giáng sét của một đợt; cách đánh nằm ở game/tribulation.ts. */
-export type StrikeKind = 'chase' | 'pattern' | 'demon';
+export type StrikeKind = 'chase' | 'pattern' | 'ember' | 'firestorm' | 'demon';
 
 export interface TribulationWave {
   strike: StrikeKind;
@@ -60,6 +60,40 @@ export const TRIBULATIONS: readonly TribulationDef[] = [
         title: 'Đợt ba: Tâm Ma',
         subtitle: 'Đánh bại chính mình',
         advice: 'Đợt ba: đánh bại Tâm Ma, bản sao của chính ngươi.',
+        goal: 'chế ngự Tâm Ma',
+      },
+    ],
+  },
+  {
+    map: 'hai_kiep',
+    altar: 'altar_tt',
+    requiredQuest: 'q42+',
+    lockedText: 'Sóng vỗ quanh bệ đá, đều như nhịp thở. Chưa tới lúc.',
+    platform: { left: 3, right: 43, y: 21 },
+    waves: [
+      {
+        strike: 'ember',
+        from: 2.5,
+        until: 24,
+        title: 'Đợt một: Vấn Tích',
+        subtitle: 'Sét đi rồi lửa còn ở lại',
+        advice: 'Đợt một: sét đánh xong để lại lửa, đừng chạy quẩn một chỗ.',
+      },
+      {
+        strike: 'firestorm',
+        from: 28,
+        until: 50,
+        title: 'Đợt hai: Vấn Thân',
+        subtitle: 'Tìm chỗ lửa chừa lại, rồi lại tìm chỗ khác',
+        advice: 'Đợt hai: mưa lửa trút kín sân, chỉ chừa vài khoảng và mỗi lần một khác.',
+      },
+      {
+        strike: 'demon',
+        from: 54,
+        until: Infinity,
+        title: 'Đợt ba: Tâm Ma',
+        subtitle: 'Nó học hết những gì ngươi đã học',
+        advice: 'Đợt ba: Tâm Ma biết lướt và biết cả tuyệt kỹ của ngươi.',
         goal: 'chế ngự Tâm Ma',
       },
     ],

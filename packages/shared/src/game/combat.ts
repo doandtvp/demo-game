@@ -2,7 +2,7 @@
 import { critRate, damageReduction, dodgeRate, elementMultiplier } from '../character/stats';
 import type { BasicAttack } from '../content/classes/class-types';
 import { defenseOf, wakeSleeper } from '../world/control';
-import { createShot } from '../world/entities';
+import { createShot, isSubmerged } from '../world/entities';
 import type { Mob, Shot } from '../world/entities';
 import { canFit, isWithin } from '../world/terrain';
 import { inflictWound } from '../world/wounds';
@@ -110,7 +110,7 @@ function aimTilt({ body }: Mob, x: number, y: number) {
 /** Người chơi đánh một con quái, trả về có trúng không. knock là lực đẩy lùi, chỉ quái thường mới bị đẩy. */
 export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: number, isSureCrit = false): boolean {
   const { stats, character, world, rng } = player;
-  if (!player.isMobActive(mob) || world.replica) return false;
+  if (!player.isMobActive(mob) || isSubmerged(mob) || world.replica) return false;
   player.combatTimer = COMBAT_TIME;
   if (mob.type !== 'moc_nhan' && rng.chance(dodgeRate(mob.stats.eva, stats.acc))) {
     player.emit({ type: 'miss', x: mob.body.x, y: mob.body.y - mob.body.h, byPlayer: true });

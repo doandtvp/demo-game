@@ -5,6 +5,7 @@ import { makeBody } from '../core/physics';
 import type { Body } from '../core/physics';
 import type { Item, MobId, Rank } from '../core/types';
 import type { Game } from '../game/game';
+import type { WorldEffectName } from '../game/game-events';
 import type { MobStats } from './mob-stats';
 
 /** Vết thương mất máu dần, mỗi giây một nhịp. */
@@ -84,6 +85,8 @@ export interface Mob {
 export const RANK_SIZE = [1, 1.3, 1.7] as const;
 /** Loài bay: không chịu trọng lực, không cần nền đất. */
 export const isFlying = (mob: { def: MobDef }) => mob.def.ai === 'fly' || mob.def.ai === 'bomb';
+/** Đang lặn dưới nước: không thấy, không đánh trúng. */
+export const isSubmerged = ({ def, state }: Pick<Mob, 'def' | 'state'>) => def.ai === 'island' && state === 'act';
 /** Nặng quá không kéo nổi: thủ lĩnh và trùm. */
 export const isTooHeavy = (mob: Pick<Mob, 'rank' | 'def'>) => mob.rank === 2 || !!mob.def.boss;
 
@@ -229,6 +232,8 @@ export interface Hazard {
   strikeCount: number;
   source?: Mob;
   slowTime?: number;
+  /** Hình lúc giáng xuống, nếu khác hình thường của loại này. */
+  look?: { effect: WorldEffectName; radius: number };
 }
 
 export const createHazard = (

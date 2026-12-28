@@ -7,11 +7,14 @@ import { caster } from './caster';
 import { flyer } from './flyer';
 import { charger, meleeWalker, spitter } from './ground';
 import { heartDemon } from './heart-demon';
+import { islandTurtle } from './island-turtle';
 import { leaper } from './leaper';
+import { pincerCrab } from './pincer-crab';
 import type { MobBehavior } from './shared';
 import { shieldGuard } from './shield-guard';
 import { spinner } from './spinner';
 import { swordDragon } from './sword-dragon';
+import { swordfish } from './swordfish';
 import { wolfKing } from './wolf-king';
 
 /** Mộc nhân không đánh trả nên không có trong bảng. */
@@ -30,4 +33,7 @@ export const MOB_BEHAVIORS: Record<Exclude<MobAi, 'dummy'>, MobBehavior> = {
   blood: bloodGuardian,
   dragon: swordDragon,
   shadow: heartDemon,
+  pincer: pincerCrab,
+  lunge: swordfish,
+  island: islandTurtle,
 };

@@ -1,4 +1,14 @@
-import { createCharacter, dropTierOf, equipBestItems, Game, QUESTS, Rng, rollItem, SLOTS } from '@ctl/shared';
+import {
+  createCharacter,
+  dropTierOf,
+  equipBestItems,
+  Game,
+  QUESTS,
+  realmOfLevel,
+  Rng,
+  rollItem,
+  SLOTS,
+} from '@ctl/shared';
 import type { Character, ClassId, MapId } from '@ctl/shared';
 import { StoryBot } from '../../packages/shared/test/helpers/story-bot';
 
@@ -20,7 +30,7 @@ export function createGearedBot({ classId, level, seed, map, x, y, quest }: Hero
   const itemRng = new Rng(seed + 7);
   Object.assign(character, {
     level,
-    realm: level > 10 ? 1 : 0,
+    realm: realmOfLevel(level),
     canFly: level > 10,
     doubleJump: level >= 6,
     attributePoints: (level - 1) * 10,

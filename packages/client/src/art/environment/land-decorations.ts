@@ -8,9 +8,10 @@ import type { MapCanvas } from './map-canvas';
 import type { LandTheme } from './palettes';
 import { drawHall } from './sect-hall';
 import { drawCrystals, drawGreatSword, drawRubble, drawSkeleton, drawWeb } from './ruins';
+import { decorateHarbor, decorateSea } from './seaside';
 import { paintWallCrack, paintWallTile } from './wall-texture';
 
-/** Bày cảnh cho bốn vùng đất: thứ xa nằm trong back, thứ gần nằm trong front, cây thì trả về để đung đưa. */
+/** Bày cảnh cho từng vùng đất: thứ xa nằm trong back, thứ gần nằm trong front, cây thì trả về để đung đưa. */
 export function decorateLand(canvas: MapCanvas, land: LandTheme) {
   DECORATE[land](canvas);
 }
@@ -20,6 +21,8 @@ const DECORATE: Record<LandTheme, (canvas: MapCanvas) => void> = {
   maple: decorateMapleForest,
   ruin: decorateBattlefield,
   crystal: decorateSwordCave,
+  harbor: decorateHarbor,
+  sea: decorateSea,
 };
 
 /** Mặt đất ở cột x, tính bằng điểm ảnh. */

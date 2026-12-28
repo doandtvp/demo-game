@@ -53,7 +53,19 @@ export interface MapDef {
   name: string;
   subtitle: string;
   levels: [number, number];
-  theme: 'village' | 'field' | 'bamboo' | 'cave' | 'storm' | 'clouds' | 'sect' | 'maple' | 'ruin' | 'crystal';
+  theme:
+    | 'village'
+    | 'field'
+    | 'bamboo'
+    | 'cave'
+    | 'storm'
+    | 'clouds'
+    | 'sect'
+    | 'maple'
+    | 'ruin'
+    | 'crystal'
+    | 'harbor'
+    | 'sea';
   safe?: boolean;
   /** Từ cảnh giới này mới ngự kiếm nổi ở đây. Bỏ trống là không bay được. */
   flyFromRealm?: number;
@@ -68,6 +80,8 @@ export interface MapDef {
   places?: Place[];
   arena?: { x0: number; x1: number; y: number };
   rooms?: Room[];
+  /** Mặt nước biển ở hàng ô nào; chỉ để vẽ, chỗ sâu là chỗ không có đất. */
+  seaLevel?: number;
   /** Những chỗ sét hay đánh xuống, lần lượt theo nhịp; xem world/storm.ts. */
   storm?: { x: number; y: number }[];
 }

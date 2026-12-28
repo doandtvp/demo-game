@@ -46,9 +46,12 @@ export const tienMon: MapDef = {
     },
   ],
   npcs: [
-    { id: 'su_ton', x: 27, y: 29, sect: 'thien_kiem' },
-    { id: 'su_ton', x: 96, y: 29, sect: 'van_phap' },
-    { id: 'su_ton', x: 138, y: 28, sect: 'hong_hoang' },
+    { id: 'su_ton', x: 27, y: 29, sect: 'thien_kiem', until: 'q41' },
+    { id: 'su_ton', x: 27, y: 29, sect: 'thien_kiem', from: 'q44' },
+    { id: 'su_ton', x: 96, y: 29, sect: 'van_phap', until: 'q41' },
+    { id: 'su_ton', x: 96, y: 29, sect: 'van_phap', from: 'q44' },
+    { id: 'su_ton', x: 138, y: 28, sect: 'hong_hoang', until: 'q41' },
+    { id: 'su_ton', x: 138, y: 28, sect: 'hong_hoang', from: 'q44' },
     { id: 'lam_tich', x: 61, y: 32 },
     { id: 'to_linh', x: 47, y: 34, from: 'q24' },
     { id: 'to_moc', x: 42, y: 34, from: 'q36+' },
@@ -57,6 +60,7 @@ export const tienMon: MapDef = {
     { id: 'lang_van', x: 54, y: 32, from: 'q36+' },
   ],
   props: [
+    { id: 'hom_thuoc', kind: 'chest', x: 45, y: 34, name: 'Hòm thuốc nhà họ Tô', questId: 'q37' },
     { id: 'board_tm', kind: 'board', x: 68, y: 32, name: 'Bảng treo thưởng' },
     {
       id: 's_kiembia',

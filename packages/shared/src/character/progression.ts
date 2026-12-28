@@ -12,6 +12,7 @@ export interface Realm {
 export const REALMS: readonly Realm[] = [
   { name: 'Luyện Khí', topLevel: 10, hpBonus: 0 },
   { name: 'Trúc Cơ', topLevel: 20, hpBonus: 80 },
+  { name: 'Kim Đan', topLevel: 30, hpBonus: 230 },
 ];
 
 export const LEVEL_CAP = REALMS.at(-1)!.topLevel;

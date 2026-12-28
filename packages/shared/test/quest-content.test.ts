@@ -43,11 +43,15 @@ const MEETING_PLACES: [from: number, to: number, giver: MapId, turnIn: MapId][] 
   [32, 32, 'tien_mon', 'tien_mon'],
   [33, 35, 'co_chien', 'co_chien'],
   [36, 36, 'co_chien', 'tien_mon'],
+  [37, 37, 'tien_mon', 'tien_mon'],
+  [38, 38, 'tien_mon', 'vong_hai'],
+  [39, 43, 'vong_hai', 'vong_hai'],
 ];
 const placesOf = (character: Character, npc: NpcId) =>
   ALL_MAPS.filter(map => visibleNpcs(character, map).some(({ id }) => id === npc)).map(({ id }) => id);
-/** Từ nhiệm vụ này trở đi nhân vật đã đột phá Trúc Cơ. */
-const FIRST_FOUNDATION_QUEST = 18;
+/** Nhiệm vụ độ kiếp cuối cùng nằm trước đây cho biết nhân vật đang ở cảnh giới nào. */
+const realmAt = (index: number) =>
+  QUESTS.slice(0, index).filter(({ steps }) => steps.some(({ type }) => type === 'tribulation')).length;
 const ALL_MAPS = Object.values(MAPS);
 
 /** Quái cần đánh có thật, vừa sức, và cổng vào nơi nó ở đã mở. */
@@ -103,7 +107,7 @@ describe('nhiệm vụ chính tuyến', () => {
   it('người giao, người nhận, quái và vật phẩm đều có mặt đúng lúc', () => {
     const character = newCharacter();
     for (const [index, quest] of QUESTS.entries()) {
-      character.realm = index >= FIRST_FOUNDATION_QUEST ? 1 : 0;
+      character.realm = realmAt(index);
       character.quest = { index, state: 'offer', step: 0, count: 0, used: [] };
       expect(findNpc(character, quest.giver), `${quest.id} người giao`).toBeTruthy();
       character.quest.state = 'ready';

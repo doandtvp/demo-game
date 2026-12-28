@@ -1,4 +1,4 @@
-import { EMPTY, ONE_WAY, SOLID } from '@ctl/shared';
+import { EMPTY, ONE_WAY, SOLID, TRIBULATIONS } from '@ctl/shared';
 import type { MapDef } from '@ctl/shared';
 import { drawHouse } from './buildings';
 import { decorateLand } from './land-decorations';
@@ -36,7 +36,7 @@ export function bakeMap(map: MapDef): { back: HTMLCanvasElement; front: HTMLCanv
   if (map.theme === 'clouds') {
     plantCloudIslands(canvas);
   }
-  if (map.id === 'do_kiep') {
+  if (TRIBULATIONS.some(tribulation => tribulation.map === map.id)) {
     paintTribulationPillars(canvas);
   }
   paintTerrain(canvas);

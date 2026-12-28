@@ -77,7 +77,7 @@ function planClips(art: MobArt): ClipPlan[] {
     plans.push(once('howl', 0.45, t => ({ howl: smooth(t * 1.4), time: t })));
   }
   if (hasTail) {
-    plans.push(once('tail', 0.62, t => ({ tail: smooth(t), time: t })));
+    plans.push(once('tail', 0.62, t => ({ tail: Math.max(0.01, smooth(t)), time: t })));
   }
   plans.push(once('die', 0.62, t => ({ hurt: smooth(t * 3), time: t })));
   return plans;

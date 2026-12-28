@@ -5,9 +5,10 @@ import {
   clamp,
   faceToward,
   fireMobShot,
+  followLeap,
   ramPlayers,
   rest,
-  startAct,
+  startLeap,
   walk,
   walkerBehavior,
   windUp,
@@ -16,6 +17,7 @@ import {
 const LEAP = 0;
 const WEB = 1;
 const LEAP_TIME = 0.46;
+const LEAP_HEIGHT = 52;
 
 export const leaper = walkerBehavior({
   chase(world, mob, { dx, dy, distance, speed, dt }) {
@@ -36,25 +38,18 @@ export const leaper = walkerBehavior({
       return rest(mob, 0.9);
     }
     const x = clamp(target.motion.x, mob.minX - 80, mob.maxX + 80);
-    mob.leapFromX = mob.body.x;
-    mob.leapToX = canLeap(world, mob, x) ? x : mob.body.x;
-    mob.leapToY = mob.body.y;
-    startAct(mob, LEAP_TIME);
+    startLeap(mob, canLeap(world, mob, x) ? x : mob.body.x, LEAP_TIME);
   },
   act(world, mob) {
     const { body } = mob;
-    const progress = Math.min(1, 1 - mob.stateTimer / LEAP_TIME);
-    body.x = mob.leapFromX + (mob.leapToX - mob.leapFromX) * progress;
-    body.y = mob.leapToY - Math.sin(Math.PI * progress) * 52;
+    const hasLanded = followLeap(mob, LEAP_TIME, LEAP_HEIGHT);
     ramPlayers(
       world,
       mob,
       1.2,
       ({ motion }) => Math.abs(motion.x - body.x) < body.w / 2 + 7 && Math.abs(motion.y - body.y) < 22,
     );
-    if (mob.stateTimer <= 0) {
-      body.y = mob.leapToY;
-      body.vy = 0;
+    if (hasLanded) {
       rest(mob, 1);
     }
   },

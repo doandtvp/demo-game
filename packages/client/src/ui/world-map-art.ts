@@ -4,7 +4,7 @@ import { PixelCanvas } from '../art/drawing/pixel-canvas';
 import { cachedImage } from '../art/icons/image-cache';
 
 export const WORLD_MAP_SIZE = { width: 320, height: 156 };
-/** Chỗ đặt từng vùng trên giấy: đi từ thôn ra rìa phải rồi vòng lên tiên môn. */
+/** Chỗ đặt từng vùng trên giấy: đi từ thôn ra rìa phải, vòng lên tiên môn rồi sang trái xuống biển. */
 export const MAP_POSITIONS: Partial<Record<MapId, [x: number, y: number]>> = {
   thanh_van: [40, 110],
   linh_dien: [92, 128],
@@ -14,6 +14,8 @@ export const MAP_POSITIONS: Partial<Record<MapId, [x: number, y: number]>> = {
   tien_mon: [262, 34],
   huyet_lam: [184, 50],
   co_chien: [104, 36],
+  vong_hai: [64, 48],
+  toai_tinh: [24, 24],
 };
 const INK_BROWN = '#4a3018';
 const WASH = '#b9a06c';
@@ -33,6 +35,7 @@ function drawWorldMap(visited: readonly MapId[]) {
     pixels: new PixelCanvas(WORLD_MAP_SIZE.width, WORLD_MAP_SIZE.height),
     random: seededRandom(21),
   };
+  drawSea(brush);
   drawFarMountains(brush);
   drawRiver(brush);
   drawRoad(brush);
@@ -44,6 +47,8 @@ function drawWorldMap(visited: readonly MapId[]) {
   drawSectPeak(brush);
   drawMapleForest(brush);
   drawBattlefield(brush);
+  drawHarbor(brush);
+  drawStarIslets(brush);
   drawClouds(brush);
   drawFog(brush, visited);
   drawCompass(brush);
@@ -72,18 +77,32 @@ function drawCloud({ pixels }: Brush, x: number, y: number, size: number, color 
 
 function drawFarMountains(brush: Brush) {
   for (const [x, y, w, h] of [
-    [12, 60, 18, 24],
-    [34, 54, 24, 34],
-    [58, 62, 18, 20],
-    [14, 30, 14, 16],
+    [90, 86, 12, 14],
+    [76, 88, 13, 18],
   ]) {
     drawHill(brush, x, y, w, h, '#d8c594', '#c4ad76');
   }
 }
 
+/** Biển ở góc trái trên: bờ ngoằn ngoèo, sóng vẽ bằng nét mực ngắn. */
+const coastAt = (y: number) => 54 + Math.sin(y * 0.11) * 5 + Math.sin(y * 0.29) * 2 - Math.max(0, y - 66) * 2.6;
+const SEA_BOTTOM = 86;
+function drawSea({ pixels }: Brush) {
+  for (let y = 0; y < SEA_BOTTOM; y++) {
+    const coast = coastAt(y);
+    pixels
+      .rect(0, y, coast, 1, '#8fb4b4')
+      .rect(coast - 5, y, 5, 1, '#b4d0c4')
+      .rect(coast, y, 2, 1, INK_BROWN);
+    for (let x = ((y * 17) % 23) + 2; y % 6 === 2 && x < coast - 12; x += 23) {
+      pixels.rect(x, y, 5, 1, '#5f8790').rect(x + 5, y - 1, 3, 1, '#5f8790');
+    }
+  }
+}
+
 /** Sông từ núi chảy xuống, luồn giữa thôn và ruộng. */
 function drawRiver({ pixels }: Brush) {
-  for (let i = 0; i < 100; i++) {
+  for (let i = 26; i < 100; i++) {
     const x = 64 - i * 0.02 + Math.sin(i * 0.09) * 7;
     const y = 60 + i;
     pixels.rect(x - 1, y, 8, 1, '#5f7f8c').rect(x, y, 6, 1, '#9cc0c4');
@@ -246,6 +265,47 @@ function drawBattlefield({ pixels }: Brush) {
     .line(98, 41, 104, 41, '#5a4a3a')
     .line(118, 50, 121, 34, INK_BROWN)
     .triangle(121, 34, 121, 42, 131, 38, '#a02a30');
+}
+
+/** Vọng Hải Trấn: hai mái nhà sát bờ, cầu gỗ vươn ra và chiếc thuyền kéo lên cạn. */
+function drawHarbor({ pixels }: Brush) {
+  for (const [x, y, roof] of [
+    [68, 46, '#2f6478'],
+    [79, 50, '#8a4a34'],
+  ] as const) {
+    pixels
+      .rect(x - 5, y - 6, 11, 8, INK_BROWN)
+      .rect(x - 4, y - 5, 9, 6, '#efe2c0')
+      .rect(x - 1, y - 3, 3, 4, '#6b4022')
+      .triangle(x - 8, y - 5, x + 9, y - 5, x, y - 12, INK_BROWN)
+      .triangle(x - 6, y - 6, x + 7, y - 6, x, y - 11, roof);
+  }
+  pixels.rect(42, 48, 20, 3, INK_BROWN).rect(43, 48, 18, 1, '#b98a58');
+  for (const x of [44, 50, 56]) {
+    pixels.rect(x, 50, 2, 4, INK_BROWN);
+  }
+  pixels
+    .ellipse(36, 53, 7, 3, INK_BROWN)
+    .ellipse(36, 52, 6, 2, '#a83c30')
+    .rect(29, 48, 14, 3, '#8fb4b4')
+    .rect(36, 41, 1, 9, INK_BROWN)
+    .triangle(37, 42, 37, 49, 43, 48, '#efe2c0');
+}
+
+/** Toái Tinh Hải: những mảnh sao nhọn cắm giữa sóng. */
+function drawStarIslets({ pixels }: Brush) {
+  for (const [x, y, size, lean] of [
+    [14, 22, 13, -3],
+    [24, 30, 18, 4],
+    [36, 21, 11, 3],
+    [32, 38, 8, -2],
+  ]) {
+    pixels
+      .triangle(x - size * 0.4 - 1, y, x + size * 0.4 + 1, y, x + lean, y - size - 2, INK_BROWN)
+      .triangle(x - size * 0.4, y, x + size * 0.4, y, x + lean, y - size, '#39477a')
+      .triangle(x - size * 0.4, y, x - 1, y, x + lean, y - size, '#8fb0ee')
+      .rect(x - size * 0.6, y, size * 1.2, 1, '#e8f4ec');
+  }
 }
 
 function drawClouds(brush: Brush) {

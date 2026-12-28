@@ -1,4 +1,4 @@
-import { createCharacter, Game, MAPS, QUESTS, Rng } from '../../src';
+import { createCharacter, Game, MAPS, QUESTS, realmOfLevel, Rng } from '../../src';
 import type { Character, ClassId, MapId } from '../../src';
 import type { GameEvent } from '../../src/game/game-events';
 import { noInput } from '../../src/game/input';
@@ -11,7 +11,7 @@ export function createVeteran(level: number, classId: ClassId = 'kiem'): Charact
   const character = newCharacter(classId, 2);
   return Object.assign(character, {
     level,
-    realm: level > 10 ? 1 : 0,
+    realm: realmOfLevel(level),
     doubleJump: true,
     canFly: true,
     quest: { index: QUESTS.length, state: 'offer', step: 0, count: 0, used: [] },

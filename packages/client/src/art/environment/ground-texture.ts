@@ -22,6 +22,8 @@ const TEXTURES: Record<LandTheme, (canvas: MapCanvas, tile: GroundTile) => void>
   maple: paintFallenLeaves,
   ruin: paintGraveSoil,
   crystal: paintCrystalVeins,
+  harbor: paintBeachSand,
+  sea: paintStarRock,
 };
 
 /** Càng xuống sâu vân càng mờ. */
@@ -93,5 +95,44 @@ function paintCrystalVeins({ front, random }: MapCanvas, { left, top, depth }: G
       .rect(left + 6, top + 6, 4, 2, '#4cc8dc')
       .pixel(left + 8, top + 6, '#d0ffff')
       .rect(left + 9, top + 4, 3, 2, '#2f7f92');
+  }
+}
+
+const SHELL_COLORS = ['#fff4e0', '#f4b8a0', '#e8d0ff'];
+
+/** Bãi cát: vệt nước để lại từng lớp, vỏ ốc và sỏi. */
+function paintBeachSand({ front, random }: MapCanvas, { left, top, depth, isSurface }: GroundTile) {
+  const fade = fadeByDepth(depth);
+  for (let k = 0; k < 2; k++) {
+    front.rect(left + random() * 8, top + 3 + random() * 12, 5 + random() * 6, 1, hexWithAlpha('#7a6048', 0.45 * fade));
+  }
+  if (isSurface && random() < 0.2) {
+    const x = left + 2 + random() * 10;
+    front.rect(x, top - 1, 3, 2, SHELL_COLORS[Math.floor(random() * 3)]).pixel(x + 1, top - 2, '#ffffff');
+  } else if (!isSurface && random() < 0.16) {
+    const x = left + 4 + random() * 7;
+    const y = top + 5 + random() * 6;
+    front.ellipse(x, y, 3, 2, hexWithAlpha('#77706c', 0.9)).rect(x - 2, y - 2, 3, 1, hexWithAlpha('#b4aca4', 0.8));
+  }
+}
+
+/** Đá sao vỡ: tảng góc cạnh, khe nứt còn sáng, mặt trên phủ cát ướt. */
+function paintStarRock({ front, random }: MapCanvas, { left, top, depth, isSurface }: GroundTile) {
+  const fade = fadeByDepth(depth);
+  if (!isSurface && random() < 0.24) {
+    const facet = hexWithAlpha(random() < 0.6 ? '#8ea2d8' : '#1c2240', 0.3 * fade + 0.05);
+    const tip = random() * 14;
+    front.triangle(left - 4 + tip, top + 15, left + 15, top + 6 + random() * 8, left + tip, top + 1, facet);
+  }
+  if (random() < 0.13) {
+    const bend = top + 4 + random() * 8;
+    const glow = hexWithAlpha('#7ff2ff', 0.62 * fade + 0.1);
+    front
+      .line(left + 1, top + random() * 14, left + 8, bend, glow)
+      .line(left + 8, bend, left + 15, top + random() * 14, glow);
+  }
+  if (isSurface && random() < 0.16) {
+    const starX = left + 3 + random() * 9;
+    front.rect(starX - 1, top + 1, 4, 1, '#f08a5c').rect(starX, top, 2, 3, '#f8a878');
   }
 }

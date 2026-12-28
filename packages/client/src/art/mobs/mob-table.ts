@@ -8,14 +8,17 @@ import { huyetChu } from './huyet-chu';
 import { huyetPhap } from './huyet-phap';
 import { huyetTu } from './huyet-tu';
 import { khoiLoi } from './khoi-loi';
+import { kiemNgu } from './kiem-ngu';
 import { langVuong } from './lang-vuong';
 import { linhThu } from './linh-thu';
 import type { MobArt } from './mob-art';
 import { mocNhan } from './moc-nhan';
+import { ngaoDao } from './ngao-dao';
 import { quyDang } from './quy-dang';
 import { sonTru } from './son-tru';
 import { thachLinh } from './thach-linh';
 import { thanhXa } from './thanh-xa';
+import { toaiGiapGiai } from './toai-giap-giai';
 import { trucYeu } from './truc-yeu';
 import { vanHac } from './van-hac';
 
@@ -42,4 +45,7 @@ export const MOB_ART: Record<ArtMobId, MobArt> = {
   am_binh: amBinh,
   huyet_tu: huyetTu,
   huyet_phap: huyetPhap,
+  toai_giap_giai: toaiGiapGiai,
+  kiem_ngu: kiemNgu,
+  ngao_dao: ngaoDao,
 };

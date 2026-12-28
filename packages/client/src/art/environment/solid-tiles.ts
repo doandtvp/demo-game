@@ -68,7 +68,7 @@ function paintSurface(canvas: MapCanvas, left: number, top: number) {
   }
   if (canvas.isGrassy) {
     paintGrass(canvas, left, top);
-  } else if (random() < 0.16) {
+  } else if (canvas.land !== 'harbor' && random() < 0.16) {
     paintRockSpike(canvas, left, top);
   }
 }

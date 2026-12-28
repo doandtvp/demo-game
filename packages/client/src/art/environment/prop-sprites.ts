@@ -111,6 +111,68 @@ const PROP_SPRITES = {
       .triangle(12, 14, 22, 14, 20, 30, '#a08890')
       .ellipse(15, 15, 4, 3, '#3a2028');
   }),
+  logbook: sprite(26, 24, pixels =>
+    pixels
+      .rect(3, 13, 20, 10, '#6b4a34')
+      .rect(3, 13, 20, 2, '#9a7050')
+      .rect(6, 15, 2, 8, '#4a3226')
+      .rect(18, 15, 2, 8, '#4a3226')
+      .triangle(4, 12, 13, 12, 5, 4, '#7a3a30')
+      .triangle(22, 12, 13, 12, 21, 4, '#7a3a30')
+      .triangle(5, 11, 13, 11, 6, 3, '#f4e8c8')
+      .triangle(21, 11, 13, 11, 20, 3, '#e4d4ac')
+      .rect(7, 7, 3, 1, '#8a7050')
+      .rect(8, 9, 4, 1, '#8a7050')
+      .rect(16, 7, 3, 1, '#8a7050')
+      .rect(14, 9, 4, 1, '#8a7050'),
+  ),
+  logbook_done: sprite(26, 24, pixels =>
+    pixels
+      .rect(3, 13, 20, 10, '#6b4a34')
+      .rect(3, 13, 20, 2, '#9a7050')
+      .rect(6, 15, 2, 8, '#4a3226')
+      .rect(18, 15, 2, 8, '#4a3226')
+      .rect(6, 9, 14, 4, '#7a3a30')
+      .rect(7, 11, 13, 1, '#f4e8c8'),
+  ),
+  coral: sprite(26, 26, pixels =>
+    pixels
+      .line(13, 24, 13, 13, '#a8283c', 4)
+      .line(13, 17, 6, 10, '#c83c50', 3)
+      .line(13, 15, 20, 8, '#c83c50', 3)
+      .line(13, 13, 12, 4, '#c83c50', 3)
+      .line(7, 11, 3, 11, '#e86a78', 2)
+      .line(19, 9, 23, 11, '#e86a78', 2)
+      .rect(5, 8, 2, 2, '#ffc4c0')
+      .rect(20, 6, 2, 2, '#ffc4c0')
+      .rect(11, 3, 2, 2, '#ffc4c0')
+      .rect(8, 23, 11, 2, '#6a7090'),
+  ),
+  lamp_weed: sprite(26, 30, pixels => {
+    for (const [x, top, side] of [
+      [8, 8, -1],
+      [13, 3, 1],
+      [18, 10, 1],
+    ]) {
+      pixels.line(13, 28, x, top + 6, '#2f7a5c', 2).line(x, top + 6, x + side * 3, top + 2, '#4aa874', 2);
+      pixels.ellipse(x + side * 3, top + 1, 3, 3, '#ffc860').ellipse(x + side * 3, top, 1, 1, '#fffbe0');
+    }
+    pixels.rect(8, 27, 11, 2, '#6a7090');
+  }),
+  star_salt: sprite(26, 24, pixels => {
+    for (const [x, height, width] of [
+      [7, 10, 4],
+      [19, 12, 4],
+      [13, 19, 5],
+    ]) {
+      pixels
+        .triangle(x - width, 22, x + width, 22, x, 22 - height, '#8ab4f0')
+        .triangle(x - width, 22, x, 22, x, 22 - height, '#e8f6ff')
+        .pixel(x, 23 - height, '#ffffff');
+    }
+    pixels.rect(3, 21, 20, 2, '#c8d8f0');
+  }),
+  coral_done: sprite(26, 26, pixels => pixels.rect(11, 20, 4, 4, '#7a3040').rect(8, 23, 11, 2, '#6a7090')),
   altar: sprite(64, 46, pixels => {
     pixels
       .rect(4, 38, 56, 7, '#7a72a0')

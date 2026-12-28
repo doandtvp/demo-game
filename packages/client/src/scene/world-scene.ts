@@ -30,6 +30,7 @@ import { ShotViews } from './shot-views';
 import { SpeechBubbles } from './speech-bubbles';
 import { particleTexture, propTexture } from './texture-keys';
 import { Wardrobe } from './wardrobe';
+import { Water } from './water';
 
 /** Máy yếu hoặc người chơi chọn "ít hiệu ứng": giảm số hạt còn ngần này. */
 const LOW_EFFECTS_AMOUNT = 0.45;
@@ -66,6 +67,7 @@ export class WorldScene extends Phaser.Scene {
   private remotePlayers!: RemotePlayers;
   private backdrop!: Backdrop;
   private ambience!: Ambience;
+  private water!: Water;
   private mapObjects!: MapObjects;
   private shots!: ShotViews;
   private drops!: DropViews;
@@ -122,6 +124,7 @@ export class WorldScene extends Phaser.Scene {
     this.ground = new Ground(this);
     this.mapObjects = new MapObjects(this);
     this.ambience = new Ambience(this);
+    this.water = new Water(this);
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onPointerDown(pointer));
     this.fitZoom();
@@ -210,6 +213,7 @@ export class WorldScene extends Phaser.Scene {
     this.ground.build(map);
     this.mapObjects.build(map);
     this.ambience.build(map);
+    this.water.build(map);
     const { motion, character } = this.gameState;
     this.camera.jumpTo(motion.x, motion.y - 30);
     this.mobs.preload(map);
@@ -276,6 +280,7 @@ export class WorldScene extends Phaser.Scene {
     this.backdrop.update();
     this.ground.update(dt, gust);
     this.ambience.update(dt, gust);
+    this.water.update(dt);
   }
   private adaptToSlowDevice(ms: number) {
     if (ms <= SLOW_FRAME_MS) {

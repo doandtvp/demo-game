@@ -11,3 +11,5 @@ export const suTon = (text: string): DialogueLine => ({ speaker: 'su_ton', text 
 export const lamTich = (text: string): DialogueLine => ({ speaker: 'lam_tich', text });
 export const hoaLao = (text: string): DialogueLine => ({ speaker: 'hoa_lao', text });
 export const toMoc = (text: string): DialogueLine => ({ speaker: 'to_moc', text });
+export const haiBa = (text: string): DialogueLine => ({ speaker: 'hai_ba', text });
+export const loTam = (text: string): DialogueLine => ({ speaker: 'lo_tam', text });

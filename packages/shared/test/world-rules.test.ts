@@ -70,3 +70,27 @@ describe('vùng nguy hiểm còn lại sau đòn', () => {
     expect(hitsTaken(2, 0.7)).toHaveLength(1);
   });
 });
+
+describe('sét biển', () => {
+  it('đánh theo nhịp ở những chỗ cố định, báo trước đủ lâu, và luôn chừa chỗ bên cạnh', () => {
+    const game = startVeteranAt('toai_tinh', 60, 44, 21);
+    game.world.mobs = [];
+    const strikes = new Map<number, { x: number; warning: number; at: number }>();
+    let elapsed = 0;
+    wait(game, 20, () => {
+      elapsed += 1 / 60;
+      game.invulnerableTimer = 1;
+      for (const { id, x, duration } of game.hazards) {
+        if (!strikes.has(id)) strikes.set(id, { x, warning: duration, at: elapsed });
+      }
+    });
+    const all = [...strikes.values()];
+    expect(all.length).toBeGreaterThan(6);
+    expect(new Set(all.map(({ x }) => x)).size, 'chỗ đánh lặp lại').toBeLessThan(all.length);
+    expect(Math.min(...all.map(({ warning }) => warning))).toBeGreaterThanOrEqual(0.8);
+    for (const strike of all) {
+      const neighbours = all.filter(other => other !== strike && Math.abs(other.at - strike.at) < 0.5);
+      expect(neighbours.every(({ x }) => Math.abs(x - strike.x) > 160)).toBe(true);
+    }
+  });
+});
