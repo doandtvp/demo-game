@@ -26,7 +26,7 @@ import type { ElementId, StatId } from '../src';
 import { equip } from '../src/game/character-actions';
 import type { GameEvent } from '../src/game/game-events';
 import { noInput } from '../src/game/input';
-import { ignite } from '../src/world/projectiles';
+import { ignite } from '../src/world/wounds';
 import { createVeteran, newCharacter, startVeteranAt, wait } from './helpers/test-games';
 
 describe('công thức', () => {
@@ -79,7 +79,7 @@ describe('công thức', () => {
       const mob = game.mobs.find(({ rank }) => !rank)!;
       mob.def = { ...mob.def, element: 'kim' };
       mob.hp = mob.stats.hp = 1e6;
-      ignite(game.world, mob, game, 2.5, 5);
+      ignite(mob, game, 2.5, 5);
       const hits = wait(game, 2).filter(event => event.type === 'damage' && event.mobId === mob.id);
       return hits as Extract<GameEvent, { type: 'damage' }>[];
     };

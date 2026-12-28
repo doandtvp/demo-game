@@ -4,7 +4,7 @@ import { createShot } from '../world/entities';
 import type { Mob, Shot } from '../world/entities';
 import { canFit, isWithin } from '../world/terrain';
 import type { Game } from './game';
-import { skillDamage } from './skills';
+import { skillDamage } from './skills/skills';
 import { targetMob } from './targeting';
 import { loseTribulation } from './tribulation';
 
@@ -137,13 +137,16 @@ export function mobsAround(player: Game, x: number, y: number, radius: number) {
   );
 }
 
-export function tickShield(player: Game, dt: number) {
+/** Lưỡi kiếm xoay quanh người trong lúc hộ thân. */
+export function tickGuard(player: Game, dt: number) {
+  const blades = player.guard?.blades;
+  if (!blades) return;
   player.shieldTickTimer -= dt;
   if (player.shieldTickTimer > 0) return;
-  player.shieldTickTimer = 0.7;
-  for (const mob of mobsAround(player, player.motion.x, player.motion.y, 40)) {
+  player.shieldTickTimer = blades.interval;
+  for (const mob of mobsAround(player, player.motion.x, player.motion.y, blades.radius)) {
     if (mob.def.ai !== 'dummy') {
-      hitMob(player, mob, skillDamage(player, 1), 0);
+      hitMob(player, mob, skillDamage(player, player.guardSkill), 0);
     }
   }
 }
@@ -162,14 +165,14 @@ export function hurtPlayer(
 ): boolean {
   if (player.deadTimer > 0 || player.invulnerableTimer > 0 || player.world.replica) return false;
   const { character, stats, motion, rng } = player;
-  const shielded = player.shieldTimer > 0;
+  const { guard } = player;
   if (!raw) {
     if (rng.chance(dodgeRate(stats.eva, accuracy))) {
       player.emit({ type: 'miss', x: motion.x, y: motion.y - 30, byPlayer: false });
       player.invulnerableTimer = 0.3;
       return false;
     }
-    amount *= (1 - damageReduction(stats.def * (shielded ? 1.6 : 1), attackerLevel)) * rng.range(0.92, 1.08);
+    amount *= (1 - damageReduction(stats.def * (guard?.defense ?? 1), attackerLevel)) * rng.range(0.92, 1.08);
   }
   amount = Math.max(1, Math.round(amount));
   character.hp -= amount;
@@ -177,8 +180,8 @@ export function hurtPlayer(
   player.invulnerableTimer = Math.max(player.invulnerableTimer, 0.45);
   player.combatTimer = COMBAT_TIME;
   player.emit({ type: 'damage', x: motion.x, y: motion.y - 30, amount, crit: false, byPlayer: false });
-  if (attacker && shielded) {
-    player.world.damageMob(attacker, Math.max(1, Math.round(amount * 0.4)), false, false, player); // khiên phản đòn
+  if (attacker && guard?.reflect) {
+    player.world.damageMob(attacker, Math.max(1, Math.round(amount * guard.reflect)), false, false, player);
   }
   if (character.hp <= 0) {
     knockOut(player);

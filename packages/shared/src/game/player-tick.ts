@@ -1,11 +1,11 @@
 /** Một nhịp của người chơi: đi lại, ngự kiếm, uống đan, hồi sức, ra đòn. */
-import { ELEMENTS } from '../content/classes';
+import { ELEMENTS } from '../content/elements';
 import { PHYSICS, SOLID, stepMotion, TILE, tileAt } from '../core/physics';
-import { basicAttack, hurtPlayer, tickShield } from './combat';
+import { basicAttack, hurtPlayer, tickGuard } from './combat';
 import type { Game } from './game';
 import type { Input } from './input';
 import { interact, touchProps } from './interaction';
-import { castSkill } from './skills';
+import { castSkill } from './skills/skills';
 import { applyAimAssist } from './targeting';
 import { usePortal } from './travel';
 
@@ -46,9 +46,7 @@ export function tickPlayer(player: Game, rawInput: Input, dt: number) {
       basicAttack(player);
     }
   }
-  if (player.shieldTimer > 0) {
-    tickShield(player, dt);
-  }
+  tickGuard(player, dt);
   regenerate(player, dt);
   touchProps(player);
   if (input.interact) {

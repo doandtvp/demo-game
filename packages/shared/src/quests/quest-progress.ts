@@ -1,6 +1,6 @@
 /** Tiến độ nhiệm vụ chính: đang ở bước nào, sự kiện nào làm nó tiến lên. */
 import { attributePointsSpent, isReadyForTribulation } from '../character/character';
-import { CLASSES } from '../content/classes';
+import { CLASSES } from '../content/classes/classes';
 import type { MapDef } from '../content/maps/map-types';
 import { MAPS } from '../content/maps/maps';
 import { npcInfo } from '../content/npcs';

@@ -7,7 +7,9 @@ export * from './core/scheduler';
 export * from './core/types';
 
 // Nội dung: phái, quái, nhân vật, vật phẩm, bản đồ, nhiệm vụ
-export * from './content/classes';
+export * from './content/classes/class-types';
+export * from './content/classes/classes';
+export * from './content/elements';
 export * from './content/dungeons';
 export * from './content/items';
 export * from './content/maps/bi-canh';
@@ -76,6 +78,7 @@ export * from './world/projectiles';
 export * from './world/spawning';
 export * from './world/terrain';
 export * from './world/world';
+export * from './world/wounds';
 
 // Luật chơi của một người
 export * from './game/character-actions';
@@ -87,7 +90,7 @@ export * from './game/input';
 export * from './game/interaction';
 export * from './game/player-tick';
 export * from './game/rewards';
-export * from './game/skills';
+export * from './game/skills/skills';
 export * from './game/targeting';
 export * from './game/travel';
 export * from './game/tribulation';

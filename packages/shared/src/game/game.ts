@@ -2,8 +2,9 @@ import { atBarrier } from '../character/character';
 import { expToLevelUp } from '../character/progression';
 import { computeStats } from '../character/stats';
 import type { Stats } from '../character/stats';
-import { ACTIVE_SKILL_COUNT, CLASSES } from '../content/classes';
-import type { ClassDef } from '../content/classes';
+import { ACTIVE_SKILL_COUNT } from '../content/classes/class-types';
+import { CLASSES } from '../content/classes/classes';
+import type { ClassDef } from '../content/classes/class-types';
 import { dungeonRoom } from '../content/dungeons';
 import type { MapDef } from '../content/maps/map-types';
 import { MAPS, PRIVATE_MAPS } from '../content/maps/maps';
@@ -231,6 +232,15 @@ export class Game {
   savePosition() {
     this.character.x = Math.floor(this.motion.x / TILE);
     this.character.y = Math.round(this.motion.y / TILE);
+  }
+
+  /** Ô của chiêu hộ thân, -1 nếu phái này không có. */
+  get guardSkill() {
+    return this.classDef.skills.findIndex(skill => skill.guard);
+  }
+  /** Lớp hộ thân đang bật. */
+  get guard() {
+    return this.shieldTimer > 0 ? this.classDef.skills[this.guardSkill]?.guard : undefined;
   }
 
   // ---------- Bí cảnh ----------

@@ -1,4 +1,4 @@
-import { CLASSES } from '../content/classes';
+import { CLASSES } from '../content/classes/classes';
 import type { Character } from '../core/types';
 
 /** Số phiên bản của dữ liệu nhân vật. Tăng lên khi đổi tên hoặc đổi nghĩa một trường đã lưu, rồi thêm một bước vào MIGRATIONS. */

@@ -1,9 +1,9 @@
 /** Chỉ số chiến đấu của người chơi và công thức trúng đòn. */
-import { CLASSES, ELEMENTS } from '../content/classes';
-import type { StatBonus } from '../content/classes';
+import { CLASSES } from '../content/classes/classes';
+import { ELEMENTS } from '../content/elements';
 import { ATTRIBUTES } from '../content/items';
 import { SLOTS } from '../core/types';
-import type { AttributeId, Character, ElementId, StatId } from '../core/types';
+import type { AttributeId, Character, ElementId, StatBonus, StatId } from '../core/types';
 import { AWAKENED_STATS, itemStats } from './items';
 import { REALMS } from './progression';
 

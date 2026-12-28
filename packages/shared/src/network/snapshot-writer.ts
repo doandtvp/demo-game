@@ -175,7 +175,7 @@ const packMobFlags = (mob: Mob) =>
   flag(mob.aggressive, MOB_FLAGS.aggressive) |
   flag(mob.rootTimer > 0, MOB_FLAGS.rooted) |
   flag(mob.slowTimer > 0, MOB_FLAGS.slowed) |
-  flag(mob.burnTimer > 0, MOB_FLAGS.burning) |
+  flag(mob.burn.timer > 0, MOB_FLAGS.burning) |
   flag(mob.hurtTimer > 0, MOB_FLAGS.hurt) |
   flag(mob.spawnTimer > 0, MOB_FLAGS.spawning) |
   flag(mob.enraged, MOB_FLAGS.enraged) |

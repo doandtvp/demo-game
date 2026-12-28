@@ -1,5 +1,5 @@
 /** Tùy chọn tự đánh, lưu trong máy người chơi. */
-import { ACTIVE_SKILL_SLOTS } from '../content/classes';
+import { ACTIVE_SKILL_SLOTS } from '../content/classes/class-types';
 
 export interface FarmOptions {
   skills: boolean[];

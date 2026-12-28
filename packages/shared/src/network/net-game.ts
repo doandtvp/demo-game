@@ -1,4 +1,5 @@
-import { ACTIVE_SKILL_COUNT, CLASSES } from '../content/classes';
+import { ACTIVE_SKILL_COUNT } from '../content/classes/class-types';
+import { CLASSES } from '../content/classes/classes';
 import { MAPS } from '../content/maps/maps';
 import { PHYSICS, stepMotion, TICK_SECONDS, TILE } from '../core/physics';
 import type { Motion, MoveInput } from '../core/physics';

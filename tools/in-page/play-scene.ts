@@ -50,7 +50,7 @@ function weakenNearestMobs() {
   for (const [i, mob] of nearest.entries()) {
     mob.hp = 1 + i * 20;
   }
-  nearest[1].burnTimer = 3;
+  nearest[1].burn.timer = 3;
   nearest[2].rootTimer = 3;
   nearest[3].slowTimer = 3;
 }

@@ -1,6 +1,6 @@
 /** Nhân vật trong truyện: tên, vai và câu nói thường ngày. */
 import type { ClassId, NpcId } from '../core/types';
-import { CLASSES } from './classes';
+import { CLASSES } from './classes/classes';
 import { SECTS } from './sects';
 
 /** Câu nói thường ngày kể từ một mốc truyện. Mốc viết như trong map-types.ts: 'q18' là từ lúc mở ra, 'q18+' là từ lúc đã nhận. */

@@ -2,8 +2,9 @@
 import { PHYSICS, SOLID, TILE, tileAt } from '../core/physics';
 import { hitMob, hurtPlayer } from '../game/combat';
 import type { Game } from '../game/game';
-import type { Hazard, Mob, Shot } from './entities';
+import type { Hazard, Shot } from './entities';
 import type { World } from './world';
+import { ignite } from './wounds';
 
 /** Bán kính nổ của cầu lửa. */
 const EXPLOSION_RADIUS = 44;
@@ -118,17 +119,9 @@ function explode(world: World, shot: Shot) {
       Math.abs(mob.body.y - mob.body.h / 2 - shot.y) < 48
     ) {
       hitMob(owner, mob, shot.damageMultiplier, 40);
-      ignite(world, mob, owner, 3, 0.14);
+      ignite(mob, owner, 3, 0.14);
     }
   }
-}
-
-/** Đốt cháy một con quái trong vài giây. */
-export function ignite(world: World, mob: Mob, attacker: Game, duration: number, damageMultiplier: number) {
-  if (mob.def.ai === 'dummy') return;
-  mob.burnTimer = Math.max(mob.burnTimer, duration);
-  mob.burnDamage = Math.max(1, Math.round(attacker.stats.atk * damageMultiplier));
-  mob.burnOwner = attacker;
 }
 
 export function tickHazards(world: World, dt: number) {

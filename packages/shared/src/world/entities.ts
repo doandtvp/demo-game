@@ -7,6 +7,13 @@ import type { Item, MobId, Rank } from '../core/types';
 import type { Game } from '../game/game';
 import type { MobStats } from './mob-stats';
 
+/** Vết thương mất máu dần, mỗi giây một nhịp. */
+export interface Wound {
+  timer: number;
+  damage: number;
+  owner?: Game;
+}
+
 export interface Mob {
   id: number;
   type: MobId;
@@ -25,8 +32,7 @@ export interface Mob {
   aggressive: boolean;
   rootTimer: number;
   slowTimer: number;
-  burnTimer: number;
-  burnDamage: number;
+  burn: Wound;
   rank: Rank;
   /** Cấp thật: bí cảnh nâng theo người vào. */
   level: number;
@@ -59,7 +65,6 @@ export interface Mob {
   spawnTimer: number;
   /** Sát thương từng người đã gây, để chọn mục tiêu và chia thưởng. */
   threat: Map<Game, number>;
-  burnOwner?: Game;
   /** Độ trễ của người đang bị nhắm, tính bằng giây. */
   reactionDelay?: number;
 }
@@ -90,8 +95,7 @@ export function createMob(
     aggressive: false,
     rootTimer: 0,
     slowTimer: 0,
-    burnTimer: 0,
-    burnDamage: 0,
+    burn: { timer: 0, damage: 0 },
     specialCooldown: 0,
     moveIndex: 0,
     noRespawn: false,

@@ -396,7 +396,7 @@ function tintMob(sprite: SceneImage, mob: Mob, isWhite: boolean) {
     sprite.setTint(0x9fdcff);
   } else if (mob.slowTimer > 0) {
     sprite.setTint(0xb8e0ff);
-  } else if (mob.burnTimer > 0) {
+  } else if (mob.burn.timer > 0) {
     sprite.setTint(0xffb080);
   } else if (mob.rank === 1) {
     sprite.setTint(0xffe2a8);

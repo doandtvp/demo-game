@@ -1,5 +1,4 @@
 /** Một nhịp của mọi con quái: hiệu ứng trên người, chọn con mồi, rồi giao cho cách đánh riêng. */
-import { elementMultiplier } from '../character/stats';
 import { LEADERS } from '../content/mobs';
 import { TILE } from '../core/physics';
 import type { Game } from '../game/game';
@@ -12,6 +11,7 @@ import type { MobTurn } from './mob-ai/shared';
 import { addMob } from './spawning';
 import { slideAlongWalls } from './terrain';
 import type { World } from './world';
+import { tickWounds } from './wounds';
 
 /** Ra khỏi ổ quá bấy nhiêu thì thôi không đuổi nữa. */
 const LEASH_MARGIN = 90;
@@ -63,7 +63,7 @@ function tickAlive(world: World, mob: Mob, dt: number) {
   for (const timer of ['spawnTimer', 'hurtTimer', 'slowTimer', 'rootTimer'] as const) {
     mob[timer] = Math.max(0, mob[timer] - dt);
   }
-  if (tickBurn(world, mob, dt)) return;
+  if (tickWounds(world, mob, dt)) return;
   const target = choosePrey(world, mob);
   if (!target) return;
   if (mob.rootTimer > 0) return holdStill(world, mob, dt);
@@ -74,19 +74,6 @@ function tickAlive(world: World, mob: Mob, dt: number) {
   updateAggro(mob, target.deadTimer <= 0, distance, Math.abs(dy), dt);
   const speed = mob.def.speed * (mob.slowTimer > 0 ? 0.45 : 1) * (mob.rank ? 1.12 : 1);
   actForLatency(world, mob, { target, dx, dy, distance, speed, dt });
-}
-
-/** Cháy mỗi giây một nhịp, cũng tính khắc hệ như đòn đánh. Trả về true nếu cháy tới chết. */
-function tickBurn(world: World, mob: Mob, dt: number): boolean {
-  if (mob.burnTimer <= 0) return false;
-  const secondsLeft = Math.ceil(mob.burnTimer);
-  mob.burnTimer -= dt;
-  if (Math.ceil(mob.burnTimer) < secondsLeft) {
-    const { burnOwner: owner } = mob;
-    const element = owner ? elementMultiplier(owner.character.spiritRoot, mob.def.element) : 1;
-    world.damageMob(mob, Math.round(mob.burnDamage * element), false, element > 1, owner);
-  }
-  return mob.state === 'dead';
 }
 
 /** Đang bị trói chân: đứng yên, đòn đang vận cũng hỏng. */

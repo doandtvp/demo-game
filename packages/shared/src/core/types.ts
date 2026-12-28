@@ -42,6 +42,8 @@ export type SlotId = 'vu_khi' | 'mu' | 'ao' | 'quan' | 'giay' | 'nhan' | 'ngoc' 
 export const SLOTS: SlotId[] = ['vu_khi', 'mu', 'ao', 'quan', 'giay', 'nhan', 'ngoc', 'phap_bao'];
 export type AttributeId = 'can' | 'linh' | 'the' | 'than';
 export type StatId = 'atk' | 'hp' | 'mp' | 'def' | 'crit' | 'acc' | 'eva';
+/** Cộng vào chỉ số: [số thẳng, phần trăm]. */
+export type StatBonus = Partial<Record<StatId, [flat: number, pct: number]>>;
 export type PropKind = 'herb' | 'bell' | 'lamp' | 'stele' | 'chest' | 'altar' | 'board' | 'ring' | 'jade' | 'cocoon';
 
 export interface Item {

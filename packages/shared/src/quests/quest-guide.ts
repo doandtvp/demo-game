@@ -1,5 +1,5 @@
 /** Chỉ đường: bước hiện tại cần làm gì, ở đâu. */
-import { CLASSES } from '../content/classes';
+import { CLASSES } from '../content/classes/classes';
 import { DUNGEONS } from '../content/dungeons';
 import { ATTRIBUTES } from '../content/items';
 import type { MapDef, Prop } from '../content/maps/map-types';

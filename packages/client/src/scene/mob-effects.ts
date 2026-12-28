@@ -13,7 +13,7 @@ const GHOST_TINTS: Partial<Record<MobAi, number>> = { blood: 0xff4058, guard: 0x
 
 export function leakStatusParticles({ effects }: WorldScene, mob: Mob, { x, y }: MobView, dt: number) {
   const { body, rank, type } = mob;
-  if (mob.burnTimer > 0 && Math.random() < dt * 16) {
+  if (mob.burn.timer > 0 && Math.random() < dt * 16) {
     effects.sprite('glow', x + (Math.random() - 0.5) * body.w, y - Math.random() * body.h, {
       tint: Math.random() < 0.5 ? 0xff8a30 : 0xffc850,
       additive: true,

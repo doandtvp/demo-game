@@ -1,5 +1,5 @@
 /** Đóng gói phím bấm. */
-import { ACTIVE_SKILL_COUNT } from '../content/classes';
+import { ACTIVE_SKILL_COUNT } from '../content/classes/class-types';
 import { noInput } from '../game/input';
 import type { Input } from '../game/input';
 

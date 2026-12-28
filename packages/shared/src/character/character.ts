@@ -1,4 +1,5 @@
-import { CLASSES, MAX_SKILL_LEVEL } from '../content/classes';
+import { CLASSES } from '../content/classes/classes';
+import { MAX_SKILL_LEVEL } from '../content/classes/class-types';
 import type { Rng } from '../core/rng';
 import type { AttributeId, Character, ClassId, ElementId } from '../core/types';
 import { rollItem } from './items';

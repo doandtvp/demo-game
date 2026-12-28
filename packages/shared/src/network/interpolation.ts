@@ -93,7 +93,7 @@ function placeMobs(game: NetGame, { from, to, blend }: Frame) {
     // chỉ cần biết còn hay hết, không cần biết còn bao lâu
     mob.rootTimer = has(MOB_FLAGS.rooted) ? 0.1 : 0;
     mob.slowTimer = has(MOB_FLAGS.slowed) ? 0.1 : 0;
-    mob.burnTimer = has(MOB_FLAGS.burning) ? 0.1 : 0;
+    mob.burn.timer = has(MOB_FLAGS.burning) ? 0.1 : 0;
     mob.hurtTimer = has(MOB_FLAGS.hurt) ? 0.1 : 0;
     mob.spawnTimer = Math.max(0, mob.spawnTimer - TICK_SECONDS);
     mobs.push(mob);

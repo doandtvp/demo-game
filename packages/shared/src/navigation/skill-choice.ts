@@ -1,5 +1,5 @@
 /** Tự đánh và người chơi máy chọn chiêu nào lúc nào. */
-import type { SkillDef } from '../content/classes';
+import type { SkillDef } from '../content/classes/class-types';
 import type { Game } from '../game/game';
 import type { Mob } from '../world/entities';
 import { hasFloorAt } from '../world/terrain';

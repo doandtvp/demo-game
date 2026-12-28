@@ -1,6 +1,6 @@
 import { buyPotion, dismantleItem, dismantleJunk, sellItem, setItemLock } from '../character/inventory';
 import { ATTRIBUTE_IDS } from '../character/stats';
-import { CLASSES } from '../content/classes';
+import { CLASSES } from '../content/classes/classes';
 import { DUNGEON_IDS, DUNGEONS } from '../content/dungeons';
 import { MAPS } from '../content/maps/maps';
 import { NPCS } from '../content/npcs';

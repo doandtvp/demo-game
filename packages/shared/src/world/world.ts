@@ -10,6 +10,7 @@ import { kill } from './kill-rewards';
 import { extendForLatency, tickMobs } from './mob-tick';
 import { tickHazards, tickShots } from './projectiles';
 import { addMob } from './spawning';
+import { forgetWoundOwner } from './wounds';
 
 /** Phần dùng chung của một khu: quái, đạn, vùng nguy hiểm. Chơi một mình thì chỉ có một người ở trong. */
 export class World {
@@ -43,9 +44,7 @@ export class World {
     this.shots = this.shots.filter(shot => shot.owner !== player);
     for (const mob of this.mobs) {
       mob.threat.delete(player);
-      if (mob.burnOwner === player) {
-        mob.burnOwner = undefined;
-      }
+      forgetWoundOwner(mob, player);
     }
   }
   /** Gửi cho mọi người trong khu. */
