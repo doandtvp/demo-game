@@ -132,7 +132,7 @@ export class Farming {
     if (!chore) return;
     this.app.runCommand(chore, [], result => {
       if (typeof result === 'object') {
-        this.app.ui.toast(`Phân giải ${result.count} món đồ thừa, +${result.stones} linh tinh`);
+        this.app.ui.toast(`Phân giải ${result.count} món đồ thừa, +${result.stones} tinh thạch`);
       } else if (result) {
         this.app.ui.toast('Đã mặc đồ tốt hơn');
       }

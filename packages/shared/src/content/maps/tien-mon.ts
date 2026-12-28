@@ -47,6 +47,7 @@ export const tienMon: MapDef = {
     { id: 'su_ton', x: 96, y: 29, classId: 'phap' },
     { id: 'lam_tich', x: 61, y: 32 },
     { id: 'to_linh', x: 47, y: 34, from: 'q24' },
+    { id: 'to_moc', x: 42, y: 34, from: 'q36+' },
     { id: 'hoa_lao', x: 77, y: 34 },
     { id: 'lang_van', x: 54, y: 32, from: 'q22+', until: 'q29+' },
     { id: 'lang_van', x: 54, y: 32, from: 'q36+' },

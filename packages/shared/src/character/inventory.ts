@@ -74,7 +74,7 @@ export function enhanceItem(character: Character, uid: number, rng: Rng): { ok: 
   if (!item) return 'Không tìm thấy vật phẩm';
   if (item.enhanceLevel >= MAX_ENHANCE_LEVEL) return 'Đã đạt cấp tối đa';
   const cost = enhanceCost(item);
-  if (character.stones < cost.stones) return 'Thiếu linh tinh';
+  if (character.stones < cost.stones) return 'Thiếu tinh thạch';
   if (character.gold < cost.gold) return 'Thiếu linh tệ';
   character.stones -= cost.stones;
   character.gold -= cost.gold;

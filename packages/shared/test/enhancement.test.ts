@@ -84,7 +84,7 @@ describe('cường hóa', () => {
   it('thiếu nguyên liệu thì không mất gì', () => {
     const character = newCharacter();
     const [item] = character.bag;
-    expect(enhanceItem(character, item.uid, new Rng(1))).toBe('Thiếu linh tinh');
+    expect(enhanceItem(character, item.uid, new Rng(1))).toBe('Thiếu tinh thạch');
     expect(item.enhanceLevel).toBe(0);
   });
   it('cường hóa làm chỉ số tăng', () => {

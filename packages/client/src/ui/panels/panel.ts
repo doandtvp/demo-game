@@ -63,7 +63,7 @@ export abstract class Panel {
 
   protected renderDismantleJunkButton() {
     const onclick = this.onCommand('junk', [], 'click', ({ count, stones }) => {
-      const message = count ? `Phân giải ${count} món, nhận ${stones} linh tinh` : 'Không có đồ thừa';
+      const message = count ? `Phân giải ${count} món, nhận ${stones} tinh thạch` : 'Không có đồ thừa';
       this.ui.toast(message, '', miscIcon('stone'));
     });
     return h('button.btn', { onclick }, 'Phân giải đồ thừa');

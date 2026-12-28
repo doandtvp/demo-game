@@ -33,7 +33,7 @@ const TRIBULATION_WAVES = [
 const LOOT_NOTICES: Partial<Record<EventOf<'loot'>['kind'], Notice<EventOf<'loot'>>>> = {
   item: (ui, { item }) =>
     ui.toast(`${itemName(item!)} (${QUALITIES[item!.quality].name})`, 'quality-' + item!.quality, itemIcon(item!)),
-  stone: (ui, { amount }) => ui.toasts.addGain('stone', 'Linh tinh', amount, miscIcon('stone')),
+  stone: (ui, { amount }) => ui.toasts.addGain('stone', 'Tinh thạch', amount, miscIcon('stone')),
   hp: ui => ui.toasts.addGain('hp', 'Hồi Xuân Đan', 1, miscIcon('hp')),
   mp: ui => ui.toasts.addGain('mp', 'Tụ Khí Đan', 1, miscIcon('mp')),
 };
@@ -92,7 +92,7 @@ const EVENT_NOTICES: { [Type in GameEvent['type']]?: Notice<EventOf<Type>> } = {
   bounty: (ui, { bounty: { exp, gold, stones } }) =>
     ui.banners.show(
       'Xong lệnh treo thưởng',
-      `+${formatNumber(exp)} exp, +${formatNumber(gold)} linh tệ, +${stones} linh tinh`,
+      `+${formatNumber(exp)} exp, +${formatNumber(gold)} linh tệ, +${stones} tinh thạch`,
       'success',
     ),
   secret: (ui, { prop }) => {

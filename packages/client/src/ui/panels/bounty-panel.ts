@@ -43,7 +43,7 @@ export class BountyPanel extends Panel {
         {},
         h('b', {}, leader ? `Săn ${mobName(mob, 2)}` : `Hạ ${count} ${name}`),
         h('small', {}, leader ? `Thủ lĩnh, cấp ${level + 1}, ${place}` : `Cấp ${level}, ${place}`),
-        h('small.good', {}, `+${formatNumber(exp)} exp, +${gold} linh tệ, +${stones} linh tinh`),
+        h('small.good', {}, `+${formatNumber(exp)} exp, +${gold} linh tệ, +${stones} tinh thạch`),
       ),
       h('button.btn' + (index ? '' : '.gold'), { onclick: () => this.accept(index) }, 'Nhận lệnh'),
     );

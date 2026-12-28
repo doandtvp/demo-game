@@ -7,7 +7,7 @@ import { TILE } from '../core/physics';
 import { SLOTS } from '../core/types';
 import type { AttributeId, MapId, NpcId, SlotId } from '../core/types';
 import { bountyOffers } from '../quests/bounties';
-import { visibleNpcs } from '../quests/quest-progress';
+import { potionSellers, visibleNpcs } from '../quests/quest-progress';
 import { acceptBounty, allocate, confirmTalk, enhance, equip, equipBest, learn, unequip } from './character-actions';
 import type { Game } from './game';
 import { openDungeon, travel } from './travel';
@@ -91,7 +91,7 @@ const HANDLERS: CommandHandlers = {
   junk: game => dismantleJunk(game.character),
   sell: (game, [uid]) => sellItem(game.character, requireItemUid(uid)),
   buy: (game, [potion, count]) => {
-    requireNpcNearby(game, 'to_linh');
+    requireNpcNearby(game, ...potionSellers(game.character));
     const kind = requireOneOf(potion, ['hpPotions', 'mpPotions'] as const);
     return buyPotion(game.character, kind, requireInteger(count, 1, 30));
   },

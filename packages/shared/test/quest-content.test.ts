@@ -8,14 +8,37 @@ import {
   MOBS,
   NPCS,
   portalLock,
+  potionSellers,
   progressAtLeast,
   QUESTS,
+  visibleNpcs,
 } from '../src';
-import type { Character } from '../src';
+import type { Character, MapId, NpcId } from '../src';
 import { newCharacter } from './helpers/test-games';
 
 type Quest = (typeof QUESTS)[number];
 type Step = Quest['steps'][number];
+/** Nơi [nhận, trả] từng nhiệm vụ theo truyện. Chỉ đường và nút tự chạy dẫn tới đúng những chỗ này. */
+const MEETING_PLACES: [from: number, to: number, giver: MapId, turnIn: MapId][] = [
+  [1, 8, 'thanh_van', 'thanh_van'],
+  [9, 9, 'thanh_van', 'truc_lam'],
+  [10, 13, 'truc_lam', 'truc_lam'],
+  [14, 14, 'truc_lam', 'thanh_van'],
+  [15, 17, 'thanh_van', 'thanh_van'],
+  [18, 18, 'thanh_van', 'truc_lam'],
+  [19, 20, 'truc_lam', 'truc_lam'],
+  [21, 21, 'truc_lam', 'thanh_van'],
+  [22, 22, 'thanh_van', 'tien_mon'],
+  [23, 28, 'tien_mon', 'tien_mon'],
+  [29, 29, 'tien_mon', 'co_chien'],
+  [30, 30, 'co_chien', 'co_chien'],
+  [31, 31, 'co_chien', 'tien_mon'],
+  [32, 32, 'tien_mon', 'tien_mon'],
+  [33, 35, 'co_chien', 'co_chien'],
+  [36, 36, 'co_chien', 'tien_mon'],
+];
+const placesOf = (character: Character, npc: NpcId) =>
+  ALL_MAPS.filter(map => visibleNpcs(character, map).some(({ id }) => id === npc)).map(({ id }) => id);
 /** Từ nhiệm vụ này trở đi nhân vật đã đột phá Trúc Cơ. */
 const FIRST_FOUNDATION_QUEST = 18;
 const ALL_MAPS = Object.values(MAPS);
@@ -84,5 +107,40 @@ describe('nhiệm vụ chính tuyến', () => {
       }
     }
     expect(progressAtLeast(character, 'q18+')).toBe(true);
+  });
+  it('người giao và người nhận đứng đúng bản đồ trong truyện', () => {
+    const character = newCharacter();
+    for (const [index, quest] of QUESTS.entries()) {
+      const place = MEETING_PLACES.find(([from, to]) => index + 1 >= from && index + 1 <= to);
+      expect(place, `${quest.id} chưa khai nơi gặp`).toBeTruthy();
+      const [, , giverMap, turnInMap] = place!;
+      character.quest = { index, state: 'offer', step: 0, count: 0, used: [] };
+      expect(findNpc(character, quest.giver)?.map, `${quest.id} người giao`).toBe(giverMap);
+      character.quest.state = 'ready';
+      expect(findNpc(character, quest.turnIn)?.map, `${quest.id} người nhận`).toBe(turnInMap);
+    }
+  });
+  it('không ai đứng hai nơi cùng lúc, và ai đã gặp rồi thì hết truyện vẫn tìm lại được', () => {
+    const character = newCharacter();
+    const npcs = Object.keys(NPCS) as NpcId[];
+    for (let index = 0; index <= QUESTS.length; index++) {
+      for (const state of ['offer', 'active', 'ready'] as const) {
+        character.quest = { index, state, step: 0, count: 0, used: [] };
+        for (const npc of npcs) {
+          expect(placesOf(character, npc).length, `${npc} lúc q${index + 1} ${state}`).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+    character.quest = { index: QUESTS.length, state: 'offer', step: 0, count: 0, used: [] };
+    expect(npcs.filter(npc => !placesOf(character, npc).length)).toEqual([]);
+  });
+  it('thôn và tiên môn lúc nào cũng có người bán đan', () => {
+    const character = newCharacter();
+    for (let index = 0; index <= QUESTS.length; index++) {
+      character.quest = { index, state: 'offer', step: 0, count: 0, used: [] };
+      const places = potionSellers(character).flatMap(npc => placesOf(character, npc));
+      expect(places, `q${index + 1}`).toContain('thanh_van');
+      expect(places.includes('tien_mon'), `q${index + 1}`).toBe(index >= 23);
+    }
   });
 });

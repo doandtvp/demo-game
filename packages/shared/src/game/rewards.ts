@@ -49,7 +49,7 @@ export function giveExp(player: Game, amount: number) {
   player.advanceQuest({ type: 'check' });
 }
 
-/** Quái thường rơi theo may rủi, tinh anh, thủ lĩnh và trùm thì chắc chắn có tiền, linh tinh và đồ. */
+/** Quái thường rơi theo may rủi, tinh anh, thủ lĩnh và trùm thì chắc chắn có tiền, tinh thạch và đồ. */
 export function dropLoot(player: Game, mob: Mob) {
   const { rng, character } = player;
   const { level, rank } = mob;

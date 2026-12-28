@@ -157,7 +157,7 @@ function guideForStep(character: Character, step: Objective): Guide {
         panel: 'forge',
         npc: smith,
         ...place,
-        tip: `Tìm ${where}. Phân giải đồ thừa để có linh tinh`,
+        tip: `Tìm ${where}. Phân giải đồ thừa để có tinh thạch`,
       };
     }
     case 'perfect':

@@ -93,7 +93,7 @@ export const trucLam: MapDef = {
       name: 'Tổ chim cổ',
       secret: {
         title: 'Tổ chim trên ngọn trúc già',
-        text: 'Trong tổ có mấy viên linh tinh lấp lánh. Chủ tổ hẳn thích đồ sáng.',
+        text: 'Trong tổ có mấy viên tinh thạch lấp lánh. Chủ tổ hẳn thích đồ sáng.',
         stones: 8,
       },
     },

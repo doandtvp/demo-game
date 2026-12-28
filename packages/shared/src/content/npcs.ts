@@ -20,7 +20,7 @@ export const NPCS: Record<NpcId, { name: string; title: string; idle: string[] }
     title: 'Thợ luyện khí',
     idle: [
       'Sắt cũng như người, không qua lửa thì mãi là cục đá!',
-      'Đồ thừa cứ đem đây, ta phân giải thành linh tinh cho.',
+      'Đồ thừa cứ đem đây, ta phân giải thành tinh thạch cho.',
     ],
   },
   truc_ong: {

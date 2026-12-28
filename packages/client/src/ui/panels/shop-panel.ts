@@ -9,7 +9,7 @@ const POTIONS = [
   { id: 'mpPotions', name: 'Tụ Khí Đan', effect: 'Hồi 42% linh lực và thêm 20', icon: 'mp' },
 ] as const;
 
-/** Dược phòng của Tô Linh. */
+/** Dược phòng, mở từ người đang bán đan. */
 export class ShopPanel extends Panel {
   render() {
     return [

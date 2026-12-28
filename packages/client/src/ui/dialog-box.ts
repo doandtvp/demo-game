@@ -1,4 +1,13 @@
-import { CLASSES, currentStep, dungeonRunsLeft, npcInfo, progressAtLeast, QUESTS, talkTo } from '@ctl/shared';
+import {
+  CLASSES,
+  currentStep,
+  dungeonRunsLeft,
+  npcInfo,
+  potionSellers,
+  progressAtLeast,
+  QUESTS,
+  talkTo,
+} from '@ctl/shared';
 import type { NpcId, Talk } from '@ctl/shared';
 import { h, img } from './dom';
 import { speakerPortrait } from './hero-portrait';
@@ -156,7 +165,7 @@ export class DialogBox {
     if (npc === 'dai_nguu' || npc === 'hoa_lao') {
       return button('Mở lò luyện khí', () => this.ui.openPanel('forge'));
     }
-    if (npc === 'to_linh') return button('Mua đan dược', () => this.ui.openPanel('shop'));
+    if (potionSellers(this.character).includes(npc)) return button('Mua đan dược', () => this.ui.openPanel('shop'));
     if (npc === 'lam_tich' && progressAtLeast(this.character, 'q27+')) {
       const isFree = currentStep(this.character)?.type === 'dungeon';
       const runsLeft = dungeonRunsLeft(this.character);

@@ -27,10 +27,10 @@ export const thanhVan: MapDef = {
   ],
   npcs: [
     { id: 'moc_lao', x: 23, y: 22 },
-    { id: 'to_linh', x: 40, y: 22 },
+    { id: 'to_linh', x: 40, y: 22, until: 'q24' },
     { id: 'dai_nguu', x: 56, y: 22 },
     { id: 'lang_van', x: 66, y: 22, from: 'q17', until: 'q18+' },
-    { id: 'lang_van', x: 66, y: 22, from: 'q21+' },
+    { id: 'lang_van', x: 66, y: 22, from: 'q21+', until: 'q22+' },
   ],
   props: [
     { id: 'board_tv', kind: 'board', x: 30, y: 22, name: 'Bảng treo thưởng' },

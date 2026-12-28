@@ -139,11 +139,11 @@ export const chapter1: Quest[] = [
     giver: 'dai_nguu',
     turnIn: 'dai_nguu',
     journal:
-      'Vào rừng trúc với thanh gỗ mục thì chẳng khác nào nộp mạng. Đại Ngưu dạy ta cường hóa vũ khí bằng linh tinh.',
+      'Vào rừng trúc với thanh gỗ mục thì chẳng khác nào nộp mạng. Đại Ngưu dạy ta cường hóa vũ khí bằng tinh thạch.',
     start: [
       daiNguu('Muốn vào rừng trúc? Với thứ đồ gỗ đó? Ha! Lại đây, ta dạy cách luyện khí.'),
       daiNguu(
-        'Cường hóa vũ khí lên +2. Bốn cấp đầu dễ, thất bại cũng không mất cấp. Thiếu linh tinh thì đem đồ thừa ra phân giải.',
+        'Cường hóa vũ khí lên +2. Bốn cấp đầu dễ, thất bại cũng không mất cấp. Thiếu tinh thạch thì đem đồ thừa ra phân giải.',
       ),
     ],
     steps: [{ type: 'enhance', slot: 'vu_khi', level: 2, text: 'Cường hóa vũ khí lên +2' }],

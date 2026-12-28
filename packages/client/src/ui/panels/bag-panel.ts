@@ -109,7 +109,7 @@ export class BagPanel extends Panel {
       h(
         'button.btn',
         { onclick: this.onCommand('dismantle', [item.uid]) },
-        `Phân giải (${dismantleValue(item)} linh tinh)`,
+        `Phân giải (${dismantleValue(item)} tinh thạch)`,
       ),
       h('button.btn', { onclick: this.onCommand('sell', [item.uid], 'coin') }, `Bán (${sellValue(item)})`),
     ];
