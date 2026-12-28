@@ -250,8 +250,8 @@
 .class-choice > .animated-hero {
   position: absolute;
   left: 50%;
-  bottom: -4px;
+  bottom: 14px;
   translate: -50%;
-  width: 210px;
-  height: 203px;
+  width: 174px;
+  height: 168px;
 }

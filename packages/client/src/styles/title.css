@@ -357,15 +357,23 @@
   display: grid;
   grid-template-columns: 100%;
   place-items: end center;
-  padding: 9px 9px 10px;
-  border: 1px solid #0000;
-  border-image: var(--skin-slot-paper) 12/12px;
+  padding: 10px 10px 11px;
   background: linear-gradient(#7fb4b8, #d8e4b8 78%, #8aa860 78%) content-box;
   overflow: hidden;
 }
 
+/* Khung nằm trên người để vũ khí dài không đè lên viền. */
+.class-choice::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid #0000;
+  border-image: var(--skin-slot-paper) 12/12px;
+}
+
 .class-choice b {
   position: relative;
+  z-index: 1;
   margin-bottom: -2px;
   padding: 0 20px 2px;
   font-size: 20px;
@@ -382,7 +390,7 @@
   filter: none;
 }
 
-.class-choice.on {
+.class-choice.on::after {
   border-image-source: var(--skin-slot-active);
 }
 
