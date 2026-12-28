@@ -7,6 +7,7 @@ import { CLASSES } from '../content/classes/classes';
 import type { ClassDef } from '../content/classes/class-types';
 import { dungeonRoom } from '../content/dungeons';
 import type { MapDef } from '../content/maps/map-types';
+import { allowsFlight } from '../content/maps/map-types';
 import { MAPS, PRIVATE_MAPS } from '../content/maps/maps';
 import { makeMotion, SOLID, TICK_SECONDS, TILE, tileAt } from '../core/physics';
 import type { Motion, MoveInput } from '../core/physics';
@@ -212,7 +213,7 @@ export class Game {
     const motion = makeMotion(x * TILE + 8, y * TILE);
     motion.onGround = true;
     motion.face = old?.face ?? 1;
-    motion.flying = !!old?.flying && !!MAPS[id].allowFly;
+    motion.flying = !!old?.flying && allowsFlight(MAPS[id], this.character);
     this.motion = motion;
     this.prevX = motion.x;
     this.prevY = motion.y;

@@ -26,7 +26,7 @@ export const vanHai: MapDef = {
   subtitle: 'Trên mây còn có mây',
   levels: [11, 12],
   theme: 'clouds',
-  allowFly: true,
+  flyFromRealm: 1,
   entrance: { x: 7, y: 50 },
   tiles: tiles,
   portals: [

@@ -7,6 +7,7 @@ import { noInput } from '../game/input';
 import type { Input } from '../game/input';
 import { questGuide } from '../quests/quest-guide';
 import type { Drop, Mob } from '../world/entities';
+import { threatens } from '../world/entities';
 import { isWithin } from '../world/terrain';
 import type { FarmOptions } from './farm-options';
 import { Hunter } from './hunter';
@@ -186,9 +187,13 @@ export class AutoFarm extends Hunter {
   }
   private dodge(game: Game, input: Input): boolean {
     const me = game.motion;
-    const danger = game.hazards.find(
-      hazard => !hazard.done && Math.abs(hazard.x - me.x) < hazard.w / 2 + 12 && Math.abs(hazard.y - me.y) < 60,
-    );
+    const escape = this.escapeFlood(game, input);
+    if (escape) {
+      const { drinkHp, drinkMp } = input;
+      Object.assign(input, escape, { drinkHp, drinkMp });
+      return true;
+    }
+    const danger = game.hazards.find(hazard => !hazard.done && threatens(hazard, me));
     if (danger) {
       const arena = game.map.arena;
       const run = Math.sign(me.vx);

@@ -1,5 +1,5 @@
 import type { TileMap } from '../../core/physics';
-import type { SectId, MapId, MobId, NpcId, PropKind, Rank } from '../../core/types';
+import type { Character, SectId, MapId, MobId, NpcId, PropKind, Rank } from '../../core/types';
 
 /** Tọa độ tính theo ô 16px; y là hàng đất dưới chân. */
 export interface Portal {
@@ -55,7 +55,8 @@ export interface MapDef {
   levels: [number, number];
   theme: 'village' | 'field' | 'bamboo' | 'cave' | 'storm' | 'clouds' | 'sect' | 'maple' | 'ruin' | 'crystal';
   safe?: boolean;
-  allowFly?: boolean;
+  /** Từ cảnh giới này mới ngự kiếm nổi ở đây. Bỏ trống là không bay được. */
+  flyFromRealm?: number;
   entrance: { x: number; y: number };
   tiles: TileMap;
   portals: Portal[];
@@ -67,4 +68,12 @@ export interface MapDef {
   places?: Place[];
   arena?: { x0: number; x1: number; y: number };
   rooms?: Room[];
+  /** Những chỗ sét hay đánh xuống, lần lượt theo nhịp; xem world/storm.ts. */
+  storm?: { x: number; y: number }[];
 }
+
+/** Người này ngự kiếm được trên bản đồ này không. */
+export const allowsFlight = (
+  { flyFromRealm }: Pick<MapDef, 'flyFromRealm'>,
+  { canFly, realm }: Pick<Character, 'canFly' | 'realm'>,
+) => canFly && flyFromRealm !== undefined && realm >= flyFromRealm;

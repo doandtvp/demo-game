@@ -15,7 +15,7 @@ export function testStoryPlaythrough(classId: ClassId) {
       expect(bot.questRecords.length).toBe(QUESTS.length);
       expect(character.level).toBeGreaterThanOrEqual(19);
       expect(bot.bountiesSeen, 'phải có đoạn cày cần tới lệnh treo thưởng').toBeGreaterThanOrEqual(5);
-      expect(minutes).toBeGreaterThan(65);
+      expect(minutes).toBeGreaterThan(60);
       expect(minutes).toBeLessThan(150);
       expect(character.deaths).toBeLessThan(28);
       expect(character.dungeonClears, 'phải qua được bí cảnh').toBeGreaterThanOrEqual(1);

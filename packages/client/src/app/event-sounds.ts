@@ -33,6 +33,8 @@ const EFFECT_SOUNDS: Partial<Record<EventOf<'effect'>['effect'], SoundName>> = {
   ghostClaw: 'reap',
   phoenix: 'secret',
   shatter: 'boom',
+  fire: 'thunder',
+  flood: 'wave',
 };
 const SWING_SOUNDS: Record<ClassId, SoundName> = {
   kiem: 'swing',

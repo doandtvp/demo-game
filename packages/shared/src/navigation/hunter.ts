@@ -1,4 +1,5 @@
 /** Biết đi tới một con quái và đánh nó. Tự đánh và người chơi máy đều dùng. */
+import { allowsFlight } from '../content/maps/map-types';
 import { EMPTY, PHYSICS, SOLID, TICK_SECONDS, TILE, tileAt } from '../core/physics';
 import type { Game } from '../game/game';
 import type { Input } from '../game/input';
@@ -47,22 +48,47 @@ export class Hunter {
     const character = game.character;
     const distance = Math.hypot((node % tiles.w) * TILE + 8 - me.x, Math.floor(node / tiles.w) * TILE - me.y);
     if (me.flying) return distance / PHYSICS.fly + 0.5;
-    if (me.onGround) {
-      const at = standingNode(tiles, me);
-      const cacheKey = `${game.map.id}${at}${character.doubleJump}`;
-      if (cacheKey !== this.travelTimeKey) {
-        this.travelTimeKey = cacheKey;
-        this.travelTimeByNode = travelTimes(navGraphFor(game.map.id, character.doubleJump), at);
-      }
-    }
+    this.updateTravelTimes(game);
     return (
       this.travelTimeByNode.get(node) ??
-      (character.canFly && game.map.allowFly
+      (allowsFlight(game.map, character)
         ? (distance / PHYSICS.fly) * 1.25 +
           2 +
           Math.max(0, flightMpCost(distance / TILE) - character.mp) / (game.stats.mp * 0.05 + 1)
         : Infinity)
     );
+  }
+  private updateTravelTimes({ map, motion, character: { doubleJump } }: Game) {
+    if (!motion.onGround) return;
+    const node = standingNode(map.tiles, motion);
+    const cacheKey = `${map.id}${node}${doubleJump}`;
+    if (cacheKey === this.travelTimeKey) return;
+    this.travelTimeKey = cacheKey;
+    this.travelTimeByNode = travelTimes(navGraphFor(map.id, doubleJump), node);
+  }
+  /** Nước sắp tràn qua đây: leo lên chỗ khô gần nhất rồi đợi nước rút. null là không có gì phải tránh. */
+  escapeFlood(game: Game, input: Input): Input | null {
+    const { motion, map } = game;
+    const flood = game.hazards.find(
+      ({ kind, done, x, w }) => kind === 'flood' && !done && Math.abs(x - motion.x) < w / 2 + TILE,
+    );
+    if (!flood) return null;
+    const waterline = flood.y - flood.h;
+    if (motion.y <= waterline && (motion.onGround || motion.flying)) return input;
+    this.updateTravelTimes(game);
+    const { w } = map.tiles;
+    const isDry = (node: number) =>
+      Math.floor(node / w) * TILE <= waterline || Math.abs((node % w) * TILE + 8 - flood.x) > flood.w / 2 + TILE;
+    let refuge: number | undefined;
+    let bestTime = Infinity;
+    for (const [node, time] of this.travelTimeByNode) {
+      if (time < bestTime && isDry(node)) {
+        bestTime = time;
+        refuge = node;
+      }
+    }
+    if (refuge === undefined) return input;
+    return this.travelTo(game, 'flood', refuge % w, Math.floor(refuge / w), 8) ?? input;
   }
   /** Ô đất dưới chân con quái: chỗ phải tới để đánh nó. Con bay lạc ra ngoài mép thì lấy chỗ đất gần nhất trong ổ. */
   protected nodeUnder(game: Game, mob: Mob): number | null {

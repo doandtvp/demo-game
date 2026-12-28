@@ -158,6 +158,11 @@ export const SOUND_EFFECTS = {
     synth.noiseSweep({ from: 300, to: 1500, duration: 0.7, gain: 0.5 }, 0.7);
     synth.noiseSweep({ from: 1400, to: 420, duration: 0.8, gain: 0.34, delay: 0.5 }, 0.9);
   },
+  wave: synth => {
+    synth.noiseSweep({ from: 180, to: 900, duration: 0.5, gain: 0.7 }, 0.5);
+    synth.noiseSweep({ from: 1600, to: 260, duration: 1.3, gain: 0.5, delay: 0.35 }, 0.6);
+    synth.tone({ from: 70, to: 40, duration: 0.7, gain: 0.5 }, 'triangle');
+  },
   stone: (synth, pitch) => {
     synth.noiseSweep({ from: 700 * pitch, to: 120, duration: 0.18, gain: 0.55 }, 0.6);
     synth.tone({ from: 120 * pitch, to: 48, duration: 0.16, gain: 0.4 }, 'triangle');

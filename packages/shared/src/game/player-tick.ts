@@ -1,5 +1,6 @@
 /** Một nhịp của người chơi: đi lại, ngự kiếm, uống đan, hồi sức, ra đòn. */
 import { ELEMENTS } from '../content/elements';
+import { allowsFlight } from '../content/maps/map-types';
 import { PHYSICS, SOLID, stepMotion, TILE, tileAt } from '../core/physics';
 import { basicAttack, hurtPlayer, tickForm, tickGuard } from './combat';
 import type { Game } from './game';
@@ -106,7 +107,7 @@ function rememberSafePlace(player: Game) {
   const { motion, map } = player;
   if (!motion.onGround) return;
   const onSolid = tileAt(map.tiles, Math.floor(motion.x / TILE), Math.round(motion.y / TILE)) === SOLID;
-  if (!map.allowFly || (onSolid && Math.abs(motion.vx) < 1)) {
+  if (map.flyFromRealm === undefined || (onSolid && Math.abs(motion.vx) < 1)) {
     player.lastSafePlace = { x: motion.x, y: motion.y };
   }
 }
@@ -145,7 +146,8 @@ function toggleFly(player: Game) {
     motion.vy = 0;
     return;
   }
-  if (!player.map.allowFly) return warn('Nơi này không ngự kiếm được, chỉ bay được ở Vân Hải Nhai');
+  if (player.map.flyFromRealm === undefined) return warn('Chỉ ngự kiếm được trên mây và trên biển');
+  if (!allowsFlight(player.map, character)) return warn('Gió biển quá mạnh, Kim Đan mới ngự kiếm nổi');
   if (character.mp < 10) return warn('Không đủ linh lực để ngự kiếm');
   motion.flying = true;
   motion.vy = 0;

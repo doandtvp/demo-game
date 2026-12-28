@@ -47,7 +47,7 @@ export const SHOT_KINDS: Shot['kind'][] = [
 
 export const HOLD_KINDS: HoldKind[] = ['ice', 'stun', 'pin', 'sleep', 'chain'];
 
-export const HAZARD_KINDS: Hazard['kind'][] = ['bolt', 'slam', 'sword', 'spike', 'blood', 'blast'];
+export const HAZARD_KINDS: Hazard['kind'][] = ['bolt', 'slam', 'sword', 'spike', 'blood', 'blast', 'fire', 'flood'];
 
 export const DROP_KINDS = ['gold', 'stone', 'hp', 'mp', 'item'] as const;
 

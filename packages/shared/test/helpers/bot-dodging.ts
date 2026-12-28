@@ -1,5 +1,6 @@
 import type { Game } from '../../src';
 import type { Input } from '../../src/game/input';
+import { threatens } from '../../src/world/entities';
 
 type Hazard = Game['hazards'][number];
 const RUN_SPEED = 118;
@@ -8,14 +9,7 @@ const PROBE_STEP = 6;
 
 /** Vùng đỏ sắp nổ ngay dưới chân. */
 export function hazardUnderfoot({ hazards, motion }: Game): Hazard | undefined {
-  return hazards.find(
-    hazard =>
-      hazard.kind !== 'bolt' &&
-      !hazard.done &&
-      hazard.timer < 1 &&
-      Math.abs(hazard.x - motion.x) < hazard.w / 2 + 12 &&
-      Math.abs(hazard.y - motion.y) < 60,
-  );
+  return hazards.find(hazard => !hazard.done && hazard.timer < 1 && threatens(hazard, motion));
 }
 
 /** Hướng ra khỏi vùng đỏ gần nhất, có tính cả những vùng đỏ bên cạnh. */
@@ -25,10 +19,7 @@ export function escapeDirection({ hazards, motion }: Game, hazard: Hazard): numb
   // đang chạy mà kịp ra thì cứ chạy tiếp
   if (Math.abs(motion.vx) > 60 && distanceToEdge / RUN_SPEED < hazard.timer) return heading;
   const isDangerous = (x: number) =>
-    hazards.some(
-      other =>
-        !other.done && other.timer < 1 && Math.abs(other.x - x) < other.w / 2 + 12 && Math.abs(other.y - motion.y) < 60,
-    );
+    hazards.some(other => !other.done && other.timer < 1 && threatens(other, { x, y: motion.y }));
   for (let distance = PROBE_STEP; distance < 40 * PROBE_STEP; distance += PROBE_STEP) {
     for (const side of [1, -1]) {
       if (!isDangerous(motion.x + side * distance)) return side;

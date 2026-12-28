@@ -305,6 +305,12 @@ export class StoryBot {
     const { game } = this;
     const { motion } = game;
     const { arena } = game.map;
+    const escape = this.hunter.escapeFlood(game, input);
+    if (escape) {
+      const { drinkHp, drinkMp } = input;
+      Object.assign(input, escape, { drinkHp, drinkMp });
+      return true;
+    }
     const hazard = hazardUnderfoot(game);
     if (!hazard) return false;
     input.move = escapeDirection(game, hazard);

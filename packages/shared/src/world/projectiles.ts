@@ -5,6 +5,7 @@ import { hitMob, hurtPlayer, slowPlayer } from '../game/combat';
 import type { Game } from '../game/game';
 import { holdMob } from './control';
 import type { Hazard, Mob, Shot } from './entities';
+import { hazardHeight } from './entities';
 import type { World } from './world';
 import { inflictWound } from './wounds';
 
@@ -14,6 +15,8 @@ const SHOT_KNOCK = 20;
 const EXPLOSION_RADIUS = 44;
 /** Vùng nguy hiểm thì không né được bằng chỉ số, chỉ né được bằng chân. */
 const ALWAYS_HIT = 9999;
+/** Vùng còn cháy, còn ngập thì cứ bấy nhiêu giây lại trúng một lần. */
+const LINGER_INTERVAL = 0.5;
 
 export function tickShots(world: World, dt: number) {
   for (const shot of world.shots) {
@@ -122,8 +125,8 @@ function hitPlayersInPath(world: World, shot: Shot) {
 }
 
 /** Giáng một viên đạn hoặc một vùng nguy hiểm lên người chơi, trúng thì có thể bị chậm chân. */
-function strikePlayer(player: Game, from: Shot | Hazard, accuracy: number) {
-  const amount = from.hpFraction ? player.stats.hp * from.hpFraction : from.damage;
+function strikePlayer(player: Game, from: Shot | Hazard, accuracy: number, power = 1) {
+  const amount = (from.hpFraction ? player.stats.hp * from.hpFraction : from.damage) * power;
   if (hurtPlayer(player, amount, !!from.hpFraction, from.level, accuracy) && from.slowTime) {
     slowPlayer(player, from.slowTime);
   }
@@ -149,19 +152,31 @@ export function tickHazards(world: World, dt: number) {
   for (const hazard of world.hazards) {
     hazard.timer -= dt;
     if (hazard.timer > 0 || hazard.done) continue;
-    hazard.done = true;
-    world.emit({ type: 'effect', effect: hazard.kind, x: hazard.x, y: hazard.y, radius: hazard.w / 2 });
-    if (!hazard.damage && !hazard.hpFraction) continue;
-    for (const player of world.players) {
-      const { x, y } = player.motion;
-      const inside =
-        Math.abs(x - hazard.x) < hazard.w / 2 + 3 && y > hazard.y - hazard.h && y - PHYSICS.bodyHeight < hazard.y + 2;
-      if (inside && (!hazard.source || player.isMobActive(hazard.source, true))) {
-        strikePlayer(player, hazard, ALWAYS_HIT);
-      }
+    const sinceLanding = -hazard.timer;
+    if (sinceLanding >= hazard.strikeCount * LINGER_INTERVAL) {
+      strikeArea(world, hazard);
+      hazard.strikeCount++;
     }
+    hazard.done = sinceLanding >= hazard.linger;
   }
   if (world.hazards.length) {
-    world.hazards = world.hazards.filter(hazard => hazard.timer > -0.3);
+    world.hazards = world.hazards.filter(({ timer, linger }) => timer > -0.3 - linger);
+  }
+}
+
+function strikeArea(world: World, hazard: Hazard) {
+  const { kind, x, y, w, source, strikeCount } = hazard;
+  const height = strikeCount ? hazardHeight(hazard) : hazard.h;
+  if (!strikeCount) {
+    world.emit({ type: 'effect', effect: kind, x, y, radius: w / 2 });
+  }
+  if (!hazard.damage && !hazard.hpFraction) return;
+  for (const player of world.players) {
+    const { motion } = player;
+    const isInside =
+      Math.abs(motion.x - x) < w / 2 + 3 && motion.y > y - height && motion.y - PHYSICS.bodyHeight < y + 2;
+    if (isInside && (!source || player.isMobActive(source, true))) {
+      strikePlayer(player, hazard, ALWAYS_HIT, strikeCount ? hazard.lingerPower : 1);
+    }
   }
 }

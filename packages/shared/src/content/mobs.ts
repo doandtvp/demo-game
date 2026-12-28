@@ -33,6 +33,14 @@ export interface MobDef {
   attackRange: number;
   respawnTime: number;
   hint: string;
+  /** Khiên hay mai che một phía: đòn từ phía đó chỉ lọt qua `leak` phần, thủ lĩnh thì `leaderLeak`. */
+  shield?: {
+    side: 'front' | 'back';
+    leak: number;
+    leaderLeak: number;
+    /** Mai liền thân, lúc nào cũng che. Bỏ trống thì hở lúc ra đòn, lúc thở và lúc bị giữ chân. */
+    isFixed?: true;
+  };
   /** Trùm: một mình một sân, không bị khống chế, ai góp công cũng có phần riêng. */
   boss?: true;
 }
@@ -279,6 +287,7 @@ export const MOBS: Record<MobId, MobDef> = {
     attackRange: 46,
     respawnTime: 8,
     hint: 'Khiên đỡ gần hết đòn từ phía trước. Vòng ra sau, hoặc đánh lúc nó vung giáo.',
+    shield: { side: 'front', leak: 0.3, leaderLeak: 0.5 },
   },
   quy_dang: {
     name: 'Quỷ Đăng',

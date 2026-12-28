@@ -52,11 +52,11 @@ function syncHazards({ world, seenHazardIds }: NetGame, rows: Snapshot['h'], lea
   const live = new Set(rows.map(row => row[0]));
   world.hazards = world.hazards.filter(hazard => live.has(hazard.id) || hazard.timer < 0.1);
   forgetMissing(seenHazardIds, live);
-  for (const [id, kind, x, y, w, h, timer, duration] of rows) {
+  for (const [id, kind, x, y, w, h, timer, duration, linger] of rows) {
     if (seenHazardIds.has(id)) continue;
     seenHazardIds.add(id);
     world.hazards.push(
-      createHazard({ id, kind: HAZARD_KINDS[kind], x, y, w, h, timer: Math.max(0.02, timer - lead), duration }),
+      createHazard({ id, kind: HAZARD_KINDS[kind], x, y, w, h, timer: Math.max(0.02, timer - lead), duration, linger }),
     );
   }
 }

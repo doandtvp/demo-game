@@ -123,10 +123,12 @@ export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: 
   if (isAmbush) {
     reveal(player);
   }
-  const guarded = !player.form?.haunts && world.isGuarding(mob, player.motion.x);
+  const leak = player.form?.haunts ? 1 : world.shieldLeak(mob, player.motion.x);
+  const guarded = leak < 1;
   if (guarded) {
-    const x = mob.body.x + mob.face * 12;
-    world.emit({ type: 'effect', effect: 'guard', x, y: mob.body.y - mob.body.h * 0.55, radius: mob.face });
+    const side = player.motion.x > mob.body.x ? 1 : -1;
+    const x = mob.body.x + side * 12;
+    world.emit({ type: 'effect', effect: 'guard', x, y: mob.body.y - mob.body.h * 0.55, radius: side });
   }
   const amount =
     attackNow(player) *
@@ -136,7 +138,7 @@ export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: 
     (1 - damageReduction(defenseOf(mob), character.level)) *
     element *
     (crit ? 1.5 : 1) *
-    (guarded ? (mob.rank === 2 ? 0.5 : 0.3) : 1) *
+    leak *
     rng.range(1 - DAMAGE_SPREAD, 1 + DAMAGE_SPREAD);
   world.damageMob(mob, Math.max(1, Math.round(amount)), crit, element > 1, player);
   if (knock && !guarded && canBePushed(mob)) {

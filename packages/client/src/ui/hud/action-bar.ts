@@ -1,4 +1,4 @@
-import { CLASSES, CORE_SKILL_SLOT, PHYSICS, POTION_COOLDOWN } from '@ctl/shared';
+import { allowsFlight, CLASSES, CORE_SKILL_SLOT, PHYSICS, POTION_COOLDOWN } from '@ctl/shared';
 import type { Character, ClassId, Game } from '@ctl/shared';
 import { miscIcon } from '../../art/icons/misc-icon';
 import { skillIcon } from '../../art/icons/skill-icon';
@@ -83,7 +83,7 @@ export class ActionBar {
     this.dash.update({ cooldown: motion.dashCooldown, maxCooldown: PHYSICS.dashCooldown, isUnusable: false });
     setVisible(this.fly.element, canFly);
     this.fly.element.classList.toggle('on', motion.flying);
-    this.fly.element.classList.toggle('unusable', !game.map.allowFly);
+    this.fly.element.classList.toggle('unusable', !allowsFlight(game.map, character));
   }
 
   private updateSkillLooks(classId: ClassId) {

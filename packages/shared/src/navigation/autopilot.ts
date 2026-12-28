@@ -1,5 +1,6 @@
 import { dungeonDoor, dungeonRoom, DUNGEONS, isDungeonId } from '../content/dungeons';
 import type { Portal, Prop } from '../content/maps/map-types';
+import { allowsFlight } from '../content/maps/map-types';
 import { PHYSICS, TILE } from '../core/physics';
 import type { Motion } from '../core/physics';
 import type { Game } from '../game/game';
@@ -142,7 +143,7 @@ export class AutoPilot {
   /** Hụt chân khỏi đảo, bên dưới là vực: phải gọi phi kiếm. */
   private isFallingOffIsland({ motion, character, map }: Game) {
     const isFalling = !motion.onGround && !motion.flying && motion.vy > 60;
-    const mayFly = character.canFly && map.allowFly && character.mp > 20;
+    const mayFly = allowsFlight(map, character) && character.mp > 20;
     return isFalling && mayFly && nodeBelow(map.tiles, motion.x, motion.y) === null;
   }
   private hasArrived(motion: Motion, goal: { x: number; y: number }, tolerance: number) {
@@ -167,11 +168,11 @@ export class AutoPilot {
       const b = nodeBelow(tiles, gx, gy);
       const path =
         a !== null && b !== null ? findPath(navGraphFor(game.map.id, game.character.doubleJump), a, b) : null;
-      if (path && (Math.abs(Math.floor(b! / tiles.w) * TILE - gy) < 40 || !game.character.canFly)) {
+      if (path && (Math.abs(Math.floor(b! / tiles.w) * TILE - gy) < 40 || !allowsFlight(game.map, game.character))) {
         return path.length ? new PathFollower(path) : null;
       }
     }
-    if (!game.character.canFly || !game.map.allowFly) return null;
+    if (!allowsFlight(game.map, game.character)) return null;
     const flyPath = findFlyPath(tiles, motion.x, motion.y - 2, gx, gy - 3);
     return flyPath?.length ? new PathFollower(flyPath) : null;
   }

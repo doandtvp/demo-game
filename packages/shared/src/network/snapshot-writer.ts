@@ -231,6 +231,7 @@ const packHazard = (hazard: Hazard) => [
   hazard.h,
   round2(hazard.timer),
   round2(hazard.duration),
+  hazard.linger,
 ];
 const packDrop = (drop: Drop) => [
   drop.id,

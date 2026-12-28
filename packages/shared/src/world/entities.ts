@@ -212,7 +212,7 @@ export const createShot = (
 /** Vùng nguy hiểm: báo trước một lúc rồi giáng xuống. */
 export interface Hazard {
   id: number;
-  kind: 'bolt' | 'slam' | 'sword' | 'spike' | 'blood' | 'blast';
+  kind: 'bolt' | 'slam' | 'sword' | 'spike' | 'blood' | 'blast' | 'fire' | 'flood';
   x: number;
   y: number;
   w: number;
@@ -223,13 +223,36 @@ export interface Hazard {
   damage: number;
   level: number;
   done: boolean;
+  /** Giáng xuống rồi còn cháy, còn ngập bấy nhiêu giây, mỗi nhịp trúng nhẹ bằng `lingerPower` lần đầu. */
+  linger: number;
+  lingerPower: number;
+  strikeCount: number;
   source?: Mob;
   slowTime?: number;
 }
 
 export const createHazard = (
   base: Pick<Hazard, 'id' | 'kind' | 'x' | 'y' | 'w' | 'h' | 'timer'> & Partial<Hazard>,
-): Hazard => ({ duration: base.timer, hpFraction: 0, damage: 0, level: 0, done: false, ...base });
+): Hazard => ({
+  duration: base.timer,
+  hpFraction: 0,
+  damage: 0,
+  level: 0,
+  done: false,
+  linger: 0,
+  lingerPower: 0.4,
+  strikeCount: 0,
+  ...base,
+});
+
+/** Lửa còn cháy, nước còn đọng thì chỉ ngang gối: nhảy lên là khỏi dính. */
+const LINGER_HEIGHT = 40;
+/** Vùng này đang với cao tới đâu tính từ mặt đất. */
+export const hazardHeight = ({ timer, h }: Pick<Hazard, 'timer' | 'h'>) => (timer > 0 ? h : Math.min(h, LINGER_HEIGHT));
+
+/** Đứng đây có dính vùng này không, tính cả `margin` cho kịp bước ra. */
+export const threatens = (hazard: Hazard, at: { x: number; y: number }, margin = 12) =>
+  Math.abs(hazard.x - at.x) < hazard.w / 2 + margin && at.y > hazard.y - hazardHeight(hazard) && at.y < hazard.y + 60;
 
 export interface Drop {
   id: number;

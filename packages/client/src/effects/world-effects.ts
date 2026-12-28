@@ -97,6 +97,21 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
     stage.shake(0.18);
   },
   sword: dropAncientSword,
+  fire: igniteGround,
+  flood({ stage }, x, y, radius) {
+    stage.shake(0.8);
+    for (let drop = 0; drop < 40 * stage.effects.amount; drop++) {
+      stage.effects.sprite('dot', x + (Math.random() * 2 - 1) * radius, y - 30, {
+        tint: 0xc8f4ff,
+        vy: -80 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 60,
+        gravity: 340,
+        duration: 0.9,
+        scale: 0.7,
+        depth: 46,
+      });
+    }
+  },
 };
 
 /** Bụi đổi bên theo tọa độ để một dãy gai không tung bụi cùng một phía. */
@@ -183,6 +198,19 @@ function strikeLightning(spells: SpellEffects, x: number, y: number, style: Ligh
   effects.sprite('dot', x, y, { tint: 0x2a1c40, scaleX: 7, scaleY: 0.7, duration: 1.2, alpha: 0.5, depth: 9 });
   shake(style.shake);
   flash(style.flash, 0xd8ccff);
+}
+
+/** Sét đánh xuống rồi đất còn cháy một lúc: đừng đứng lại chỗ cũ. */
+function igniteGround(spells: SpellEffects, x: number, y: number, radius: number) {
+  const { effects, findHazard } = spells.stage;
+  strikeLightning(spells, x, y, { ...HOSTILE_BOLT, zapScale: radius / 17, flash: 0.08, shake: 0.24 });
+  effects.play('groundFire', x, y + 2, {
+    duration: Math.max(0.6, findHazard('fire', x)?.linger ?? 0),
+    fade: 'late',
+    depth: 26,
+    scaleX: radius / 76,
+    scaleY: 0.9,
+  });
 }
 
 function callMeteor(spells: SpellEffects, x: number, y: number, radius: number) {

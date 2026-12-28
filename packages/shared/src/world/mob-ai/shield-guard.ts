@@ -1,4 +1,4 @@
-/** Âm Binh: đi sau khiên, đâm giáo dài. Khiên chỉ hở lúc vung giáo và lúc thở; phần đỡ đòn nằm ở World.isGuarding. */
+/** Âm Binh: đi sau khiên, đâm giáo dài. Khiên chỉ hở lúc vung giáo và lúc thở; phần đỡ đòn nằm ở World.shieldLeak. */
 import { ramPlayers, rest, startAct, strikeInFront, walk, walkerBehavior, windUp } from './shared';
 
 const THRUST = 0;

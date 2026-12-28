@@ -10,6 +10,7 @@ import { kill } from './kill-rewards';
 import { extendForLatency, tickMobs } from './mob-tick';
 import { tickHazards, tickShots } from './projectiles';
 import { addMob } from './spawning';
+import { tickStorm } from './storm';
 import { forgetWoundOwner } from './wounds';
 
 /** Phần dùng chung của một khu: quái, đạn, vùng nguy hiểm. Chơi một mình thì chỉ có một người ở trong. */
@@ -73,6 +74,7 @@ export class World {
     if (!this.players.length) return;
     tickMobs(this, dt);
     tickShots(this, dt);
+    tickStorm(this, dt);
     tickHazards(this, dt);
     this.dungeon?.tick(dt);
   }
@@ -123,14 +125,14 @@ export class World {
   countMinions(leader: Mob) {
     return this.mobs.filter(mob => mob.leaderId === leader.id && mob.state !== 'dead').length;
   }
-  /** Khiên của Âm Binh che phía trước, trừ lúc đang vung giáo hoặc đang thở. */
-  isGuarding(mob: Mob, fromX: number) {
-    return (
-      mob.def.ai === 'guard' &&
-      (mob.state === 'chase' || mob.state === 'idle') &&
-      mob.rootTimer <= 0 &&
-      Math.sign(fromX - mob.body.x) === mob.face
-    );
+  /** Đòn đánh từ phía này lọt qua khiên mấy phần, 1 là không có gì che. */
+  shieldLeak({ def, state, rank, face, body, rootTimer }: Mob, fromX: number) {
+    const { shield } = def;
+    if (!shield) return 1;
+    const isUp = shield.isFixed || ((state === 'chase' || state === 'idle') && rootTimer <= 0);
+    const isFromFront = Math.sign(fromX - body.x) === face;
+    if (!isUp || isFromFront !== (shield.side === 'front')) return 1;
+    return rank === 2 ? shield.leaderLeak : shield.leak;
   }
   emitToHunters(mob: Mob, event: GameEvent) {
     for (const player of this.players) {

@@ -13,9 +13,17 @@ const HAZARD_COLORS: Record<Hazard['kind'], number> = {
   spike: 0xffa860,
   blood: BLOOD,
   blast: 0xff8a40,
+  fire: 0xff9040,
+  flood: 0x58c8e8,
 };
+/** Nước dâng thì vẽ cả mặt sóng, không vẽ vòng trận. */
+const WATER = { body: 0x2a8cb8, light: 0x7fdcf0, foam: 0xeafcff };
+/** Trước khi ập tới, nước rịn lên chừng này phần chiều cao. */
+const SEEP = 0.22;
+const RECEDE_SECONDS = 0.3;
+const WAVE_COLUMN = 8;
 /** Chiều cao cột sáng báo trước đòn từ trên xuống hoặc từ dưới lên. */
-const BEAM_HEIGHTS: Partial<Record<Hazard['kind'], number>> = { bolt: 240, sword: 240, blood: 150 };
+const BEAM_HEIGHTS: Partial<Record<Hazard['kind'], number>> = { bolt: 240, sword: 240, blood: 150, fire: 240 };
 
 interface HazardView {
   rune: SceneImage;
@@ -39,6 +47,10 @@ export class HazardViews {
   update(dt: number) {
     const { hazards } = this.scene.gameState;
     for (const hazard of hazards) {
+      if (hazard.kind === 'flood') {
+        this.drawFlood(hazard);
+        continue;
+      }
       this.draw(hazard, this.views.get(hazard.id) ?? this.create(hazard), dt);
     }
     const liveIds = new Set(hazards.map(hazard => hazard.id));
@@ -47,6 +59,25 @@ export class HazardViews {
         this.destroy(view);
         this.views.delete(id);
       }
+    }
+  }
+  /** Mặt nước rịn lên lúc báo trước, dâng hẳn lúc sóng tới rồi rút. */
+  private drawFlood({ x, y, w, h, timer, duration, linger }: Hazard) {
+    const { clock, overlay } = this.scene;
+    const receding = Math.max(0, 1 - Math.max(0, -timer - linger) / RECEDE_SECONDS);
+    const level = timer > 0 ? SEEP * (1 - timer / duration) ** 2 : Math.min(1, SEEP - timer * 6) * receding;
+    const left = Math.round(x - w / 2);
+    for (let column = 0; column < w; column += WAVE_COLUMN) {
+      const swell = Math.sin(column * 0.05 + clock * 5) + Math.sin(column * 0.021 - clock * 3.1);
+      const height = Math.max(1, Math.round(h * level + swell * 2 * (0.4 + level)));
+      const top = y - height;
+      overlay
+        .fillStyle(WATER.body, 0.62)
+        .fillRect(left + column, top, WAVE_COLUMN, height)
+        .fillStyle(WATER.light, 0.5)
+        .fillRect(left + column, top + 2, WAVE_COLUMN, 2)
+        .fillStyle(WATER.foam, 0.9)
+        .fillRect(left + column, top, WAVE_COLUMN, 2);
     }
   }
   private create({ id, kind, x, y, w }: Hazard): HazardView {
@@ -78,6 +109,10 @@ export class HazardViews {
       .setAlpha(done ? 0 : 0.45 + progress * 0.55 + Math.sin(clock * 30) * 0.12 * progress);
     beam?.setAlpha(done ? 0 : 0.08 + progress * 0.3);
     if (done) return;
+    if (hazard.timer <= 0) {
+      rune.setAlpha(0.35);
+      beam?.setAlpha(0);
+    }
     overlay
       .fillStyle(color, 0.85)
       .fillRect(x - (w / 2) * progress, y, w * progress, 2)
