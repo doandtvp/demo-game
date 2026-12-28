@@ -1,9 +1,9 @@
 /**
- * Dấu vân tay của luật chơi, để chắc sửa code không làm đổi cách chơi. Khoảng một phút.
+ * Dấu vân tay của luật chơi, để chắc sửa code không làm đổi cách chơi. Khoảng một phút rưỡi.
  * Trước khi sửa: check/rules save. Sửa xong: check/rules. Đổi luật có chủ ý thì lưu lại mốc mới.
  */
 import { spawn } from 'node:child_process';
-import { AutoFarm, CLASSES, clock, DEFAULT_FARM_OPTIONS, MAPS, MOBS, NPCS, QUESTS } from '@ctl/shared';
+import { AutoFarm, CLASS_IDS, CLASSES, clock, DEFAULT_FARM_OPTIONS, MAPS, MOBS, NPCS, QUESTS } from '@ctl/shared';
 import type { ClassId, Game } from '@ctl/shared';
 import { NetworkSimulation, newCharacter } from '../../packages/server/test/helpers/network-simulation';
 import { createFarmHero } from '../../packages/shared/test/helpers/farm-hero';
@@ -64,12 +64,9 @@ function printFarm(classId: ClassId) {
 }
 function printNetwork() {
   const simulation = new NetworkSimulation(60, 12);
-  const bots = [
-    simulation.addPlayer(newCharacter('Mot', 'kiem', 1)),
-    simulation.addPlayer(newCharacter('Hai', 'phap', 2)),
-  ];
+  const bots = CLASS_IDS.map((id, index) => simulation.addPlayer(newCharacter(`Bot ${index}`, id, index + 1)));
   const print = new Fingerprint();
-  for (let second = 0; second < 15 * 60; second++) {
+  for (let second = 0; second < 8 * 60; second++) {
     simulation.run(1);
     for (const { netGame } of bots) {
       addGame(print, netGame);
@@ -80,10 +77,8 @@ function printNetwork() {
   return `${print} nhiệm vụ ${quests}, sửa vị trí ${corrections}`;
 }
 const PARTS: Record<string, () => string> = {
-  'story-kiem-1': () => printStory('kiem'),
-  'story-phap-1': () => printStory('phap'),
-  'farm-kiem': () => printFarm('kiem'),
-  'farm-phap': () => printFarm('phap'),
+  ...Object.fromEntries(CLASS_IDS.map(id => [`story-${id}-1`, () => printStory(id)])),
+  ...Object.fromEntries(CLASS_IDS.map(id => [`farm-${id}`, () => printFarm(id)])),
   network: printNetwork,
   content: printContent,
 };

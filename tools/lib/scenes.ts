@@ -11,7 +11,7 @@ export interface Scene {
 }
 const at = (map: MapId, x: number, y: number) => ({ map, x, y });
 
-/** Mỗi vùng đất ít nhất một cảnh, hai đạo tu xen kẽ. */
+/** Mỗi vùng đất ít nhất một cảnh, các đạo tu xen kẽ; phái nào cũng có một cảnh đánh và một cảnh sự kiện. */
 export const SCENES: Scene[] = [
   { name: 'thanh-van', save: 'kiem-q8+', place: {}, script: 'stand' },
   { name: 'linh-dien', save: 'kiem-q12+', place: at('linh_dien', 60, 30), script: 'farm' },
@@ -25,5 +25,9 @@ export const SCENES: Scene[] = [
   { name: 'do-kiep', save: 'phap-q18+', place: at('truc_lam', 0, 0), script: 'tribulation' },
   { name: 'su-kien-kiem', save: 'kiem-end', place: at('huyet_lam', 40, 30), script: 'events' },
   { name: 'su-kien-phap', save: 'phap-end', place: at('van_hai', 12, 46), script: 'events' },
+  { name: 'the-tu', save: 'the-end', place: at('huyet_lam', 60, 30), script: 'keys' },
+  { name: 'cung-tu', save: 'cung-end', place: at('van_hai', 12, 46), script: 'fly' },
+  { name: 'su-kien-the', save: 'the-end', place: at('linh_dien', 60, 30), script: 'events' },
+  { name: 'su-kien-cung', save: 'cung-end', place: at('truc_lam', 60, 30), script: 'events' },
   { name: 'trum-huyet-phap', save: 'phap-q36+', place: at('co_chien', 225, 30), script: 'keys' },
 ];

@@ -1,6 +1,6 @@
 /**
  * Bot chơi cốt truyện trên giao diện thật, tua nhanh, bấm đúng những nút người chơi bấm. Bắt lỗi kẹt bảng, rò hình.
- * Tham số: [kiem|phap] [tốc độ = 30] [bản lưu để bắt đầu, - là nhân vật mới] [số giây tối đa = 95]
+ * Tham số: [kiem|phap|the|cung] [tốc độ = 30] [bản lưu để bắt đầu, - là nhân vật mới] [số giây tối đa = 95]
  */
 import type { Page } from 'playwright-core';
 import { CLASS_IDS, QUESTS } from '@ctl/shared';

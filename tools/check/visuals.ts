@@ -1,5 +1,5 @@
 /**
- * Dấu vân tay của hình: mọi hình vẽ sẵn, và 13 cảnh chạy theo kịch bản với đồng hồ và số ngẫu nhiên cố định.
+ * Dấu vân tay của hình: mọi hình vẽ sẵn, và 17 cảnh chạy theo kịch bản với đồng hồ và số ngẫu nhiên cố định.
  * Trước khi sửa: check/visuals save. Sửa xong: check/visuals. Cảnh nào khác thì xem ảnh trong output/scenes.
  * Đang sửa riêng hình vẽ thì check/visuals art cho nhanh, bỏ qua phần diễn cảnh.
  * Mốc chỉ dùng được trên cùng một máy, vì card đồ họa khác nhau tô điểm ảnh hơi khác nhau.
