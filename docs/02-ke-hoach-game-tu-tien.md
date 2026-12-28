@@ -247,25 +247,25 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 **Tiến độ tới 28/12/2026**
 
-| Mốc                                 | Trạng thái                              | Còn thiếu                                                                                                         |
-| ----------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| M0. Khung dự án                     | Xong                                    |                                                                                                                   |
-| M1. Demo một người chơi             | Làm xong                                | 5 người ngoài chơi thử                                                                                            |
-| M2. Nhiều người chơi                | Làm xong phần kỹ thuật                  | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu                                |
-| M2.5. Hình ảnh, giao diện, treo máy | Xong                                    |                                                                                                                   |
-| M3. Lõi MMO                         | Đang làm. Kế hoạch 1 xong 5/7 giai đoạn | Chương 8 và 9 (kế hoạch 1), rồi kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
-| M4, M5                              | Chưa bắt đầu                            |                                                                                                                   |
+| Mốc                                 | Trạng thái                                                        | Còn thiếu                                                                                                    |
+| ----------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| M0. Khung dự án                     | Xong                                                              |                                                                                                              |
+| M1. Demo một người chơi             | Làm xong                                                          | 5 người ngoài chơi thử                                                                                       |
+| M2. Nhiều người chơi                | Làm xong phần kỹ thuật                                            | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu                           |
+| M2.5. Hình ảnh, giao diện, treo máy | Xong                                                              |                                                                                                              |
+| M3. Lõi MMO                         | Đang làm. Kế hoạch 1 xong 6/7 giai đoạn, giai đoạn 6 chờ chơi thử | Chương 9 (kế hoạch 1), rồi kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
+| M4, M5                              | Chưa bắt đầu                                                      |                                                                                                              |
 
-**Chơi được tới đâu:** đủ 6 phái, 43 nhiệm vụ trong 7 chương, cấp 1–21, 10 bản đồ (7 vùng hoang, 3 nơi an toàn), 7 thủ lĩnh, 2 lần thiên kiếp, 1 bí cảnh hằng ngày.
+**Chơi được tới đâu:** đủ 6 phái, 52 nhiệm vụ trong 8 chương, cấp 1–26, 11 bản đồ (8 vùng hoang, 3 nơi an toàn), 8 thủ lĩnh, 2 lần thiên kiếp, 3 nơi vượt ải hằng ngày. Chương 8 còn nằm ở nhánh `m3-chuong-8`.
 
 **Việc còn cần làm trong kế hoạch 1**
 
-| Việc                                              | Gồm những gì                                                                                           | Tình trạng                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| Giai đoạn 6: chương 8 (cấp 22–26, nhiệm vụ 44–52) | Dạ Minh Đảo, Xuyên bão, Giữ hải đăng, thủ lĩnh Điệp Hậu, trùm Ngư Tinh, 2 loài quái, 3 nhân vật truyện | Đã viết nháp lời thoại 9 nhiệm vụ và 4 bản đồ, chưa đưa vào game |
-| Giai đoạn 7: chương 9 (cấp 26–30, nhiệm vụ 53–60) | Trầm Thiên Cung, thủ lĩnh Giao Nhân Hậu, trận Tâm Ma, trùm Huyết Nguyệt Tả Sứ, 2 loài quái             | Chưa bắt đầu                                                     |
-| Cân lại tiền ở cấp 30                             | Đo giờ treo máy để cường hóa đủ bộ, sáu phái; gồm cả bảng tiền của Ảnh Tu sau khi giảm đòn kết liễu    | Làm cuối giai đoạn 7                                             |
-| Nghiệm thu cả kế hoạch                            | Bot sáu phái chơi hết 60 nhiệm vụ, treo máy tới được mọi ổ quái                                        | Làm cuối giai đoạn 7                                             |
+| Việc                                              | Gồm những gì                                                                                        | Tình trạng             |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------- |
+| Giai đoạn 6: chương 8 (cấp 22–26, nhiệm vụ 44–52) | Chơi thử, góp ý, rồi gộp nhánh `m3-chuong-8` vào `master`                                           | Làm xong, chờ chơi thử |
+| Giai đoạn 7: chương 9 (cấp 26–30, nhiệm vụ 53–60) | Trầm Thiên Cung, thủ lĩnh Giao Nhân Hậu, trận Tâm Ma, trùm Huyết Nguyệt Tả Sứ, 2 loài quái          | Chưa bắt đầu           |
+| Cân lại tiền ở cấp 30                             | Đo giờ treo máy để cường hóa đủ bộ, sáu phái; gồm cả bảng tiền của Ảnh Tu sau khi giảm đòn kết liễu | Làm cuối giai đoạn 7   |
+| Nghiệm thu cả kế hoạch                            | Bot sáu phái chơi hết 60 nhiệm vụ, treo máy tới được mọi ổ quái                                     | Làm cuối giai đoạn 7   |
 
 **Việc cần người thật, máy không làm thay được**
 
@@ -542,6 +542,36 @@ Giai đoạn 5 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Đ�
 | Chơi mạng, bấm qua mọi bảng                        | 29 bước đều đạt                                                             |
 
 - **Lệch mục tiêu nhẹ:** Ảnh Tu hạ Ngao Đảo nhanh hơn mục tiêu 1 giây, Thể Tu chậm hơn 5 giây; để nguyên.
+- **Chưa kiểm chứng:** số ở trên đo bằng bot. Chưa có người chơi thử, chưa thử điện thoại thật.
+
+### M3, chương 8: Đảo không ngủ (28/12/2026)
+
+Giai đoạn 6 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Nằm ở nhánh `m3-chuong-8`, chưa gộp vào `master`.
+
+- **Dạ Minh Đảo:** leo dốc xoắn từ bến lên hải đăng, cao hơn là dài. Hang và rừng sâu thì tối, vòng báo đòn vẫn nhìn thấy.
+- **Chín nhiệm vụ 44–52**, ba nhân vật mới: Thẩm Sương, ông lão giữ đèn, Cả Lộc.
+- **Xuyên bão:** bay qua vùng sấm trong 100 giây, rơi giữa bão thì cá voi đỡ lên.
+- **Giữ hải đăng:** năm đợt quái kéo tới ngọn đèn, vây lâu thì đèn tắt. Chơi lại hằng ngày, 1–6 người.
+- **Thủ lĩnh Điệp Hậu:** thắp đèn mồi thì bà lao vào, cháy cánh rồi rơi xuống. Ba ngọn đèn thay nhau hồi.
+- **Trùm Ngư Tinh**, ba phòng: ném sắt nung vào miệng cá, phá đường ra khỏi bụng cá, giữ hải đăng sáng khi nó hóa gà trắng gáy giả.
+- **Cơ quan** (đèn mồi, lò, hải đăng) và **món cầm trên tay** là hai thứ mới của luật chơi. Ai bấm thì cả khu cùng thấy. Treo máy và bot đều biết dùng.
+- **Quái mới:** Dạ Quang Điệp rắc phấn làm chậm từ trên cao; Thủy Thủ Mộng Du đi thành đàn, đánh ngã là tỉnh chứ không chết.
+
+| Kiểm tra                                           | Kết quả                                                                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Bot chơi hết 52 nhiệm vụ, sáu phái mỗi phái 1 lượt | 125–155 phút, ngã 1–7 lần. Giữa hai nhiệm vụ của chương 8 hạ nhiều nhất 327 con                          |
+| Hạ Điệp Hậu khi hơn nó 1 cấp (cấp 24)              | 29–79 giây, trung bình: Kiếm 47, Pháp 41, Thể 66, Cung 30, Cầm 45, Ảnh 43. Không ngã. Mục tiêu 45–60     |
+| Hạ Điệp Hậu khi kém nó 1 cấp (cấp 22)              | 30–114 giây, 36 lượt ngã một lần                                                                         |
+| Ngư Tinh đi một mình, cấp 26                       | Thắng cả 36 lượt, trung bình: Kiếm 97, Pháp 87, Thể 129, Cung 69, Cầm 113, Ảnh 106 giây. Mục tiêu 80–100 |
+| Giữ hải đăng đi một mình, cấp 25                   | Thắng cả 36 lượt, 58–81 giây, không ngã                                                                  |
+| Treo máy ở Dạ Minh Đảo, cấp 24                     | 32–38 con mỗi phút, không ngã, tới được mọi ổ quái                                                       |
+| Bot bấm nút thật trên trình duyệt                  | Sáu phái đi hết chương 8, không kẹt, không lỗi trình duyệt                                               |
+| Chơi mạng, bấm qua mọi bảng                        | 29 bước đều đạt                                                                                          |
+| So với `master`                                    | Treo máy ở bảy vùng cũ và 942 hình cũ giống hệt                                                          |
+
+- **Lệch mục tiêu:** Thể Tu lâu hơn mục tiêu ở cả hai trận (66 và 129 giây); đo mười thủ lĩnh và trùm thì phái này gần như trận nào cũng lâu nhất, nên để xem lại khi cân cấp 30 chứ không chỉnh ở trùm. Cung Tu hạ Điệp Hậu trong 30 giây, vì bà bay cao ngoài tầm kiếm mà tên vẫn bắn tới. Cầm Tu và Ảnh Tu quá mốc 100 giây một chút ở Ngư Tinh; để nguyên.
+- **Lỗi đã sửa:** hộp thoại chỉ hiện một việc cho mỗi người, nên Lò Tám (vừa rèn vừa chở ra bão) và ông lão giữ đèn (mở hai nơi) làm người chơi kẹt ở nhiệm vụ 45 và 52. Test luật chơi không thấy vì bot không bấm nút thật; `check/browser-story` mới bắt được.
+- **Treo máy ít lên cao:** quái ở bến đủ dày nên trong năm phút máy chỉ quanh quẩn tầng dưới cùng, giống ở Toái Tinh Hải. Muốn đánh tầng trên thì đứng ở đó rồi bật.
 - **Chưa kiểm chứng:** số ở trên đo bằng bot. Chưa có người chơi thử, chưa thử điện thoại thật.
 
 ### M3. Lõi MMO (cấp 1–30)

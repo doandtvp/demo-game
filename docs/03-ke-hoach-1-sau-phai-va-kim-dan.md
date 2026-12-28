@@ -1,6 +1,6 @@
 # Kế hoạch 1: đủ sáu phái và chương Kim Đan
 
-**Trạng thái:** đã chốt ngày 26/12/2026, không thêm gì nữa. Tới 28/12/2026 đã xong và gộp vào `master` năm giai đoạn đầu; còn giai đoạn 6 (chương 8) và 7 (chương 9). Kết quả đo nằm ở [tài liệu 02](02-ke-hoach-game-tu-tien.md), các mục "M3, phần nền cho sáu phái", "M3, Thể Tu và Cung Tu", "M3, Cầm Tu", "M3, Ảnh Tu" và "M3, chương 7: Kết Đan".
+**Trạng thái:** đã chốt ngày 26/12/2026, không thêm gì nữa. Tới 28/12/2026 đã xong và gộp vào `master` năm giai đoạn đầu. Giai đoạn 6 (chương 8) đã làm xong trên nhánh `m3-chuong-8`, chờ chơi thử rồi mới gộp. Còn giai đoạn 7 (chương 9). Kết quả đo nằm ở [tài liệu 02](02-ke-hoach-game-tu-tien.md), các mục "M3, phần nền cho sáu phái", "M3, Thể Tu và Cung Tu", "M3, Cầm Tu", "M3, Ảnh Tu", "M3, chương 7: Kết Đan" và "M3, chương 8: Đảo không ngủ".
 **Làm trước** [kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md) về vật phẩm, linh thú, tọa kỵ, y phục.
 
 Bức tranh chung của cả game nằm ở [tài liệu 02](02-ke-hoach-game-tu-tien.md). Nếu hai bên nói khác nhau thì theo tài liệu này.
@@ -14,7 +14,7 @@ Bức tranh chung của cả game nằm ở [tài liệu 02](02-ke-hoach-game-tu
 | 3. Cầm Tu            | Cổ cầm, hồi máu và tăng sức cho tổ đội                                                  | 5 phái                                      | 30–45 phút                           | Xong         |
 | 4. Ảnh Tu            | Nguyệt nha, ẩn thân, đánh sau lưng, đo lại tiền                                         | Đủ 6 phái                                   | 30–45 phút                           | Xong         |
 | 5. Chương 7 (20–21)  | Vọng Hải Trấn, Toái Tinh Hải, Kim Đan kiếp, chiêu thứ 7, Ngao Đảo, chuyển cấp cường hóa | Nhiệm vụ 37–43, lên Kim Đan                 | 3,5–4,5 giờ cho cả giai đoạn 5, 6, 7 | Xong         |
-| 6. Chương 8 (22–26)  | Dạ Minh Đảo, Xuyên bão, Giữ hải đăng, Điệp Hậu, trùm Ngư Tinh                           | Nhiệm vụ 44–52                              | (tính chung ở trên)                  | Đang làm     |
+| 6. Chương 8 (22–26)  | Dạ Minh Đảo, Xuyên bão, Giữ hải đăng, Điệp Hậu, trùm Ngư Tinh                           | Nhiệm vụ 44–52                              | (tính chung ở trên)                  | Chờ chơi thử |
 | 7. Chương 9 (26–30)  | Trầm Thiên Cung, Giao Nhân Hậu, đấu Tâm Ma, trùm Tả Sứ, đo lại tiền                     | Nhiệm vụ 53–60, tới cấp 30                  | (tính chung ở trên)                  | Chưa bắt đầu |
 
 Tổng khoảng **6,5–8,5 giờ làm việc của Claude**, chưa tính lúc chơi thử và sửa theo góp ý.
