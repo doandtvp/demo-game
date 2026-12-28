@@ -247,25 +247,25 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 **Tiến độ tới 28/12/2026**
 
-| Mốc                                 | Trạng thái                                                        | Còn thiếu                                                                                                    |
-| ----------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| M0. Khung dự án                     | Xong                                                              |                                                                                                              |
-| M1. Demo một người chơi             | Làm xong                                                          | 5 người ngoài chơi thử                                                                                       |
-| M2. Nhiều người chơi                | Làm xong phần kỹ thuật                                            | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu                           |
-| M2.5. Hình ảnh, giao diện, treo máy | Xong                                                              |                                                                                                              |
-| M3. Lõi MMO                         | Đang làm. Kế hoạch 1 xong 6/7 giai đoạn, giai đoạn 6 chờ chơi thử | Chương 9 (kế hoạch 1), rồi kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
-| M4, M5                              | Chưa bắt đầu                                                      |                                                                                                              |
+| Mốc                                 | Trạng thái                                                               | Còn thiếu                                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| M0. Khung dự án                     | Xong                                                                     |                                                                                                              |
+| M1. Demo một người chơi             | Làm xong                                                                 | 5 người ngoài chơi thử                                                                                       |
+| M2. Nhiều người chơi                | Làm xong phần kỹ thuật                                                   | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu                           |
+| M2.5. Hình ảnh, giao diện, treo máy | Xong                                                                     |                                                                                                              |
+| M3. Lõi MMO                         | Đang làm. Kế hoạch 1 xong 6/7 giai đoạn, chương 8 chưa có người chơi thử | Chương 9 (kế hoạch 1), rồi kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
+| M4, M5                              | Chưa bắt đầu                                                             |                                                                                                              |
 
-**Chơi được tới đâu:** đủ 6 phái, 52 nhiệm vụ trong 8 chương, cấp 1–26, 11 bản đồ (8 vùng hoang, 3 nơi an toàn), 8 thủ lĩnh, 2 lần thiên kiếp, 3 nơi vượt ải hằng ngày. Chương 8 còn nằm ở nhánh `m3-chuong-8`.
+**Chơi được tới đâu:** đủ 6 phái, 52 nhiệm vụ trong 8 chương, cấp 1–26, 11 bản đồ (8 vùng hoang, 3 nơi an toàn), 8 thủ lĩnh, 2 lần thiên kiếp, 3 nơi vượt ải hằng ngày. Chương 8 đã gộp vào `master` ngày 28/12/2026, chưa có người chơi thử.
 
 **Việc còn cần làm trong kế hoạch 1**
 
-| Việc                                              | Gồm những gì                                                                                        | Tình trạng             |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------- |
-| Giai đoạn 6: chương 8 (cấp 22–26, nhiệm vụ 44–52) | Chơi thử, góp ý, rồi gộp nhánh `m3-chuong-8` vào `master`                                           | Làm xong, chờ chơi thử |
-| Giai đoạn 7: chương 9 (cấp 26–30, nhiệm vụ 53–60) | Trầm Thiên Cung, thủ lĩnh Giao Nhân Hậu, trận Tâm Ma, trùm Huyết Nguyệt Tả Sứ, 2 loài quái          | Chưa bắt đầu           |
-| Cân lại tiền ở cấp 30                             | Đo giờ treo máy để cường hóa đủ bộ, sáu phái; gồm cả bảng tiền của Ảnh Tu sau khi giảm đòn kết liễu | Làm cuối giai đoạn 7   |
-| Nghiệm thu cả kế hoạch                            | Bot sáu phái chơi hết 60 nhiệm vụ, treo máy tới được mọi ổ quái                                     | Làm cuối giai đoạn 7   |
+| Việc                                              | Gồm những gì                                                                                        | Tình trạng           |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------- |
+| Giai đoạn 6: chương 8 (cấp 22–26, nhiệm vụ 44–52) | Chơi thử và góp ý                                                                                   | Đã gộp, chờ chơi thử |
+| Giai đoạn 7: chương 9 (cấp 26–30, nhiệm vụ 53–60) | Trầm Thiên Cung, thủ lĩnh Giao Nhân Hậu, trận Tâm Ma, trùm Huyết Nguyệt Tả Sứ, 2 loài quái          | Chưa bắt đầu         |
+| Cân lại tiền ở cấp 30                             | Đo giờ treo máy để cường hóa đủ bộ, sáu phái; gồm cả bảng tiền của Ảnh Tu sau khi giảm đòn kết liễu | Làm cuối giai đoạn 7 |
+| Nghiệm thu cả kế hoạch                            | Bot sáu phái chơi hết 60 nhiệm vụ, treo máy tới được mọi ổ quái                                     | Làm cuối giai đoạn 7 |
 
 **Việc cần người thật, máy không làm thay được**
 
@@ -277,7 +277,7 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 Hai bước đầu đã chốt ngày 26/12/2026, các bước sau là đề xuất.
 
-1. [Kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md): còn hai giai đoạn 6 và 7 như bảng trên.
+1. [Kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md): còn giai đoạn 7 (chương 9) và phần chơi thử chương 8 như bảng trên.
 2. [Kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md), sáu giai đoạn: nền và tẩy luyện, đan và linh văn, linh thú, tọa kỵ, y phục, cân lại.
 3. Nhiệm vụ tông môn hằng ngày và bế quan, để ngày nào vào cũng có việc.
 4. Tách đồ và tiền ra bảng riêng có sổ giao dịch, rồi mới mở chợ, boss thế giới và PK.
@@ -546,7 +546,7 @@ Giai đoạn 5 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Đ�
 
 ### M3, chương 8: Đảo không ngủ (28/12/2026)
 
-Giai đoạn 6 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Nằm ở nhánh `m3-chuong-8`, chưa gộp vào `master`.
+Giai đoạn 6 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Đã gộp vào `master` ngày 28/12/2026, chưa có người chơi thử.
 
 - **Dạ Minh Đảo:** leo dốc xoắn từ bến lên hải đăng, cao hơn là dài. Hang và rừng sâu thì tối, vòng báo đòn vẫn nhìn thấy.
 - **Chín nhiệm vụ 44–52**, ba nhân vật mới: Thẩm Sương, ông lão giữ đèn, Cả Lộc.
