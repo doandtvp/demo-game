@@ -98,3 +98,19 @@ export const BLOOD_STOPS = [
   [0.26, rgb('#a01028', 0.92)],
   [0.14, rgb('#5a0818', 0.6)],
 ] as const;
+
+export const AMBER_STOPS = [
+  [0.84, rgb('#fffbe8')],
+  [0.62, rgb('#ffe2a8')],
+  [0.42, rgb('#ff9e50', 0.95)],
+  [0.24, rgb('#cc5626', 0.8)],
+  [0.12, rgb('#7a2c18', 0.45)],
+] as const;
+
+export const LEAF_STOPS = [
+  [0.84, WHITE],
+  [0.6, rgb('#ecffd8')],
+  [0.4, rgb('#9cec7c', 0.95)],
+  [0.22, rgb('#3ca45c', 0.8)],
+  [0.1, rgb('#1f6c4c', 0.45)],
+] as const;

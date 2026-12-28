@@ -188,11 +188,11 @@ function showCast(scene: WorldScene, { skill }: EventOf<'cast'>) {
   const { motion, character } = scene.gameState;
   player.actor.cast(skill);
   spells.cast(character.classId, skill, scene.followPlayer, motion.face);
-  const skillId = CLASSES[character.classId].skills[skill].id;
-  if (skillId === 'ho_the') {
+  const { guard, dashTime } = CLASSES[character.classId].skills[skill];
+  if (guard) {
     player.restartOrbit();
   }
-  if (skillId === 'truy_anh') {
+  if (dashTime && !player.actor.vanishesInDash) {
     player.leaveAfterimages(8, 42);
   }
   camera.recoil(-motion.face * 2);

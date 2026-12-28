@@ -8,7 +8,7 @@ import type { Pose } from './pose';
 /** Vẽ thêm lên người. progress: vị trí trong đoạn hoạt ảnh, 0–1. */
 type DrawExtra = (raster: Raster, joints: Joints, progress: number, pose: Pose) => void;
 
-export type WeaponKind = 'sword' | 'staff';
+export type WeaponKind = 'sword' | 'staff' | 'axe' | 'bow';
 
 /** Ngoại hình: bộ màu và phụ kiện, dùng được với mọi tư thế. */
 export interface BodyLook {

@@ -353,6 +353,8 @@ export class StoryBot {
     const target = targetMob(this.game);
     if (!target?.aggressive || motion.flying) return null;
     if (Math.abs(target.body.x - motion.x) >= 60 || Math.abs(target.body.y - motion.y) >= 40) return null;
+    // vách chắn mất đường đạn thì đi tiếp, đừng đứng bắn vào vách
+    if (this.game.classDef.basic.shot && !this.hunter.canReach(this.game, target)) return null;
     this.attack(input, target);
     return input;
   }

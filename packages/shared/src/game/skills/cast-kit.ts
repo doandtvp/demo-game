@@ -1,9 +1,14 @@
 /** Đồ dùng chung khi viết chiêu. */
 import type { SkillDef } from '../../content/classes/class-types';
+import type { Motion } from '../../core/physics';
 import { isFlying } from '../../world/entities';
 import type { Mob } from '../../world/entities';
-import { canFit, hasFloorAt } from '../../world/terrain';
+import { canFit, hasFloorAt, isWithin } from '../../world/terrain';
+import { mobsAround } from '../combat';
 import type { Game } from '../game';
+
+/** Dò va chạm bấy nhiêu lần dọc đường lướt. */
+const DASH_CHECKS = 6;
 
 /** Một lần tung chiêu. */
 export interface Cast {
@@ -30,17 +35,53 @@ export function repeat(player: Game, times: number, delay: number, interval: num
     player.schedule(delay + i * interval, () => action(i));
   }
 }
-/** Lướt đi và không trúng đòn trong lúc lướt, cộng thêm một chút. */
-export function dash(player: Game, seconds: number, extraCast: number, extraInvulnerable: number) {
-  player.motion.dashTimer = seconds;
+/** Chiêu có lướt hay bật nhảy thì thân người chuyển động ngay. Máy khách phát lại phím chưa được xác nhận cũng gọi hàm này. */
+export function startSkillMotion(motion: Motion, { dashTime, dashesBack, leapSpeed }: SkillDef) {
+  if (dashTime) {
+    motion.dashTimer = dashTime;
+    motion.dashDirection = dashesBack ? -1 : 1;
+  }
+  if (leapSpeed && motion.onGround) {
+    motion.vy = -leapSpeed;
+  }
+}
+/** Trong lúc lướt không trúng đòn và chưa ra được chiêu khác, cộng thêm một chút. */
+export function dash({ player, skill }: Cast, extraCast: number, extraInvulnerable: number) {
+  const seconds = skill.dashTime!;
   player.castTimer = seconds + extraCast;
   player.invulnerableTimer = Math.max(player.invulnerableTimer, seconds + extraInvulnerable);
+}
+
+/** Lướt xuyên qua bầy quái, mỗi con chỉ trúng một lần. */
+export function strikeWhileDashing(cast: Cast, onTouch: (mob: Mob, isFirstTouch: boolean) => void) {
+  const { player, skill } = cast;
+  const touched = new Set<number>();
+  for (let i = 0; i <= DASH_CHECKS; i++) {
+    player.schedule((i * skill.dashTime!) / DASH_CHECKS, () => {
+      for (const mob of mobsAround(player, player.motion.x, player.motion.y, 24)) {
+        onTouch(mob, !touched.has(mob.id));
+        touched.add(mob.id);
+      }
+    });
+  }
+}
+
+/** Mấy con gần nhất trong tầm, không kể mộc nhân. */
+export function nearestMobs(player: Game, range: number, count: number): Mob[] {
+  const { motion } = player;
+  return player.mobs
+    .filter(mob => player.isMobActive(mob) && isWithin(mob.body, motion, range, 130) && mob.def.ai !== 'dummy')
+    .sort((a, b) => Math.abs(a.body.x - motion.x) - Math.abs(b.body.x - motion.x))
+    .slice(0, count);
 }
 
 /** Bật chiêu hộ thân. */
 export function raiseGuard({ player, skill }: Cast) {
   player.shieldTimer = skill.guard!.seconds;
   player.shieldTickTimer = 0;
+  if (skill.guard!.isSteady) {
+    player.slowTimer = 0;
+  }
 }
 
 /** Kéo một con quái về phía x nếu chỗ đó đứng được; đang vận đòn thì hỏng đòn. */

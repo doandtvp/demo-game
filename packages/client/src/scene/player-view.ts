@@ -1,13 +1,16 @@
 /** Hình của chính người chơi, kèm phi kiếm, hộ thể, vòng tọa thiền và bụi dưới chân. */
 import * as Phaser from 'phaser';
-import { SKY } from '../effects/colors';
+import { CLASS_EFFECTS } from '../effects/class-effects';
+import { parseHexColor, SKY } from '../effects/colors';
 import { Actor } from './actor';
 import { createShadow, leaveGhost, loopFrame, placeShadow, randomAngle } from './scene-kit';
 import type { SceneImage } from './scene-kit';
 import { effectTexture, particleTexture } from './texture-keys';
 import type { WorldScene } from './world-scene';
 
-const ORBIT_SWORD_COUNT = 6;
+const ORBITER_COUNT = 6;
+/** Khoảng cách giữa hai viên đếm Huyết Khí, Tiễn Ý. */
+const CHARGE_SPACING = 5;
 const MEDITATION_COLOR = 0xa8f0d0;
 const AFTERIMAGE_TINT = 0x8ae0ff;
 
@@ -17,8 +20,9 @@ export class PlayerView {
   private readonly flyingSword: SceneImage;
   private readonly shieldBubble: SceneImage;
   private readonly meditationRune: SceneImage;
-  private readonly orbitSwords: SceneImage[] = [];
-  /** Kiếm hộ thể đã tỏa ra tới đâu, từ 0 tới 1. */
+  /** Kiếm hay đá bay quanh người lúc hộ thân. */
+  private readonly orbiters: SceneImage[] = [];
+  /** Vật hộ thân đã tỏa ra tới đâu, từ 0 tới 1. */
   private orbitSpread = 0;
   private trailTimer = 0;
   constructor(private scene: WorldScene) {
@@ -28,14 +32,23 @@ export class PlayerView {
     this.flyingSword = add.image(0, 0, particleTexture('flightSword')).setDepth(29).setVisible(false);
     this.shieldBubble = add.image(0, 0, effectTexture('spiritShield'), 0).setDepth(32).setVisible(false);
     this.meditationRune = add.image(0, 0, effectTexture('runeCircle'), 0).setDepth(9.5).setVisible(false);
-    for (let i = 0; i < ORBIT_SWORD_COUNT; i++) {
-      this.orbitSwords.push(add.image(0, 0, effectTexture('orbitingSword'), 0).setDepth(31).setVisible(false));
+    for (let i = 0; i < ORBITER_COUNT; i++) {
+      this.orbiters.push(add.image(0, 0, effectTexture('orbitingSword'), 0).setDepth(31).setVisible(false));
     }
   }
 
-  /** Vừa dựng hộ thể: cho kiếm tỏa ra lại từ đầu. */
+  /** Vừa dựng hộ thân: khoác hình của phái mình rồi cho vật hộ thân tỏa ra lại từ đầu. */
   restartOrbit() {
     this.orbitSpread = 0;
+    const { guard } = this.classEffects;
+    if (!guard) return;
+    this.shieldBubble.setTint(guard.bubble);
+    for (const orbiter of this.orbiters) {
+      orbiter.setTexture(this.scene.effects.textureOf(guard.orbiter), 0);
+    }
+  }
+  private get classEffects() {
+    return CLASS_EFFECTS[this.scene.gameState.character.classId];
   }
   leaveAfterimage() {
     if (!this.actor.texture) return;
@@ -66,6 +79,25 @@ export class PlayerView {
     }
     this.updateMeditation(x, y, wasSeated);
     this.updateShield(x, y, dt);
+    this.drawCharge(x, bodyY);
+  }
+  /** Huyết Khí, Tiễn Ý đã tích: mỗi điểm một viên nhỏ dưới chân, chỗ mắt đang nhìn lúc đánh. */
+  private drawCharge(x: number, y: number) {
+    const { charge, classDef } = this.scene.gameState;
+    if (!classDef.charge || charge <= 0) return;
+    const { overlay, clock } = this.scene;
+    const { max } = classDef.charge;
+    const isFull = charge >= max;
+    const left = x - max * CHARGE_SPACING * 0.5;
+    for (let i = 0; i < max; i++) {
+      const isLit = i < charge;
+      const isFlashing = isFull && Math.sin(clock * 12 - i) > 0.4;
+      overlay
+        .fillStyle(0x17131f, 0.9)
+        .fillRect(left + i * CHARGE_SPACING, y + 4, 4, 4)
+        .fillStyle(isFlashing ? 0xffffff : isLit ? parseHexColor(classDef.color) : 0x4a4454, 1)
+        .fillRect(left + i * CHARGE_SPACING + 1, y + 5, 2, 2);
+    }
   }
   private updateActor(x: number, y: number, dt: number) {
     const game = this.scene.gameState;
@@ -173,26 +205,27 @@ export class PlayerView {
       .setPosition(x, y - 17)
       .setFrame(loopFrame(clock, 0.075, 16), false, false)
       .setAlpha(Math.min(1, shieldTimer) * this.orbitSpread * (0.7 + Math.sin(clock * 5) * 0.12));
-    this.orbitSwords.forEach((sword, i) => {
-      sword.setVisible(this.orbitSpread > 0.02);
-      if (sword.visible) {
-        this.placeOrbitSword(sword, clock * 3.4 + i * 1.047, x, y, dt);
+    this.orbiters.forEach((orbiter, i) => {
+      orbiter.setVisible(this.orbitSpread > 0.02);
+      if (orbiter.visible) {
+        this.placeOrbiter(orbiter, clock * 3.4 + i * 1.047, x, y, dt);
       }
     });
   }
-  /** Kiếm bay quanh người theo hình bầu dục, nửa vòng trước che người, nửa vòng sau bị người che. */
-  private placeOrbitSword(sword: SceneImage, angle: number, x: number, y: number, dt: number) {
+  /** Bay quanh người theo hình bầu dục, nửa vòng trước che người, nửa vòng sau bị người che. */
+  private placeOrbiter(orbiter: SceneImage, angle: number, x: number, y: number, dt: number) {
     const spread = this.orbitSpread;
     const radius = 27 + (1 - spread) * 46;
     const isInFront = Math.sin(angle) > 0;
-    sword
+    orbiter
       .setPosition(x + Math.cos(angle) * radius, y - 16 + Math.sin(angle) * radius * 0.3 - (1 - spread) * 30)
       .setDepth(isInFront ? 33 : 27)
       .setAlpha(spread * (isInFront ? 1 : 0.65))
       .setScale(isInFront ? 1 : 0.85)
       .setRotation(Math.cos(angle) * 0.3);
     if (isInFront && Math.random() < 6 * dt) {
-      this.scene.effects.sprite('spark', sword.x, sword.y + 10, { tint: SKY, additive: true, vy: 16, duration: 0.35 });
+      const tint = this.classEffects.guard?.spark ?? SKY;
+      this.scene.effects.sprite('spark', orbiter.x, orbiter.y + 10, { tint, additive: true, vy: 16, duration: 0.35 });
     }
   }
 }

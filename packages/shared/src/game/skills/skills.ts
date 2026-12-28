@@ -3,14 +3,23 @@ import { ACTIVE_SKILL_COUNT } from '../../content/classes/class-types';
 import type { SkillDef } from '../../content/classes/class-types';
 import type { ClassId } from '../../core/types';
 import { isWithin } from '../../world/terrain';
+import { spendCharge } from '../charge';
 import { COMBAT_TIME } from '../combat';
 import type { Game } from '../game';
 import { targetMob } from '../targeting';
+import { startSkillMotion } from './cast-kit';
 import type { Cast, SkillBook } from './cast-kit';
+import { CUNG_TU_SKILLS } from './cung-tu';
 import { KIEM_TU_SKILLS } from './kiem-tu';
 import { PHAP_TU_SKILLS } from './phap-tu';
+import { THE_TU_SKILLS } from './the-tu';
 
-const SKILL_BOOKS: Record<ClassId, SkillBook> = { kiem: KIEM_TU_SKILLS, phap: PHAP_TU_SKILLS };
+const SKILL_BOOKS: Record<ClassId, SkillBook> = {
+  kiem: KIEM_TU_SKILLS,
+  phap: PHAP_TU_SKILLS,
+  the: THE_TU_SKILLS,
+  cung: CUNG_TU_SKILLS,
+};
 
 export function skillDamage(player: Game, index: number): number {
   const skill = player.classDef.skills[index];
@@ -40,7 +49,9 @@ export function castSkill(player: Game, index: number) {
   player.castTimer = 0.28;
   player.combatTimer = COMBAT_TIME;
   player.emit({ type: 'cast', skill: index });
-  const cast: Cast = { player, skill, damageMultiplier: skillDamage(player, index), target };
+  startSkillMotion(motion, skill);
+  const damageMultiplier = skillDamage(player, index) * (skill.damage ? spendCharge(player) : 1);
+  const cast: Cast = { player, skill, damageMultiplier, target };
   if (targeted && target) {
     targeted({ ...cast, target });
   } else {

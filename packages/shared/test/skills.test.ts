@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { computeStats, Game } from '../src';
-import type { ClassId } from '../src';
+import { CLASS_IDS, computeStats, Game } from '../src';
 import { noInput } from '../src/game/input';
 import { createVeteran, wait } from './helpers/test-games';
 
-const CLASS_IDS: ClassId[] = ['kiem', 'phap'];
 const ACTIVE_SKILLS = [0, 1, 2, 3, 4, 5];
 const PASSIVE_SKILLS = [6, 7];
 
@@ -27,6 +25,7 @@ describe.each(CLASS_IDS)('kỹ năng của %s', classId => {
     character.mp = stats.mp;
     const target = game.mobs.find(mob => mob.type === 'son_tru' && !mob.rank)!;
     target.hp = target.stats.hp = 1e7;
+    game.world.mobs = [target];
     motion.x = target.body.x - 50;
     motion.y = target.homeY;
     motion.face = 1;

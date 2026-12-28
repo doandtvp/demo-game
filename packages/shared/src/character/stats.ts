@@ -42,8 +42,10 @@ export function computeStats(character: Character): Stats {
       }
     }
   }
-  // tâm pháp bị động và linh căn nhân lên sau cùng
-  CLASSES[character.classId].skills.forEach((skill, i) => addBonus(stats, skill.passive, character.skills[i]));
+  // thể chất của phái, tâm pháp và linh căn nhân lên sau cùng
+  const { physique, skills } = CLASSES[character.classId];
+  addBonus(stats, physique, 1);
+  skills.forEach((skill, i) => addBonus(stats, skill.passive, character.skills[i]));
   addBonus(stats, ELEMENTS[character.spiritRoot].stats, 1);
   for (const stat of Object.keys(stats) as StatId[]) {
     stats[stat] = Math.round(stats[stat]);

@@ -1,6 +1,7 @@
 import { ACTIVE_SKILL_COUNT, canLearn, CLASSES, MAX_SKILL_LEVEL, STAT_NAMES } from '@ctl/shared';
 import type { SkillDef, StatId } from '@ctl/shared';
 import { skillIcon } from '../../art/icons/skill-icon';
+import { chargeNote } from '../charge-note';
 import { h, img } from '../dom';
 import { statLine } from '../item-view';
 import { Panel } from './panel';
@@ -89,6 +90,7 @@ export class SkillsPanel extends Panel {
         h('div', {}, h('b', {}, skill.name), h('small', {}, this.describeLevel(skill, level))),
       ),
       h('p', {}, skill.description),
+      !skill.passive && chargeNote(character.classId),
       ...(skill.passive ? renderPassiveStats(skill.passive, level) : renderActiveStats(skill, level)),
       this.renderLearnRow(skill, level),
     );

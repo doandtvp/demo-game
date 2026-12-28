@@ -1,4 +1,4 @@
-/** Hạt và vệt sáng bám theo thân quái: cháy, nổi giận, khí của thủ lĩnh, và nét riêng của từng loại. */
+/** Hạt và vệt sáng bám theo thân quái: cháy, chảy máu, vỡ thế thủ, nổi giận, khí của thủ lĩnh, và nét riêng của từng loại. */
 import type { Mob, MobAi } from '@ctl/shared';
 import { GOLD } from '../effects/colors';
 import { leaderTint } from './mob-views';
@@ -20,6 +20,25 @@ export function leakStatusParticles({ effects }: WorldScene, mob: Mob, { x, y }:
       scale: 0.18,
       vy: -42,
       duration: 0.45,
+    });
+  }
+  if (mob.bleed.timer > 0 && Math.random() < dt * 12) {
+    effects.sprite('dot', x + (Math.random() - 0.5) * body.w * 0.7, y - body.h * (0.3 + Math.random() * 0.4), {
+      tint: Math.random() < 0.5 ? 0xd02038 : 0x8c1024,
+      scale: 0.6,
+      gravity: 300,
+      duration: 0.5,
+    });
+  }
+  // hở thế thủ: mảnh giáp vỡ rơi ra
+  if (mob.brokenTimer > 0 && Math.random() < dt * 14) {
+    effects.sprite('dot', x + (Math.random() - 0.5) * body.w * 1.2, y - body.h * (0.4 + Math.random() * 0.6), {
+      tint: Math.random() < 0.5 ? 0xffc070 : 0xfff0d0,
+      vx: (Math.random() - 0.5) * 60,
+      vy: -30,
+      gravity: 260,
+      duration: 0.6,
+      scale: 0.8,
     });
   }
   if (rank && Math.random() < dt * (rank === 2 ? 16 : 7)) {

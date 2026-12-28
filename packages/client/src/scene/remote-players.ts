@@ -46,7 +46,11 @@ export class RemotePlayers {
       actor: new Actor(scene, scene.wardrobe, player.classId, 27),
       label: createLabel(scene, player.name, 7, STRANGER_COLOR).setDepth(44),
       sword: scene.add.image(0, 0, particleTexture('flightSword')).setDepth(26).setVisible(false),
-      bubble: scene.add.image(0, 0, effectTexture('spiritShield'), 0).setDepth(28).setVisible(false),
+      bubble: scene.add
+        .image(0, 0, effectTexture('spiritShield'), 0)
+        .setDepth(28)
+        .setTint(CLASS_EFFECTS[player.classId].guard?.bubble ?? 0xffffff)
+        .setVisible(false),
       shadow: createShadow(scene),
     };
     this.views.set(player.id, view);

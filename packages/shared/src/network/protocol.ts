@@ -7,10 +7,10 @@ import type { Motion } from '../core/physics';
 import type { Character, ClassId, MapId, MobId } from '../core/types';
 import type { EventOf, GameEvent } from '../game/game-events';
 import type { DungeonView } from '../world/dungeon';
-import type { Hazard, Mob, Shot } from '../world/entities';
+import type { Hazard, HoldKind, Mob, Shot } from '../world/entities';
 
 /** Đổi số này khi đổi định dạng gói tin, để máy khách cũ được báo tải lại trang. */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 export const SNAPSHOT_INTERVAL_TICKS = 3;
 
@@ -34,7 +34,15 @@ export const SHOT_KINDS: Shot['kind'][] = [
   'web',
   'blood',
   'moon',
+  'crack',
+  'arrow',
+  'seeker',
+  'pin',
+  'pierce',
+  'sun',
 ];
+
+export const HOLD_KINDS: HoldKind[] = ['ice', 'stun', 'pin'];
 
 export const HAZARD_KINDS: Hazard['kind'][] = ['bolt', 'slam', 'sword', 'spike', 'blood', 'blast'];
 
@@ -53,6 +61,7 @@ const MOTION_FIELDS = [
   'coyoteTimer',
   'jumpBuffer',
   'dashTimer',
+  'dashDirection',
   'dashCooldown',
   'flying',
 ] as const;
@@ -167,8 +176,11 @@ export const MOB_FLAGS = {
   hurt: 1 << 8,
   spawning: 1 << 9,
   enraged: 1 << 10,
+  bleeding: 1 << 11,
   attackShift: 12,
   rankShift: 14,
+  holdShift: 16,
+  broken: 1 << 18,
 } as const;
 /** Các cờ đi kèm mỗi người chơi khác. */
 export const PLAYER_FLAGS = {

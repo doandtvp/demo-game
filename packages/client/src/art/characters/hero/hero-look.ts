@@ -19,8 +19,10 @@ interface ClassLook {
   sash: Ramp;
   /** Màu viền cổ của bộ áo trắng Lưu Vân. */
   whiteRobeCollar: string;
-  /** Vệt sáng khi vung vũ khí, [màu đậm, màu nhạt]: đòn thường, và đòn mạnh hay chiêu thức. */
-  trail: { light: [string, string]; strong: [string, string] };
+  /** Người to ngang thêm bao nhiêu. */
+  wide?: number;
+  /** Vệt sáng khi vung vũ khí, [màu đậm, màu nhạt]: đòn thường, và đòn mạnh hay chiêu thức. Cung thì không có. */
+  trail?: { light: [string, string]; strong: [string, string] };
 }
 
 export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
@@ -51,6 +53,34 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
     sash: ramp('#a87c2c', '#e4b850', '#ffe08c'),
     whiteRobeCollar: '#9468c8',
     trail: { light: ['#9a5aff', '#e8d0ff'], strong: ['#9a5aff', '#e8d0ff'] },
+  },
+  the: {
+    weapon: 'axe',
+    robes: [
+      ramp('#6b5140', '#94755a', '#c4a380'),
+      ramp('#56642c', '#829646', '#c0d080'),
+      ramp('#3c3a58', '#5e5a80', '#9c98c0'),
+      ramp('#ccb096', '#f4ebde', '#ffffff'),
+      ramp('#6c1f1c', '#a83426', '#f08048'),
+      ramp('#1c3a3c', '#2f6a68', '#8ed8c0'),
+    ],
+    sash: ramp('#8a4a1c', '#d8823a', '#ffbe78'),
+    whiteRobeCollar: '#c07840',
+    wide: 1.6,
+    trail: { light: ['#ff8a3a', '#ffe0b0'], strong: ['#ff5a2a', '#ffd08a'] },
+  },
+  cung: {
+    weapon: 'bow',
+    robes: [
+      ramp('#566246', '#7f8e68', '#b4c298'),
+      ramp('#2c6a48', '#46966a', '#94d8a4'),
+      ramp('#2e4a5a', '#4a7088', '#90bcd0'),
+      ramp('#a8ccb0', '#e8f6ec', '#ffffff'),
+      ramp('#74301c', '#b4562c', '#f4a060'),
+      ramp('#164a40', '#28806a', '#88e8c0'),
+    ],
+    sash: ramp('#2c5a80', '#4a90c0', '#a0d8f4'),
+    whiteRobeCollar: '#4a9c68',
   },
 };
 
@@ -93,6 +123,7 @@ export function bodyLookOf(look: HeroLook, armed = true): BodyLook {
       collar: rgb('#ff3d5a'),
       eye: rgb('#ff6a7e'),
       glint: false,
+      wide: classLook.wide,
       weapon: { ...weapon, blade: ramp('#a81c34', '#ff3d5a', '#ffb0ba'), glow: rgb('#ffd0d6') },
     };
   }
@@ -106,6 +137,7 @@ export function bodyLookOf(look: HeroLook, armed = true): BodyLook {
     collar: rgb(look.robe === WHITE_ROBE ? classLook.whiteRobeCollar : (ROBE_COLLARS[look.robe] ?? PLAIN_COLLAR)),
     eye: rgb('#231a2c'),
     glint: true,
+    wide: classLook.wide,
     weapon: armed ? weapon : undefined,
   };
 }

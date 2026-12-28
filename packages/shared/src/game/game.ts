@@ -102,6 +102,8 @@ export class Game {
   potionCooldowns: [hp: number, mp: number] = [0, 0];
   shieldTimer = 0;
   shieldTickTimer = 0;
+  /** Huyết Khí, Tiễn Ý… đang tích được, xem charge.ts. */
+  charge = 0;
   /** Còn đang giao chiến: chưa hồi sức, chưa độn thổ được. */
   combatTimer = 0;
   invulnerableTimer = 0;
@@ -325,6 +327,7 @@ export class Game {
     character.mp = Math.max(character.mp, stats.mp * vitals.mp);
     this.deadTimer = 0;
     this.combatTimer = 0;
+    this.charge = 0;
     this.enterMap(map, x, y);
     this.invulnerableTimer = vitals.safeSeconds;
   }

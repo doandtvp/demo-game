@@ -1,6 +1,8 @@
 import type { ClassId } from '@ctl/shared';
 import { mixColor } from '../drawing/colors';
 import { Raster } from '../drawing/raster';
+import { AXE_SKILL_ICONS } from './axe-skill-icons';
+import { BOW_SKILL_ICONS } from './bow-skill-icons';
 import { cachedImage } from './image-cache';
 import { PASSIVE_SKILL_ICONS } from './passive-skill-icons';
 import { ICON_SIZE } from './skill-icon-kit';
@@ -12,6 +14,8 @@ import { SWORD_SKILL_ICONS } from './sword-skill-icons';
 const SKILL_ICONS: Record<ClassId, IconPainter[]> = {
   kiem: [...SWORD_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.kiem],
   phap: [...SPELL_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.phap],
+  the: [...AXE_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.the],
+  cung: [...BOW_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.cung],
 };
 
 function drawSkillIcon(classId: ClassId, index: number): HTMLCanvasElement {

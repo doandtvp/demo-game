@@ -1,12 +1,14 @@
 /** Tự đánh và người chơi máy chọn chiêu nào lúc nào. */
 import type { SkillDef } from '../content/classes/class-types';
 import type { Game } from '../game/game';
+import { isFlying } from '../world/entities';
 import type { Mob } from '../world/entities';
 import { hasFloorAt } from '../world/terrain';
 
 /** Thứ tự ưu tiên theo ô chiêu: chiêu mạnh trước. */
 const SKILL_PRIORITY = [5, 2, 4, 3, 1, 0];
 const DASH_DISTANCE = 110;
+const RETREAT_DISTANCE = 90;
 
 /** Những điều cần biết về trận đánh để quyết định có nên ra chiêu không. */
 interface FightSituation {
@@ -58,15 +60,44 @@ const horizontalRule: CastRule = (game, target, situation, skill) => {
   return (isLevel || willSwoopDown) && attackRule(game, target, situation, skill);
 };
 
+/** Hộ thân: bật khi đang bị vây hoặc đã sứt mẻ. */
+const guardRule: CastRule = (_game, target, { gap, crowd, isHurt }) =>
+  gap < 60 && target.aggressive && (isHurt || crowd > 1);
+
+/** Chiêu đánh quanh mình: đứng sát rồi mới tung. */
+const closeRule =
+  (maxGap: number): CastRule =>
+  (_game, target, situation) =>
+    situation.gap < maxGap && isWorthBigSkill(target, situation);
+
+/** Lướt lùi: bị áp sát thì mới lùi, và sau lưng phải còn đất. */
+const retreatRule: CastRule = (game, target, { gap }) => {
+  const { x, y } = game.motion;
+  const landingX = x - Math.sign(target.body.x - x) * RETREAT_DISTANCE;
+  return gap < 45 && target.aggressive && hasFloorAt(game.world, landingX, y);
+};
+
 /** Chiêu không có trong bảng thì theo luật chung của chiêu tấn công. */
 const CAST_RULES: Partial<Record<string, CastRule>> = {
   kiem_khi: horizontalRule,
-  ho_the: (_game, target, { gap, crowd, isHurt }) => gap < 60 && target.aggressive && (isHurt || crowd > 1),
+  ho_the: guardRule,
   van_kiem: horizontalRule,
   truy_anh: dashRule(0),
-  kiem_vuc: (_game, target, situation) => situation.gap < 50 && isWorthBigSkill(target, situation),
+  kiem_vuc: closeRule(50),
   long_quyen: horizontalRule,
   thuan_di: dashRule(-20),
+  khai_son: (game, target, situation, skill) => !isFlying(target) && horizontalRule(game, target, situation, skill),
+  huyen_thiet: guardRule,
+  chan_dia: closeRule(45),
+  man_nguu: dashRule(0),
+  toan_phong: closeRule(50),
+  khai_thien: (game, target, situation, skill) =>
+    isWorthBigSkill(target, situation) && horizontalRule(game, target, situation, skill),
+  dinh_than: (game, target, situation, skill) =>
+    target.aggressive && (situation.isTough || situation.gap < 70) && attackRule(game, target, situation, skill),
+  hoi_yen: retreatRule,
+  xa_nhat: (game, target, situation, skill) =>
+    isWorthBigSkill(target, situation) && attackRule(game, target, situation, skill),
 };
 
 /** Chọn chiêu hợp lúc: chiêu lớn dành cho bầy đông hoặc con trâu, chiêu lướt chỉ dùng khi còn đủ chỗ. Trả về -1 nếu nên đánh thường. */

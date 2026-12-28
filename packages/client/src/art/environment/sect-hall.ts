@@ -8,6 +8,8 @@ const GLYPHS = {
   hoi: '....#....|..##.##..|##.###.##|.#######.|.#.#.#.#.|.#######.|..#...#..|..#####..|..#...#..|..#####..',
   tien: '..#...#..|.##...#..|.#....#..|##.#..#.#|.#.#..#.#|.#.#..#.#|.#.#..#.#|.#.#..#.#|.#.######|.#......#',
   phong: '..#...#..|..#..####|#.#.#..#.|#.#...##.|#.#.##..#|#.#...#..|####.####|..#...#..|..#..####|..#...#..',
+  hong: '.#..#..#.|..#.#..#.|...######|#...#..#.|.#..#..#.|...######|..#......|..#.#..#.|.#.#...#.|#.#.....#',
+  hoang: '..#...#..|#########|..#.#.#..|....#....|#########|..#......|..######.|.#..#..#.|.#..#..#.|#...#..##',
   mon: '####.####|#..#.#..#|####.####|#..#.#..#|####.####|#.......#|#.......#|#.......#|#.......#|#......##',
 };
 type Glyph = keyof typeof GLYPHS;
@@ -23,7 +25,7 @@ interface HallStyle {
   /** Điện của Kiếm Tu toàn cửa sổ vuông, điện của Pháp Tu xen cửa sổ tròn. */
   hasRoundWindows: boolean;
 }
-/** Khóa là `kind` của tòa nhà trên bản đồ: 3 là Kiếm Cốt Đường, 4 là Vạn Pháp Điện. */
+/** Khóa là `kind` của tòa nhà trên bản đồ: 3 là Kiếm Cốt Đường, 4 là Vạn Pháp Điện, 5 là Hồng Hoang Điện. */
 const HALL_STYLES: Record<number, HallStyle> = {
   3: {
     roof: '#3a6488',
@@ -42,6 +44,15 @@ const HALL_STYLES: Record<number, HallStyle> = {
     signBoard: '#321a50',
     sign: ['tien', 'mon'],
     hasRoundWindows: true,
+  },
+  5: {
+    roof: '#8a5030',
+    roofLight: '#dc9c60',
+    roofShadow: '#4a2618',
+    wall: '#dccdb0',
+    signBoard: '#3c1c12',
+    sign: ['hong', 'hoang', 'mon'],
+    hasRoundWindows: false,
   },
 };
 

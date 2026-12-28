@@ -1,12 +1,12 @@
-import { CLASSES, ELEMENTS } from '@ctl/shared';
+import { CLASS_IDS, CLASSES, ELEMENTS } from '@ctl/shared';
 import type { ClassId, ElementId } from '@ctl/shared';
 import { skillIcon } from '../../art/icons/skill-icon';
 import { animatedHero, SHOWCASE_CLIPS } from '../animated-hero';
+import { chargeNote } from '../charge-note';
 import { h, img } from '../dom';
 import { elementIcon } from '../ui-icons';
 
 const MIN_NAME_LENGTH = 2;
-const CLASS_IDS = Object.keys(CLASSES) as ClassId[];
 const SPIRIT_ROOTS = Object.keys(ELEMENTS) as ElementId[];
 
 interface CreationHandlers {
@@ -96,6 +96,7 @@ export class CharacterCreation {
       'div.class-about',
       {},
       h('p', {}, description),
+      chargeNote(this.classId),
       h(
         'div.class-skills',
         {},

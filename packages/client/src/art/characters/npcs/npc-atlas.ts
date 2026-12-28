@@ -9,6 +9,7 @@ import { lamTich } from './lam-tich';
 import { langVan } from './lang-van';
 import { mocLao } from './moc-lao';
 import type { NpcArt } from './npc-kit';
+import { suTonHongHoang } from './su-ton-hong-hoang';
 import { suTonKiem } from './su-ton-kiem';
 import { suTonPhap } from './su-ton-phap';
 import { toLinh } from './to-linh';
@@ -26,6 +27,7 @@ const NPC_ART: Record<Exclude<NpcId, 'su_ton'> | `su_ton_${SectId}`, NpcArt> = {
   lang_van: langVan,
   su_ton_thien_kiem: suTonKiem,
   su_ton_van_phap: suTonPhap,
+  su_ton_hong_hoang: suTonHongHoang,
   lam_tich: lamTich,
   hoa_lao: hoaLao,
   to_moc: toMoc,

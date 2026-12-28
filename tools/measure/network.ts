@@ -3,7 +3,7 @@
  * Tham số: [độ trễ một chiều ms] [số phút] [số bot]
  * Ví dụ: measure/network 75 28 1
  */
-import { mobName } from '@ctl/shared';
+import { CLASS_IDS, mobName } from '@ctl/shared';
 import { NetworkSimulation, newCharacter } from '../../packages/server/test/helpers/network-simulation';
 
 /** Chạy lâu hơn ngần này thì dừng sớm và in kết quả đã có. */
@@ -28,7 +28,7 @@ export default function measureNetwork(delayText = '75', minutesText = '6', botC
   const delayMs = Number(delayText);
   const simulation = new NetworkSimulation(delayMs, delayMs / 5);
   const bots = Array.from({ length: Number(botCountText) }, (_, i) =>
-    simulation.addPlayer(newCharacter('Bot ' + i, i % 2 ? 'phap' : 'kiem', i + 1)),
+    simulation.addPlayer(newCharacter('Bot ' + i, CLASS_IDS[i % CLASS_IDS.length], i + 1)),
   );
   const [firstBot] = bots;
   const startedAt = performance.now();

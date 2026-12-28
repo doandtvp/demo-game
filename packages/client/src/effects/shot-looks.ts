@@ -1,6 +1,6 @@
 import type { Shot } from '@ctl/shared';
 import type { EffectId } from '../art/effects/effect-library';
-import { BLOOD, SKY, VIOLET } from './colors';
+import { AMBER, BLOOD, ICE, LEAF, SKY, VIOLET, WIND } from './colors';
 
 /** Kiểu dáng từng loại đạn. */
 export interface ShotLook {
@@ -36,4 +36,10 @@ export const SHOT_LOOKS: Record<Shot['kind'], ShotLook> = {
     hitColor: BLOOD,
     origin: [0.84, 0.5],
   },
+  crack: { effect: 'groundCrack', trailColor: AMBER, rotates: false, offsetY: 8 },
+  arrow: { effect: 'spiritArrow', trailColor: LEAF, hitColor: LEAF },
+  seeker: { effect: 'seekerArrow', trailColor: WIND, hitColor: WIND },
+  pin: { effect: 'pinArrow', trailColor: ICE, hitColor: ICE },
+  pierce: { effect: 'pierceArrow', trailColor: LEAF, hitColor: LEAF },
+  sun: { effect: 'sunArrow', trailColor: 0xffb040, hitColor: 0xffd070 },
 };

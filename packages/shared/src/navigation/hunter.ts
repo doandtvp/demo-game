@@ -80,7 +80,7 @@ export class Hunter {
     return node;
   }
   /** Đứng ngay đây đánh được chưa: đã trong tầm đòn mà không vướng vách, hoặc đang chung một mạch sàn liền để cứ thế áp sát. */
-  protected canReach(game: Game, target: Mob): boolean {
+  canReach(game: Game, target: Mob): boolean {
     const me = game.motion;
     const b = target.body;
     const tiles = game.map.tiles;

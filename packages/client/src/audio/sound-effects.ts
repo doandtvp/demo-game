@@ -80,6 +80,14 @@ export const SOUND_EFFECTS = {
     synth.tone({ from: 1900 * pitch, to: 2500, duration: 0.16, gain: 0.13 }, 'triangle');
     synth.noiseSweep({ from: 2600, to: 6000, duration: 0.12, gain: 0.26 });
   },
+  axe: (synth, pitch) => {
+    synth.noiseSweep({ from: 420 * pitch, to: 1500, duration: 0.2, gain: 0.42 }, 0.9);
+    synth.tone({ from: 150 * pitch, to: 84, duration: 0.16, gain: 0.22 }, 'triangle');
+  },
+  bow: (synth, pitch) => {
+    synth.tone({ from: 320 * pitch, to: 140, duration: 0.09, gain: 0.3 }, 'triangle');
+    synth.noiseSweep({ from: 2400, to: 5200, duration: 0.13, gain: 0.2, delay: 0.03 }, 1.6);
+  },
   die: (synth, pitch) => {
     synth.noiseSweep({ from: 1100, to: 160, duration: 0.24, gain: 0.36 }, 0.7);
     synth.tone({ from: 320 * pitch, to: 60, duration: 0.22, gain: 0.24 }, 'triangle');

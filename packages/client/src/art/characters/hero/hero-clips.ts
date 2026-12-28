@@ -1,8 +1,11 @@
 /** Ghép mọi động tác của một đạo tu thành một dải khung hình liền nhau. */
+import { CLASS_IDS } from '@ctl/shared';
 import type { ClassId } from '@ctl/shared';
 import { sinTurn } from '../../drawing/math';
 import { runLegs } from '../pose';
 import type { Pose, PoseClip } from '../pose';
+import { AXE_MOVES } from './axe-moves';
+import { BOW_MOVES } from './bow-moves';
 import type { ClassMoves, Move } from './class-moves';
 import { conditionClips } from './condition-clips';
 import { movementClips } from './movement-clips';
@@ -69,10 +72,17 @@ const buildClips = (moves: ClassMoves): Record<string, PoseClip> => ({
   ...conditionClips(moves),
 });
 
-export const HERO_CLIPS: Record<ClassId, Record<string, PoseClip>> = {
-  kiem: buildClips(SWORD_MOVES),
-  phap: buildClips(SPELL_MOVES),
+const CLASS_MOVES: Record<ClassId, ClassMoves> = {
+  kiem: SWORD_MOVES,
+  phap: SPELL_MOVES,
+  the: AXE_MOVES,
+  cung: BOW_MOVES,
 };
+
+const forEachClass = <T>(build: (classId: ClassId) => T) =>
+  Object.fromEntries(CLASS_IDS.map(classId => [classId, build(classId)])) as Record<ClassId, T>;
+
+export const HERO_CLIPS = forEachClass(classId => buildClips(CLASS_MOVES[classId]));
 
 export interface ClipRange {
   firstFrame: number;
@@ -98,10 +108,7 @@ const toClipRanges = (clips: Record<string, PoseClip>) => {
 };
 
 /** Vị trí từng đoạn trong tấm khung hình. */
-export const HERO_CLIP_RANGES: Record<ClassId, Record<ClipName, ClipRange>> = {
-  kiem: toClipRanges(HERO_CLIPS.kiem),
-  phap: toClipRanges(HERO_CLIPS.phap),
-};
+export const HERO_CLIP_RANGES = forEachClass(classId => toClipRanges(HERO_CLIPS[classId]));
 
 /** Số thứ tự khung của một đoạn sau t giây. */
 export function heroFrameAt(classId: ClassId, clip: ClipName, t: number): number {

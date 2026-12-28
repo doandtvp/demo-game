@@ -14,7 +14,9 @@ interface ShotView {
 }
 /** Đuôi của các loại chém là vệt sáng dài thay vì đốm tròn, cao bằng ngần này. */
 const BLADE_HEIGHTS: Partial<Record<Shot['kind'], number>> = { slash: 44, moon: 24 };
-const RISING_TRAILS: Shot['kind'][] = ['fire', 'fox'];
+const RISING_TRAILS: Shot['kind'][] = ['fire', 'fox', 'sun'];
+/** Thứ chạy sát đất để lại bụi ở độ cao này so với tâm của nó. */
+const DUST_TRAILS: Partial<Record<Shot['kind'], number>> = { gust: 9, crack: 8 };
 
 export class ShotViews {
   private views = new Map<number, ShotView>();
@@ -79,9 +81,10 @@ export class ShotViews {
     }
   }
   private leaveTrail(shot: Shot, x: number, y: number) {
-    if (shot.kind === 'gust') {
+    const dustHeight = DUST_TRAILS[shot.kind];
+    if (dustHeight) {
       const direction = Math.sign(shot.vx);
-      this.scene.spells.dust(x - direction * 8, y + 9, -direction, 0.7);
+      this.scene.spells.dust(x - direction * 8, y + dustHeight, -direction, 0.7);
       return;
     }
     const bladeHeight = BLADE_HEIGHTS[shot.kind];

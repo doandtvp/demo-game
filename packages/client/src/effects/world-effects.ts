@@ -2,7 +2,7 @@ import { PHYSICS } from '@ctl/shared';
 import type { WorldEffectName } from '@ctl/shared';
 import type { Point } from '../art/drawing/math';
 import { randomAngle } from '../scene/scene-kit';
-import { ICE, SKY, TEAL } from './colors';
+import { AMBER, ICE, LEAF, SKY, TEAL } from './colors';
 import type { SpellEffects } from './spell-effects';
 
 /**
@@ -46,6 +46,11 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
   },
   meteor: callMeteor,
   impact: hitMeteor,
+
+  // rìu và cung
+  quake: breakGround,
+  cleave: cleaveSky,
+  arrows: rainArrows,
 
   // quái, thủ lĩnh, trùm
   guard({ stage: { effects } }, x, y, direction) {
@@ -358,4 +363,75 @@ function raiseSpike(spells: SpellEffects, x: number, y: number, radius: number) 
   spells.dust(x, y, alternateSide(x), 1);
   effects.burst('dot', x, y - 6, 5, 130, { tint: 0xa89cb8, duration: 0.5, gravity: 320, scale: 0.7 });
   shake(0.16);
+}
+
+/** Rìu giáng xuống làm đất vỡ: càng rộng càng rung. */
+function breakGround(spells: SpellEffects, x: number, y: number, radius: number) {
+  const { effects, shake } = spells.stage;
+  effects.play('groundSlam', x, y + 2, { depth: 27, scale: radius / 88, tint: 0xffd8b0 });
+  spells.wave(x, y, radius * 1.1, AMBER, 0.42);
+  spells.glow(x, y - 6, radius / 40, AMBER, 0.28);
+  spells.spray(x, y, radius > 60 ? 4 : 2, 50);
+  effects.burst('dot', x, y - 4, 8, 170, {
+    tint: 0xb08860,
+    direction: UPWARD,
+    spread: 2.2,
+    duration: 0.55,
+    gravity: 420,
+    scale: 0.8,
+  });
+  shake(radius > 60 ? 0.6 : 0.26);
+}
+
+/** Khai Thiên: một nhát bổ cao quá đầu, chạm đất thì vệt sáng chạy dài phía trước. */
+function cleaveSky(spells: SpellEffects, x: number, y: number, face: number) {
+  const { effects, shake, flash, after } = spells.stage;
+  effects.play('axeCleave', x, y + 2, { scaleX: face, scale: 1.12, depth: 41 });
+  after(130, () => {
+    shake(0.85);
+    flash(0.18, 0xffd8a0);
+    spells.wave(x + face * 80, y, 70, AMBER, 0.45);
+    for (let step = 0; step < 6; step++) {
+      const groundX = x + face * (24 + step * 20);
+      spells.dust(groundX, y, step % 2 ? 1 : -1, 1.1);
+      effects.burst('spark', groundX, y - 4, 4, 200, {
+        tint: 0xffe0a8,
+        additive: true,
+        direction: UPWARD,
+        spread: 1,
+        lift: 0,
+        duration: 0.5,
+        gravity: 260,
+        delay: step * 0.02,
+      });
+    }
+  });
+}
+
+/** Lạc Tinh Vũ: một loạt tên rơi chéo xuống, cắm lại trên đất một lúc. */
+function rainArrows(spells: SpellEffects, x: number, y: number, radius: number) {
+  const { effects, shake } = spells.stage;
+  const fallTime = 0.15;
+  const slant = 0.24;
+  const height = 126;
+  for (let i = 0; i < 5; i++) {
+    const landX = x + (((i + Math.random()) / 5) * 2 - 1) * radius;
+    const rotation = Math.PI / 2 - slant;
+    effects.play('spiritArrow', landX - height * Math.tan(slant), y - height, {
+      rotation,
+      delay: Math.random() * 0.1,
+      duration: fallTime,
+      vx: (height * Math.tan(slant)) / fallTime,
+      vy: height / fallTime,
+      fade: 'none',
+      depth: 41,
+      onDone: () => {
+        if (effects.count >= 380) return;
+        effects.play('spiritArrow', landX, y + 3, { rotation, duration: 0.5, fade: 'late', depth: 26, alpha: 0.85 });
+        effects.play('hit', landX, y - 5, { tint: LEAF, scale: 0.55 });
+        spells.dust(landX, y, 0, 0.6);
+      },
+    });
+  }
+  shake(0.12);
 }

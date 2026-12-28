@@ -1,10 +1,15 @@
-import { QUESTS } from '@ctl/shared';
+import { CLASS_IDS, QUESTS } from '@ctl/shared';
 import type { Character, ClassId } from '@ctl/shared';
 import { StoryBot } from '../../packages/shared/test/helpers/story-bot';
 import { readOutput, writeOutput } from './output';
 
 const FILE_NAME = 'story-saves.json';
-const NAMES: Record<ClassId, string> = { kiem: 'Lý Vân', phap: 'Hàn Nguyệt' };
+const NAMES: Record<ClassId, string> = {
+  kiem: 'Lý Vân',
+  phap: 'Hàn Nguyệt',
+  the: 'Thạch Sơn',
+  cung: 'Yến Phi',
+};
 type StorySaves = Record<string, Character>;
 
 function recordSaves(classId: ClassId, saves: StorySaves) {
@@ -31,8 +36,9 @@ function loadStorySaves(): StorySaves {
   if (saved) return JSON.parse(saved) as StorySaves;
   console.log('Tạo bản lưu theo từng nhiệm vụ, chỉ làm một lần…');
   const saves: StorySaves = {};
-  recordSaves('kiem', saves);
-  recordSaves('phap', saves);
+  for (const classId of CLASS_IDS) {
+    recordSaves(classId, saves);
+  }
   writeOutput(FILE_NAME, JSON.stringify(saves));
   return saves;
 }

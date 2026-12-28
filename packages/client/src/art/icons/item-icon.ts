@@ -20,6 +20,26 @@ const WEAPON_ICONS: Record<ClassId, (pixels: PixelCanvas, middle: string, light:
       .line(4, 20, 8, 16, '#6b4a2f', 2),
   phap: (pixels, middle, light) =>
     pixels.line(4, 21, 15, 9, '#7a5638', 3).ellipse(17, 6, 4, 4, middle).ellipse(16, 5, 2, 2, light),
+  the: (pixels, middle, light) =>
+    pixels
+      .line(4, 21, 17, 5, '#7a5638', 3)
+      .triangle(14, 9, 9, 2, 5, 9, middle)
+      .triangle(15, 8, 9, 2, 17, 2, middle)
+      .line(5, 9, 9, 2, light, 1)
+      .triangle(15, 9, 22, 8, 18, 15, middle)
+      .line(22, 8, 18, 15, light, 1)
+      .rect(14, 6, 4, 4, '#e0b24a'),
+  cung: (pixels, middle, light) =>
+    pixels
+      .line(5, 3, 21, 19, '#f0e8d4', 1)
+      .line(5, 3, 14, 4, middle, 3)
+      .line(14, 4, 19, 9, middle, 3)
+      .line(19, 9, 21, 19, middle, 3)
+      .line(7, 3, 14, 4, light, 1)
+      .line(20, 11, 21, 17, light, 1)
+      .rect(15, 5, 4, 4, '#e0b24a')
+      .line(4, 20, 14, 10, '#c89a60', 1)
+      .rect(3, 19, 3, 3, '#c8493f'),
 };
 
 export function itemIcon(item: Pick<Item, 'slot' | 'tier' | 'classId'>): string {

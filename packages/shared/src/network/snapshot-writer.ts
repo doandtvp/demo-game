@@ -8,6 +8,7 @@ import {
   DROP_KINDS,
   flag,
   HAZARD_KINDS,
+  HOLD_KINDS,
   MAP_IDS,
   MOB_FLAGS,
   MOB_IDS,
@@ -155,6 +156,7 @@ const packVitals = (game: Game) => [
   round2(game.character.tribulationCooldown),
   round2(game.travelCooldown),
   round2(game.slowTimer),
+  game.charge,
 ];
 
 /** Bí cảnh chỉnh cấp và máu theo người vào nên phải gửi kèm; nơi khác máy khách tự tính được. */
@@ -179,6 +181,9 @@ const packMobFlags = (mob: Mob) =>
   flag(mob.hurtTimer > 0, MOB_FLAGS.hurt) |
   flag(mob.spawnTimer > 0, MOB_FLAGS.spawning) |
   flag(mob.enraged, MOB_FLAGS.enraged) |
+  flag(mob.bleed.timer > 0, MOB_FLAGS.bleeding) |
+  flag(mob.brokenTimer > 0, MOB_FLAGS.broken) |
+  (HOLD_KINDS.indexOf(mob.heldBy) << MOB_FLAGS.holdShift) |
   (mob.attackIndex << MOB_FLAGS.attackShift) |
   (mob.rank << MOB_FLAGS.rankShift);
 

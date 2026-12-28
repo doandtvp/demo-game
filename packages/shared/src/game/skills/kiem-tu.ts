@@ -2,7 +2,7 @@ import { isWithin } from '../../world/terrain';
 import { fireShot, hitMob, mobsAround, mobsInFront } from '../combat';
 import type { Game } from '../game';
 import { targetMob } from '../targeting';
-import { dash, raiseGuard, repeat } from './cast-kit';
+import { dash, nearestMobs, raiseGuard, repeat, strikeWhileDashing } from './cast-kit';
 import type { SkillBook } from './cast-kit';
 
 export const KIEM_TU_SKILLS: SkillBook = {
@@ -32,33 +32,18 @@ export const KIEM_TU_SKILLS: SkillBook = {
         }
       });
     },
-    /** Lướt xuyên qua, mỗi con chỉ trúng một lần. */
-    truy_anh({ player, skill, damageMultiplier }) {
-      const { motion } = player;
-      const seconds = skill.dashTime!;
-      const hitIds = new Set<number>();
-      dash(player, seconds, 0.06, 0.16);
-      for (let i = 0; i <= 6; i++) {
-        player.schedule((i * seconds) / 6, () => {
-          for (const mob of mobsAround(player, motion.x, motion.y, 24)) {
-            if (!hitIds.has(mob.id)) {
-              hitIds.add(mob.id);
-              hitMob(player, mob, damageMultiplier, 0);
-            }
-          }
-        });
-      }
+    truy_anh(cast) {
+      dash(cast, 0.06, 0.16);
+      strikeWhileDashing(cast, (mob, isFirstTouch) => {
+        if (isFirstTouch) {
+          hitMob(cast.player, mob, cast.damageMultiplier, 0);
+        }
+      });
     },
     /** Sáu thanh kiếm, chia nhau tìm ba mục tiêu gần nhất. */
     ngu_kiem({ player, skill, damageMultiplier }) {
-      const { motion } = player;
       repeat(player, 6, 0.16, 0.09, i => {
-        const nearest = player.mobs
-          .filter(
-            mob => player.isMobActive(mob) && isWithin(mob.body, motion, skill.range, 130) && mob.def.ai !== 'dummy',
-          )
-          .sort((a, b) => Math.abs(a.body.x - motion.x) - Math.abs(b.body.x - motion.x))
-          .slice(0, 3);
+        const nearest = nearestMobs(player, skill.range, 3);
         const target = nearest.length ? nearest[i % nearest.length] : targetMob(player);
         fireShot(player, {
           kind: 'lance',

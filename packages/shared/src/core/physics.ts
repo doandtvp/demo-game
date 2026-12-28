@@ -51,6 +51,8 @@ export interface Motion extends Body {
   coyoteTimer: number;
   jumpBuffer: number;
   dashTimer: number;
+  /** Lướt theo hướng đang nhìn, hay lùi lại phía sau. */
+  dashDirection: 1 | -1;
   dashCooldown: number;
   flying: boolean;
 }
@@ -74,6 +76,7 @@ export function makeMotion(x: number, y: number): Motion {
     coyoteTimer: 0,
     jumpBuffer: 0,
     dashTimer: 0,
+    dashDirection: 1,
     dashCooldown: 0,
     flying: false,
   };
@@ -178,12 +181,13 @@ export function stepMotion(
 
   if (input.dash && motion.dashCooldown <= 0) {
     motion.dashTimer = PHYSICS.dashTime;
+    motion.dashDirection = 1;
     motion.dashCooldown = PHYSICS.dashCooldown;
     event = 'dash';
   }
   if (motion.dashTimer > 0) {
     motion.dashTimer -= dt;
-    motion.vx = motion.face * PHYSICS.dash;
+    motion.vx = motion.face * motion.dashDirection * PHYSICS.dash;
     motion.vy = 0;
     moveBody(tiles, motion, dt);
     return event;

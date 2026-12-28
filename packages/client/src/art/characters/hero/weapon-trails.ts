@@ -1,4 +1,4 @@
-/** Vệt sáng quét theo đúng đường đi của lưỡi kiếm. */
+/** Vệt sáng quét theo đúng đường đi của lưỡi vũ khí. */
 import type { ClassId } from '@ctl/shared';
 import { bakeAtlas } from '../../drawing/atlas';
 import type { Atlas } from '../../drawing/atlas';
@@ -32,7 +32,11 @@ export function bakeTrails(classId: ClassId): { atlas: Atlas; firstFrames: Parti
   const firstFrames: Partial<Record<ClipName, number>> = {};
   const jobs: ((r: Raster) => void)[] = [];
   const { weapon, trail } = CLASS_LOOKS[classId];
-  const bladeLength = WEAPON_ART[weapon].trailLength;
+  const { trailLength: bladeLength } = WEAPON_ART[weapon];
+  // phái không có vệt vũ khí thì để một khung trống cho đủ bộ hình
+  if (!trail || !bladeLength) {
+    return { atlas: bakeAtlas(TRAIL_FRAME.w, TRAIL_FRAME.h, 1, () => {}, false), firstFrames };
+  }
   for (const name of TRAILED_CLIPS) {
     const clip = HERO_CLIPS[classId][name];
     const isStrong = name.endsWith('2') || name.startsWith('cast');

@@ -5,7 +5,11 @@ import type { SectId, StatBonus } from '../../core/types';
 export interface GuardDef {
   seconds: number;
   /** Phòng thủ nhân với bấy nhiêu. */
-  defense: number;
+  defense?: number;
+  /** Chỉ còn nhận bấy nhiêu phần sát thương. */
+  damageTaken?: number;
+  /** Đứng vững: không gì làm chậm chân được. */
+  isSteady?: true;
   /** Phản lại bấy nhiêu phần sát thương nhận vào. */
   reflect?: number;
   /** Lưỡi kiếm xoay quanh người: mấy giây chém một lần, xa tới đâu. */
@@ -24,6 +28,10 @@ export interface SkillDef {
   description: string;
   /** Chiêu thân pháp: lướt bao nhiêu giây. */
   dashTime?: number;
+  /** Lướt lùi, mặt vẫn nhìn về phía địch. */
+  dashesBack?: true;
+  /** Đang đứng đất thì bật lên với vận tốc này. */
+  leapSpeed?: number;
   guard?: GuardDef;
   /** Tâm pháp bị động: mỗi cấp cộng thêm bấy nhiêu. */
   passive?: StatBonus;
@@ -34,9 +42,31 @@ export interface BasicAttack {
   damage: number;
   range: number;
   interval: number;
+  /** Vung tay bao lâu thì trúng. */
+  delay: number;
   /** Đòn quét trúng nhiều nhất mấy con. */
   targets: number;
-  shot?: { kind: 'orb'; speed: number; life: number };
+  /** isAimed: bắn chếch thẳng vào mục tiêu, không thì bắn ngang rồi mới lượn theo. */
+  shot?: { kind: 'orb' | 'arrow'; speed: number; life: number; isAimed?: true };
+  /** Lực đẩy lùi của mũi thứ ba, để quái không áp sát được. */
+  finalKnock?: number;
+  /** Nhịp thứ ba bổ xuống đất: trúng cả hai bên trong bán kính này rồi chảy máu, mỗi giây mất bấy nhiêu phần công. */
+  slam?: { radius: number; bleedSeconds: number; bleedDamage: number };
+}
+
+/** Thứ tích dần trong lúc đánh rồi dồn vào chiêu kế tiếp. */
+export interface ChargeDef {
+  name: string;
+  description: string;
+  max: number;
+  /** Mỗi điểm cộng thêm bấy nhiêu phần sát thương. */
+  bonus: number;
+  /** Đầy mới dùng được. Không có thì có bao nhiêu dùng bấy nhiêu. */
+  needsFull?: true;
+  /** Mỗi lần trúng đòn được một điểm. */
+  whenHurt?: true;
+  /** Đòn thường bắn trúng từ khoảng này trở ra được một điểm. */
+  farShotFrom?: number;
 }
 
 export interface ClassDef {
@@ -47,6 +77,11 @@ export interface ClassDef {
   tagline: string;
   description: string;
   basic: BasicAttack;
+  charge?: ChargeDef;
+  /** Thể chất trời sinh của phái: dày máu hay mỏng máu. */
+  physique?: StatBonus;
+  /** Càng đứng xa đánh càng đau: từ khoảng `near` tăng dần, tới `far` thì được trọn `bonus`. */
+  farDamage?: { near: number; far: number; bonus: number };
   skills: SkillDef[];
 }
 

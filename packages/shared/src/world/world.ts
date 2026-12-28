@@ -45,6 +45,9 @@ export class World {
     for (const mob of this.mobs) {
       mob.threat.delete(player);
       forgetWoundOwner(mob, player);
+      if (mob.tauntedBy === player) {
+        mob.tauntedBy = undefined;
+      }
     }
   }
   /** Gửi cho mọi người trong khu. */

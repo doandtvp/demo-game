@@ -2,13 +2,15 @@
 import { CLASSES } from '@ctl/shared';
 import { randomAngle } from '../scene/scene-kit';
 import type { Cast, CastStyles } from './casts/cast-kit';
+import { CUNG_TU_CASTS } from './casts/cung-tu';
 import { KIEM_TU_CASTS } from './casts/kiem-tu';
 import { PHAP_TU_CASTS } from './casts/phap-tu';
+import { THE_TU_CASTS } from './casts/the-tu';
 import type { SpellEffects } from './spell-effects';
 
 const CIRCLE_SCALES = { small: 0.46, big: 0.72, huge: 0.95 };
 
-const CAST_STYLES: CastStyles = { ...KIEM_TU_CASTS, ...PHAP_TU_CASTS };
+const CAST_STYLES: CastStyles = { ...KIEM_TU_CASTS, ...PHAP_TU_CASTS, ...THE_TU_CASTS, ...CUNG_TU_CASTS };
 
 export function playCast(spells: SpellEffects, cast: Cast) {
   const style = CAST_STYLES[CLASSES[cast.classId].skills[cast.skill].id];

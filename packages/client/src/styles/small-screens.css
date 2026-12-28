@@ -102,13 +102,12 @@
     padding: 10px 6px 0;
     margin-top: 22px;
   }
-  .creation-form > .field,
-  .creation-form > .row,
-  .creation-form > .form-error {
-    grid-column: 1/-1;
+  .creation-form > :not(h2) {
+    grid-column: 2;
   }
   .creation-form .class-choices {
-    grid-row: span 2;
+    grid-area: 1/1 / span 5;
+    grid-template-columns: 1fr 1fr;
   }
   .skill-grid {
     grid-template-columns: repeat(3, 62px);
@@ -125,9 +124,21 @@
     width: 8px;
     height: 6px;
   }
+  .skill-heading {
+    padding: 2px 4px;
+  }
   .skill-heading img {
-    width: 66px;
-    height: 66px;
+    width: 54px;
+    height: 54px;
+  }
+  .skill-detail {
+    gap: 5px;
+  }
+  .skill-detail .stat-line {
+    padding-block: 0;
+  }
+  .skill-footer {
+    padding-top: 0;
   }
   .class-skills {
     grid-template-columns: repeat(8, 38px);
@@ -192,6 +203,16 @@
 }
 
 @media (max-width: 760px) {
+  .class-choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .class-choice {
+    height: 136px;
+  }
+  .class-choice > .animated-hero {
+    width: 150px;
+    height: 145px;
+  }
   .class-skills {
     grid-template-columns: repeat(4, 44px);
     gap: 9px 14px;

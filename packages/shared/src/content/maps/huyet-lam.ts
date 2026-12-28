@@ -49,7 +49,7 @@ export const huyetLam: MapDef = {
   entrance: { x: 6, y: 44 },
   tiles: tiles,
   portals: [
-    { x: 3, y: 44, to: 'tien_mon', toX: 117, toY: 34 },
+    { x: 3, y: 44, to: 'tien_mon', toX: 159, toY: 34 },
     {
       x: 209,
       y: 44,

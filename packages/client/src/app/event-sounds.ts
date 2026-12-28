@@ -1,4 +1,4 @@
-import type { EventOf, Game, GameEvent } from '@ctl/shared';
+import type { ClassId, EventOf, Game, GameEvent } from '@ctl/shared';
 import type { AudioEngine } from '../audio/audio-engine';
 import type { SoundName } from '../audio/sound-effects';
 
@@ -21,7 +21,11 @@ const EFFECT_SOUNDS: Partial<Record<EventOf<'effect'>['effect'], SoundName>> = {
   omen: 'omen',
   spike: 'stone',
   blood: 'blood',
+  quake: 'stone',
+  cleave: 'boom',
+  arrows: 'bow',
 };
+const SWING_SOUNDS: Record<ClassId, SoundName> = { kiem: 'swing', phap: 'swing', the: 'axe', cung: 'bow' };
 const SKILL_SOUNDS: Partial<Record<string, SoundName>> = {
   kiem_khi: 'sword',
   ho_the: 'sword',
@@ -35,6 +39,18 @@ const SKILL_SOUNDS: Partial<Record<string, SoundName>> = {
   long_quyen: 'wind',
   thuan_di: 'dash',
   thien_hoa: 'fire',
+  khai_son: 'stone',
+  huyen_thiet: 'clang',
+  chan_dia: 'jump',
+  man_nguu: 'roar',
+  toan_phong: 'wind',
+  khai_thien: 'axe',
+  truy_hon: 'bow',
+  dinh_than: 'bow',
+  xuyen_van: 'bow',
+  hoi_yen: 'dash',
+  lac_tinh: 'bow',
+  xa_nhat: 'fire',
 };
 const DUNGEON_SOUNDS: Partial<Record<EventOf<'dungeon'>['phase'], SoundName>> = {
   clear: 'level',
@@ -50,7 +66,7 @@ const EVENT_SOUNDS: { [Type in GameEvent['type']]?: SoundOf<EventOf<Type>> } = {
     return crit ? 'crit' : 'hit';
   },
   motion: ({ motion }) => (motion === 'drop' ? null : motion),
-  swing: 'swing',
+  swing: (_, { character }) => SWING_SOUNDS[character.classId],
   cast: ({ skill }, { classDef }) => SKILL_SOUNDS[classDef.skills[skill].id],
   effect: ({ effect }) => EFFECT_SOUNDS[effect],
   spawnLeader: 'roar',

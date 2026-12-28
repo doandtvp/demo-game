@@ -76,7 +76,12 @@ class BodyPainter {
     this.drawHead();
     look.face?.(raster, joints, progress, pose);
     if (look.weapon && pose.weaponShown >= 0.5) {
-      drawWeapon(raster, look, joints.hand.x, joints.hand.y, pose.weaponAngle + pose.spin, pose.glow);
+      drawWeapon(raster, look, joints.hand, {
+        angle: pose.weaponAngle + pose.spin,
+        lift: pose.glow,
+        pull: pose.pull,
+        otherHand: joints.backHand,
+      });
     }
     this.drawSleeve(joints.frontShoulder, joints.elbow, joints.hand, look.robe);
     look.front?.(raster, joints, progress, pose);
@@ -86,7 +91,8 @@ class BodyPainter {
   /** Ngồi thiền thì vũ khí lơ lửng sau lưng. */
   private drawFloatingWeapon({ height, angle }: WeaponArt['floating']) {
     const bob = Math.sin(this.progress * 6.283) * 1.5;
-    drawWeapon(this.raster, this.look, this.originX - 12, this.originY - height + bob, angle, 0);
+    const hand = { x: this.originX - 12, y: this.originY - height + bob };
+    drawWeapon(this.raster, this.look, hand, { angle, lift: 0, pull: 0, otherHand: hand });
   }
 
   // ---------- Tóc dài và dải lụa ----------

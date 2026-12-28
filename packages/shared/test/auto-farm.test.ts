@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AutoFarm,
   BAG_SIZE,
+  CLASS_IDS,
   CLASSES,
   DEFAULT_FARM_OPTIONS,
   FARM_HOME_RANGE,
@@ -11,11 +12,8 @@ import {
   rollItem,
   TILE,
 } from '../src';
-import type { ClassId } from '../src';
 import { createFarmHero, runAutoFarm } from './helpers/farm-hero';
 import { WILD_MAPS } from './helpers/wild-maps';
-
-const CLASS_IDS: ClassId[] = ['kiem', 'phap'];
 
 describe('tự treo máy', () => {
   for (const classId of CLASS_IDS) {

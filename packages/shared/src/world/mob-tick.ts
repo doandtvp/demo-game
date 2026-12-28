@@ -20,6 +20,9 @@ const MAX_CHASE_HEIGHT = 170;
 /** Mất dấu con mồi thì mỗi giây hồi lại bấy nhiêu phần máu. */
 const CALM_REGEN = 0.12;
 
+/** Những đồng hồ trên người quái, mỗi nhịp giảm một chút. */
+const MOB_TIMERS = ['spawnTimer', 'hurtTimer', 'slowTimer', 'rootTimer', 'brokenTimer', 'tauntTimer'] as const;
+
 export function tickMobs(world: World, dt: number) {
   for (const mob of world.mobs) {
     if (mob.state === 'dead') {
@@ -60,7 +63,7 @@ function respawn(world: World, old: Mob) {
 
 function tickAlive(world: World, mob: Mob, dt: number) {
   mob.stateTimer -= dt;
-  for (const timer of ['spawnTimer', 'hurtTimer', 'slowTimer', 'rootTimer'] as const) {
+  for (const timer of MOB_TIMERS) {
     mob[timer] = Math.max(0, mob[timer] - dt);
   }
   if (tickWounds(world, mob, dt)) return;
@@ -140,8 +143,10 @@ function actForLatency(world: World, mob: Mob, turn: MobTurn) {
   extendForLatency(world, firstNewId);
 }
 
-/** Mục tiêu của quái: người gây nhiều sát thương nhất, chưa ai đánh thì người gần nhất. */
+/** Mục tiêu của quái: người đang khiêu khích nó, rồi tới người gây nhiều sát thương nhất, chưa ai đánh thì người gần nhất. */
 function choosePrey(world: World, mob: Mob): Game | undefined {
+  const { tauntedBy } = mob;
+  if (mob.tauntTimer > 0 && tauntedBy && tauntedBy.deadTimer <= 0 && tauntedBy.isMobActive(mob)) return tauntedBy;
   let best: Game | undefined;
   let bestScore = -Infinity;
   for (const player of world.players) {

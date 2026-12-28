@@ -7,7 +7,14 @@ export const PHAP_TU: ClassDef = {
   color: '#c79bff',
   tagline: 'Tầm xa, diện rộng, khống chế',
   description: 'Mượn linh khí trời đất hóa thành lửa, băng và sấm. Giữ khoảng cách, đóng băng rồi thiêu rụi cả bầy.',
-  basic: { damage: 1.02, range: 165, interval: 0.5, targets: 1, shot: { kind: 'orb', speed: 330, life: 0.62 } },
+  basic: {
+    damage: 1.02,
+    range: 165,
+    interval: 0.5,
+    delay: 0.1,
+    targets: 1,
+    shot: { kind: 'orb', speed: 330, life: 0.62 },
+  },
   skills: [
     {
       id: 'hoa_cau',

@@ -10,10 +10,10 @@ export const chapter5: Quest[] = [
     giver: 'lang_van',
     turnIn: 'su_ton',
     journal:
-      'Sau hòn đảo mây xa nhất là một ngọn núi không có trên bản đồ nào. Thiên Kiếm Tông và Vạn Pháp Cốc cùng dựng sơn môn ở đó, mỗi bên giữ một đỉnh.',
+      'Sau hòn đảo mây xa nhất là một ngọn núi không có trên bản đồ nào. Thiên Kiếm Tông, Hồng Hoang Môn và Vạn Pháp Cốc cùng dựng sơn môn ở đó, mỗi nhà giữ một đỉnh.',
     start: [
       langVan('Tu vi vừa đủ rồi. Bay tới đảo có tấm bia ma văn, mây ở đó sẽ mở ra cho ngươi.'),
-      me('Hai tông ở chung một núi, không đánh nhau sao?'),
+      me('Ba tông ở chung một núi, không đánh nhau sao?'),
       langVan(
         'Có chứ. Mỗi năm một lần, đánh xong thì cùng nhau uống rượu. Vào tới nơi cứ nói tên ta, đừng nói ta còn nợ tiền rượu.',
       ),

@@ -14,6 +14,9 @@ export interface Wound {
   owner?: Game;
 }
 
+/** Bị giữ chân kiểu nào, để vẽ cho đúng: đóng băng, choáng, bị tên ghim. */
+export type HoldKind = 'ice' | 'stun' | 'pin';
+
 export interface Mob {
   id: number;
   type: MobId;
@@ -30,9 +33,17 @@ export interface Mob {
   state: 'idle' | 'chase' | 'wind' | 'act' | 'rest' | 'dead';
   stateTimer: number;
   aggressive: boolean;
+  /** Đứng im không làm gì được. */
   rootTimer: number;
+  heldBy: HoldKind;
   slowTimer: number;
   burn: Wound;
+  bleed: Wound;
+  /** Trùm vừa bị khống chế: không đứng im mà hở thế thủ. */
+  brokenTimer: number;
+  /** Đang bị khiêu khích: chỉ đánh người này. */
+  tauntTimer: number;
+  tauntedBy?: Game;
   rank: Rank;
   /** Cấp thật: bí cảnh nâng theo người vào. */
   level: number;
@@ -94,8 +105,12 @@ export function createMob(
     stateTimer: 0,
     aggressive: false,
     rootTimer: 0,
+    heldBy: 'ice',
     slowTimer: 0,
     burn: { timer: 0, damage: 0 },
+    bleed: { timer: 0, damage: 0 },
+    brokenTimer: 0,
+    tauntTimer: 0,
     specialCooldown: 0,
     moveIndex: 0,
     noRespawn: false,
@@ -120,7 +135,24 @@ export function createMob(
 
 export interface Shot {
   id: number;
-  kind: 'orb' | 'slash' | 'fire' | 'venom' | 'gust' | 'dark' | 'lance' | 'fox' | 'web' | 'blood' | 'moon';
+  kind:
+    | 'orb'
+    | 'slash'
+    | 'fire'
+    | 'venom'
+    | 'gust'
+    | 'dark'
+    | 'lance'
+    | 'fox'
+    | 'web'
+    | 'blood'
+    | 'moon'
+    | 'crack'
+    | 'arrow'
+    | 'seeker'
+    | 'pin'
+    | 'pierce'
+    | 'sun';
   x: number;
   y: number;
   vx: number;
@@ -145,6 +177,16 @@ export interface Shot {
   visualOnly?: boolean;
   /** Trúng thì chậm chân bấy nhiêu giây. */
   slowTime?: number;
+  /** Đạn của người chơi: ghim chân con trúng tên bấy nhiêu giây. */
+  pinSeconds?: number;
+  /** Đạn của người chơi: lực đẩy lùi. */
+  knock?: number;
+  /** Chắc chắn chí mạng. */
+  isSureCrit?: boolean;
+  /** Đòn thường, bắn trúng từ xa thì được tích lực. */
+  isBasic?: boolean;
+  /** Chạy sát đất, hết đất là tắt. */
+  hugsGround?: boolean;
 }
 
 export const createShot = (

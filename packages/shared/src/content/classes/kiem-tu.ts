@@ -7,7 +7,7 @@ export const KIEM_TU: ClassDef = {
   color: '#7fd4ff',
   tagline: 'Cận chiến, bền bỉ, phản đòn',
   description: 'Lấy thân làm vỏ, lấy ý làm gươm. Áp sát kẻ địch, đánh liên hoàn ba nhịp và dùng kiếm trận hộ thân.',
-  basic: { damage: 1.05, range: 40, interval: 0.4, targets: 3 },
+  basic: { damage: 1.05, range: 40, interval: 0.4, delay: 0.09, targets: 3 },
   skills: [
     {
       id: 'kiem_khi',

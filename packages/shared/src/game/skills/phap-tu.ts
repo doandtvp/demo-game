@@ -1,6 +1,7 @@
+import { holdMob } from '../../world/control';
 import { groundYBelow } from '../../world/terrain';
-import { ignite } from '../../world/wounds';
-import { fireShot, hitMob, mobsAround, rootMob } from '../combat';
+import { inflictWound } from '../../world/wounds';
+import { fireShot, hitMob, mobsAround } from '../combat';
 import { dash, dragTo, repeat } from './cast-kit';
 import type { SkillBook } from './cast-kit';
 
@@ -25,16 +26,17 @@ export const PHAP_TU_SKILLS: SkillBook = {
       });
     },
     /** Thoắt đi, để lại một vùng sét trói chân ở chỗ cũ và hồi lại chút linh lực. */
-    thuan_di({ player, skill, damageMultiplier }) {
+    thuan_di(cast) {
+      const { player, damageMultiplier } = cast;
       const { character, world } = player;
       const { x, y, face } = player.motion;
-      dash(player, skill.dashTime!, 0, 0.25);
+      dash(cast, 0, 0.25);
       world.emit({ type: 'effect', effect: 'blink', x, y, radius: face });
       player.schedule(0.24, () => {
         world.emit({ type: 'effect', effect: 'field', x, y, radius: 60 });
         for (const mob of mobsAround(player, x, y, 60)) {
           hitMob(player, mob, damageMultiplier, 0);
-          rootMob(player, mob, 1.4);
+          holdMob(mob, 1.4, 'ice');
         }
         if (!world.replica) {
           character.mp = Math.min(player.stats.mp, character.mp + player.stats.mp * 0.07);
@@ -50,7 +52,7 @@ export const PHAP_TU_SKILLS: SkillBook = {
         player.world.emit({ type: 'effect', effect: 'ice', x, y, radius: 62 });
         for (const mob of mobsAround(player, x, y, 62)) {
           hitMob(player, mob, damageMultiplier, 0);
-          rootMob(player, mob, 2);
+          holdMob(mob, 2, 'ice');
           mob.slowTimer = 4;
         }
       });
@@ -83,7 +85,7 @@ export const PHAP_TU_SKILLS: SkillBook = {
         for (const mob of mobsAround(player, x, y, radius)) {
           hitMob(player, mob, mob.id === target.id ? damageMultiplier : damageMultiplier * 0.8, 0);
           if (mob.state !== 'dead') {
-            ignite(mob, player, 5, 0.2);
+            inflictWound(mob, 'burn', player, { seconds: 5, damageMultiplier: 0.2 });
           }
         }
       });

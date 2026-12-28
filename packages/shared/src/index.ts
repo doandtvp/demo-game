@@ -54,6 +54,7 @@ export * from './quests/quest-guide';
 export * from './quests/quest-progress';
 
 // Khu: quái, đạn, bí cảnh
+export * from './world/control';
 export * from './world/dungeon';
 export * from './world/entities';
 export * from './world/kill-rewards';
@@ -82,6 +83,7 @@ export * from './world/wounds';
 
 // Luật chơi của một người
 export * from './game/character-actions';
+export * from './game/charge';
 export * from './game/combat';
 export * from './game/commands';
 export * from './game/game-events';

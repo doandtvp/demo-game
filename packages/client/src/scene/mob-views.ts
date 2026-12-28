@@ -11,6 +11,7 @@ import type { ArtMobId } from '../art/mobs/mob-table';
 import { createMobAnimation, hasJustLanded, nextHeartDemonFrame, nextMobFrame } from './mob-animation';
 import type { MobAnimation } from './mob-animation';
 import { leakDemonAura, leakStatusParticles, playMobEffects } from './mob-effects';
+import { drawRestraint } from './mob-restraint';
 import { createLabel, createShadow, ensureAtlasTexture, ensureTexture, loopFrame, placeShadow } from './scene-kit';
 import type { SceneImage, SceneLabel } from './scene-kit';
 import { effectTexture, elementTexture, particleTexture } from './texture-keys';
@@ -24,7 +25,8 @@ export interface MobView {
   aura: SceneImage | null;
   /** Hơi băng đang phun của Giao Long. */
   breath: SceneImage | null;
-  iceBlock: SceneImage | null;
+  /** Khối băng, sao choáng hay tên ghim lúc đang bị giữ. */
+  restraint: SceneImage | null;
   sheet: MobSheet | null;
   /** Đã dùng đúng hình của bậc mình chưa; chưa thì đang mượn hình con thường phóng lên. */
   hasOwnSheet: boolean;
@@ -102,8 +104,8 @@ export class MobViews {
     }
     return view;
   }
-  private destroyParts({ shadow, aura, breath, iceBlock, label }: MobView) {
-    for (const part of [shadow, aura, breath, iceBlock, label]) {
+  private destroyParts({ shadow, aura, breath, restraint, label }: MobView) {
+    for (const part of [shadow, aura, breath, restraint, label]) {
       part?.destroy();
     }
   }
@@ -145,7 +147,7 @@ export class MobViews {
       shadow: createShadow(scene),
       aura: null,
       breath: null,
-      iceBlock: null,
+      restraint: null,
       label: createLabel(
         scene,
         mobName(mob.type, mob.rank),
@@ -240,7 +242,7 @@ export class MobViews {
       return;
     }
     this.drawBody(mob, view, this.nextFrame(mob, view, dt), dt);
-    this.drawIceBlock(mob, view);
+    drawRestraint(this.scene, mob, view);
     leakStatusParticles(this.scene, mob, view, dt);
     view.aura
       ?.setPosition(view.x, view.y + (isFlying(mob) ? 14 : 2))
@@ -296,21 +298,6 @@ export class MobViews {
     tintMob(sprite, mob, view.flashTimer > 0 || isBlinkingWhite);
     const shadowWidth = mob.body.w * (ai === 'dragon' ? 2.1 : 1.5);
     placeShadow(view.shadow, this.scene.gameState.map.tiles, x, isFlying(mob) ? y - 6 : y, shadowWidth);
-  }
-  private drawIceBlock(mob: Mob, view: MobView) {
-    if (mob.rootTimer <= 0 || mob.def.boss) {
-      view.iceBlock?.setVisible(false);
-      return;
-    }
-    view.iceBlock ??= this.scene.add
-      .image(0, 0, effectTexture('iceBlock'), 0)
-      .setDepth(21)
-      .setOrigin(0.5, 38 / 40);
-    view.iceBlock
-      .setVisible(true)
-      .setPosition(view.x, view.y + 2)
-      .setDisplaySize(mob.body.w * 1.9 + 14, mob.body.h * 1.35 + 12)
-      .setAlpha(0.85);
   }
   /** Tên, thanh máu và dấu chấm than trên đầu. Trùm và thủ lĩnh đang đánh có thanh máu lớn ở mép màn hình. */
   private drawStatus(mob: Mob, view: MobView, dt: number) {
@@ -392,8 +379,10 @@ function tintMob(sprite: SceneImage, mob: Mob, isWhite: boolean) {
     return;
   }
   sprite.setTintMode(Phaser.TintModes.MULTIPLY);
-  if (mob.rootTimer > 0) {
+  if (mob.rootTimer > 0 && mob.heldBy === 'ice') {
     sprite.setTint(0x9fdcff);
+  } else if (mob.brokenTimer > 0) {
+    sprite.setTint(0xffd0a0);
   } else if (mob.slowTimer > 0) {
     sprite.setTint(0xb8e0ff);
   } else if (mob.burn.timer > 0) {

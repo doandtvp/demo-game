@@ -1,5 +1,6 @@
 /** Đồ dùng chung khi vẽ vũ khí. */
 import { flatRamp, rgb } from '../../drawing/colors';
+import type { Point } from '../../drawing/math';
 import type { Raster } from '../../drawing/raster';
 import type { BodyLook } from '../skeleton';
 
@@ -16,13 +17,16 @@ export interface WeaponStroke {
   angle: number;
   /** Đang vận chiêu thì phần phát sáng phình thêm bao nhiêu. */
   lift: number;
+  /** Dây cung kéo tới đâu, từ 0 tới 1, và tay đang kéo nó. */
+  pull: number;
+  otherHand: Point;
 }
 
 export interface WeaponArt {
   /** Từ tay tới đầu mũi, theo bậc của vũ khí. */
   reach: (tier: number) => number;
-  /** Vệt sáng khi vung dài bao nhiêu. */
-  trailLength: number;
+  /** Vệt sáng khi vung dài bao nhiêu; thứ không vung như cung thì không có. */
+  trailLength?: number;
   /** Lúc tĩnh tọa vũ khí lơ lửng sau lưng: cách đất bao nhiêu, xoay góc nào. */
   floating: { height: number; angle: number };
   paint: (stroke: WeaponStroke) => void;

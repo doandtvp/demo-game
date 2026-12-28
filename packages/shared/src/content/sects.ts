@@ -63,4 +63,34 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
       ],
     },
   },
+  hong_hoang: {
+    name: 'Hồng Hoang Môn',
+    master: {
+      name: 'Man Tổ Thạch Kình',
+      title: 'Môn chủ Hồng Hoang Môn',
+      everyday: [
+        {
+          from: 'q1',
+          lines: [
+            'Hai tông kia dạy ngươi nghĩ. Ta dạy ngươi ăn no rồi hẵng nghĩ.',
+            'Rìu để mở đường, cung để giữ đường. Thiếu cái nào cũng lạc.',
+          ],
+        },
+        {
+          from: 'q29',
+          lines: [
+            'Dưới Cổ Chiến Trường có xương của tổ sư ta. Đi qua thì bước nhẹ thôi.',
+            'Đau thì kêu. Kêu xong thì đánh tiếp. Có gì mà xấu hổ.',
+          ],
+        },
+        {
+          from: 'q36+',
+          lines: [
+            'Ngươi về đủ tay đủ chân, ta thắng Vô Trần một con dê.',
+            'Kết đan đau lắm. Nhưng ngươi quen đau rồi.',
+          ],
+        },
+      ],
+    },
+  },
 };

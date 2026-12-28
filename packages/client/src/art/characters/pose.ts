@@ -26,6 +26,8 @@ export interface Pose {
   /** Từ 0,5 trở lên thì cầm vũ khí. */
   weaponShown: number;
   glow: number;
+  /** Dây cung kéo tới đâu: 0 là dây thẳng, 1 là sát tay sau. */
+  pull: number;
 }
 
 export const BASE_POSE: Pose = {
@@ -48,6 +50,7 @@ export const BASE_POSE: Pose = {
   sit: 0,
   weaponShown: 1,
   glow: 0,
+  pull: 0,
 };
 const POSE_FIELDS = Object.keys(BASE_POSE) as (keyof Pose)[];
 /** Những trường chỉ có vài mức, không pha giữa hai tư thế được. */

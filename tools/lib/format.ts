@@ -1,3 +1,4 @@
+import { CLASS_IDS } from '@ctl/shared';
 import type { ClassId } from '@ctl/shared';
 
 export const formatTime = (seconds: number) =>
@@ -6,8 +7,9 @@ export const average = (numbers: number[]) => numbers.reduce((sum, value) => sum
 export const formatPercent = (part: number, whole: number) => `${((part / whole) * 100).toFixed(0)}%`;
 
 export function parseClassId(text: string): ClassId {
-  if (text !== 'kiem' && text !== 'phap') throw new Error(`Đạo tu phải là kiem hoặc phap, không phải "${text}"`);
-  return text;
+  const classId = CLASS_IDS.find(id => id === text);
+  if (!classId) throw new Error(`Phái phải là một trong ${CLASS_IDS.join(', ')}, không phải "${text}"`);
+  return classId;
 }
 
 /** Cộng dồn theo tên, in ra từ nhiều tới ít. */

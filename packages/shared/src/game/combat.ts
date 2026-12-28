@@ -1,8 +1,12 @@
 /** Đòn đánh của người chơi và lúc người chơi trúng đòn. */
 import { critRate, damageReduction, dodgeRate, elementMultiplier } from '../character/stats';
+import type { BasicAttack } from '../content/classes/class-types';
+import { defenseOf } from '../world/control';
 import { createShot } from '../world/entities';
 import type { Mob, Shot } from '../world/entities';
 import { canFit, isWithin } from '../world/terrain';
+import { inflictWound } from '../world/wounds';
+import { chargeFromWound } from './charge';
 import type { Game } from './game';
 import { skillDamage } from './skills/skills';
 import { targetMob } from './targeting';
@@ -10,13 +14,17 @@ import { loseTribulation } from './tribulation';
 
 /** Đang giao chiến thì bấy nhiêu giây sau mới hồi sức và mới đi độn thổ được. */
 export const COMBAT_TIME = 4;
+/** Rìu bổ xuống cách chân bấy nhiêu. */
+const SLAM_REACH = 20;
+/** Đạn chếch lên xuống nhiều nhất bấy nhiêu, tính bằng radian. */
+const MAX_AIM_TILT = 1.1;
 /** Sát thương mỗi lần đánh dao động quanh giá trị tính ra. */
 const DAMAGE_SPREAD = 0.05;
 
 /** Đòn thường: ba nhịp nối nhau, nhịp cuối chậm hơn mà nặng hơn. */
 export function basicAttack(player: Game) {
   const { motion } = player;
-  const { damage, range, interval, targets, shot } = player.classDef.basic;
+  const { damage, range, interval, delay, targets, shot, slam, finalKnock } = player.classDef.basic;
   const target = targetMob(player);
   const combo = player.comboTimer > 0 ? player.comboStep : 0;
   const finisher = combo === 2;
@@ -28,17 +36,25 @@ export function basicAttack(player: Game) {
   }
   player.emit({ type: 'swing', combo });
   const damageMultiplier = damage * (finisher ? 1.4 : 1);
+  if (slam && finisher) {
+    player.schedule(delay, () => slamGround(player, slam, damageMultiplier));
+    return;
+  }
   if (!shot) {
-    player.schedule(0.09, () => {
+    player.schedule(delay, () => {
       for (const mob of mobsInFront(player, range, 46).slice(0, targets)) {
         hitMob(player, mob, damageMultiplier, finisher ? 70 : 25);
       }
     });
     return;
   }
-  player.schedule(0.1, () =>
+  const { isAimed, ...flight } = shot;
+  player.schedule(delay, () =>
     fireShot(player, {
-      ...shot,
+      ...flight,
+      aimAt: isAimed && target,
+      isBasic: true,
+      knock: finisher ? finalKnock : undefined,
       radius: finisher ? 9 : 6,
       damageMultiplier,
       targetId: target && isWithin(target.body, motion, range + 30, 90) ? target.id : 0,
@@ -46,40 +62,61 @@ export function basicAttack(player: Game) {
   );
 }
 
-/** Bắn một viên đạn từ tay người chơi về phía đang nhìn; forward và height là chỗ đạn hiện ra so với thân người. */
+/** Nhịp bổ đất: trúng mọi con quanh lưỡi rìu và làm chúng chảy máu. */
+function slamGround(player: Game, slam: NonNullable<BasicAttack['slam']>, damageMultiplier: number) {
+  const { motion, world } = player;
+  const x = motion.x + motion.face * SLAM_REACH;
+  world.emit({ type: 'effect', effect: 'quake', x, y: motion.y, radius: slam.radius });
+  for (const mob of mobsAround(player, x, motion.y, slam.radius)) {
+    hitMob(player, mob, damageMultiplier, 40);
+    if (mob.state !== 'dead') {
+      inflictWound(mob, 'bleed', player, { seconds: slam.bleedSeconds, damageMultiplier: slam.bleedDamage });
+    }
+  }
+}
+
+/**
+ * Bắn một viên đạn từ tay người chơi về phía đang nhìn, có `aimAt` thì chếch lên xuống theo con đó.
+ * forward và height là chỗ đạn hiện ra so với thân người.
+ */
 export function fireShot(
   player: Game,
   shot: Pick<Shot, 'kind' | 'life' | 'radius' | 'damageMultiplier' | 'targetId'> &
-    Partial<Shot> & { speed: number; forward?: number; height?: number },
+    Partial<Shot> & { speed: number; forward?: number; height?: number; aimAt?: Mob },
 ) {
-  const { speed, forward = 12, height = 15, ...rest } = shot;
+  const { speed, forward = 12, height = 15, aimAt, ...rest } = shot;
   const { motion, world } = player;
+  const tilt = aimAt ? aimTilt(aimAt, motion.x, motion.y - height) : 0;
   world.shots.push(
     createShot({
       ...rest,
       id: world.nextId(),
       owner: player,
-      x: motion.x + motion.face * forward,
-      y: motion.y - height,
-      vx: motion.face * speed,
-      vy: 0,
+      x: motion.x + motion.face * forward * Math.cos(tilt),
+      y: motion.y - height + forward * Math.sin(tilt),
+      vx: motion.face * speed * Math.cos(tilt),
+      vy: speed * Math.sin(tilt),
       fromPlayer: true,
     }),
   );
 }
+function aimTilt({ body }: Mob, x: number, y: number) {
+  const tilt = Math.atan2(body.y - body.h / 2 - y, Math.max(12, Math.abs(body.x - x)));
+  return Math.max(-MAX_AIM_TILT, Math.min(MAX_AIM_TILT, tilt));
+}
 
-/** Người chơi đánh trúng một con quái. knock là lực đẩy lùi, chỉ quái thường mới bị đẩy. */
-export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: number) {
+/** Người chơi đánh một con quái, trả về có trúng không. knock là lực đẩy lùi, chỉ quái thường mới bị đẩy. */
+export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: number, isSureCrit = false): boolean {
   const { stats, character, world, rng } = player;
-  if (!player.isMobActive(mob) || world.replica) return;
+  if (!player.isMobActive(mob) || world.replica) return false;
   player.combatTimer = COMBAT_TIME;
   if (mob.type !== 'moc_nhan' && rng.chance(dodgeRate(mob.stats.eva, stats.acc))) {
     player.emit({ type: 'miss', x: mob.body.x, y: mob.body.y - mob.body.h, byPlayer: true });
     world.wake(mob);
-    return;
+    return false;
   }
   const element = elementMultiplier(character.spiritRoot, mob.def.element);
-  const crit = rng.chance(critRate(stats.crit));
+  const crit = rng.chance(critRate(stats.crit)) || isSureCrit;
   const guarded = world.isGuarding(mob, player.motion.x);
   if (guarded) {
     const x = mob.body.x + mob.face * 12;
@@ -88,7 +125,8 @@ export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: 
   const amount =
     stats.atk *
     damageMultiplier *
-    (1 - damageReduction(mob.stats.def, character.level)) *
+    farMultiplier(player, mob) *
+    (1 - damageReduction(defenseOf(mob), character.level)) *
     element *
     (crit ? 1.5 : 1) *
     (guarded ? (mob.rank === 2 ? 0.5 : 0.3) : 1) *
@@ -100,6 +138,15 @@ export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: 
       mob.body.x = x;
     }
   }
+  return true;
+}
+
+/** Càng đứng xa càng đau, với phái có `farDamage`. */
+function farMultiplier({ classDef, motion }: Game, mob: Mob): number {
+  if (!classDef.farDamage) return 1;
+  const { near, far, bonus } = classDef.farDamage;
+  const progress = (Math.abs(mob.body.x - motion.x) - near) / (far - near);
+  return 1 + bonus * Math.max(0, Math.min(1, progress));
 }
 
 const canBePushed = (mob: Mob) =>
@@ -109,12 +156,6 @@ const canBePushed = (mob: Mob) =>
   !mob.def.boss &&
   mob.def.ai !== 'dummy' &&
   mob.def.ai !== 'shadow';
-
-/** Trói chân: trùm miễn nhiễm, thủ lĩnh và tâm ma vùng ra nhanh. */
-export function rootMob(player: Game, mob: Mob, seconds: number) {
-  if (mob.def.boss) return;
-  mob.rootTimer = mob.def.ai === 'shadow' || mob.rank === 2 ? Math.min(0.7, seconds) : seconds;
-}
 
 export function mobsInFront(player: Game, range: number, height: number): Mob[] {
   const { motion } = player;
@@ -173,6 +214,8 @@ export function hurtPlayer(
       return false;
     }
     amount *= (1 - damageReduction(stats.def * (guard?.defense ?? 1), attackerLevel)) * rng.range(0.92, 1.08);
+    amount *= guard?.damageTaken ?? 1;
+    chargeFromWound(player);
   }
   amount = Math.max(1, Math.round(amount));
   character.hp -= amount;
@@ -187,6 +230,13 @@ export function hurtPlayer(
     knockOut(player);
   }
   return true;
+}
+
+/** Làm chậm chân người chơi, trừ khi đang đứng vững nhờ hộ thân. */
+export function slowPlayer(player: Game, seconds: number) {
+  if (!player.guard?.isSteady) {
+    player.slowTimer = Math.max(player.slowTimer, seconds);
+  }
 }
 
 /** Hết máu: đang độ kiếp thì kiếp nạn thất bại, còn không thì trọng thương nằm chờ hồi sinh. */

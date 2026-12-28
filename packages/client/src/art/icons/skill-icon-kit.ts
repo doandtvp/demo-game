@@ -210,3 +210,110 @@ export function drawLunge(raster: Raster, x: number, y: number, robe: Ramp, blad
     raster.beginPart().capsule(x + 4, y + 1, 1.9, x + 12, y + 1, 1.5, robe);
   }
 }
+
+const AXE_WOOD = ramp('#4a2c1c', '#8a5a38', '#c89058');
+
+/** Đại rìu: cán từ (x0, y0) tới (x1, y1), lưỡi lớn ở phía `side`, lưỡi nhỏ phía kia. */
+export function drawAxe(
+  raster: Raster,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  size: number,
+  blade: Ramp = ICON_STEEL,
+  side = 1,
+) {
+  const length = Math.hypot(x1 - x0, y1 - y0);
+  const c = (x1 - x0) / length;
+  const s = (y1 - y0) / length;
+  const at = (d: number, n: number): [number, number] => [x0 + c * d - s * n * side, y0 + s * d + c * n * side];
+  const middle = length - size * 0.9;
+  raster.beginPart().capsule(x0, y0, Math.max(0.9, size * 0.15), x1, y1, Math.max(0.9, size * 0.15), AXE_WOOD);
+  raster
+    .beginPart()
+    .polygon(
+      [
+        ...at(middle - size * 0.24, -size * 0.1),
+        ...at(middle - size * 0.5, -size * 0.8),
+        ...at(middle + size * 0.5, -size * 0.8),
+        ...at(middle + size * 0.24, -size * 0.1),
+      ],
+      blade,
+      1.2,
+    );
+  raster
+    .beginPart()
+    .polygon(
+      [
+        ...at(middle - size * 0.34, size * 0.08),
+        ...at(middle - size * 0.92, size * 0.98),
+        ...at(middle - size * 0.5, size * 1.2),
+        ...at(middle, size * 1.3),
+        ...at(middle + size * 0.5, size * 1.2),
+        ...at(middle + size * 0.92, size * 0.98),
+        ...at(middle + size * 0.34, size * 0.08),
+      ],
+      blade,
+      2,
+    );
+  raster
+    .line(...at(middle - size * 0.84, size), ...at(middle, size * 1.24), WHITE)
+    .line(...at(middle, size * 1.24), ...at(middle + size * 0.84, size), WHITE);
+  raster
+    .beginPart()
+    .capsule(...at(middle - size * 0.28, 0), size * 0.22, ...at(middle + size * 0.28, 0), size * 0.22, ICON_GOLD);
+}
+
+/** Linh cung hướng về phía `angle`; pull là dây kéo về sau bao nhiêu điểm. */
+export function drawBow(raster: Raster, cx: number, cy: number, angle: number, size: number, pull: number, limb: Ramp) {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const at = (d: number, n: number): [number, number] => [cx + c * d - s * n, cy + s * d + c * n];
+  const depth = (u: number) => -size * 0.5 * Math.sin(u * 1.9) * u + (u > 0.8 ? (u - 0.8) * size * 0.7 : 0);
+  const stringColor = rgb('#fff8e0');
+  for (const side of [-1, 1]) {
+    raster.line(...at(depth(1), side * size), ...at(-pull, 0), stringColor);
+  }
+  for (const side of [-1, 1]) {
+    raster.beginPart();
+    for (let i = 0; i < 8; i++) {
+      const [from, to] = [i / 8, (i + 1) / 8];
+      const thickness = size * 0.13;
+      raster.capsule(
+        ...at(depth(from), side * from * size),
+        thickness * (1.2 - from * 0.6),
+        ...at(depth(to), side * to * size),
+        thickness * (1.2 - to * 0.6),
+        limb,
+      );
+    }
+  }
+  raster.beginPart().capsule(...at(0, -size * 0.14), size * 0.14, ...at(0, size * 0.14), size * 0.14, ICON_GOLD);
+}
+
+/** Mũi tên từ đuôi (x0, y0) tới đầu (x1, y1). */
+export function drawArrow(raster: Raster, x0: number, y0: number, x1: number, y1: number, size: number, head: Ramp) {
+  const length = Math.hypot(x1 - x0, y1 - y0);
+  const c = (x1 - x0) / length;
+  const s = (y1 - y0) / length;
+  const at = (d: number, n: number): [number, number] => [x0 + c * d - s * n, y0 + s * d + c * n];
+  raster.line(x0, y0, ...at(length - size, 0), rgb('#fff0d0'), 2);
+  for (const side of [-1, 1]) {
+    for (const d of [0, size * 0.5]) {
+      raster.line(...at(d + size * 0.4, 0), ...at(d - size * 0.3, side * size * 0.6), head[1]);
+    }
+  }
+  raster
+    .beginPart()
+    .polygon(
+      [
+        ...at(length - size * 1.5, -size * 0.62),
+        ...at(length, 0),
+        ...at(length - size * 1.5, size * 0.62),
+        ...at(length - size * 1.05, 0),
+      ],
+      head,
+      0.8,
+    );
+}

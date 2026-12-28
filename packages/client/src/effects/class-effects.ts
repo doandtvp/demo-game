@@ -1,7 +1,8 @@
 /** Hình riêng của mỗi phái khi đánh thường. Hình của từng chiêu nằm ở cast-effects.ts. */
 import type { ClassId } from '@ctl/shared';
 import type { Point } from '../art/drawing/math';
-import { GOLD, SKY, VIOLET } from './colors';
+import type { EffectId } from '../art/effects/effect-library';
+import { AMBER, GOLD, LEAF, SKY, VIOLET } from './colors';
 import type { SpellEffects } from './spell-effects';
 
 interface Swing {
@@ -19,6 +20,8 @@ interface Swing {
 interface ClassEffects {
   /** Màu chung của phái, dùng khi đông người quá phải vẽ gọn. */
   color: number;
+  /** Lúc hộ thân: màu quả cầu khí, thứ bay quanh người và tia sáng nó để lại. */
+  guard?: { bubble: number; orbiter: EffectId; spark: number };
   swing: (spells: SpellEffects, swing: Swing) => void;
 }
 
@@ -26,6 +29,7 @@ export const CLASS_EFFECTS: Record<ClassId, ClassEffects> = {
   // nhát thứ ba quét một vòng lớn
   kiem: {
     color: SKY,
+    guard: { bubble: 0xffffff, orbiter: 'orbitingSword', spark: SKY },
     swing(spells, { combo, origin, face, isMine, onGround }) {
       if (combo !== 2) return;
       const { x, y } = origin;
@@ -48,6 +52,43 @@ export const CLASS_EFFECTS: Record<ClassId, ClassEffects> = {
     swing(spells, { follow, face, isMine }) {
       if (!isMine) return;
       spells.stage.effects.play('hit', face * 20, -20, { follow, tint: VIOLET, scale: 0.55, delay: 0.08 });
+    },
+  },
+  // nhát thứ ba bổ thẳng xuống; đất vỡ thì luật chơi báo riêng bằng 'quake'
+  the: {
+    color: AMBER,
+    guard: { bubble: 0xffc890, orbiter: 'orbitingRock', spark: AMBER },
+    swing(spells, { combo, origin, face, isMine, onGround }) {
+      const { x, y } = origin;
+      if (isMine && onGround) {
+        spells.dust(x - face * 8, y, -face, 0.8);
+      }
+      if (combo !== 2) return;
+      spells.stage.effects.play('axeCleave', x, y, {
+        scaleX: face,
+        scale: 0.58,
+        delay: 0.1,
+        alpha: isMine ? 0.9 : 0.5,
+      });
+    },
+  },
+  // dây cung bật; phát thứ ba dội ra một vòng khí
+  cung: {
+    color: LEAF,
+    swing(spells, { combo, follow, face, isMine }) {
+      if (!isMine) return;
+      const { effects } = spells.stage;
+      effects.play('hit', face * 18, -17, { follow, tint: LEAF, scale: 0.42, delay: 0.11 });
+      if (combo === 2) {
+        effects.play('shockwave', face * 20, -17, {
+          follow,
+          tint: LEAF,
+          rotation: Math.PI / 2,
+          scale: 0.3,
+          duration: 0.24,
+          delay: 0.12,
+        });
+      }
     },
   },
 };

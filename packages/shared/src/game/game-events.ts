@@ -8,8 +8,10 @@ import type { Drop, Hazard } from '../world/entities';
 /** Hình nổ ra tại một điểm. Vùng đỏ nổ thì dùng luôn tên loại vùng đỏ đó. */
 export type WorldEffectName =
   | Hazard['kind']
+  | 'arrows'
   | 'blink'
   | 'boom'
+  | 'cleave'
   | 'domain'
   | 'field'
   | 'guard'
@@ -18,6 +20,7 @@ export type WorldEffectName =
   | 'meteor'
   | 'omen'
   | 'puff'
+  | 'quake'
   | 'shadowSwing'
   | 'smoke'
   | 'swords'

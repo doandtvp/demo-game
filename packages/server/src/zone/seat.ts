@@ -7,6 +7,7 @@ export interface CarriedState {
   potionCooldowns: [number, number];
   travelCooldown: number;
   shieldTimer: number;
+  charge: number;
 }
 export interface Destination {
   map: MapId;
@@ -133,6 +134,7 @@ export class Seat {
       potionCooldowns: [...game.potionCooldowns],
       travelCooldown: game.travelCooldown,
       shieldTimer: game.shieldTimer,
+      charge: game.charge,
     };
   }
   restore(carried: CarriedState) {
@@ -141,5 +143,6 @@ export class Seat {
     game.potionCooldowns = [...carried.potionCooldowns];
     game.travelCooldown = carried.travelCooldown;
     game.shieldTimer = carried.shieldTimer;
+    game.charge = carried.charge;
   }
 }

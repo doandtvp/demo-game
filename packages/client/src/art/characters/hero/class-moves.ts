@@ -1,4 +1,4 @@
-/** Phần riêng của mỗi đạo tu. Thêm đạo tu mới là thêm một file như sword-moves.ts rồi ghi vào bảng HERO_CLIPS trong hero-clips.ts. */
+/** Phần riêng của mỗi đạo tu. Thêm đạo tu mới là thêm một file như sword-moves.ts rồi ghi vào bảng CLASS_MOVES trong hero-clips.ts. */
 import type { Pose } from '../pose';
 import type { Grip } from './grips';
 

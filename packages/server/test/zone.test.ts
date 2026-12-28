@@ -250,6 +250,8 @@ describe('chơi qua đường truyền có độ trễ', () => {
     const bots = [
       simulation.addPlayer(newCharacter('Trễ', 'kiem', 1)),
       simulation.addPlayer(newCharacter('Trễ hai', 'phap', 2)),
+      simulation.addPlayer(newCharacter('Trễ ba', 'the', 3)),
+      simulation.addPlayer(newCharacter('Trễ tư', 'cung', 4)),
     ];
     simulation.run(150);
     for (const { netGame } of bots) {

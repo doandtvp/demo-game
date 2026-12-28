@@ -139,6 +139,16 @@
   box-shadow: 0 0 0 2px var(--ink);
 }
 
+.charge-note {
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.charge-note b {
+  color: var(--text);
+}
+
 .movement-arts {
   align-self: center;
   display: grid;

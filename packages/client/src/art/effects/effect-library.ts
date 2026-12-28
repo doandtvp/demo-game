@@ -9,6 +9,21 @@ import {
   spiritOrbEffect,
   spiritShieldEffect,
 } from './arcane-effects';
+import {
+  axeCleaveEffect,
+  axeWhirlEffect,
+  dizzyStarsEffect,
+  groundCrackEffect,
+  orbitingRockEffect,
+} from './axe-effects';
+import {
+  pierceArrowEffect,
+  pinArrowEffect,
+  pinSealEffect,
+  seekerArrowEffect,
+  spiritArrowEffect,
+  sunArrowEffect,
+} from './bow-effects';
 import type { EffectAnimation } from './effect-animation';
 import { explosionEffect, fireballEffect, groundFireEffect, meteorEffect, meteorImpactEffect } from './fire-effects';
 import {
@@ -75,6 +90,8 @@ const CORE_BUILDERS = {
   bird: birdEffect,
   grass: grassEffect,
   butterfly: butterflyEffect,
+  spiritArrow: spiritArrowEffect,
+  groundCrack: groundCrackEffect,
 };
 
 /** Nướng dần trong lúc chơi. */
@@ -101,6 +118,15 @@ const LATE_BUILDERS = {
   iceBreath: iceBreathEffect,
   fallingSword: fallingSwordEffect,
   leaderAura: leaderAuraEffect,
+  axeCleave: axeCleaveEffect,
+  axeWhirl: axeWhirlEffect,
+  orbitingRock: orbitingRockEffect,
+  dizzyStars: dizzyStarsEffect,
+  seekerArrow: seekerArrowEffect,
+  pinArrow: pinArrowEffect,
+  pierceArrow: pierceArrowEffect,
+  sunArrow: sunArrowEffect,
+  pinSeal: pinSealEffect,
 };
 
 export type EffectId = keyof typeof CORE_BUILDERS | keyof typeof LATE_BUILDERS;

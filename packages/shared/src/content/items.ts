@@ -21,6 +21,8 @@ const WEAPON_NAMES: Record<ClassId, string[]> = {
     'Hồng Phong Trượng',
     'Cổ Nguyệt Trượng',
   ],
+  the: ['Mộc Phủ', 'Thanh Trúc Phủ', 'Hắc Phong Phủ', 'Lưu Vân Phủ', 'Hồng Phong Phủ', 'Cổ Nguyệt Phủ'],
+  cung: ['Mộc Cung', 'Thanh Trúc Cung', 'Hắc Phong Cung', 'Lưu Vân Cung', 'Hồng Phong Cung', 'Cổ Nguyệt Cung'],
 };
 
 const ARMOR_SET_NAMES = ['Vải Thô', 'Trúc Diệp', 'Hắc Phong', 'Lưu Vân', 'Hồng Phong', 'Cổ Nguyệt'];
@@ -100,8 +102,8 @@ export const STAT_NAMES: Record<StatId, string> = {
 };
 
 export const ATTRIBUTES = {
-  can: { name: 'Căn Cốt', desc: 'Tăng ngoại công (Kiếm Tu)' },
-  linh: { name: 'Linh Lực', desc: 'Tăng nội công (Pháp Tu) và MP' },
+  can: { name: 'Căn Cốt', desc: 'Tăng ngoại công (Kiếm Tu, Thể Tu)' },
+  linh: { name: 'Linh Lực', desc: 'Tăng nội công (Pháp Tu, Cung Tu) và linh lực' },
   the: { name: 'Thể Phách', desc: 'Tăng sinh lực' },
   than: { name: 'Thân Pháp', desc: 'Tăng né tránh, chính xác, chí mạng' },
 } as const;

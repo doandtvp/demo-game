@@ -76,11 +76,13 @@ export class Actor {
   private get dashSkill() {
     return CLASSES[this.classId].skills.findIndex(skill => skill.dashTime);
   }
+  /** Chiêu thân pháp của phái này là tan vào hư không, không phải lao người đi. */
+  get vanishesInDash() {
+    return VANISHING_SKILLS.has(CLASSES[this.classId].skills[this.dashSkill].id);
+  }
   /** Đang lướt bằng chiêu tan vào hư không thì gần như không thấy người. */
   isVanished(isDashing: boolean) {
-    const { dashSkill } = this;
-    const isDashCast = isDashing && this.clip === `cast${dashSkill}`;
-    return isDashCast && VANISHING_SKILLS.has(CLASSES[this.classId].skills[dashSkill].id);
+    return isDashing && this.clip === `cast${this.dashSkill}` && this.vanishesInDash;
   }
   get isSeated() {
     return this.clip === 'sit';

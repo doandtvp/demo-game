@@ -26,12 +26,14 @@ const DECORATE: Record<LandTheme, (canvas: MapCanvas) => void> = {
 const groundAt = (canvas: MapCanvas, x: number) => canvas.groundRow(x) * TILE_PIXELS;
 
 // Vị trí theo ô, đặt tay cho khớp các bậc thềm của tông môn
-const SECT_LAMP_POSTS = [40.5, 53, 71, 83.5];
+const SECT_LAMP_POSTS = [40.5, 53, 71, 83.5, 124, 154];
 const SECT_FLAGS = [
-  { x: 15, cloth: '#4a86c0', trim: '#e8f4ff' },
-  { x: 35, cloth: '#4a86c0', trim: '#e8f4ff' },
-  { x: 87, cloth: '#8a5ac0', trim: '#f4e4ff' },
-  { x: 107, cloth: '#8a5ac0', trim: '#f4e4ff' },
+  { x: 15, y: 29, cloth: '#4a86c0', trim: '#e8f4ff' },
+  { x: 35, y: 29, cloth: '#4a86c0', trim: '#e8f4ff' },
+  { x: 87, y: 29, cloth: '#8a5ac0', trim: '#f4e4ff' },
+  { x: 107, y: 29, cloth: '#8a5ac0', trim: '#f4e4ff' },
+  { x: 129, y: 28, cloth: '#c0602c', trim: '#ffe8c8' },
+  { x: 148, y: 28, cloth: '#c0602c', trim: '#ffe8c8' },
 ];
 const SECT_TREES = [
   [22, 'pine'],
@@ -41,8 +43,12 @@ const SECT_TREES = [
   [82, 'peach'],
   [111, 'ginkgo'],
   [116, 'pine'],
+  [120, 'peach'],
+  [127, 'pine'],
+  [151, 'ginkgo'],
+  [158, 'pine'],
 ] as const;
-const SECT_TERRACE_ROW = 29;
+const GREAT_SWORD = { x: 37.2, y: 29 };
 
 function decorateSect(canvas: MapCanvas) {
   const { front, map } = canvas;
@@ -56,12 +62,12 @@ function decorateSect(canvas: MapCanvas) {
   for (const x of SECT_LAMP_POSTS) {
     placeSprite(front, drawLampPost(), x * TILE_PIXELS + 8, groundAt(canvas, Math.floor(x)));
   }
-  for (const { x, cloth, trim } of SECT_FLAGS) {
+  for (const { x, y, cloth, trim } of SECT_FLAGS) {
     const flag = new PixelCanvas(26, 74);
     drawFlag(flag, 3, 73, 66, cloth, trim);
-    placeSprite(front, flag.outline(), x * TILE_PIXELS + 8, SECT_TERRACE_ROW * TILE_PIXELS);
+    placeSprite(front, flag.outline(), x * TILE_PIXELS + 8, y * TILE_PIXELS);
   }
-  placeSprite(front, drawGreatSword(92, 3, true), 37.2 * TILE_PIXELS, SECT_TERRACE_ROW * TILE_PIXELS + 10, 4);
+  placeSprite(front, drawGreatSword(92, 3, true), GREAT_SWORD.x * TILE_PIXELS, GREAT_SWORD.y * TILE_PIXELS + 10, 4);
   for (const [x, kind] of SECT_TREES) {
     canvas.plantTree(kind, x * 5, x * TILE_PIXELS, groundAt(canvas, x));
   }

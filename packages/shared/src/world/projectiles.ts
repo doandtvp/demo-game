@@ -1,11 +1,15 @@
 /** Đạn bay và vùng nguy hiểm. */
-import { PHYSICS, SOLID, TILE, tileAt } from '../core/physics';
-import { hitMob, hurtPlayer } from '../game/combat';
+import { EMPTY, PHYSICS, SOLID, TILE, tileAt } from '../core/physics';
+import { chargeFromFarShot } from '../game/charge';
+import { hitMob, hurtPlayer, slowPlayer } from '../game/combat';
 import type { Game } from '../game/game';
-import type { Hazard, Shot } from './entities';
+import { holdMob } from './control';
+import type { Hazard, Mob, Shot } from './entities';
 import type { World } from './world';
-import { ignite } from './wounds';
+import { inflictWound } from './wounds';
 
+/** Lực đẩy lùi của đạn thường. */
+const SHOT_KNOCK = 20;
 /** Bán kính nổ của cầu lửa. */
 const EXPLOSION_RADIUS = 44;
 /** Vùng nguy hiểm thì không né được bằng chỉ số, chỉ né được bằng chân. */
@@ -17,6 +21,9 @@ export function tickShots(world: World, dt: number) {
     steerToTarget(world, shot);
     shot.x += shot.vx * dt;
     shot.y += shot.vy * dt;
+    if (shot.hugsGround && !hasGroundUnder(world, shot)) {
+      shot.life = 0;
+    }
     if (tileAt(world.map.tiles, Math.floor(shot.x / TILE), Math.floor(shot.y / TILE)) === SOLID) {
       shot.life = 0;
       if (shot.kind === 'fire') {
@@ -34,6 +41,9 @@ export function tickShots(world: World, dt: number) {
     world.shots = world.shots.filter(shot => shot.life > 0);
   }
 }
+
+const hasGroundUnder = ({ map }: World, { x, y }: Shot) =>
+  tileAt(map.tiles, Math.floor(x / TILE), Math.floor(y / TILE) + 1) !== EMPTY;
 
 /** Đạn của người chơi bẻ dần về phía mục tiêu. */
 function steerToTarget(world: World, shot: Shot) {
@@ -66,7 +76,7 @@ function hitMobsInPath(world: World, shot: Shot, owner: Game) {
       shot.life = 0;
       return;
     }
-    hitMob(owner, mob, shot.damageMultiplier, 20);
+    landShot(owner, shot, mob);
     if (!shot.piercing) {
       shot.life = 0;
       return;
@@ -74,6 +84,17 @@ function hitMobsInPath(world: World, shot: Shot, owner: Game) {
   }
   if (shot.life <= 0 && shot.kind === 'fire' && !shot.hitIds.length) {
     explode(world, shot);
+  }
+}
+
+function landShot(owner: Game, shot: Shot, mob: Mob) {
+  const hasHit = hitMob(owner, mob, shot.damageMultiplier, shot.knock ?? SHOT_KNOCK, shot.isSureCrit);
+  if (!hasHit) return;
+  if (shot.isBasic) {
+    chargeFromFarShot(owner, mob);
+  }
+  if (shot.pinSeconds && mob.state !== 'dead') {
+    holdMob(mob, shot.pinSeconds, 'pin');
   }
 }
 
@@ -104,7 +125,7 @@ function hitPlayersInPath(world: World, shot: Shot) {
 function strikePlayer(player: Game, from: Shot | Hazard, accuracy: number) {
   const amount = from.hpFraction ? player.stats.hp * from.hpFraction : from.damage;
   if (hurtPlayer(player, amount, !!from.hpFraction, from.level, accuracy) && from.slowTime) {
-    player.slowTimer = Math.max(player.slowTimer, from.slowTime);
+    slowPlayer(player, from.slowTime);
   }
 }
 
@@ -119,7 +140,7 @@ function explode(world: World, shot: Shot) {
       Math.abs(mob.body.y - mob.body.h / 2 - shot.y) < 48
     ) {
       hitMob(owner, mob, shot.damageMultiplier, 40);
-      ignite(mob, owner, 3, 0.14);
+      inflictWound(mob, 'burn', owner, { seconds: 3, damageMultiplier: 0.14 });
     }
   }
 }

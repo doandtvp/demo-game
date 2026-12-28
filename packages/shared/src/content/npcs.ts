@@ -202,12 +202,12 @@ export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
       },
       {
         from: 'q19',
-        lines: ['Bay không khó. Khó là đừng nhìn xuống.', 'Ta nợ tiền rượu cả hai tông. Ở trên này không ai đòi được.'],
+        lines: ['Bay không khó. Khó là đừng nhìn xuống.', 'Ta nợ tiền rượu cả ba tông. Ở trên này không ai đòi được.'],
       },
       {
         from: 'q22+',
         lines: [
-          'Hai tông cãi nhau ba trăm năm, mà cổng thì vẫn dùng chung một cái.',
+          'Ba tông cãi nhau ba trăm năm, mà cổng thì vẫn dùng chung một cái.',
           'Đường tu dài lắm. Đi được một bước là hơn người đứng nhìn cả đời.',
         ],
       },

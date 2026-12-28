@@ -9,6 +9,7 @@ import { Game } from '../game/game';
 import type { GameEvent } from '../game/game-events';
 import type { Input } from '../game/input';
 import { FLY_MP_PER_SECOND } from '../game/player-tick';
+import { startSkillMotion } from '../game/skills/cast-kit';
 import { applyAimAssist } from '../game/targeting';
 import type { DungeonView } from '../world/dungeon';
 import type { Mob } from '../world/entities';
@@ -221,9 +222,8 @@ export class NetGame extends Game {
       }
       if (!move) continue;
       stepMotion(map.tiles, motion, move, { doubleJump: character.doubleJump }, TICK_SECONDS);
-      const dashTime = skillUsed >= 0 && CLASSES[character.classId].skills[skillUsed].dashTime;
-      if (dashTime) {
-        motion.dashTimer = dashTime;
+      if (skillUsed >= 0) {
+        startSkillMotion(motion, CLASSES[character.classId].skills[skillUsed]);
       }
       if (motion.flying) {
         motion.y = Math.max(PHYSICS.bodyHeight + 4, motion.y);
@@ -269,9 +269,10 @@ export class NetGame extends Game {
     const afterSkills = 7 + ACTIVE_SKILL_COUNT;
     const skillCooldowns = vitals.slice(7, afterSkills);
     const potionCooldowns = vitals.slice(afterSkills, afterSkills + 2);
-    const [attack, tribulation, travel, slow] = vitals.slice(afterSkills + 2);
+    const [attack, tribulation, travel, slow, charge] = vitals.slice(afterSkills + 2);
     character.hp = hp;
     if (!pendingInputs.some(pending => pending.skillUsed >= 0)) {
+      this.charge = charge;
       character.mp = predictedMp;
     }
     this.deadTimer = dead;

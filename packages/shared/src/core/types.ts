@@ -1,5 +1,5 @@
-export type ClassId = 'kiem' | 'phap';
-export type SectId = 'thien_kiem' | 'van_phap';
+export type ClassId = 'kiem' | 'phap' | 'the' | 'cung';
+export type SectId = 'thien_kiem' | 'van_phap' | 'hong_hoang';
 export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho';
 export type MapId =
   | 'thanh_van'

@@ -3,7 +3,7 @@
  * Tham số: [kiem|phap] [tốc độ = 30] [bản lưu để bắt đầu, - là nhân vật mới] [số giây tối đa = 95]
  */
 import type { Page } from 'playwright-core';
-import { QUESTS } from '@ctl/shared';
+import { CLASS_IDS, QUESTS } from '@ctl/shared';
 import type { BotProgress, BotSummary } from '../in-page/story-bot-on-screen';
 import { parseClassId } from '../lib/format';
 import { GameBrowser, runInPage, saveScreenshot } from '../lib/game-browser';
@@ -26,7 +26,7 @@ export default async function checkBrowserStory(className = 'kiem', speed = '30'
   const save = saveName === '-' ? null : findStorySave(saveName);
   const page = save ? await browser.openGame({ save }) : await browser.open();
   if (!save) {
-    await createCharacter(page, classId === 'kiem' ? 0 : 1);
+    await createCharacter(page, CLASS_IDS.indexOf(classId));
   }
   await runInPage(page, 'story-bot-on-screen.ts', classId, Number(speed));
 

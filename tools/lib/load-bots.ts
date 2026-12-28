@@ -1,11 +1,12 @@
 /** Phần bot của measure/server-load, chạy ở tiến trình riêng để không tính vào tải của máy chủ. */
+import { CLASS_IDS } from '@ctl/shared';
 import { sleep, SocketPlayer } from '../../packages/server/test/helpers/socket-player';
 
 const JOINS_AT_ONCE = 6;
 
 async function join(baseUrl: string, index: number, lagMs: number): Promise<SocketPlayer> {
   const player = new SocketPlayer(baseUrl, 'Bot ' + index);
-  await player.signUp(index % 2 ? 'phap' : 'kiem');
+  await player.signUp(CLASS_IDS[index % CLASS_IDS.length]);
   await player.enter(lagMs);
   return player.startLoop();
 }
