@@ -5,7 +5,7 @@ import type { Point } from '../drawing/math';
 import { WHITE } from '../drawing/palette';
 import type { Raster } from '../drawing/raster';
 import type { Pose, PoseClip } from './pose';
-import { solveJoints } from './skeleton';
+import { backWeaponAngle, solveJoints } from './skeleton';
 import type { BodyLook, FullJoints } from './skeleton';
 import { simulateSoftParts } from './soft-parts';
 import type { SoftParts } from './soft-parts';
@@ -53,13 +53,21 @@ class BodyPainter {
     const { raster, look, pose, joints, darkRobe, progress } = this;
     look.behind?.(raster, joints, progress, pose);
     if (look.weapon && pose.weaponShown < 0.5 && pose.sit) {
-      this.drawFloatingWeapon(WEAPON_ART[look.weapon.kind].floating);
+      const { floating, isPaired } = WEAPON_ART[look.weapon.kind];
+      this.drawFloatingWeapon(floating, -12);
+      if (isPaired) {
+        this.drawFloatingWeapon({ ...floating, angle: Math.PI - floating.angle }, 12);
+      }
     }
     if (!look.bald) {
       this.drawLongHair();
     }
     if (look.knot !== false) {
       this.drawRibbon();
+    }
+    if (look.weapon && WEAPON_ART[look.weapon.kind].isPaired && !pose.sit) {
+      const angle = backWeaponAngle(pose);
+      drawWeapon(raster, look, joints.backHand, { angle, lift: pose.glow, pull: pose.pull, otherHand: joints.hand });
     }
     this.drawSleeve(joints.backShoulder, joints.backElbow, joints.backHand, darkRobe);
     if (pose.sit) {
@@ -88,10 +96,10 @@ class BodyPainter {
   }
 
   // ---------- Vũ khí ----------
-  /** Ngồi thiền thì vũ khí lơ lửng sau lưng. */
-  private drawFloatingWeapon({ height, angle }: WeaponArt['floating']) {
+  /** Ngồi thiền thì vũ khí lơ lửng sau lưng; vũ khí đôi thì mỗi bên một chiếc. */
+  private drawFloatingWeapon({ height, angle }: WeaponArt['floating'], besideX: number) {
     const bob = Math.sin(this.progress * 6.283) * 1.5;
-    const hand = { x: this.originX - 12, y: this.originY - height + bob };
+    const hand = { x: this.originX + besideX, y: this.originY - height + bob };
     drawWeapon(this.raster, this.look, hand, { angle, lift: 0, pull: 0, otherHand: hand });
   }
 

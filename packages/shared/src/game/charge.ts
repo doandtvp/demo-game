@@ -1,10 +1,11 @@
-/** Thứ mỗi phái tích dần trong lúc đánh rồi dồn vào chiêu kế: Huyết Khí, Tiễn Ý, Nốt Nhạc. Bảng nằm ở `charge` của từng phái. */
+/** Thứ mỗi phái tích dần trong lúc đánh rồi dồn vào chiêu kế: Huyết Khí, Tiễn Ý, Nốt Nhạc, Hồn Ấn. Bảng nằm ở `charge` của từng phái. */
 import type { ChargeDef, SkillDef } from '../content/classes/class-types';
 import type { Mob } from '../world/entities';
 import type { Game } from './game';
+import { isBehind } from './stealth';
 
-function addCharge(player: Game) {
-  player.charge = Math.min(player.classDef.charge!.max, player.charge + 1);
+function addCharge(player: Game, points = 1) {
+  player.charge = Math.min(player.classDef.charge!.max, player.charge + points);
 }
 
 export function chargeFromWound(player: Game) {
@@ -17,6 +18,14 @@ export function chargeFromShot(player: Game, mob: Mob) {
   const from = player.classDef.charge?.shotFrom;
   if (from !== undefined && Math.abs(mob.body.x - player.motion.x) >= from) {
     addCharge(player);
+  }
+}
+
+/** Một nhát đòn thường cận chiến vừa trúng những con này: cả nhát chỉ tích một lần. */
+export function chargeFromStrike(player: Game, struck: Mob[]) {
+  const points = player.classDef.charge?.forStrike;
+  if (points && struck.length) {
+    addCharge(player, struck.some(mob => isBehind(player, mob)) ? points.behind : points.front);
   }
 }
 

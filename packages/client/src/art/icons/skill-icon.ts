@@ -7,6 +7,7 @@ import { cachedImage } from './image-cache';
 import { PASSIVE_SKILL_ICONS } from './passive-skill-icons';
 import { ICON_SIZE } from './skill-icon-kit';
 import type { IconPainter } from './skill-icon-kit';
+import { CRESCENT_SKILL_ICONS } from './crescent-skill-icons';
 import { SPELL_SKILL_ICONS } from './spell-skill-icons';
 import { SWORD_SKILL_ICONS } from './sword-skill-icons';
 import { ZITHER_SKILL_ICONS } from './zither-skill-icons';
@@ -18,6 +19,7 @@ const SKILL_ICONS: Record<ClassId, IconPainter[]> = {
   the: [...AXE_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.the],
   cung: [...BOW_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.cung],
   cam: [...ZITHER_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.cam],
+  anh: [...CRESCENT_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.anh],
 };
 
 function drawSkillIcon(classId: ClassId, index: number): HTMLCanvasElement {

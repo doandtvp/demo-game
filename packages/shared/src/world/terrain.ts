@@ -41,6 +41,17 @@ export function hasFloorAt(world: World, x: number, y: number): boolean {
   );
 }
 
+/** Giữa hai điểm không có khối đất đặc nào chắn. */
+export function hasClearLine(world: World, from: { x: number; y: number }, to: { x: number; y: number }): boolean {
+  const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / (TILE / 2));
+  for (let step = 1; step < steps; step++) {
+    const x = from.x + ((to.x - from.x) * step) / steps;
+    const y = from.y + ((to.y - from.y) * step) / steps;
+    if (tileAt(world.map.tiles, Math.floor(x / TILE), Math.floor(y / TILE)) === SOLID) return false;
+  }
+  return true;
+}
+
 /** Mặt đất ngay bên dưới một điểm. */
 export function groundYBelow(world: World, x: number, y: number): number {
   return floorYBelow(world, x, y) + 2;

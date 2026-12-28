@@ -41,14 +41,18 @@ export function repeat(player: Game, times: number, delay: number, interval: num
     player.schedule(delay + i * interval, () => action(i));
   }
 }
-/** Chiêu có lướt hay bật nhảy thì thân người chuyển động ngay. Máy khách phát lại phím chưa được xác nhận cũng gọi hàm này. */
-export function startSkillMotion(motion: Motion, { dashTime, dashesBack, leapSpeed }: SkillDef) {
+/** Đẩy thân người đi theo chiêu, và nhớ lại để máy khách phát lại được lúc đối chiếu với máy chủ. */
+export function moveCaster(player: Game, change: Partial<Motion>) {
+  Object.assign(player.motion, change);
+  player.lastSkillMotion = { ...player.lastSkillMotion, ...change };
+}
+/** Chiêu có lướt hay bật nhảy thì thân người chuyển động ngay. */
+export function startSkillMotion(player: Game, { dashTime, dashesBack, leapSpeed }: SkillDef) {
   if (dashTime) {
-    motion.dashTimer = dashTime;
-    motion.dashDirection = dashesBack ? -1 : 1;
+    moveCaster(player, { dashTimer: dashTime, dashDirection: dashesBack ? -1 : 1 });
   }
-  if (leapSpeed && motion.onGround) {
-    motion.vy = -leapSpeed;
+  if (leapSpeed && player.motion.onGround) {
+    moveCaster(player, { vy: -leapSpeed });
   }
 }
 /** Trong lúc lướt không trúng đòn và chưa ra được chiêu khác, cộng thêm một chút. */

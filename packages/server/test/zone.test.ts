@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   castSkill,
+  CLASSES,
   DUNGEON_RUNS_PER_DAY,
   dungeonRunsLeft,
   hurtPlayer,
@@ -280,7 +281,7 @@ describe('bí cảnh', () => {
 });
 
 describe('chơi qua đường truyền có độ trễ', () => {
-  test.each<{ classIds: ClassId[] }>([{ classIds: ['kiem', 'phap', 'the'] }, { classIds: ['cung', 'cam'] }])(
+  test.each<{ classIds: ClassId[] }>([{ classIds: ['kiem', 'phap', 'the'] }, { classIds: ['cung', 'cam', 'anh'] }])(
     'trễ 150 ms có dao động: nhân vật không bị giật lại, vẫn làm được nhiệm vụ ($classIds)',
     ({ classIds }) => {
       const simulation = new NetworkSimulation(75, 20);
@@ -293,6 +294,29 @@ describe('chơi qua đường truyền có độ trễ', () => {
     },
     60_000,
   );
+  test.each(['cau_hon', 'di_hinh'])('Ảnh Tu ra sau lưng địch bằng %s: máy khách đoán đúng chỗ đáp', skillId => {
+    const simulation = new NetworkSimulation(75, 20);
+    const character = newCharacter('Ảnh', 'anh', 1);
+    Object.assign(character, { map: 'linh_dien', level: 20, skills: [5, 5, 5, 5, 5, 5, 0, 0], mp: 200 });
+    const bot = simulation.addPlayer(character);
+    const { game } = bot.serverSide!();
+    // thủ lĩnh thì Câu Hồn mới kéo mình tới; giữ nó đứng im cho máy khách và máy chủ thấy cùng một chỗ
+    const mob = game.mobs.find(({ rank }) => rank === 2)!;
+    Object.assign(mob, { hp: 1e6, rootTimer: 30, face: -1 });
+    Object.assign(game.motion, { x: mob.body.x - 80, y: mob.homeY });
+    const input = noInput();
+    bot.think = () => ({ ...input });
+    simulation.run(1);
+    bot.netGame.corrections = 0;
+    input.targetId = mob.id;
+    input.skill = CLASSES.anh.skills.findIndex(({ id }) => id === skillId);
+    input.attack = true;
+    simulation.run(1.5);
+    expect(bot.netGame.corrections).toBe(0);
+    expect(bot.netGame.motion.x).toBeGreaterThan(mob.body.x + 10);
+    expect(bot.netGame.motion.face).toBe(-1);
+    expect(mob.hp).toBeLessThan(1e6);
+  });
   test('ngã rồi hồi sinh về đầu bản đồ thì không bị coi là máy khách đoán sai', () => {
     const simulation = new NetworkSimulation(75, 20);
     const bot = simulation.addPlayer(newCharacter('Ngã', 'kiem', 1));

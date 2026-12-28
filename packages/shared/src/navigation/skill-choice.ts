@@ -1,8 +1,9 @@
 /** Tự đánh và người chơi máy chọn chiêu nào lúc nào. */
 import type { SkillDef } from '../content/classes/class-types';
 import type { Game } from '../game/game';
+import { placeBehind } from '../game/stealth';
 import { alliesAround } from '../game/support';
-import { isFlying } from '../world/entities';
+import { isFlying, isTooHeavy } from '../world/entities';
 import type { Mob } from '../world/entities';
 import { hasFloorAt } from '../world/terrain';
 
@@ -82,6 +83,16 @@ const retreatRule: CastRule = (game, target, { gap }) => {
 const healRule: CastRule = (game, _target, _situation, skill) =>
   alliesAround(game, game.motion, skill.range).some(({ character, stats }) => character.hp < stats.hp * 0.7);
 
+/** Vòng ra sau lưng: thủ lĩnh và trùm đang vận đòn thì không quay lại kịp, nên canh đúng lúc đó mà tránh luôn. */
+const slipBehindRule: CastRule = (game, target, situation, skill) =>
+  (!isTooHeavy(target) || target.state === 'wind') && attackRule(game, target, situation, skill);
+
+/** Nhát kết liễu: đợi địch vơi máu, trừ khi gặt được cả bầy. */
+const reapRule: CastRule = (game, target, situation, skill) =>
+  (situation.crowd > 2 || target.hp < target.stats.hp * 0.6) &&
+  isWorthBigSkill(target, situation) &&
+  horizontalRule(game, target, situation, skill);
+
 /** Chiêu không có trong bảng thì theo luật chung của chiêu tấn công. */
 const CAST_RULES: Partial<Record<string, CastRule>> = {
   kiem_khi: horizontalRule,
@@ -106,6 +117,16 @@ const CAST_RULES: Partial<Record<string, CastRule>> = {
   tran_hon: (game, target, situation, skill) =>
     isWorthBigSkill(target, situation) && attackRule(game, target, situation, skill),
   cuu_tieu: closeRule(85),
+  cau_hon: slipBehindRule,
+  don_anh: guardRule,
+  nguyet_nha: closeRule(50),
+  di_hinh: (game, target, situation, skill) =>
+    isWorthBigSkill(target, situation) &&
+    slipBehindRule(game, target, situation, skill) &&
+    placeBehind(game, target) !== null,
+  toa_hon: (game, target, situation, skill) =>
+    isWorthBigSkill(target, situation) && attackRule(game, target, situation, skill),
+  vo_thuong: reapRule,
   xa_nhat: (game, target, situation, skill) =>
     isWorthBigSkill(target, situation) && attackRule(game, target, situation, skill),
 };

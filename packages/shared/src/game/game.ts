@@ -89,6 +89,8 @@ export class Game {
   prevY = 0;
   /** Bước di chuyển vừa thực hiện, để máy khách phát lại khi đối chiếu với máy chủ. */
   lastMove: MoveInput | null = null;
+  /** Chiêu vừa tung ở nhịp này đẩy thân người đi thế nào, cũng để phát lại. */
+  lastSkillMotion: Partial<Motion> | null = null;
   lastSafePlace = { x: 0, y: 0 };
 
   // Giao chiến
@@ -275,6 +277,7 @@ export class Game {
     if (this.leaving) return;
     const dt = TICK_SECONDS;
     this.lastMove = null;
+    this.lastSkillMotion = null;
     this.time += dt;
     this.character.playTime += dt;
     this.prevX = this.motion.x;

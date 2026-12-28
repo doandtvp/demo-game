@@ -9,6 +9,7 @@ import { BOW_MOVES } from './bow-moves';
 import type { ClassMoves, Move } from './class-moves';
 import { conditionClips } from './condition-clips';
 import { movementClips } from './movement-clips';
+import { CRESCENT_MOVES } from './crescent-moves';
 import { SPELL_MOVES } from './spell-moves';
 import { SWORD_MOVES } from './sword-moves';
 import { ZITHER_MOVES } from './zither-moves';
@@ -79,6 +80,7 @@ const CLASS_MOVES: Record<ClassId, ClassMoves> = {
   the: AXE_MOVES,
   cung: BOW_MOVES,
   cam: ZITHER_MOVES,
+  anh: CRESCENT_MOVES,
 };
 
 const forEachClass = <T>(build: (classId: ClassId) => T) =>

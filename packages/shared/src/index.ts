@@ -86,6 +86,7 @@ export * from './world/wounds';
 export * from './game/character-actions';
 export * from './game/charge';
 export * from './game/combat';
+export * from './game/stealth';
 export * from './game/commands';
 export * from './game/game-events';
 export * from './game/game';

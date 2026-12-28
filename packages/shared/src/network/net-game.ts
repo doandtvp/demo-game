@@ -1,5 +1,4 @@
 import { ACTIVE_SKILL_COUNT } from '../content/classes/class-types';
-import { CLASSES } from '../content/classes/classes';
 import { MAPS } from '../content/maps/maps';
 import { PHYSICS, stepMotion, TICK_SECONDS, TILE } from '../core/physics';
 import type { Motion, MoveInput } from '../core/physics';
@@ -9,7 +8,6 @@ import { Game } from '../game/game';
 import type { GameEvent } from '../game/game-events';
 import type { Input } from '../game/input';
 import { FLY_MP_PER_SECOND } from '../game/player-tick';
-import { startSkillMotion } from '../game/skills/cast-kit';
 import { applyAimAssist } from '../game/targeting';
 import type { DungeonView } from '../world/dungeon';
 import type { Mob } from '../world/entities';
@@ -27,6 +25,7 @@ interface PendingInput {
   move: MoveInput | null;
   toggledFlight: boolean;
   skillUsed: number;
+  skillMotion: Partial<Motion> | null;
   potionUsed: number;
 }
 /** Chỉ dự đoán những gì người chơi cần thấy ngay; phần còn lại chờ máy chủ. */
@@ -99,6 +98,7 @@ export class NetGame extends Game {
       move: this.lastMove,
       toggledFlight: input.fly && this.motion.flying !== fly,
       skillUsed: this.skillCooldowns.findIndex((cooldown, i) => cooldown > cd[i]),
+      skillMotion: this.lastSkillMotion,
       potionUsed: this.potionCooldowns.findIndex((cooldown, i) => cooldown > pc[i]),
     });
     if (this.pendingInputs.length > 240) {
@@ -215,16 +215,14 @@ export class NetGame extends Game {
   }
   private replayPendingInputs(motion: Motion, mp: number) {
     const { character, map } = this;
-    for (const { toggledFlight, move, skillUsed } of this.pendingInputs) {
+    for (const { toggledFlight, move, skillMotion } of this.pendingInputs) {
       if (toggledFlight) {
         motion.flying = !motion.flying;
         motion.vy = 0;
       }
       if (!move) continue;
       stepMotion(map.tiles, motion, move, { doubleJump: character.doubleJump }, TICK_SECONDS);
-      if (skillUsed >= 0) {
-        startSkillMotion(motion, CLASSES[character.classId].skills[skillUsed]);
-      }
+      Object.assign(motion, skillMotion);
       if (motion.flying) {
         motion.y = Math.max(PHYSICS.bodyHeight + 4, motion.y);
         mp -= FLY_MP_PER_SECOND * TICK_SECONDS;

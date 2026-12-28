@@ -1,6 +1,7 @@
 /** Nền và nét vẽ chung của biểu tượng chiêu. */
 import { mixColor, ramp, rgb } from '../drawing/colors';
 import type { Ramp } from '../drawing/colors';
+import { drawCrescentBlade } from '../drawing/crescent-blade';
 import { clamp01, lerp, TAU } from '../drawing/math';
 import { WHITE } from '../drawing/palette';
 import type { Raster } from '../drawing/raster';
@@ -316,4 +317,16 @@ export function drawArrow(raster: Raster, x0: number, y0: number, x1: number, y1
       head,
       0.8,
     );
+}
+
+/** Lưỡi nguyệt nha: nắm tay ở (x, y), mũi giữa chĩa về phía `angle`. */
+export function drawCrescentIcon(raster: Raster, x: number, y: number, angle: number, size: number, blade: Ramp) {
+  const cos = Math.cos(angle) * size;
+  const sin = Math.sin(angle) * size;
+  drawCrescentBlade(
+    raster,
+    (along, across = 0) => [x + cos * along - sin * across, y + sin * along + cos * across],
+    { edge: blade[2], steel: blade[0], ridge: blade[1], frame: rgb('#d8a848') },
+    2,
+  );
 }

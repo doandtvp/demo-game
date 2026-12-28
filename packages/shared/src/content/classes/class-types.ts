@@ -12,6 +12,8 @@ export interface GuardDef {
   isSteady?: true;
   /** Phản lại bấy nhiêu phần sát thương nhận vào. */
   reflect?: number;
+  /** Ẩn thân: quái thường mất dấu, đòn kế chắc chắn chí mạng rồi mới hiện hình. */
+  hides?: true;
   /** Lưỡi kiếm xoay quanh người: mấy giây chém một lần, xa tới đâu. */
   blades?: { interval: number; radius: number };
 }
@@ -77,6 +79,8 @@ export interface ChargeDef {
   whenHurt?: true;
   /** Đòn thường bắn trúng từ khoảng này trở ra được một điểm; 0 là trúng ở đâu cũng được. */
   shotFrom?: number;
+  /** Đòn thường cận chiến trúng đích được mấy điểm: đánh trước mặt, đánh từ sau lưng. */
+  forStrike?: { front: number; behind: number };
   /** Chiêu dùng điểm ngân lại lần nữa sau `delay` giây, chỉ còn `power` phần sức. */
   echo?: { delay: number; power: number };
 }

@@ -37,9 +37,9 @@ const runClip = ({ rest, grip }: Stance): PoseClip => ({
         lean: 0.36,
         headX: 1,
         upperArm: 2.45 - s * 0.35,
-        ...grip.running(s),
         backUpperArm: 1.75 + s * 0.95,
         backForearm: 0.75 + s * 0.8,
+        ...grip.running(s),
       },
       t,
     );
@@ -50,9 +50,9 @@ const runClip = ({ rest, grip }: Stance): PoseClip => ({
 const risingPose = (grip: Grip): Partial<Pose> => ({
   y: -0.5,
   lean: 0.12,
-  ...grip.rising,
   backUpperArm: -0.4,
   backForearm: -0.9,
+  ...grip.rising,
   frontFootX: 3.6,
   frontFootY: -6.5,
   backFootX: -3,
@@ -93,9 +93,9 @@ const fallClip = ({ rest, grip }: Stance): PoseClip => ({
   pose: t => ({
     ...rest,
     lean: 0.05,
-    ...grip.falling(t),
     backUpperArm: 3.5,
     backForearm: 3.9 + sinTurn(t) * 0.16,
+    ...grip.falling(t),
     frontFootX: 4 + sinTurn(t) * 0.5,
     frontFootY: -3,
     backFootX: -4,

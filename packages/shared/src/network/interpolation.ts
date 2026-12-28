@@ -94,7 +94,7 @@ function placeMobs(game: NetGame, { from, to, blend }: Frame) {
     // chỉ cần biết còn hay hết, không cần biết còn bao lâu
     mob.rootTimer = has(MOB_FLAGS.rooted) ? 0.1 : 0;
     mob.slowTimer = has(MOB_FLAGS.slowed) ? 0.1 : 0;
-    mob.heldBy = HOLD_KINDS[(flags >> MOB_FLAGS.holdShift) & 3];
+    mob.heldBy = HOLD_KINDS[(flags >> MOB_FLAGS.holdShift) & 7];
     mob.burn.timer = has(MOB_FLAGS.burning) ? 0.1 : 0;
     mob.bleed.timer = has(MOB_FLAGS.bleeding) ? 0.1 : 0;
     mob.brokenTimer = has(MOB_FLAGS.broken) ? 0.1 : 0;

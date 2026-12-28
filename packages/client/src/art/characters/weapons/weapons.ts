@@ -6,6 +6,7 @@ import { AXE } from './axe';
 import { BOW } from './bow';
 import { STAFF } from './staff';
 import { SWORD } from './sword';
+import { TWIN_CRESCENTS } from './twin-crescents';
 import type { WeaponArt, WeaponStroke } from './weapon-kit';
 import { ZITHER } from './zither';
 
@@ -15,6 +16,7 @@ export const WEAPON_ART: Record<WeaponKind, WeaponArt> = {
   axe: AXE,
   bow: BOW,
   zither: ZITHER,
+  crescents: TWIN_CRESCENTS,
 };
 
 /** Vẽ vũ khí trên tay `hand`. */

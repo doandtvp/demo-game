@@ -56,6 +56,15 @@ import {
   zitherStringsEffect,
 } from './music-effects';
 import {
+  chainBindEffect,
+  chainLinkEffect,
+  hookBladeEffect,
+  moonWhirlEffect,
+  reaperEffect,
+  shadePoolEffect,
+  shadowChainsEffect,
+} from './shadow-effects';
+import {
   fallingSwordEffect,
   flyingSwordEffect,
   orbitingSwordEffect,
@@ -141,6 +150,13 @@ const LATE_BUILDERS = {
   lotusBloom: lotusBloomEffect,
   musicSanctum: musicSanctumEffect,
   sleep: sleepEffect,
+  hookBlade: hookBladeEffect,
+  chainLink: chainLinkEffect,
+  moonWhirl: moonWhirlEffect,
+  shadePool: shadePoolEffect,
+  shadowChains: shadowChainsEffect,
+  chainBind: chainBindEffect,
+  reaper: reaperEffect,
 };
 
 export type EffectId = keyof typeof CORE_BUILDERS | keyof typeof LATE_BUILDERS;

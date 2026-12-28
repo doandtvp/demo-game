@@ -8,7 +8,7 @@ import type { Pose } from './pose';
 /** Vẽ thêm lên người. progress: vị trí trong đoạn hoạt ảnh, 0–1. */
 type DrawExtra = (raster: Raster, joints: Joints, progress: number, pose: Pose) => void;
 
-export type WeaponKind = 'sword' | 'staff' | 'axe' | 'bow' | 'zither';
+export type WeaponKind = 'sword' | 'staff' | 'axe' | 'bow' | 'zither' | 'crescents';
 
 /** Ngoại hình: bộ màu và phụ kiện, dùng được với mọi tư thế. */
 export interface BodyLook {
@@ -44,8 +44,9 @@ export interface Joints {
   hand: Point;
   backHand: Point;
   elbow: Point;
-  /** Đầu mũi vũ khí. */
+  /** Đầu mũi vũ khí, và của vũ khí tay sau nếu cầm một đôi. */
   tip: Point;
+  backTip: Point;
   grip: Point;
   frontFoot: Point;
   backFoot: Point;
@@ -88,6 +89,9 @@ function solveLeg(top: Point, target: Point): { knee: Point; foot: Point } {
   };
 }
 
+/** Hướng của vũ khí trên tay sau, có tính lúc lộn người. */
+export const backWeaponAngle = (pose: Pose) => pose.backForearm + pose.backGrip + pose.spin;
+
 /** Tính vị trí các khớp trong khung hình; originX, originY là gót chân, weaponReach là chiều dài vũ khí. */
 export function solveJoints(pose: Pose, originX: number, originY: number, weaponReach = SWORD_LENGTH): FullJoints {
   const hip = { x: pose.x, y: -HIP_HEIGHT + pose.y };
@@ -120,6 +124,7 @@ export function solveJoints(pose: Pose, originX: number, originY: number, weapon
   );
   const backLeg = solveLeg({ x: hip.x - 1, y: hip.y + 0.5 }, { x: pose.x + pose.backFootX, y: pose.backFootY - 1.6 });
   const hand = placePoint(along(elbow, pose.forearm, FOREARM_LENGTH));
+  const backHand = placePoint(along(backElbow, pose.backForearm, FOREARM_LENGTH));
   return {
     hip: placePoint(hip),
     chest: placePoint(onSpine(9)),
@@ -129,13 +134,14 @@ export function solveJoints(pose: Pose, originX: number, originY: number, weapon
     elbow: placePoint(elbow),
     backElbow: placePoint(backElbow),
     hand,
-    backHand: placePoint(along(backElbow, pose.backForearm, FOREARM_LENGTH)),
+    backHand,
     frontKnee: placePoint(frontLeg.knee),
     backKnee: placePoint(backLeg.knee),
     frontFoot: placePoint(frontLeg.foot),
     backFoot: placePoint(backLeg.foot),
     grip: hand,
     tip: along(hand, pose.weaponAngle + pose.spin, weaponReach),
+    backTip: along(backHand, backWeaponAngle(pose), weaponReach),
     at: place,
     rot: pose.spin,
   };

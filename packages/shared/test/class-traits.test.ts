@@ -235,6 +235,95 @@ describe('Cầm Tu', () => {
   });
 });
 
+describe('Ảnh Tu', () => {
+  /** Đặt người chơi đứng trước mặt hoặc sau lưng con quái đang bị giữ im, rồi vung một nhát. */
+  const strikeFrom = (side: 'front' | 'behind') => {
+    const { game, mob } = faceMob('anh', 30);
+    mob.face = side === 'front' ? -1 : 1;
+    attackFor(game, mob, 0.2);
+    return game;
+  };
+  it('đánh trước mặt khắc một Hồn Ấn, đánh sau lưng khắc hai, đủ năm thì dồn vào chiêu kế', () => {
+    expect(strikeFrom('front').charge).toBe(1);
+    expect(strikeFrom('behind').charge).toBe(2);
+    const { game, mob } = faceMob('anh', 30);
+    const { max, bonus } = CLASSES.anh.charge!;
+    game.charge = max - 1;
+    const plain = damageOf(game, mob, 'nguyet_nha');
+    expect(game.charge, 'chưa đủ thì giữ lại').toBe(max - 1);
+    game.charge = max;
+    const finishing = damageOf(game, mob, 'nguyet_nha');
+    expect(game.charge).toBe(0);
+    expect(finishing / plain).toBeGreaterThan(1 + bonus * max - 0.15);
+  });
+  it('Độn Ảnh làm quái mất dấu; đòn kế chắc chắn chí mạng, tính là đánh sau lưng rồi hiện hình', () => {
+    const { game, mob } = faceMob('anh', 60);
+    mob.aggressive = true;
+    game.tick({ ...noInput(), skill: slotOf('anh', 'don_anh') });
+    const x = mob.body.x;
+    wait(game, 1.5);
+    expect(game.guard?.hides).toBe(true);
+    expect(mob.body.x, 'mất dấu thì đứng im').toBe(x);
+    expect(game.character.hp).toBe(game.stats.hp);
+    game.motion.x = mob.body.x - 30;
+    mob.face = -1;
+    game.drainEvents();
+    game.tick({ ...noInput(), attack: true, targetId: mob.id });
+    const hits = wait(game, 0.3).filter(event => event.type === 'damage' && event.byPlayer);
+    expect(hits).toMatchObject([{ crit: true }]);
+    expect(game.charge).toBe(2);
+    expect(game.guard).toBeUndefined();
+  });
+  it('thủ lĩnh vẫn đánh hơi ra người đang ẩn thân', () => {
+    const { game, mob } = faceMob('anh', 140);
+    Object.assign(mob, { rank: 2, aggressive: true });
+    game.tick({ ...noInput(), skill: slotOf('anh', 'don_anh') });
+    const x = mob.body.x;
+    wait(game, 0.5);
+    expect(mob.body.x).toBeLessThan(x);
+  });
+  it('Câu Hồn giật quái về sát mình và chổng lưng lại; gặp thủ lĩnh thì mình bị kéo tới', () => {
+    const light = faceMob('anh', 90);
+    const { x: startX } = light.game.motion;
+    light.game.tick({ ...noInput(), skill: slotOf('anh', 'cau_hon'), targetId: light.mob.id });
+    wait(light.game, 0.6);
+    expect(light.game.motion.x).toBe(startX);
+    expect(light.mob.body.x - startX).toBeLessThan(30);
+    expect(light.mob.face, 'chổng lưng về phía mình').toBe(1);
+    const heavy = faceMob('anh', 90);
+    heavy.mob.rank = 2;
+    heavy.mob.rootTimer = 5;
+    const { x: bossX } = heavy.mob.body;
+    heavy.game.tick({ ...noInput(), skill: slotOf('anh', 'cau_hon'), targetId: heavy.mob.id });
+    wait(heavy.game, 0.6);
+    expect(heavy.mob.body.x).toBe(bossX);
+    expect(bossX - heavy.game.motion.x).toBeLessThan(45);
+  });
+  it('Di Hình Hoán Vị hiện ra sau lưng địch, mặt quay về phía nó, địch chưa kịp quay lại', () => {
+    const { game, mob } = faceMob('anh', 90);
+    mob.face = -1;
+    game.tick({ ...noInput(), skill: slotOf('anh', 'di_hinh'), targetId: mob.id });
+    expect(game.motion.x).toBeGreaterThan(mob.body.x);
+    wait(game, 0.4);
+    expect(game.motion.face).toBe(-1);
+    expect(mob.face).toBe(-1);
+    expect(mob.hp).toBeLessThan(1e7);
+  });
+  it('Tỏa Hồn Liên trói cả nhóm', () => {
+    const { game, mob } = faceMob('anh', 90);
+    game.tick({ ...noInput(), skill: slotOf('anh', 'toa_hon'), targetId: mob.id });
+    wait(game, 0.5);
+    expect(mob.heldBy).toBe('chain');
+    expect(mob.rootTimer).toBeGreaterThan(2);
+  });
+  it('địch càng ít máu, Vô Thường Đoạt Mệnh càng nặng', () => {
+    const { game, mob } = faceMob('anh', 50);
+    const healthy = damageOf(game, mob, 'vo_thuong');
+    mob.hp = mob.stats.hp * 0.1;
+    expect(damageOf(game, mob, 'vo_thuong') / healthy).toBeGreaterThan(1.7);
+  });
+});
+
 describe('khống chế', () => {
   it('trùm không bị giữ chân mà hở thế thủ', () => {
     const { mob } = faceMob('kiem', 50);

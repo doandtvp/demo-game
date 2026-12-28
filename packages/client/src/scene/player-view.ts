@@ -1,4 +1,5 @@
 /** Hình của chính người chơi, kèm phi kiếm, hộ thể, vòng tọa thiền và bụi dưới chân. */
+import { isHidden } from '@ctl/shared';
 import * as Phaser from 'phaser';
 import { CLASS_EFFECTS } from '../effects/class-effects';
 import { parseHexColor, SKY } from '../effects/colors';
@@ -14,6 +15,7 @@ const ORBITER_COUNT = 6;
 const CHARGE_SPACING = 5;
 const MEDITATION_COLOR = 0xa8f0d0;
 const AFTERIMAGE_TINT = 0x8ae0ff;
+const HIDDEN_ALPHA = 0.5;
 
 export class PlayerView {
   readonly actor: Actor;
@@ -69,6 +71,9 @@ export class PlayerView {
     this.updateActor(x, bodyY, dt);
     this.tintActor();
     placeShadow(this.shadow, map.tiles, x, y, 26);
+    if (isHidden(this.scene.gameState)) {
+      this.shadow.setVisible(false);
+    }
     this.flyingSword
       .setVisible(motion.flying)
       .setPosition(x, bodyY + 3)
@@ -126,7 +131,7 @@ export class PlayerView {
       dt,
     );
   }
-  /** Nhấp nháy khi vừa đứng dậy, đỏ khi trúng đòn, xám tím khi bị làm chậm, gần như tàng hình khi thuấn di. */
+  /** Nhấp nháy khi vừa đứng dậy, đỏ khi trúng đòn, xám tím khi bị làm chậm, mờ khi ẩn thân, gần như mất khi thuấn di. */
   private tintActor() {
     const game = this.scene.gameState;
     const { motion, tribulation } = game;
@@ -137,7 +142,7 @@ export class PlayerView {
     if (isBlinking) {
       sprite.setAlpha(Math.sin(this.scene.clock * 40) > 0 ? 0.55 : 1);
     } else {
-      sprite.setAlpha(this.actor.isVanished(isDashing) ? 0.08 : 1);
+      sprite.setAlpha(this.actor.isVanished(isDashing) ? 0.08 : isHidden(game) ? HIDDEN_ALPHA : 1);
     }
     const { FILL, MULTIPLY } = Phaser.TintModes;
     if (game.hurtTimer > 0.21) {
@@ -146,11 +151,13 @@ export class PlayerView {
       sprite.setTint(0xffa8a8).setTintMode(MULTIPLY);
     } else if (game.slowTimer > 0) {
       sprite.setTint(0xd0c0e4).setTintMode(MULTIPLY);
+    } else if (isHidden(game)) {
+      sprite.setTint(0xc0a8ff).setTintMode(MULTIPLY);
     } else {
       sprite.clearTint().setTintMode(MULTIPLY);
     }
   }
-  /** Vệt sáng khi bay, bụi khi chạy, linh khí tụ về khi tọa thiền. Trả về số giây tới lần kế tiếp. */
+  /** Vệt sáng khi bay, khói bóng khi ẩn thân, bụi khi chạy, linh khí tụ về khi tọa thiền. Trả về số giây tới lần kế tiếp. */
   private leaveTrail(x: number, y: number, bodyY: number): number {
     const { effects, spells } = this.scene;
     const { motion } = this.scene.gameState;
@@ -166,6 +173,18 @@ export class PlayerView {
         alpha: 0.55,
       });
       return 0.03;
+    }
+    if (isHidden(this.scene.gameState)) {
+      effects.sprite('dot', x + (Math.random() - 0.5) * 18, y - Math.random() * 22, {
+        tint: 0x6a48b8,
+        vx: -motion.face * 14,
+        vy: -18,
+        duration: 0.6,
+        scale: 0.7,
+        alpha: 0.7,
+        depth: 28,
+      });
+      return 0.06;
     }
     if (this.actor.clip === 'run' && motion.onGround) {
       spells.dust(x - motion.face * 6, y, -motion.face, 0.62);
@@ -202,7 +221,7 @@ export class PlayerView {
   private updateShield(x: number, y: number, dt: number) {
     const { clock } = this.scene;
     const { shieldTimer } = this.scene.gameState;
-    const isShielded = shieldTimer > 0;
+    const isShielded = shieldTimer > 0 && !isHidden(this.scene.gameState);
     this.orbitSpread = isShielded ? Math.min(1, this.orbitSpread + dt * 2.4) : Math.max(0, this.orbitSpread - dt * 4);
     this.shieldBubble
       .setVisible(isShielded)

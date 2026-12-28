@@ -2,7 +2,7 @@
 import type { ClassId } from '@ctl/shared';
 import type { Point } from '../art/drawing/math';
 import type { EffectId } from '../art/effects/effect-library';
-import { AMBER, GOLD, LEAF, ROSE, SKY, VIOLET } from './colors';
+import { AMBER, GOLD, LEAF, ROSE, SHADE, SKY, VIOLET } from './colors';
 import type { SpellEffects } from './spell-effects';
 
 interface Swing {
@@ -108,6 +108,21 @@ export const CLASS_EFFECTS: Record<ClassId, ClassEffects> = {
           delay: 0.1,
         });
       }
+    },
+  },
+  // nhát thứ ba phóng cả hai lưỡi theo xích nên vệt chém dài ra
+  anh: {
+    color: SHADE,
+    swing(spells, { combo, origin, face, isMine }) {
+      if (combo !== 2) return;
+      spells.stage.effects.play('swordSweep', origin.x + face * 6, origin.y - 17, {
+        tint: SHADE,
+        scaleX: face,
+        scale: 0.8,
+        delay: 0.05,
+        duration: 0.18,
+        alpha: isMine ? 0.9 : 0.5,
+      });
     },
   },
 };

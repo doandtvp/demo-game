@@ -8,6 +8,7 @@ import { spendCharge } from '../charge';
 import { COMBAT_TIME } from '../combat';
 import type { Game } from '../game';
 import { targetMob } from '../targeting';
+import { ANH_TU_SKILLS } from './anh-tu';
 import { CAM_TU_SKILLS } from './cam-tu';
 import { startSkillMotion } from './cast-kit';
 import type { Cast, SkillBook } from './cast-kit';
@@ -22,6 +23,7 @@ const SKILL_BOOKS: Record<ClassId, SkillBook> = {
   the: THE_TU_SKILLS,
   cung: CUNG_TU_SKILLS,
   cam: CAM_TU_SKILLS,
+  anh: ANH_TU_SKILLS,
 };
 
 const skillLevel = (player: Game, index: number) => Math.max(1, player.character.skills[index]);
@@ -55,7 +57,7 @@ export function castSkill(player: Game, index: number) {
   player.castTimer = 0.28;
   player.combatTimer = COMBAT_TIME;
   player.emit({ type: 'cast', skill: index });
-  startSkillMotion(motion, skill);
+  startSkillMotion(player, skill);
   perform(player, index, target);
 }
 

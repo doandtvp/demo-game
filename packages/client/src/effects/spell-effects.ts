@@ -23,8 +23,8 @@ export class SpellEffects {
   cast(classId: ClassId, skill: number, at: () => Point, face: number, alpha = 1) {
     playCast(this, { classId, skill, at, face, alpha });
   }
-  playEffect({ effect, x, y, radius = 30 }: EventOf<'effect'>) {
-    WORLD_EFFECTS[effect](this, x, y, radius);
+  playEffect({ effect, x, y, radius = 30, from }: EventOf<'effect'>) {
+    WORLD_EFFECTS[effect](this, x, y, radius, from);
   }
 
   // ---------- Những mảnh dùng chung ----------

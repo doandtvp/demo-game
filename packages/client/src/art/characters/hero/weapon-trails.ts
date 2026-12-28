@@ -4,8 +4,11 @@ import { bakeAtlas } from '../../drawing/atlas';
 import type { Atlas } from '../../drawing/atlas';
 import { rgb } from '../../drawing/colors';
 import { clamp01, lerp } from '../../drawing/math';
+import type { Point } from '../../drawing/math';
 import type { Raster } from '../../drawing/raster';
-import { solveJoints } from '../skeleton';
+import type { PoseClip } from '../pose';
+import { backWeaponAngle, solveJoints } from '../skeleton';
+import type { WeaponArt } from '../weapons/weapon-kit';
 import { WEAPON_ART } from '../weapons/weapons';
 import { HERO_CLIPS } from './hero-clips';
 import type { ClipName } from './hero-clips';
@@ -28,13 +31,78 @@ const TRAILED_CLIPS = [
   'cast5',
 ] as const;
 
+/** Một lưỡi vũ khí ở một thời điểm: tay cầm, hướng và mũi. */
+interface BladeAt {
+  hand: Point;
+  angle: number;
+  tip: Point;
+  /** Từ tay tới mũi. */
+  length: number;
+  /** Vừa phóng đi thì tay không, không để lại vệt. */
+  isHeld: boolean;
+}
+/** Đưa ra mọi lưỡi đang cầm ở thời điểm `time`; vũ khí đôi thì có hai. */
+function bladesAt(clip: PoseClip, time: number, { trailLength = 0, chainReach = 0, isPaired }: WeaponArt): BladeAt[] {
+  const pose = clip.pose(time);
+  const length = trailLength + pose.pull * chainReach;
+  const { hand, backHand, tip, backTip } = solveJoints(pose, TRAIL_FRAME.anchorX, TRAIL_FRAME.anchorY, length);
+  const front = { hand, angle: pose.weaponAngle + pose.spin, tip, length, isHeld: pose.weaponShown >= 0.5 };
+  return isPaired
+    ? [front, { hand: backHand, angle: backWeaponAngle(pose), tip: backTip, length, isHeld: true }]
+    : [front];
+}
+
+/** Vết để lại trên từng điểm ảnh: đậm bao nhiêu, và ở khoảng nào trên lưỡi. */
+interface Smear {
+  strength: Float32Array;
+  reach: Float32Array;
+}
+const TRAIL_SECONDS_PART = 0.2;
+const SAMPLES = 26;
+/** Lưỡi đi chậm hơn mức này (điểm ảnh mỗi giây) thì không để lại vệt. */
+const MIN_SPEED = 260;
+
+/** Quét lưỡi từ chỗ cũ tới chỗ mới; `freshness` từ 0 tới 1, càng mới càng đậm và dài. */
+function smearBlade(raster: Raster, smear: Smear, from: BladeAt, to: BladeAt, power: number, freshness: number) {
+  const steps = Math.ceil(Math.hypot(from.tip.x - to.tip.x, from.tip.y - to.tip.y) * 1.6) + 1;
+  for (let step = 0; step <= steps; step++) {
+    const part = step / steps;
+    const handX = lerp(from.hand.x, to.hand.x, part);
+    const handY = lerp(from.hand.y, to.hand.y, part);
+    const angle = lerp(from.angle, to.angle, part);
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const length = lerp(from.length, to.length, part);
+    for (let d = length * (1 - 0.62 * freshness); d <= length; d += 0.5) {
+      const x = Math.round(handX + cos * d);
+      const y = Math.round(handY + sin * d);
+      if (x < 0 || y < 0 || x >= raster.w || y >= raster.h) continue;
+      const index = y * raster.w + x;
+      const strength = power * clamp01(0.25 + (d / length - 0.38) * 1.3);
+      if (strength > smear.strength[index]) {
+        smear.strength[index] = strength;
+        smear.reach[index] = d / length;
+      }
+    }
+  }
+}
+
+function paintSmear(raster: Raster, { strength, reach }: Smear, darkColor: number, lightColor: number) {
+  for (let i = 0; i < strength.length; i++) {
+    const value = strength[i];
+    if (value <= 0.04) continue;
+    const color = reach[i] > 0.93 || value > 0.86 ? 0xffffffff : value > 0.5 ? lightColor : darkColor;
+    raster.pixels[i] = ((((Math.round(Math.min(1, value * 1.25) * 5) / 5) * 255) << 24) | (color & 0xffffff)) >>> 0;
+  }
+}
+
 export function bakeTrails(classId: ClassId): { atlas: Atlas; firstFrames: Partial<Record<ClipName, number>> } {
   const firstFrames: Partial<Record<ClipName, number>> = {};
   const jobs: ((r: Raster) => void)[] = [];
   const { weapon, trail } = CLASS_LOOKS[classId];
-  const { trailLength: bladeLength } = WEAPON_ART[weapon];
+  const weaponArt = WEAPON_ART[weapon];
   // phái không có vệt vũ khí thì để một khung trống cho đủ bộ hình
-  if (!trail || !bladeLength) {
+  if (!trail || !weaponArt.trailLength) {
     return { atlas: bakeAtlas(TRAIL_FRAME.w, TRAIL_FRAME.h, 1, () => {}, false), firstFrames };
   }
   for (const name of TRAILED_CLIPS) {
@@ -45,54 +113,27 @@ export function bakeTrails(classId: ClassId): { atlas: Atlas; firstFrames: Parti
     for (let i = 0; i < clip.frameCount; i++) {
       jobs.push(raster => {
         const now = (i + 0.5) / clip.frameCount;
-        const span = 0.2;
-        const SAMPLES = 26;
-        const strength = new Float32Array(raster.w * raster.h);
-        const reach = new Float32Array(raster.w * raster.h);
-        for (let s = 0; s < SAMPLES; s++) {
-          const u0 = Math.max(0, now - span * (1 - s / SAMPLES));
-          const u1 = Math.max(0, now - span * (1 - (s + 1) / SAMPLES));
-          const p0 = clip.pose(u0);
-          const p1 = clip.pose(u1);
-          const from = solveJoints(p0, TRAIL_FRAME.anchorX, TRAIL_FRAME.anchorY, bladeLength);
-          const to = solveJoints(p1, TRAIL_FRAME.anchorX, TRAIL_FRAME.anchorY, bladeLength);
-          const speed = Math.hypot(from.tip.x - to.tip.x, from.tip.y - to.tip.y) / ((u1 - u0) * clip.duration || 1);
-          if (speed < 260) continue;
-          const f = (s + 1) / SAMPLES;
-          const power = Math.min(1, (speed - 260) / 500) * f;
-          const steps = Math.ceil(Math.hypot(from.tip.x - to.tip.x, from.tip.y - to.tip.y) * 1.6) + 1;
-          for (let q = 0; q <= steps; q++) {
-            const e = q / steps;
-            const gx = lerp(from.hand.x, to.hand.x, e);
-            const gy = lerp(from.hand.y, to.hand.y, e);
-            const an = lerp(p0.weaponAngle + p0.spin, p1.weaponAngle + p1.spin, e);
-            const cx = Math.cos(an);
-            const cy = Math.sin(an);
-            for (let d = bladeLength * (1 - 0.62 * f); d <= bladeLength; d += 0.5) {
-              const x = Math.round(gx + cx * d);
-              const y = Math.round(gy + cy * d);
-              if (x < 0 || y < 0 || x >= raster.w || y >= raster.h) continue;
-              const j = y * raster.w + x;
-              const v = power * clamp01(0.25 + (d / bladeLength - 0.38) * 1.3);
-              if (v > strength[j]) {
-                strength[j] = v;
-                reach[j] = d / bladeLength;
-              }
-            }
+        const timeAt = (sample: number) => Math.max(0, now - TRAIL_SECONDS_PART * (1 - sample / SAMPLES));
+        const size = raster.w * raster.h;
+        const smear = { strength: new Float32Array(size), reach: new Float32Array(size) };
+        for (let sample = 0; sample < SAMPLES; sample++) {
+          const seconds = (timeAt(sample + 1) - timeAt(sample)) * clip.duration || 1;
+          const before = bladesAt(clip, timeAt(sample), weaponArt);
+          for (const [blade, to] of bladesAt(clip, timeAt(sample + 1), weaponArt).entries()) {
+            const from = before[blade];
+            const speed = Math.hypot(from.tip.x - to.tip.x, from.tip.y - to.tip.y) / seconds;
+            if (speed < MIN_SPEED || !from.isHeld) continue;
+            const freshness = (sample + 1) / SAMPLES;
+            const power = Math.min(1, (speed - MIN_SPEED) / 500) * freshness;
+            smearBlade(raster, smear, from, to, power, freshness);
           }
         }
-        for (let j = 0; j < strength.length; j++) {
-          if (strength[j] > 0.04) {
-            const v = strength[j];
-            const c2 = reach[j] > 0.93 || v > 0.86 ? 0xffffffff : v > 0.5 ? lightColor : darkColor;
-            raster.pixels[j] = ((((Math.round(Math.min(1, v * 1.25) * 5) / 5) * 255) << 24) | (c2 & 0xffffff)) >>> 0;
-          }
-        }
+        paintSmear(raster, smear, darkColor, lightColor);
       });
     }
   }
   return {
     atlas: bakeAtlas(TRAIL_FRAME.w, TRAIL_FRAME.h, jobs.length, (raster, i) => jobs[i](raster), false),
-    firstFrames: firstFrames,
+    firstFrames,
   };
 }

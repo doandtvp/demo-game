@@ -1,6 +1,6 @@
 /**
  * Độ khó của thủ lĩnh và trùm: bot mặc đồ đúng cấp săn từng con, in thời gian hạ, số lần ngã, số đan đã uống.
- * Tham số: <kiem|phap|the|cung|cam> [chênh cấp so với quái]
+ * Tham số: <kiem|phap|the|cung|cam|anh> [chênh cấp so với quái]
  * Ví dụ: measure/leaders kiem 2
  */
 import { LEADERS, leaderSpawnOf, MAP_ORDER, MAPS, MOBS } from '@ctl/shared';

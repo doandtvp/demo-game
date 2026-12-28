@@ -1,4 +1,4 @@
-import { ACT_CODES } from '@ctl/shared';
+import { ACT_CODES, guardsByHiding } from '@ctl/shared';
 import type { NetGame, RemotePlayer } from '@ctl/shared';
 import { lerp } from '../art/drawing/math';
 import { CLASS_EFFECTS } from '../effects/class-effects';
@@ -21,6 +21,7 @@ interface RemotePlayerView {
 const CROWD_SIZE = 12;
 /** Đông hơn mức này thì hiệu ứng chiêu của người khác rút gọn thành một vòng sóng. */
 const FULL_EFFECTS_SIZE = 14;
+const HIDDEN_ALPHA = 0.24;
 const PARTY_COLOR = '#8dffa8';
 const STRANGER_COLOR = '#dfe8ff';
 
@@ -75,21 +76,25 @@ export class RemotePlayers {
     const x = lerp(player.prevX, player.x, app.alpha);
     const y = lerp(player.prevY, player.y, app.alpha);
     const bodyY = y + (player.flying ? Math.sin(clock * 3 + player.id) * 1.8 : 0);
-    const { classId, dead, dashing, flying, onGround, vx, vy } = player;
+    const { classId, dead, dashing, flying, onGround, shielded, vx, vy } = player;
+    const isConcealed = shielded && guardsByHiding(classId);
     actor.dress({ classId, robe: player.robeTier, weapon: player.weaponTier });
     for (const act of player.acts) {
       this.playAct(player, view, act);
     }
     player.acts.length = 0;
     actor.update(x, bodyY, player.face, { dead, dashing, hurt: false, flying, onGround, vx, vy, calm: true }, dt);
-    actor.sprite.setAlpha(dead ? 0.7 : actor.isVanished(dashing) ? 0.08 : 1);
+    actor.sprite.setAlpha(dead ? 0.7 : actor.isVanished(dashing) ? 0.08 : isConcealed ? HIDDEN_ALPHA : 1);
     placeShadow(shadow, game.map.tiles, x, y, 24);
+    if (isConcealed) {
+      shadow.setVisible(false);
+    }
     sword
       .setVisible(flying)
       .setPosition(x, bodyY + 3)
       .setScale(player.face, 1);
     bubble
-      .setVisible(player.shielded)
+      .setVisible(shielded && !isConcealed)
       .setPosition(x, y - 17)
       .setAlpha(0.6)
       .setFrame(loopFrame(clock, 0.075, 16), false, false);

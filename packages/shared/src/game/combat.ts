@@ -6,9 +6,10 @@ import { createShot } from '../world/entities';
 import type { Mob, Shot } from '../world/entities';
 import { canFit, isWithin } from '../world/terrain';
 import { inflictWound } from '../world/wounds';
-import { chargeFromWound } from './charge';
+import { chargeFromStrike, chargeFromWound } from './charge';
 import type { Game } from './game';
 import { skillDamage } from './skills/skills';
+import { isHidden, reveal } from './stealth';
 import { attackNow } from './support';
 import { targetMob } from './targeting';
 import { loseTribulation } from './tribulation';
@@ -43,9 +44,9 @@ export function basicAttack(player: Game) {
   }
   if (!shot) {
     player.schedule(delay, () => {
-      for (const mob of mobsInFront(player, range, 46).slice(0, targets)) {
-        hitMob(player, mob, damageMultiplier, finisher ? 70 : 25);
-      }
+      const inReach = mobsInFront(player, range, 46).slice(0, targets);
+      const struck = inReach.filter(mob => hitMob(player, mob, damageMultiplier, finisher ? 70 : 25));
+      chargeFromStrike(player, struck);
     });
     return;
   }
@@ -117,7 +118,11 @@ export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: 
     return false;
   }
   const element = elementMultiplier(character.spiritRoot, mob.def.element);
-  const crit = rng.chance(critRate(stats.crit)) || isSureCrit;
+  const isAmbush = isHidden(player);
+  const crit = rng.chance(critRate(stats.crit)) || isSureCrit || isAmbush;
+  if (isAmbush) {
+    reveal(player);
+  }
   const guarded = world.isGuarding(mob, player.motion.x);
   if (guarded) {
     const x = mob.body.x + mob.face * 12;

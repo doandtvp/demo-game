@@ -23,6 +23,7 @@ const WEAPON_NAMES: Record<ClassId, string[]> = {
   ],
   the: ['Mộc Phủ', 'Thanh Trúc Phủ', 'Hắc Phong Phủ', 'Lưu Vân Phủ', 'Hồng Phong Phủ', 'Cổ Nguyệt Phủ'],
   cung: ['Mộc Cung', 'Thanh Trúc Cung', 'Hắc Phong Cung', 'Lưu Vân Cung', 'Hồng Phong Cung', 'Cổ Nguyệt Cung'],
+  anh: ['Mộc Nha', 'Thanh Trúc Nha', 'Hắc Phong Nha', 'Lưu Vân Nha', 'Hồng Phong Nha', 'Cổ Nguyệt Nha'],
   cam: ['Mộc Cầm', 'Thanh Trúc Cầm', 'Hắc Phong Cầm', 'Lưu Vân Cầm', 'Hồng Phong Cầm', 'Cổ Nguyệt Cầm'],
 };
 

@@ -48,6 +48,22 @@ const WEAPON_ICONS: Record<ClassId, (pixels: PixelCanvas, middle: string, light:
       .line(5, 16, 19, 8, light, 1)
       .line(18, 5, 20, 9, '#e0b24a', 1)
       .line(4, 18, 4, 22, '#c8493f', 2),
+  // cả cặp quay lưng vào nhau như lúc cầm trên tay
+  anh: (pixels, middle, light) => {
+    for (const side of [-1, 1]) {
+      const at = (x: number) => 11.5 + side * x;
+      pixels
+        .line(at(4), 5, at(7), 8, middle, 3)
+        .line(at(7), 8, at(7), 15, middle, 3)
+        .line(at(7), 15, at(4), 18, middle, 3)
+        .line(at(2), 2, at(6), 5, light, 1)
+        .line(at(6), 5, at(9), 9, light, 1)
+        .line(at(8), 11, at(11), 11, light, 2)
+        .line(at(9), 14, at(6), 18, light, 1)
+        .line(at(6), 18, at(2), 21, light, 1)
+        .line(at(3), 9, at(3), 14, '#e0b24a', 2);
+    }
+  },
 };
 
 export function itemIcon(item: Pick<Item, 'slot' | 'tier' | 'classId'>): string {

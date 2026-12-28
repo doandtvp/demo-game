@@ -1,6 +1,6 @@
 /** Áo và vũ khí nhân vật theo từng bậc trang bị. */
 import type { ClassId } from '@ctl/shared';
-import { flatRamp, ramp, rgb } from '../../drawing/colors';
+import { darkenRamp, flatRamp, ramp, rgb } from '../../drawing/colors';
 import type { Ramp } from '../../drawing/colors';
 import type { BodyLook, WeaponKind } from '../skeleton';
 
@@ -21,6 +21,8 @@ interface ClassLook {
   whiteRobeCollar: string;
   /** Người to ngang thêm bao nhiêu. */
   wide?: number;
+  /** Khăn che nửa mặt, màu thắt lưng của phái; áo cao cấp thì theo màu áo. */
+  isMasked?: true;
   /** Vệt sáng khi vung vũ khí, [màu đậm, màu nhạt]: đòn thường, và đòn mạnh hay chiêu thức. Cung thì không có. */
   trail?: { light: [string, string]; strong: [string, string] };
 }
@@ -95,6 +97,21 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
     sash: ramp('#a83c6c', '#f078a4', '#ffc0d8'),
     whiteRobeCollar: '#e070a0',
   },
+  anh: {
+    weapon: 'crescents',
+    robes: [
+      ramp('#3e3a4c', '#5e5872', '#8e88a8'),
+      ramp('#24443e', '#3c6a60', '#84b8a6'),
+      ramp('#241e3c', '#40365e', '#7e6eb0'),
+      ramp('#aaa4cc', '#e8e4f8', '#ffffff'),
+      ramp('#4e1830', '#8a2c4a', '#e07c94'),
+      ramp('#1a2044', '#38407c', '#98a4f0'),
+    ],
+    sash: ramp('#50308c', '#8a5cd8', '#c8a4ff'),
+    whiteRobeCollar: '#7c58c4',
+    isMasked: true,
+    trail: { light: ['#7a4cf0', '#d8c4ff'], strong: ['#b03cf0', '#f0d4ff'] },
+  },
 };
 
 const BLADES = [
@@ -116,6 +133,19 @@ const ROBE_SASHES: Partial<Record<number, Ramp>> = {
 const ROBE_COLLARS: Partial<Record<number, string>> = { 4: '#ffd070', 5: '#c8fff0' };
 const PLAIN_COLLAR = '#f2ead8';
 const WHITE_ROBE = 3;
+
+/** Khăn quấn cổ kéo lên che từ mũi xuống cằm. */
+const drawMask =
+  (cloth: Ramp): NonNullable<BodyLook['face']> =>
+  (raster, { head, rot }) => {
+    const cos = Math.cos(rot);
+    const sin = Math.sin(rot);
+    const at = (x: number, y: number): [number, number] => [head.x + x * cos - y * sin, head.y + x * sin + y * cos];
+    raster
+      .beginPart()
+      .capsule(...at(-3.6, 6.2), 1.7, ...at(2.6, 6.6), 1.6, cloth)
+      .polygon([...at(-2.4, 2.6), ...at(5.8, 1.9), ...at(5.6, 4), ...at(3.4, 6), ...at(-1.4, 6)], cloth, 0.8);
+  };
 
 export function bodyLookOf(look: HeroLook, armed = true): BodyLook {
   const classLook = CLASS_LOOKS[look.classId];
@@ -140,8 +170,9 @@ export function bodyLookOf(look: HeroLook, armed = true): BodyLook {
       weapon: { ...weapon, blade: ramp('#a81c34', '#ff3d5a', '#ffb0ba'), glow: rgb('#ffd0d6') },
     };
   }
+  const robe = classLook.robes[look.robe];
   return {
-    robe: classLook.robes[look.robe],
+    robe,
     pants: ramp('#3c3548', '#554c66', '#6e6482'),
     skin: ramp('#dba583', '#f8d8b8', '#ffe9d2'),
     hair: ramp('#1a1522', '#2f2638', '#5a4a70'),
@@ -152,5 +183,6 @@ export function bodyLookOf(look: HeroLook, armed = true): BodyLook {
     glint: true,
     wide: classLook.wide,
     weapon: armed ? weapon : undefined,
+    face: classLook.isMasked && drawMask(ROBE_SASHES[look.robe] ? darkenRamp(robe, 0.8) : classLook.sash),
   };
 }

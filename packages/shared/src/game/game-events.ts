@@ -12,10 +12,12 @@ export type WorldEffectName =
   | 'blink'
   | 'bloom'
   | 'boom'
+  | 'chains'
   | 'cleave'
   | 'domain'
   | 'field'
   | 'guard'
+  | 'hook'
   | 'ice'
   | 'impact'
   | 'lull'
@@ -23,8 +25,10 @@ export type WorldEffectName =
   | 'omen'
   | 'puff'
   | 'quake'
+  | 'reap'
   | 'ripple'
   | 'sanctum'
+  | 'shadeStep'
   | 'shadowSwing'
   | 'smoke'
   | 'strings'
@@ -56,7 +60,7 @@ export type GameEvent =
   | { type: 'motion'; motion: 'jump' | 'airjump' | 'land' | 'dash' | 'drop' }
   | { type: 'swing'; combo: number }
   | { type: 'cast'; skill: number }
-  | { type: 'effect'; effect: WorldEffectName; x: number; y: number; radius?: number }
+  | { type: 'effect'; effect: WorldEffectName; x: number; y: number; radius?: number; from?: { x: number; y: number } }
   | { type: 'die'; mobId: number; mobType: MobId; x: number; y: number; rank: Rank }
   | { type: 'spawnElite'; name: string }
   | { type: 'spawnLeader'; mobType: MobId; name: string; text: string }

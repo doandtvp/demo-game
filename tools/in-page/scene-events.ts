@@ -2,12 +2,13 @@ import type { GameEvent, WorldEffectName } from '@ctl/shared';
 import { gameApp } from './game-window';
 
 /** Hiệu ứng mà bán kính là cờ báo lần phát đầu hoặc hướng mặt, không phải kích thước. */
-const FLAG_EFFECTS: WorldEffectName[] = ['blink', 'tornado', 'guard', 'shadowSwing', 'cleave'];
+const FLAG_EFFECTS: WorldEffectName[] = ['blink', 'tornado', 'guard', 'shadowSwing', 'cleave', 'reap'];
 // prettier-ignore
 const EFFECTS: WorldEffectName[] = [
   'boom', 'puff', 'ice', 'thunder', 'bolt', 'swords', 'slam', 'shadowSwing', 'domain', 'tornado',
   'blink', 'field', 'meteor', 'impact', 'guard', 'smoke', 'omen', 'spike', 'blood', 'sword',
   'quake', 'cleave', 'arrows', 'ripple', 'strings', 'lull', 'bloom', 'sanctum',
+  'chains', 'hook', 'reap', 'shadeStep',
 ];
 
 /** Mọi sự kiện có hình kèm theo, mỗi phần tử tạo một sự kiện ngay cạnh người chơi lúc được gọi. */

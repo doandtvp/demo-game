@@ -63,6 +63,12 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
             'Pháp không nằm trong sách. Sách chỉ để kê chân bàn cho khỏi lệch.',
             'Lửa, băng, sấm, gió. Ngươi hỏi cái nào mạnh nhất? Cái nào đúng lúc nhất.',
           ],
+          linesFor: {
+            anh: [
+              'Đứng sau lưng ta bao lâu rồi? Ra trước mặt mà nói, trà nguội hết.',
+              'Bóng của ngươi dài hơn người. Chiều tà thì được, giữa trưa thì phải sửa.',
+            ],
+          },
         },
         {
           from: 'q29',
@@ -70,6 +76,12 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
             'Lửa ở chiến trường cũ không tắt vì nước. Nó tắt khi có người nhớ tên nó.',
             'Pháp không nằm trong sách. Sách chỉ để kê chân bàn cho khỏi lệch.',
           ],
+          linesFor: {
+            anh: [
+              'Lính chết ở đó ai cũng bị đâm trước ngực. Không ai kịp quay lưng. Nhớ lấy.',
+              'Nguyệt nha vốn là đôi móng ngựa rèn hỏng. Tổ sư ngươi tiếc của, thành ra có phái này.',
+            ],
+          },
         },
         {
           from: 'q36+',
@@ -77,6 +89,12 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
             'Dập được trăng mà áo không cháy. Vạn Pháp Cốc nở mày nở mặt.',
             'Kim Đan không phải viên thuốc. Đừng hỏi mua của Tô Linh.',
           ],
+          linesFor: {
+            anh: [
+              'Lần này ngươi đi cửa chính. Cả cốc giật mình.',
+              'Kết đan thì trong người có ánh sáng. Tập sống chung với nó đi, trốn không được đâu.',
+            ],
+          },
         },
       ],
     },

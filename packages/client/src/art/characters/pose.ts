@@ -17,6 +17,8 @@ export interface Pose {
   backUpperArm: number;
   backForearm: number;
   weaponAngle: number;
+  /** Vũ khí tay sau lệch bao nhiêu so với cẳng tay sau; chỉ vũ khí đôi mới dùng. */
+  backGrip: number;
   /** Lộn cả người, tính bằng radian. */
   spin: number;
   /** 0 mở mắt, 1 nhắm, 2 cau mày. */
@@ -26,7 +28,7 @@ export interface Pose {
   /** Từ 0,5 trở lên thì cầm vũ khí. */
   weaponShown: number;
   glow: number;
-  /** Dây cung kéo tới đâu: 0 là dây thẳng, 1 là sát tay sau. Đàn: 0 là ôm bằng tay trước, 1 là đặt trên tay sau. */
+  /** Dây cung kéo tới đâu: 0 là dây thẳng, 1 là sát tay sau. Đàn: 0 là ôm bằng tay trước, 1 là đặt trên tay sau. Nguyệt nha: 1 là phóng hết xích. */
   pull: number;
 }
 
@@ -45,6 +47,7 @@ export const BASE_POSE: Pose = {
   backUpperArm: 1.9,
   backForearm: 1.45,
   weaponAngle: 0.5,
+  backGrip: 0,
   spin: 0,
   blink: 0,
   sit: 0,

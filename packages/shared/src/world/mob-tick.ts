@@ -2,6 +2,7 @@
 import { LEADERS } from '../content/mobs';
 import { TILE } from '../core/physics';
 import type { Game } from '../game/game';
+import { canSense } from '../game/stealth';
 import { isFlying } from './entities';
 import type { Mob } from './entities';
 import { MOB_BEHAVIORS } from './mob-ai/behaviors';
@@ -69,17 +70,18 @@ function tickAlive(world: World, mob: Mob, dt: number) {
   if (tickWounds(world, mob, dt)) return;
   const target = choosePrey(world, mob);
   if (!target) return;
-  if (mob.rootTimer > 0) return holdStill(world, mob, dt);
+  const hasLostTrack = !canSense(mob, target);
+  if (mob.rootTimer > 0 || (mob.aggressive && hasLostTrack)) return holdStill(world, mob, dt);
   const dx = target.motion.x - mob.body.x;
   const dy = target.motion.y - mob.body.y;
   if (mob.def.ai === 'dummy') return tickDummy(mob, dx);
   const distance = Math.abs(dx);
-  updateAggro(mob, target.deadTimer <= 0, distance, Math.abs(dy), dt);
+  updateAggro(mob, target.deadTimer <= 0 && !hasLostTrack, distance, Math.abs(dy), dt);
   const speed = mob.def.speed * (mob.slowTimer > 0 ? 0.45 : 1) * (mob.rank ? 1.12 : 1);
   actForLatency(world, mob, { target, dx, dy, distance, speed, dt });
 }
 
-/** Đang bị trói chân: đứng yên, đòn đang vận cũng hỏng. */
+/** Đang bị trói chân hoặc vừa mất dấu con mồi: đứng yên, đòn đang vận cũng hỏng. */
 function holdStill(world: World, mob: Mob, dt: number) {
   mob.body.vx = 0;
   if (!isFlying(mob)) {
@@ -153,7 +155,7 @@ function choosePrey(world: World, mob: Mob): Game | undefined {
     if (!player.isMobActive(mob)) continue;
     const dx = Math.abs(player.motion.x - mob.body.x);
     const dy = Math.abs(player.motion.y - mob.body.y);
-    const reachable = player.deadTimer <= 0 && dx < 420 && dy < MAX_CHASE_HEIGHT;
+    const reachable = player.deadTimer <= 0 && canSense(mob, player) && dx < 420 && dy < MAX_CHASE_HEIGHT;
     const score = (reachable ? 0 : -1e9) + (mob.threat.get(player) ?? 0) * 1000 - dx - dy * 2;
     if (score > bestScore) {
       bestScore = score;

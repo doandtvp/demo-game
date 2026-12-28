@@ -4,13 +4,14 @@ import type { Point } from '../art/drawing/math';
 import { randomAngle } from '../scene/scene-kit';
 import { AMBER, ICE, LEAF, SKY, TEAL } from './colors';
 import { MUSIC_EFFECTS } from './music-effects';
+import { SHADOW_EFFECTS } from './shadow-effects';
 import type { SpellEffects } from './spell-effects';
 
 /**
  * Hình của các sự kiện 'effect' do luật chơi báo ra: vùng nổ của chiêu, đòn của quái và trùm.
  * Thêm hiệu ứng mới: thêm tên vào WorldEffectName rồi thêm một dòng vào WORLD_EFFECTS.
  */
-type WorldEffect = (spells: SpellEffects, x: number, y: number, radius: number) => void;
+type WorldEffect = (spells: SpellEffects, x: number, y: number, radius: number, from?: Point) => void;
 const UPWARD = -Math.PI / 2;
 
 export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
@@ -53,8 +54,9 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
   cleave: cleaveSky,
   arrows: rainArrows,
 
-  // đàn
+  // đàn và nguyệt nha
   ...MUSIC_EFFECTS,
+  ...SHADOW_EFFECTS,
 
   // quái, thủ lĩnh, trùm
   guard({ stage: { effects } }, x, y, direction) {

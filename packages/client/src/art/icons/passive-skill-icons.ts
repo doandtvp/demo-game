@@ -7,6 +7,7 @@ import {
   CENTER,
   drawArc,
   drawRing,
+  drawCrescentIcon,
   drawSpark,
   drawSword,
   ICON_SIZE,
@@ -16,6 +17,7 @@ import {
   paintRays,
 } from './skill-icon-kit';
 import type { IconPainter } from './skill-icon-kit';
+import { drawHood } from './crescent-skill-icons';
 import { drawLotus, drawNote, drawZither } from './zither-skill-icons';
 
 /** Bị động: huy hiệu tròn trên nền tối để phân biệt với chiêu bấm. */
@@ -264,6 +266,28 @@ export const PASSIVE_SKILL_ICONS: Record<ClassId, IconPainter[]> = {
       }
       drawLotus(raster, CENTER, 30, 15);
       paintGlow(raster, CENTER, 21, 8, '#ffffff', 0.5);
+    },
+  ],
+  anh: [
+    // Vô Ảnh Tâm: người trùm mũ dưới trăng khuyết, không để lại bóng
+    raster => {
+      drawBadge(raster, ['#d8c4ff', '#5c44a4', '#1c1240'], SILVER);
+      drawArc(raster, CENTER, 21, 11.4, 11.4, 2.4, 7, 4, ramp('#a884e8', '#f0e4ff', '#ffffff'));
+      drawHood(raster, CENTER, 24, 6.4, '#e0b0ff');
+      paintGlow(raster, 13, 15, 7, '#ffffff', 0.5);
+    },
+    // Sát Ý: con mắt đỏ khép hờ trên lưỡi nguyệt nha
+    raster => {
+      drawBadge(raster, ['#c02850', '#580c30', '#1c0418'], BRONZE);
+      paintRays(raster, CENTER, CENTER, 12, '#ff90a8', 0.16);
+      raster
+        .beginPart()
+        .polygon([8, 22, 15, 17, 28, 17, 36, 22, 28, 27, 15, 27], ramp('#c8a8b8', '#fff0f4', '#ffffff'), 1.6);
+      raster.beginPart().ellipse(CENTER, 22, 5, 5, ramp('#900c30', '#f0305c', '#ff9cac'));
+      raster.beginPart().ellipse(CENTER, 22, 1.6, 4.6, ramp('#12040c', '#1c0814', '#2c1020'));
+      raster.line(7, 21, 22, 14, rgb('#1c0814'), 3).line(22, 14, 37, 21, rgb('#1c0814'), 3);
+      drawCrescentIcon(raster, CENTER, 28, Math.PI / 2, 1.05, ramp('#d8607c', '#6c1030', '#ffe8f0'));
+      paintGlow(raster, CENTER, 21, 7, '#ff6080', 0.4);
     },
   ],
 };

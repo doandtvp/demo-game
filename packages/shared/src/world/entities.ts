@@ -14,8 +14,8 @@ export interface Wound {
   owner?: Game;
 }
 
-/** Bị giữ chân kiểu nào: đóng băng, choáng, bị tên ghim, ngủ. Ngủ thì trúng đòn là tỉnh. */
-export type HoldKind = 'ice' | 'stun' | 'pin' | 'sleep';
+/** Bị giữ chân kiểu nào: đóng băng, choáng, bị tên ghim, ngủ, xích trói. Ngủ thì trúng đòn là tỉnh. */
+export type HoldKind = 'ice' | 'stun' | 'pin' | 'sleep' | 'chain';
 
 export interface Mob {
   id: number;
@@ -84,6 +84,8 @@ export interface Mob {
 export const RANK_SIZE = [1, 1.3, 1.7] as const;
 /** Loài bay: không chịu trọng lực, không cần nền đất. */
 export const isFlying = (mob: { def: MobDef }) => mob.def.ai === 'fly' || mob.def.ai === 'bomb';
+/** Nặng quá không kéo nổi: thủ lĩnh và trùm. */
+export const isTooHeavy = (mob: Pick<Mob, 'rank' | 'def'>) => mob.rank === 2 || !!mob.def.boss;
 
 export function createMob(
   base: Pick<Mob, 'id' | 'type' | 'rank' | 'level' | 'stats'> & { x: number; y: number } & Partial<Mob>,

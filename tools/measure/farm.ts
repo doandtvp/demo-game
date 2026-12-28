@@ -2,7 +2,7 @@
  * Hiệu quả treo máy ở từng vùng: số quái hạ mỗi phút, thời gian đi đường, số lần ngã, phần thưởng mỗi giờ.
  * Đá gồm cả phân giải đồ rơi, vàng đã trừ tiền đan. Kèm số giờ để ép cả bộ đồ đúng cấp lên +12.
  * Dòng sau in số quái đã hạ ở từng ổ (cột@hàng) để thấy ổ nào bị bỏ quên.
- * Tham số: <kiem|phap|the|cung|cam> [số phút mỗi lượt] [bản đồ]
+ * Tham số: <kiem|phap|the|cung|cam|anh> [số phút mỗi lượt] [bản đồ]
  * Ví dụ: measure/farm kiem 5 van_hai
  */
 import {

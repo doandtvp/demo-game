@@ -25,6 +25,9 @@ const EFFECT_SOUNDS: Partial<Record<EventOf<'effect'>['effect'], SoundName>> = {
   cleave: 'boom',
   arrows: 'bow',
   ripple: 'pluck',
+  shadeStep: 'dash',
+  chains: 'chain',
+  reap: 'reap',
 };
 const SWING_SOUNDS: Record<ClassId, SoundName> = {
   kiem: 'swing',
@@ -32,6 +35,7 @@ const SWING_SOUNDS: Record<ClassId, SoundName> = {
   the: 'axe',
   cung: 'bow',
   cam: 'pluck',
+  anh: 'swing',
 };
 const SKILL_SOUNDS: Partial<Record<string, SoundName>> = {
   kiem_khi: 'sword',
@@ -64,6 +68,12 @@ const SKILL_SOUNDS: Partial<Record<string, SoundName>> = {
   lang_ba: 'dash',
   tran_hon: 'lullaby',
   cuu_tieu: 'secret',
+  cau_hon: 'chain',
+  don_anh: 'dash',
+  nguyet_nha: 'wind',
+  di_hinh: 'dash',
+  toa_hon: 'chain',
+  vo_thuong: 'omen',
 };
 const DUNGEON_SOUNDS: Partial<Record<EventOf<'dungeon'>['phase'], SoundName>> = {
   clear: 'level',

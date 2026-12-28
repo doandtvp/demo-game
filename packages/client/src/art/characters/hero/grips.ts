@@ -2,13 +2,15 @@
 import { sinTurn } from '../../drawing/math';
 import type { Pose } from '../pose';
 
-type ArmPose = Pick<Pose, 'upperArm' | 'forearm' | 'weaponAngle'> & Partial<Pick<Pose, 'pull'>>;
+/** Tay sau thường vung tự do; vũ khí đôi thì phải ghi rõ. */
+type FreeArm = Partial<Pick<Pose, 'pull' | 'backUpperArm' | 'backForearm' | 'backGrip'>>;
+type ArmPose = Pick<Pose, 'upperArm' | 'forearm' | 'weaponAngle'> & FreeArm;
 
 export interface Grip {
   /** Đứng yên thì đầu vũ khí đung đưa bao nhiêu. */
   idleSway: number;
   /** Tay cầm lúc chạy; swing đi từ -1 tới 1 theo nhịp chân. Không ghi bắp tay thì tay vung theo nhịp. */
-  running: (swing: number) => Pick<Pose, 'forearm' | 'weaponAngle'> & Partial<Pick<Pose, 'upperArm' | 'pull'>>;
+  running: (swing: number) => Pick<Pose, 'forearm' | 'weaponAngle'> & Partial<Pick<Pose, 'upperArm'>> & FreeArm;
   /** Góc vũ khí lúc nhún chân sắp nhảy. */
   crouchAngle: number;
   rising: ArmPose;
@@ -61,6 +63,34 @@ export const SHOULDER_GRIP: Grip = {
   hurtAngle: 0.7,
   lyingAngle: 1.5,
   flying: { upperArm: 1.85, forearm: -0.85, weaponAngle: -2.9 },
+};
+
+/** Song nguyệt nha: hai lưỡi dính liền nắm tay nên hướng theo cẳng tay, chạy thì vung trước sau theo nhịp chân. */
+export const CRESCENT_GRIP: Grip = {
+  idleSway: 0.05,
+  running: swing => ({
+    upperArm: 1.7 + swing * 0.75,
+    forearm: 1.2 + swing,
+    weaponAngle: 1.2 + swing,
+    backUpperArm: 1.9 - swing * 0.9,
+    backForearm: 1.6 - swing * 1.2,
+    backGrip: 0,
+  }),
+  crouchAngle: 2.2,
+  rising: { upperArm: 1.9, forearm: 1.6, weaponAngle: 1.6, backUpperArm: 2.8, backForearm: 3.0, backGrip: 0 },
+  falling: t => ({
+    upperArm: 0.4,
+    forearm: -0.2 + sinTurn(t) * 0.08,
+    weaponAngle: -0.2 + sinTurn(t) * 0.08,
+    backUpperArm: 3.2,
+    backForearm: 3.6 + sinTurn(t) * 0.12,
+    backGrip: 0,
+  }),
+  flipAngle: 0.4,
+  dashEndAngle: 2.9,
+  hurtAngle: 0.1,
+  lyingAngle: 0.1,
+  flying: { upperArm: 1.5, forearm: 1.2, weaponAngle: 1.2 },
 };
 
 /** Cung: đứng thì cầm trước mặt, chạy thì xuôi theo hông. */

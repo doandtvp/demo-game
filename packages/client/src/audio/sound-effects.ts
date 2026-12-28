@@ -97,6 +97,18 @@ export const SOUND_EFFECTS = {
     synth.notes([57, 62, 64, 69, 71, 76, 81], 0.045, 0.42);
     synth.noiseSweep({ from: 1400, to: 4200, duration: 0.16, gain: 0.16 });
   },
+  chain: (synth, pitch) => {
+    for (const [index, frequency] of [2300, 3100, 2600, 3500, 2900].entries()) {
+      const start = frequency * pitch;
+      synth.tone({ from: start, to: start * 0.94, duration: 0.05, gain: 0.09, delay: index * 0.035 }, 'triangle');
+    }
+    synth.noiseSweep({ from: 3000, to: 6200, duration: 0.18, gain: 0.2 }, 1.4);
+  },
+  reap: synth => {
+    synth.noiseSweep({ from: 260, to: 3600, duration: 0.34, gain: 0.6 }, 0.7);
+    synth.tone({ from: 98, to: 46, duration: 0.6, gain: 0.5 }, 'sawtooth');
+    synth.tone({ from: 740, to: 735, duration: 1.1, gain: 0.1, delay: 0.08 });
+  },
   lullaby: synth => {
     synth.notes([81, 76, 72, 69, 64], 0.16, 0.36);
   },
