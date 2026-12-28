@@ -72,7 +72,7 @@ export class GameBrowser {
   async openGame(options: OpenOptions & { save: Character }): Promise<Page> {
     const page = await this.open(options);
     await page.click('text=Chơi một mình', { timeout: 30_000 });
-    await page.click('text=Tiếp tục');
+    await page.click('.roster-hero .pick-btn');
     await page.waitForSelector('.hud .player-card');
     await page.waitForTimeout(700);
     return page;

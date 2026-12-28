@@ -83,7 +83,7 @@ export class SettingsPanel extends Panel {
   }
 
   private renderDeleteCharacter() {
-    const askAndDelete = () => confirm('Xóa nhân vật và chơi lại từ đầu?') && this.app.deleteCharacter();
+    const askAndDelete = () => confirm('Xóa vĩnh viễn nhân vật này?') && this.app.deleteCharacter();
     return h('div.row.spread', {}, h('span'), h('button.btn.danger', { onclick: askAndDelete }, 'Xóa nhân vật'));
   }
 }

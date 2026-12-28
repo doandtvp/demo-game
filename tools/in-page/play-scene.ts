@@ -37,7 +37,7 @@ async function enterGame() {
   virtualTime.frame(16);
   scene.clock = 0;
   clickButton('Chơi một mình');
-  clickButton('Tiếp tục');
+  document.querySelector<HTMLElement>('.roster-hero .pick-btn')!.click();
 }
 
 /** Sáu con gần nhất sắp chết, vài con dính trạng thái, để cảnh có đủ hình cháy, trói, chậm và chết. */

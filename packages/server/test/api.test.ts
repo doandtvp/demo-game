@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { PROTOCOL_VERSION } from '@ctl/shared';
+import { MAX_CHARACTERS, PROTOCOL_VERSION } from '@ctl/shared';
 import type { CharacterSummary } from '@ctl/shared';
 import { useTestServer } from './helpers/test-server';
 
@@ -41,9 +41,10 @@ test('đăng ký, đăng nhập và kiểm tra dữ liệu gửi lên', async ()
   expect(await create('Lý Bạch', 'kiem', 'constructor')).toBe(400);
   expect(await create('  Lý   Bạch ')).toBe(200);
   expect(await create('lý bạch')).toBe(409);
-  // tối đa 3 nhân vật, kể cả khi gửi cùng lúc
-  const statuses = await Promise.all(['Một', 'Hai2', 'Ba3', 'Bốn'].map(name => create(name)));
-  expect(statuses.filter(status => status === 200).length).toBe(2);
+  // không vượt giới hạn, kể cả khi gửi cùng lúc
+  const names = Array.from({ length: MAX_CHARACTERS + 1 }, (_, index) => `Người ${index}`);
+  const statuses = await Promise.all(names.map(name => create(name)));
+  expect(statuses.filter(status => status === 200).length).toBe(MAX_CHARACTERS - 1);
   const [character] = await listCharacters(token);
   expect(character.name).toBe('Lý Bạch');
 

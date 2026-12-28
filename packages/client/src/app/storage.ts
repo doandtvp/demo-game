@@ -1,9 +1,5 @@
-import { migrateCharacter } from '@ctl/shared';
-import type { Character } from '@ctl/shared';
-
-/** Mọi thứ trò chơi nhớ trong trình duyệt. Đừng đổi các tên khóa này, người chơi cũ sẽ mất dữ liệu. */
+/** Mọi thứ trò chơi nhớ trong trình duyệt, trừ nhân vật (xem solo-saves.ts). Đừng đổi các tên khóa này, người chơi cũ sẽ mất dữ liệu. */
 const KEYS = {
-  character: 'ctl-save-1',
   settings: 'ctl-settings',
   farmOptions: 'ctl-farm',
   learnedHints: 'ctl-tips',
@@ -33,12 +29,3 @@ export const storage = {
     }
   },
 };
-
-export function loadSavedCharacter(): Character | null {
-  const saved = storage.readJson<Parameters<typeof migrateCharacter>[0]>('character');
-  try {
-    return saved ? migrateCharacter(saved) : null;
-  } catch {
-    return null;
-  }
-}

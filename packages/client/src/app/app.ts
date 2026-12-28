@@ -1,5 +1,5 @@
 import { currentGuide, Game, nextWaypoint, noInput, runCommand, TICK_SECONDS } from '@ctl/shared';
-import type { Character, CommandName, Commands, GameEvent, Guide, Input, Waypoint } from '@ctl/shared';
+import type { CommandName, Commands, GameEvent, Guide, Input, Waypoint } from '@ctl/shared';
 import { AudioEngine } from '../audio/audio-engine';
 import { Controls } from '../input/controls';
 import { Api } from '../network/api';
@@ -9,6 +9,8 @@ import type { Ui } from '../ui/ui';
 import { AutoMove } from './auto-move';
 import { playEventSound } from './event-sounds';
 import { Farming } from './farming';
+import { soloSaves } from './solo-saves';
+import type { SoloSave } from './solo-saves';
 import { storage } from './storage';
 
 const SAVE_INTERVAL_MS = 8000;
@@ -57,6 +59,8 @@ export class App {
   alpha = 0;
   /** Khựng hình một thoáng khi trúng đòn nặng. Chỉ có khi chơi một mình. */
   freezeMs = 0;
+  /** Ô lưu của nhân vật đang chơi một mình. */
+  private saveSlot = 1;
   /** Giảm bớt hiệu ứng cho máy yếu. */
   lowEffects = false;
 
@@ -75,8 +79,9 @@ export class App {
   }
 
   // ---------- Vào và rời game ----------
-  start(character: Character) {
+  start({ slot, character }: SoloSave) {
     this.game = new Game(character);
+    this.saveSlot = slot;
     this.autoMove.stop();
     this.farming.farm = null;
     this.resetClock();
@@ -132,7 +137,7 @@ export class App {
   }
   deleteCharacter() {
     this.game = null;
-    storage.remove('character');
+    soloSaves.remove(this.saveSlot);
     location.reload();
   }
 
@@ -140,7 +145,7 @@ export class App {
   /** Chơi mạng thì máy chủ giữ nhân vật, trình duyệt không lưu gì. */
   save() {
     if (this.game && !this.link) {
-      storage.writeJson('character', this.game.character);
+      soloSaves.write({ slot: this.saveSlot, character: this.game.character });
     }
   }
   private loadSettings() {

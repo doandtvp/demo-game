@@ -168,17 +168,15 @@
   .title-content {
     gap: 6px;
   }
-  .last-character {
-    grid-template-columns: auto auto;
-    gap: 0 10px;
-    align-items: center;
-    margin: 0;
-  }
-  .last-character .animated-hero {
-    display: none;
+  .roster {
+    gap: 6px;
   }
   .roster-hero {
-    height: 200px;
+    width: 130px;
+    height: 190px;
+  }
+  .roster-hero .pick-btn {
+    padding: 0 2px 18px;
   }
   .roster-hero .animated-hero {
     width: 150px;
@@ -280,6 +278,7 @@
   }
   .roster-hero {
     width: 150px;
+    height: 196px;
   }
   .invitations {
     top: 150px;

@@ -9,7 +9,8 @@ import type { Snapshot } from './protocol';
  */
 
 // ---------- Giới hạn hai phía cùng dùng ----------
-export const MAX_CHARACTERS = 3;
+/** Số nhân vật của một tài khoản, và số ô lưu khi chơi một mình: đủ cho mỗi phái một người. */
+export const MAX_CHARACTERS = 6;
 export const MAX_PARTY_SIZE = 6;
 /** Số người tối đa trong một khu. */
 export const ZONE_CAPACITY = 30;

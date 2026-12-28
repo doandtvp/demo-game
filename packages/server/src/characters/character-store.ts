@@ -5,9 +5,8 @@ import {
   ELEMENTS,
   MAX_CHARACTERS,
   migrateCharacter,
-  PRIVATE_MAPS,
-  realmTitle,
   Rng,
+  summarizeCharacter,
 } from '@ctl/shared';
 import type { Character, CharacterSummary, CreateCharacterRequest } from '@ctl/shared';
 import type { Database } from '../database/database';
@@ -29,19 +28,6 @@ function parseName(rawName: unknown): string {
   return name;
 }
 
-function toSummary(id: number, character: Character): CharacterSummary {
-  return {
-    id,
-    name: character.name,
-    classId: character.classId,
-    level: character.level,
-    realm: realmTitle(character.level),
-    map: PRIVATE_MAPS[character.map]?.map ?? character.map,
-    robeTier: character.equipment.ao?.tier ?? 0,
-    weaponTier: character.equipment.vu_khi?.tier ?? 0,
-  };
-}
-
 /** Nhân vật trong cơ sở dữ liệu. */
 export class CharacterStore {
   constructor(private database: Database) {}
@@ -51,7 +37,7 @@ export class CharacterStore {
       'SELECT id, data FROM characters WHERE account_id = $1 ORDER BY id',
       [accountId],
     );
-    return rows.map(row => toSummary(Number(row.id), migrateCharacter(row.data)));
+    return rows.map(row => summarizeCharacter(Number(row.id), migrateCharacter(row.data)));
   }
 
   async create(accountId: number, request: Partial<Record<keyof CreateCharacterRequest, unknown>>): Promise<number> {

@@ -1,16 +1,17 @@
-import { createCharacter, realmTitle, Rng } from '@ctl/shared';
+import { createCharacter, Rng, summarizeCharacter } from '@ctl/shared';
 import type { Character } from '@ctl/shared';
-import { loadSavedCharacter } from '../../app/storage';
+import { soloSaves } from '../../app/solo-saves';
+import type { SoloSave } from '../../app/solo-saves';
 import { drawHills } from '../../art/environment/hills';
 import { drawParticleSprites } from '../../art/environment/particle-sprites';
 import { drawMist, drawSun } from '../../art/environment/sky';
 import { animatedHero } from '../animated-hero';
 import { h, img } from '../dom';
 import type { Child } from '../dom';
-import { robeTierOf, weaponTierOf } from '../hero-portrait';
 import type { Ui } from '../ui';
 import { AccountScreens } from './account-screens';
 import { CharacterCreation } from './character-creation';
+import { renderRoster } from './roster';
 
 const VERSION = 'v0.4';
 
@@ -39,50 +40,57 @@ export class TitleScreen {
     return page;
   }
 
+  /** Chưa có ai thì đi tạo nhân vật luôn. */
   showSoloMenu() {
-    const save = loadSavedCharacter();
-    const startNew = () => {
-      if (!save || confirm(`Bắt đầu lại sẽ xóa nhân vật ${save.name}. Tiếp tục?`)) {
-        this.showCharacterCreation(false);
-      }
-    };
-    this.showPage(
-      save && this.renderLastCharacter(save),
-      save && h('button.plaque.red', { onclick: () => this.startSolo(save) }, 'Tiếp tục'),
-      h('button.plaque', { onclick: startNew }, 'Nhân vật mới'),
-      h('button.btn', { onclick: () => this.open() }, 'Quay lại'),
+    const saves = soloSaves.list();
+    if (!saves.length) return this.showCharacterCreation(false);
+    const characterIn = (slot: number) => saves.find(save => save.slot === slot)!;
+    const roster = renderRoster(
+      saves.map(({ slot, character }) => summarizeCharacter(slot, character)),
+      {
+        onPlay: ({ id }) => this.startSolo(characterIn(id)),
+        onRemove: ({ id }) => {
+          soloSaves.remove(id);
+          this.showSoloMenu();
+        },
+        onCreate: () => this.showCharacterCreation(false),
+      },
     );
+    this.showPage(...roster, h('button.btn', { onclick: () => this.open() }, 'Quay lại'));
   }
 
   showCharacterCreation(isOnline: boolean) {
     const creation = new CharacterCreation({
-      onCancel: () => (isOnline ? this.accounts.leaveCreation() : this.showSoloMenu()),
+      onCancel: () => (isOnline ? this.accounts.leaveCreation() : this.leaveSoloCreation()),
       onCreate: (name, classId, spiritRoot) =>
         isOnline
           ? this.accounts.createCharacter(name, classId, spiritRoot)
-          : this.startSolo(createCharacter(name, classId, spiritRoot, new Rng(Date.now() & 0x7fffffff))),
+          : this.createSolo(createCharacter(name, classId, spiritRoot, new Rng(Date.now() & 0x7fffffff))),
     });
     this.ui.modal.show(h('div.title-screen.creating', {}, this.renderScenery(), creation.element));
     creation.focus();
   }
 
-  private startSolo(character: Character) {
-    this.enterGame(() => this.ui.app.start(character));
+  /** Chưa có ai thì về hẳn màn mở đầu, kẻo quay lại đúng bảng này mãi. */
+  private leaveSoloCreation() {
+    if (soloSaves.list().length) {
+      this.showSoloMenu();
+    } else {
+      this.open();
+    }
+  }
+  private createSolo(character: Character) {
+    const slot = soloSaves.freeSlot();
+    if (slot === null) throw new Error('Đã đủ nhân vật, hãy xóa bớt một người');
+    this.startSolo({ slot, character });
+  }
+  private startSolo(save: SoloSave) {
+    this.enterGame(() => this.ui.app.start(save));
   }
 
   enterGame(start?: () => void) {
     this.isOpen = false;
     this.ui.enterGame(start);
-  }
-
-  private renderLastCharacter(save: Character) {
-    return h(
-      'div.last-character',
-      {},
-      animatedHero(save.classId, robeTierOf(save), weaponTierOf(save)),
-      h('b', {}, save.name),
-      h('small', {}, realmTitle(save.level)),
-    );
   }
 
   /** Núi, sương và người ngự kiếm, dựng từ chính hình vẽ trong game. Chỉ dựng một lần để cảnh không giật lại. */

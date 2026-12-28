@@ -1,9 +1,8 @@
-import { MAX_CHARACTERS } from '@ctl/shared';
 import type { CharacterSummary, ClassId, ElementId } from '@ctl/shared';
 import { storage } from '../../app/storage';
-import { animatedHero } from '../animated-hero';
-import { h, img } from '../dom';
-import { menuIcon } from '../ui-icons';
+import { h } from '../dom';
+import { renderRoster } from './roster';
+import { singleFlight } from './single-flight';
 import type { TitleScreen } from './title-screen';
 
 const field = (label: string, input: HTMLInputElement) => h('label.field', {}, h('span', {}, label), input);
@@ -109,55 +108,20 @@ export class AccountScreens {
 
   private showRoster(characters: CharacterSummary[]) {
     this.hasCharacters = characters.length > 0;
-    const problem = h('p.form-error', { role: 'alert' });
-    const roster = h('div.roster');
-    const play = singleFlight(problem, async (character: CharacterSummary) => {
-      roster.classList.add('busy');
-      try {
-        await this.app.join(character.id);
+    const roster = renderRoster(characters, {
+      onPlay: async ({ id }) => {
+        await this.app.join(id);
         this.title.enterGame();
-      } finally {
-        roster.classList.remove('busy');
-      }
+      },
+      onRemove: async ({ id }) => {
+        await this.api.deleteCharacter(id);
+        this.showRoster(await this.api.listCharacters());
+      },
+      onCreate: () => this.title.showCharacterCreation(true),
     });
-    const remove = singleFlight(problem, async (character: CharacterSummary) => {
-      if (!confirm(`Xóa vĩnh viễn nhân vật ${character.name}, cấp ${character.level}?`)) return;
-      await this.api.deleteCharacter(character.id);
-      this.showRoster(await this.api.listCharacters());
-    });
-    roster.append(...characters.map(character => this.renderRosterHero(character, play, remove)));
-    if (characters.length < MAX_CHARACTERS) {
-      const create = () => this.title.showCharacterCreation(true);
-      roster.append(h('button.roster-hero.create-new', { onclick: create }, h('i', {}, '+'), 'Tạo nhân vật'));
-    }
     this.title.showPage(
-      roster,
-      problem,
+      ...roster,
       h('div.row', {}, this.renderBackButton(), h('button.btn', { onclick: () => this.signOut() }, 'Đăng xuất')),
-    );
-  }
-
-  private renderRosterHero(
-    character: CharacterSummary,
-    onPlay: (character: CharacterSummary) => unknown,
-    onRemove: (character: CharacterSummary) => unknown,
-  ) {
-    const { name, classId, robeTier, weaponTier, realm } = character;
-    return h(
-      'div.roster-hero',
-      {},
-      h(
-        'button.pick-btn',
-        { onclick: () => void onPlay(character) },
-        animatedHero(classId, robeTier, weaponTier),
-        h('b', {}, name),
-        h('small', {}, realm),
-      ),
-      h(
-        'button.icon-btn.delete-btn',
-        { onclick: () => void onRemove(character), 'aria-label': `Xóa ${name}`, title: 'Xóa nhân vật' },
-        img(menuIcon('close')),
-      ),
     );
   }
 
@@ -172,20 +136,4 @@ export class AccountScreens {
     storage.remove('token');
     this.showSignIn();
   }
-}
-
-/** Mỗi lúc chỉ cho một yêu cầu chạy; hỏng thì ghi lý do vào chỗ báo lỗi. */
-function singleFlight<T>(problem: HTMLElement, action: (value: T) => Promise<void> | void) {
-  let isBusy = false;
-  return async (value: T) => {
-    if (isBusy) return;
-    isBusy = true;
-    problem.textContent = '';
-    try {
-      await action(value);
-    } catch (error) {
-      problem.textContent = (error as Error).message;
-    }
-    isBusy = false;
-  };
 }

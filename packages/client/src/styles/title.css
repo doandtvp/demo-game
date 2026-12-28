@@ -215,18 +215,6 @@
   position: relative;
 }
 
-.last-character {
-  display: grid;
-  justify-items: center;
-  text-shadow: var(--text-outline);
-  margin: -14px 0 -4px;
-  line-height: 1.15;
-}
-
-.last-character b {
-  font-size: 22px;
-}
-
 .version {
   position: absolute;
   right: 14px;

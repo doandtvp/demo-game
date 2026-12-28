@@ -14,7 +14,6 @@ const MAX_ERRORS = 5;
 
 async function createCharacter(page: Page, classIndex: number) {
   await page.click('text=Chơi một mình', { timeout: 30_000 });
-  await page.click('text=Nhân vật mới');
   await page.fill('.creation-form input', 'Thử Kiếm');
   await page.click(`.class-choice >> nth=${classIndex}`);
   await page.click('text=Nhập thế');
