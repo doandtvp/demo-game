@@ -12,7 +12,9 @@ import type { Scene } from '../lib/scenes';
 import { findStorySave } from '../lib/story-saves';
 import { installVirtualTime } from '../lib/virtual-time';
 
-const SCENES_AT_ONCE = 3;
+const SCENES_AT_ONCE = 2;
+/** Máy đang chật bộ nhớ thì Edge hay tự đóng trang giữa chừng. Cảnh diễn lại từ đầu ra y hệt nên cứ mở trang khác mà diễn. */
+const TRIES_PER_SCENE = 3;
 type Prints = Record<string, string>;
 
 async function printArt(browser: GameBrowser): Promise<Prints> {
@@ -36,6 +38,18 @@ async function printScene(browser: GameBrowser, scene: Scene): Promise<Prints> {
   return Object.fromEntries(frames.map((print, i) => [`cảnh ${scene.name} khung ${(i + 1) * 15}`, print]));
 }
 
+async function printSceneSurely(browser: GameBrowser, scene: Scene): Promise<Prints> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await printScene(browser, scene);
+    } catch (error) {
+      const isPageLost = error instanceof Error && error.message.includes('Target crashed');
+      if (!isPageLost || attempt === TRIES_PER_SCENE) throw error;
+      console.log(`cảnh ${scene.name}: Edge sập trang, diễn lại`);
+    }
+  }
+}
+
 export default async function checkVisuals(mode?: 'save' | 'art') {
   const browser = await GameBrowser.launch();
   const prints = await printArt(browser);
@@ -43,7 +57,7 @@ export default async function checkVisuals(mode?: 'save' | 'art') {
   const pending = mode === 'art' ? [] : [...SCENES];
   const work = async () => {
     for (let scene = pending.shift(); scene; scene = pending.shift()) {
-      Object.assign(prints, await printScene(browser, scene));
+      Object.assign(prints, await printSceneSurely(browser, scene));
       console.log(`xong cảnh ${scene.name}`);
     }
   };
