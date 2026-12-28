@@ -97,7 +97,7 @@
   }
   .creation-form {
     width: min(780px, 100%);
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: 324px 1fr;
     gap: 8px 16px;
     padding: 10px 6px 0;
     margin-top: 22px;
@@ -107,7 +107,9 @@
   }
   .creation-form .class-choices {
     grid-area: 1/1 / span 5;
-    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    align-content: start;
   }
   .skill-grid {
     grid-template-columns: repeat(3, 62px);
@@ -194,7 +196,11 @@
     height: 145px;
   }
   .class-choice {
-    height: 132px;
+    height: 146px;
+  }
+  .class-choice b {
+    padding: 0 14px 2px;
+    font-size: 18px;
   }
   .class-choice > .animated-hero {
     width: 150px;
@@ -204,10 +210,15 @@
 
 @media (max-width: 760px) {
   .class-choices {
-    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
   }
   .class-choice {
-    height: 136px;
+    height: 128px;
+  }
+  .class-choice b {
+    padding: 0 16px 2px;
+    font-size: 18px;
   }
   .class-choice > .animated-hero {
     width: 150px;

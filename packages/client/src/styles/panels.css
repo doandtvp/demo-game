@@ -198,6 +198,12 @@
 .skill-footer {
   margin-top: auto;
   padding-top: 10px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.skill-footer .btn {
+  padding-inline: 14px;
 }
 
 .bounty-row.leader b {

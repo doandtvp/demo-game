@@ -1,5 +1,13 @@
-import { ACTIVE_SKILL_COUNT, canLearn, CLASSES, MAX_SKILL_LEVEL, skillPointsSpent, STAT_NAMES } from '@ctl/shared';
-import type { SkillDef, StatId } from '@ctl/shared';
+import {
+  ACTIVE_SKILL_COUNT,
+  canLearn,
+  CLASSES,
+  MAX_SKILL_LEVEL,
+  skillPointsSpent,
+  STAT_NAMES,
+  valueAtLevel,
+} from '@ctl/shared';
+import type { LeveledValue, SkillDef, StatId } from '@ctl/shared';
 import { skillIcon } from '../../art/icons/skill-icon';
 import { chargeNote } from '../charge-note';
 import { h, img } from '../dom';
@@ -104,22 +112,19 @@ export class SkillsPanel extends Panel {
   private renderLearnRow(skill: SkillDef, level: number) {
     const { character, selected } = this;
     const isLearnable = canLearn(character, selected);
-    let label = level ? 'Nâng tầng' : 'Lĩnh ngộ';
-    if (level >= MAX_SKILL_LEVEL) {
-      label = 'Viên mãn';
-    } else if (character.level < skill.level) {
-      label = `Cần cấp ${skill.level}`;
-    }
+    // đã đầy tầng hoặc chưa đủ cấp thì dòng dưới tên chiêu đã nói rồi
+    const canStillGrow = level < MAX_SKILL_LEVEL && character.level >= skill.level;
     return h(
       'div.row.spread.skill-footer',
       {},
       h('b', {}, `${character.skillPoints} điểm`),
       this.renderResetButton('skills', skillPointsSpent(character)),
-      h(
-        'button.btn.gold' + (isLearnable ? '.pulse' : ''),
-        { disabled: !isLearnable, onclick: this.onCommand('learn', [selected], 'ok') },
-        label,
-      ),
+      canStillGrow &&
+        h(
+          'button.btn.gold' + (isLearnable ? '.pulse' : ''),
+          { disabled: !isLearnable, onclick: this.onCommand('learn', [selected], 'ok') },
+          level ? 'Nâng' : 'Học',
+        ),
     );
   }
 }
@@ -142,12 +147,18 @@ function skillStatLine(name: string, level: number, valueAt: (level: number) => 
   );
 }
 
-function renderActiveStats(skill: SkillDef, level: number) {
-  const damageAt = (at: number) => `${Math.round((skill.damage + skill.damagePerLevel * (at - 1)) * 100)}%`;
+const asPercent = (value: number) => `${Math.round(value * 1000) / 10}%`;
+
+function renderActiveStats({ damage, damagePerLevel, heal, attackBoost, mp, cooldown }: SkillDef, level: number) {
+  const effects: [name: string, value: LeveledValue | false | undefined][] = [
+    ['Sát thương', damage > 0 && { base: damage, perLevel: damagePerLevel }],
+    ['Hồi máu', heal],
+    ['Tăng công', attackBoost],
+  ];
   return [
-    skillStatLine('Sát thương', level, damageAt),
-    statLine('Linh lực', skill.mp),
-    statLine('Hồi chiêu', `${skill.cooldown} giây`),
+    ...effects.map(([name, value]) => value && skillStatLine(name, level, at => asPercent(valueAtLevel(value, at)))),
+    statLine('Linh lực', mp),
+    statLine('Hồi chiêu', `${cooldown} giây`),
   ];
 }
 

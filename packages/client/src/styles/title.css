@@ -320,7 +320,7 @@
 
 .creation-form {
   position: relative;
-  width: min(640px, 100%);
+  width: min(700px, 100%);
   margin-top: 26px;
   display: grid;
   gap: 12px;
@@ -343,16 +343,19 @@
   display: none;
 }
 
+/* Một hàng chia đều cho mọi phái; điện thoại thì xếp ba thẻ một hàng. */
 .class-choices {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
 }
 
 .class-choice {
   position: relative;
   height: 176px;
   display: grid;
+  grid-template-columns: 100%;
   place-items: end center;
   padding: 9px 9px 10px;
   border: 1px solid #0000;
@@ -364,8 +367,9 @@
 .class-choice b {
   position: relative;
   margin-bottom: -2px;
-  padding: 0 22px 2px;
+  padding: 0 20px 2px;
   font-size: 20px;
+  white-space: nowrap;
   color: #fff1cf;
   background: var(--skin-ink-short) 0/100% 100%;
 }
