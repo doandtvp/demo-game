@@ -74,8 +74,10 @@ export type Objective =
   | { type: 'enhance'; slot: SlotId; level: number; text: string }
   | { type: 'allocate'; count: number; text: string }
   | { type: 'learn'; skill: number; text: string }
-  | { type: 'perfect'; text: string }
-  | { type: 'tribulation'; text: string }
+  /** Đầy exp ở cấp cuối của một cảnh giới. */
+  | { type: 'perfect'; realm: number; text: string }
+  /** Độ kiếp để rời một cảnh giới. */
+  | { type: 'tribulation'; realm: number; text: string }
   | { type: 'fly'; text: string };
 
 export interface DialogueLine {
@@ -142,7 +144,8 @@ export interface Character {
   quest: { index: number; state: 'offer' | 'active' | 'ready'; step: number; count: number; used: string[] };
   doubleJump: boolean;
   canFly: boolean;
-  realm: 0 | 1;
+  /** Vị trí trong bảng REALMS. */
+  realm: number;
   foundSecrets: string[];
   visitedMaps: MapId[];
   bounty: Bounty | null;

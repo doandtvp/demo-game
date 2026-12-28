@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   allocatePoints,
+  altarOf,
   bountyOffers,
   breakthrough,
   critRate,
@@ -8,11 +9,17 @@ import {
   dodgeRate,
   elementMultiplier,
   expToLevelUp,
+  firstLevelOf,
   gainExp,
   Game,
   isReadyForTribulation,
   learnSkill,
   LEVEL_CAP,
+  mobExp,
+  realmOfLevel,
+  REALMS,
+  realmTitle,
+  TRIBULATIONS,
 } from '../src';
 import { equip } from '../src/game/character-actions';
 import { noInput } from '../src/game/input';
@@ -46,6 +53,36 @@ describe('lên cấp', () => {
     expect(character).toMatchObject({ level: 11, realm: 1, exp: 0 });
     gainExp(character, 1e9);
     expect(character.level).toBe(LEVEL_CAP);
+  });
+  it('mỗi cảnh giới nối liền cấp cuối của cảnh giới trước', () => {
+    expect([1, 10, 11, 20].map(realmTitle)).toEqual([
+      'Luyện Khí tầng 1',
+      'Luyện Khí tầng 10',
+      'Trúc Cơ tầng 1',
+      'Trúc Cơ tầng 10',
+    ]);
+    for (const [realm, { topLevel }] of REALMS.entries()) {
+      expect([realmOfLevel(firstLevelOf(realm)), realmOfLevel(topLevel)]).toEqual([realm, realm]);
+    }
+  });
+  it('cảnh giới nào còn đường lên cũng có thiên kiếp và đài đá', () => {
+    expect(TRIBULATIONS).toHaveLength(REALMS.length - 1);
+    for (const realm of TRIBULATIONS.keys()) {
+      expect(altarOf(realm).prop).toBeTruthy();
+    }
+  });
+  it('viên mãn của cảnh giới cao nhất thì không cần độ kiếp', () => {
+    const character = { ...newCharacter(), level: LEVEL_CAP, realm: REALMS.length - 1 };
+    gainExp(character, 1e9);
+    expect(character.level).toBe(LEVEL_CAP);
+    expect(isReadyForTribulation(character)).toBe(false);
+  });
+  it('từ cấp 20 tới 30 cần khoảng chín nghìn con cùng cấp, không phải mười bảy nghìn', () => {
+    const levels = Array.from({ length: 10 }, (_, i) => 20 + i);
+    const kills = levels.reduce((sum, level) => sum + expToLevelUp(level) / mobExp(level), 0);
+    expect(kills).toBeGreaterThan(8500);
+    expect(kills).toBeLessThan(9500);
+    expect(expToLevelUp(20)).toBeGreaterThan(expToLevelUp(19));
   });
   it('không cộng quá điểm đang có', () => {
     const character = newCharacter();

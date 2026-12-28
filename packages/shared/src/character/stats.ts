@@ -4,6 +4,7 @@ import { ATTRIBUTES } from '../content/items';
 import { SLOTS } from '../core/types';
 import type { AttributeId, Character, ElementId, StatId } from '../core/types';
 import { AWAKENED_STATS, itemStats } from './items';
+import { REALMS } from './progression';
 
 export type Stats = Record<StatId, number>;
 
@@ -12,7 +13,7 @@ export function computeStats(character: Character): Stats {
   const main = CLASSES[character.classId].mainAttribute;
   const stats: Stats = {
     atk: 6 + 2 * attributes[main],
-    hp: 110 + 15 * (character.level - 1) + 9 * attributes.the + (character.realm ? 80 : 0),
+    hp: 110 + 15 * (character.level - 1) + 9 * attributes.the + REALMS[character.realm].hpBonus,
     mp: 58 + 5 * (character.level - 1) + 4 * attributes.linh,
     def: 2 * character.level,
     crit: 12 + 1.2 * attributes.than,

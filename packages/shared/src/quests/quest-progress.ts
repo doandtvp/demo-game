@@ -99,9 +99,9 @@ function isStepDone(character: Character, step: Objective): boolean {
     case 'enhance':
       return (character.equipment[step.slot]?.enhanceLevel ?? 0) >= step.level;
     case 'perfect':
-      return isReadyForTribulation(character) || character.realm > 0;
+      return character.realm > step.realm || (character.realm === step.realm && isReadyForTribulation(character));
     case 'tribulation':
-      return character.realm > 0;
+      return character.realm > step.realm;
     default:
       return stepCount(character, step) >= stepGoal(step);
   }

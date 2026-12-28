@@ -25,6 +25,7 @@ export * from './content/maps/van-hai';
 export * from './content/mobs';
 export * from './content/npcs';
 export * from './content/sects';
+export * from './content/tribulations';
 export * from './content/quests/chapter-1';
 export * from './content/quests/chapter-2';
 export * from './content/quests/chapter-3';

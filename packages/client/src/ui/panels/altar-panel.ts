@@ -1,4 +1,4 @@
-import { isReadyForTribulation } from '@ctl/shared';
+import { isReadyForTribulation, TRIBULATIONS } from '@ctl/shared';
 import { miscIcon } from '../../art/icons/misc-icon';
 import { chip, h } from '../dom';
 import { Panel } from './panel';
@@ -6,19 +6,14 @@ import { Panel } from './panel';
 /** Vọng Thiên Đài: dặn dò trước khi độ kiếp. */
 export class AltarPanel extends Panel {
   render() {
-    const { hpPotions, mpPotions } = this.character;
+    const { hpPotions, mpPotions, realm } = this.character;
+    const waves = TRIBULATIONS[realm]?.waves ?? [];
     return [
       h(
         'div.column.grow',
         {},
         h('p', {}, 'Mây đen xoáy quanh đỉnh đài. Bước lên là không thể quay lại cho tới khi trời hỏi xong.'),
-        h(
-          'ul',
-          {},
-          h('li', {}, 'Đợt một: sét đánh theo vệt sáng dưới chân.'),
-          h('li', {}, 'Đợt hai: sét quét ngang, luôn có một khe trống.'),
-          h('li', {}, 'Đợt ba: đánh bại Tâm Ma, bản sao của chính ngươi.'),
-        ),
+        h('ul', {}, ...waves.map(({ advice }) => h('li', {}, advice))),
         h(
           'p.muted',
           {},

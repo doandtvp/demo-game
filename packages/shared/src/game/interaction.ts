@@ -3,6 +3,7 @@ import { POTION_CAP } from '../character/inventory';
 import { rollItem } from '../character/items';
 import { expToLevelUp } from '../character/progression';
 import type { Portal, Prop } from '../content/maps/map-types';
+import { TRIBULATIONS } from '../content/tribulations';
 import { TILE } from '../core/physics';
 import type { NpcId, SlotId } from '../core/types';
 import { currentQuest, currentStep, progressAtLeast, visibleNpcs } from '../quests/quest-progress';
@@ -50,13 +51,19 @@ export function interact(player: Game) {
   }
 }
 
+/** Đài này có phải của lần độ kiếp sắp tới, và truyện đã tới lúc chưa. */
+function isAltarOpen({ character }: Game, prop: Prop) {
+  const next = TRIBULATIONS[character.realm];
+  return !!next && next.altar === prop.id && progressAtLeast(character, next.requiredQuest);
+}
+
 /** on: dùng được lúc này; off: chưa tới lúc; done: đã xong. */
 export function propState(player: Game, prop: Prop): 'off' | 'on' | 'done' {
   const { character } = player;
   if (prop.secret) return character.foundSecrets.includes(prop.id) ? 'done' : 'on';
   if (prop.kind === 'herb') return (player.herbRegrowTimes.get(prop.id) ?? 0) > player.time ? 'done' : 'on';
   if (prop.kind === 'board') return 'on';
-  if (prop.kind === 'altar') return progressAtLeast(character, 'q18+') && !character.realm ? 'on' : 'off';
+  if (prop.kind === 'altar') return isAltarOpen(player, prop) ? 'on' : 'off';
   if (!prop.questId) return 'off';
   if (currentQuest(character)?.id !== prop.questId) return progressAtLeast(character, prop.questId) ? 'done' : 'off';
   const step = currentStep(character);

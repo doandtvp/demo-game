@@ -9,7 +9,6 @@ import type { GameEvent } from '../game/game-events';
 import type { Input } from '../game/input';
 import { FLY_MP_PER_SECOND } from '../game/player-tick';
 import { applyAimAssist } from '../game/targeting';
-import type { Tribulation } from '../game/tribulation';
 import type { DungeonView } from '../world/dungeon';
 import type { Mob } from '../world/entities';
 import { tickHazards, tickShots } from '../world/projectiles';
@@ -178,7 +177,7 @@ export class NetGame extends Game {
       ? {
           time: 0,
           nextStrikeTimer: 9,
-          wave: snapshot.T[0] as Tribulation['wave'],
+          wave: snapshot.T[0],
           endTimer: snapshot.T[1],
           won: !!snapshot.T[2],
         }

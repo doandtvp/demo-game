@@ -2,7 +2,7 @@ import { CLASSES, MAX_SKILL_LEVEL } from '../content/classes';
 import type { Rng } from '../core/rng';
 import type { AttributeId, Character, ClassId, ElementId } from '../core/types';
 import { rollItem } from './items';
-import { expToLevelUp, LEVEL_CAP } from './progression';
+import { expToLevelUp, LEVEL_CAP, realmTitle, REALMS } from './progression';
 import { SAVE_VERSION } from './save-migration';
 import { computeStats } from './stats';
 
@@ -57,9 +57,13 @@ export function createCharacter(name: string, classId: ClassId, spiritRoot: Elem
 }
 
 /** Đang chờ đột phá: không tích thêm exp cho tới khi vượt thiên kiếp. */
-export const atBarrier = (character: Character) => character.level === 10 && character.realm === 0;
+/** Đã ở cấp cuối của cảnh giới và phía trên còn cảnh giới khác. */
+export const atBarrier = ({ level, realm }: Character) => level === REALMS[realm].topLevel && realm < REALMS.length - 1;
 export const isReadyForTribulation = (character: Character) =>
-  atBarrier(character) && character.exp >= expToLevelUp(10);
+  atBarrier(character) && character.exp >= expToLevelUp(character.level);
+/** Tên cảnh giới hiện cho người chơi: 'Luyện Khí tầng 7', đầy exp thì 'Luyện Khí viên mãn'. */
+export const cultivationTitle = (character: Character) =>
+  isReadyForTribulation(character) ? `${REALMS[character.realm].name} viên mãn` : realmTitle(character.level);
 
 /** Trả về số cấp vừa lên. */
 export function gainExp(character: Character, amount: number): number {
@@ -85,7 +89,7 @@ function levelUp(character: Character) {
   character.mp = stats.mp;
 }
 export function breakthrough(character: Character) {
-  character.realm = 1;
+  character.realm++;
   character.exp = 0;
   levelUp(character);
   const stats = computeStats(character);

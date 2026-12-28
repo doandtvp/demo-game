@@ -1,6 +1,9 @@
-/** Thiên kiếp ở Độ Kiếp Đài: ba đợt sét, đợt cuối có tâm ma. */
+/** Diễn biến của thiên kiếp. Đợt nào, lúc nào, ở đâu nằm trong content/tribulations.ts. */
 import { breakthrough, isReadyForTribulation } from '../character/character';
-import { PRIVATE_MAPS } from '../content/maps/maps';
+import { REALMS } from '../character/progression';
+import { MAPS, PRIVATE_MAPS } from '../content/maps/maps';
+import { altarOf, TRIBULATIONS } from '../content/tribulations';
+import type { StrikeKind } from '../content/tribulations';
 import { TILE } from '../core/physics';
 import { progressAtLeast } from '../quests/quest-progress';
 import { createHazard } from '../world/entities';
@@ -9,7 +12,8 @@ import type { Game } from './game';
 
 export interface Tribulation {
   time: number;
-  wave: 0 | 1 | 2 | 3;
+  /** Đợt thứ mấy, 0 là lúc nghỉ giữa hai đợt. */
+  wave: number;
   nextStrikeTimer: number;
   /** Đã ngã ngũ, còn bấy nhiêu giây thì rời đài. */
   endTimer: number;
@@ -17,14 +21,18 @@ export interface Tribulation {
 }
 
 export function startTribulation(player: Game): string | null {
-  const character = player.character;
-  if (character.realm) return 'Ngươi đã qua cửa này rồi';
-  if (!progressAtLeast(character, 'q18+')) return 'Đài đá lạnh ngắt. Chưa tới lúc.';
+  const { character } = player;
+  const { realm } = character;
+  // mỗi đài chỉ dùng cho một lần độ kiếp
+  if (!TRIBULATIONS[realm] || altarOf(realm).map !== player.map.id) return 'Ngươi đã qua cửa này rồi';
+  const { map, requiredQuest, lockedText } = TRIBULATIONS[realm];
+  if (!progressAtLeast(character, requiredQuest)) return lockedText;
   if (!isReadyForTribulation(character)) return 'Linh khí chưa viên mãn';
   if (character.tribulationCooldown > 0) {
     return `Thiên kiếp chưa tụ lại, chờ ${Math.ceil(character.tribulationCooldown)} giây`;
   }
-  player.enterMap('do_kiep', 22, 21);
+  const { x, y } = MAPS[map].entrance;
+  player.enterMap(map, x, y);
   character.hp = player.stats.hp;
   character.mp = player.stats.mp;
   player.tribulation = { time: 0, wave: 0, nextStrikeTimer: 0, endTimer: 0, won: false };
@@ -32,16 +40,19 @@ export function startTribulation(player: Game): string | null {
   return null;
 }
 
-/** Đợt nào bắt đầu từ giây thứ mấy; 0 là lúc nghỉ giữa hai đợt. */
-const WAVES: [from: number, wave: Tribulation['wave']][] = [
-  [52, 3],
-  [48, 0],
-  [26, 2],
-  [22, 0],
-  [2.5, 1],
-  [0, 0],
-];
-const PLATFORM = { left: 3 * TILE, right: 43 * TILE, y: 21 * TILE };
+/** Luật của lần độ kiếp đang diễn ra. */
+const currentTribulation = (player: Game) => TRIBULATIONS[player.character.realm];
+
+/** Một kiểu giáng sét. `strike` trả về số giây tới lần giáng kế tiếp. */
+interface Strike {
+  start?: (player: Game) => void;
+  strike: (player: Game, time: number) => number;
+}
+const STRIKES: Record<StrikeKind, Strike> = {
+  chase: { strike: chasingBolts },
+  pattern: { strike: patternedBolts },
+  demon: { start: summonHeartDemon, strike: demonBolts },
+};
 
 export function tickTribulation(player: Game, dt: number) {
   const tribulation = player.tribulation!;
@@ -54,28 +65,24 @@ export function tickTribulation(player: Game, dt: number) {
   }
   tribulation.time += dt;
   tribulation.nextStrikeTimer -= dt;
-  const [, wave] = WAVES.find(([from]) => tribulation.time >= from)!;
-  if (wave && wave !== tribulation.wave) {
-    startWave(player, wave);
-  }
+  const { waves } = currentTribulation(player);
+  const index = waves.findIndex(({ from, until }) => tribulation.time >= from && tribulation.time < until);
+  const wave = index + 1;
+  const isNewWave = wave && wave !== tribulation.wave;
   tribulation.wave = wave;
-  if (!wave || tribulation.nextStrikeTimer > 0) return;
-  const strike = [chasingBolts, patternedBolts, demonBolts][wave - 1];
-  tribulation.nextStrikeTimer = strike(player, tribulation.time);
-}
-
-function startWave(player: Game, wave: Tribulation['wave']) {
-  player.emit({ type: 'tribulation', phase: 'wave', wave });
-  player.tribulation!.nextStrikeTimer = 0.6;
-  if (wave === 3) {
-    const at = player.motion.x > 23 * TILE ? 10 : 34; // hiện ra ở phía xa người chơi
-    addMob(player.world, 'tam_ma', 4, 40, 21, { at, owner: player }).aggressive = true;
+  if (!wave) return;
+  const { start, strike } = STRIKES[waves[index].strike];
+  if (isNewWave) {
+    player.emit({ type: 'tribulation', phase: 'wave', wave });
+    tribulation.nextStrikeTimer = 0.6;
+    start?.(player);
+  }
+  if (tribulation.nextStrikeTimer <= 0) {
+    tribulation.nextStrikeTimer = strike(player, tribulation.time);
   }
 }
 
-// Mỗi kiểu giáng sét trả về số giây tới lần giáng kế tiếp.
-
-/** Đợt 1: sét nhắm vào chỗ đứng, về sau thêm một tia đánh lệch. */
+/** Sét nhắm vào chỗ đứng, về sau thêm một tia đánh lệch. */
 function chasingBolts(player: Game, time: number): number {
   const { rng, motion } = player;
   dropLightning(player, motion.x + rng.range(-12, 12));
@@ -84,7 +91,7 @@ function chasingBolts(player: Game, time: number): number {
   return 1.15;
 }
 
-/** Đợt 2: một trong ba thế sét. */
+/** Một trong ba thế sét. */
 function patternedBolts(player: Game): number {
   const { rng } = player;
   const pattern = rng.int(0, 2);
@@ -118,24 +125,33 @@ function patternedBolts(player: Game): number {
   return 2.5;
 }
 
-/** Đợt 3: sét thưa và nhẹ hơn, vì còn phải đánh tâm ma. */
+/** Tâm ma hiện ra ở phía xa người chơi. */
+function summonHeartDemon(player: Game) {
+  const { left, right, y } = currentTribulation(player).platform;
+  const at = player.motion.x > ((left + right) / 2) * TILE ? left + 7 : right - 9;
+  const level = REALMS[player.character.realm].topLevel;
+  addMob(player.world, 'tam_ma', left + 1, right - 3, y, { at, owner: player, level }).aggressive = true;
+}
+
+/** Sét thưa và nhẹ hơn, vì còn phải đánh tâm ma. */
 function demonBolts(player: Game): number {
   dropLightning(player, player.motion.x + player.rng.range(-30, 30), { delay: 1, hpFraction: 0.13 });
   return 2.6;
 }
 
 function dropLightning(player: Game, x: number, { delay = 0.85, width = 34, hpFraction = 0.17 } = {}) {
+  const { platform } = currentTribulation(player);
   player.world.hazards.push(
     createHazard({
       id: player.world.nextId(),
       kind: 'bolt',
-      x: Math.max(PLATFORM.left, Math.min(PLATFORM.right, x)),
-      y: PLATFORM.y,
+      x: Math.max(platform.left * TILE, Math.min(platform.right * TILE, x)),
+      y: platform.y * TILE,
       w: width,
       h: 400,
       timer: delay + player.latency,
       hpFraction,
-      level: 10,
+      level: REALMS[player.character.realm].topLevel,
     }),
   );
 }
@@ -163,6 +179,7 @@ export function loseTribulation(player: Game) {
 export function endTribulation(player: Game) {
   const tribulation = player.tribulation!;
   const character = player.character;
+  const { map, x, y } = PRIVATE_MAPS[currentTribulation(player).map]!;
   player.tribulation = null;
   if (tribulation.won) {
     breakthrough(character);
@@ -174,6 +191,5 @@ export function endTribulation(player: Game) {
     character.tribulationCooldown = 45;
     character.hp = Math.round(player.stats.hp * 0.6);
   }
-  const { map, x, y } = PRIVATE_MAPS.do_kiep!;
   player.enterMap(map, x - 1, y);
 }

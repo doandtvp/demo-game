@@ -7,7 +7,6 @@ import type { MobBehavior, MobTurn } from './shared';
 
 /** Mỗi đòn trừ thẳng bấy nhiêu phần máu tối đa, nên mặc đồ gì cũng phải né. */
 const HP_FRACTION = 0.1;
-const LEVEL = 10;
 
 export const heartDemon: MobBehavior = (world, mob, turn) => {
   const { target, dx, dy, distance, speed, dt } = turn;
@@ -51,11 +50,11 @@ function strike(world: World, mob: Mob, { target }: MobTurn, ranged: boolean) {
       radius: 7,
       damage: 0,
       hpFraction: HP_FRACTION,
-      level: LEVEL,
+      level: mob.level,
       accuracy: ALWAYS_HIT,
     });
   } else if (dx * face > -10 && Math.abs(dx) < 48 && Math.abs(target.motion.y - body.y) < 34) {
-    hurtPlayer(target, target.stats.hp * HP_FRACTION, true, LEVEL, 0, mob);
+    hurtPlayer(target, target.stats.hp * HP_FRACTION, true, mob.level, 0, mob);
   }
   world.emit({ type: 'effect', effect: 'shadowSwing', x: body.x + face * 20, y: body.y - 14, radius: face });
 }

@@ -9,7 +9,7 @@ export interface Portal {
   toX: number;
   toY: number;
   requiredQuest?: string;
-  requiredRealm?: 1;
+  requiredRealm?: number;
   lockedText?: string;
   /** Cửa trong bí cảnh: mở khi đã dọn xong bấy nhiêu phòng. */
   roomsToClear?: number;

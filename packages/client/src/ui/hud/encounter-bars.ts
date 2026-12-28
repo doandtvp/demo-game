@@ -1,4 +1,4 @@
-import { DUNGEON_LIVES, DUNGEON_ROOMS, levelThreat, mobName } from '@ctl/shared';
+import { DUNGEON_LIVES, DUNGEON_ROOMS, levelThreat, mobName, TRIBULATIONS } from '@ctl/shared';
 import type { Game, Mob } from '@ctl/shared';
 import { formatNumber, h } from '../dom';
 import { setBar, setPips, setText } from './live-dom';
@@ -39,11 +39,14 @@ function findCurrentBoss(game: Game) {
 /** Đợt thiên kiếp đang chịu. */
 export class TribulationTitle {
   readonly element = h('div.tribulation-title');
-  update({ tribulation }: Game) {
+  update({ tribulation, character }: Game) {
     this.element.classList.toggle('on', !!tribulation && !tribulation.endTimer);
     if (!tribulation) return;
     const { wave } = tribulation;
-    setText(this.element, wave === 0 ? 'Mây kiếp đang tụ' : `Đợt ${wave} / 3${wave === 3 ? ', chế ngự Tâm Ma' : ''}`);
+    // qua mạng, cảnh giới mới có thể tới trước khi thiên kiếp tan
+    const waves = TRIBULATIONS[character.realm]?.waves ?? [];
+    const goal = waves[wave - 1]?.goal;
+    setText(this.element, wave ? `Đợt ${wave} / ${waves.length}${goal ? `, ${goal}` : ''}` : 'Mây kiếp đang tụ');
   }
 }
 

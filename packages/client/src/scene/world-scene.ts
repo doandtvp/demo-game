@@ -1,6 +1,6 @@
 /** Cảnh chơi: giữ các phần của cảnh và gọi chúng theo đúng thứ tự mỗi khung hình. Không chứa luật chơi. */
 import * as Phaser from 'phaser';
-import { NetGame, TILE } from '@ctl/shared';
+import { NetGame, TILE, TRIBULATIONS } from '@ctl/shared';
 import type { Game, GameEvent, MapDef, Mob } from '@ctl/shared';
 import type { App } from '../app/app';
 import { lerp } from '../art/drawing/math';
@@ -213,7 +213,7 @@ export class WorldScene extends Phaser.Scene {
     const { motion, character } = this.gameState;
     this.camera.jumpTo(motion.x, motion.y - 30);
     this.mobs.preload(map);
-    if (map.id === 'do_kiep') {
+    if (TRIBULATIONS.some(tribulation => tribulation.map === map.id)) {
       // tâm ma mượn hình người chơi, vẽ sẵn để lúc nó hiện ra không bị khựng
       this.wardrobe.textureFor({ classId: character.classId, robe: 0, weapon: 0, shadow: true }, true);
     }

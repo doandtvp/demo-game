@@ -1,4 +1,4 @@
-import { combatPower, expToLevelUp, isReadyForTribulation, realmTitle } from '@ctl/shared';
+import { combatPower, cultivationTitle, expToLevelUp } from '@ctl/shared';
 import type { Character, Game } from '@ctl/shared';
 import { miscIcon } from '../../art/icons/misc-icon';
 import { formatNumber, h, img } from '../dom';
@@ -51,7 +51,7 @@ export class PlayerCard {
     const expRatio = exp / expToLevelUp(level);
     setText(this.level, String(level));
     setText(this.name, character.name);
-    setText(this.realm, isReadyForTribulation(character) ? 'Luyện Khí viên mãn' : realmTitle(level));
+    setText(this.realm, cultivationTitle(character));
     this.hp.set(hp / stats.hp, `${formatNumber(Math.ceil(hp))} / ${formatNumber(stats.hp)}`);
     this.mp.set(mp / stats.mp, `${formatNumber(mp)} / ${formatNumber(stats.mp)}`);
     this.exp.set(expRatio, `${Math.floor(expRatio * 100)}%`);

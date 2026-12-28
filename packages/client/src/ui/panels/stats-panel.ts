@@ -4,11 +4,10 @@ import {
   CLASSES,
   combatPower,
   critRate,
+  cultivationTitle,
   damageReduction,
   dodgeRate,
   ELEMENTS,
-  isReadyForTribulation,
-  realmTitle,
 } from '@ctl/shared';
 import type { AttributeId } from '@ctl/shared';
 import { animatedHero } from '../animated-hero';
@@ -53,9 +52,9 @@ export class StatsPanel extends Panel {
 
   private renderIdentity() {
     const { character } = this;
-    const { name, classId, level, spiritRoot } = character;
+    const { name, classId, spiritRoot } = character;
     const root = ELEMENTS[spiritRoot];
-    const realm = isReadyForTribulation(character) ? 'Luyện Khí viên mãn' : realmTitle(level);
+    const realm = cultivationTitle(character);
     return h(
       'div',
       {},

@@ -5,6 +5,7 @@ import type { MapDef, Prop } from '../content/maps/map-types';
 import { MAP_ORDER, MAPS } from '../content/maps/maps';
 import { LEADERS, mobName, MOBS } from '../content/mobs';
 import { npcInfo } from '../content/npcs';
+import { altarOf } from '../content/tribulations';
 import type { Character, MapId, MobId, NpcId, Objective } from '../core/types';
 import { currentQuest, currentStep, fillNames, findNpc, portalLock } from './quest-progress';
 
@@ -170,9 +171,9 @@ function guideForStep(character: Character, step: Objective): Guide {
     case 'fly':
       return { ...base, action: 'use', map: 'van_hai', x: 12, y: 46, tip: 'Bấm F để ngự kiếm' };
     case 'tribulation': {
-      const altar = MAPS.truc_lam.props.find(prop => prop.id === 'altar')!;
+      const { map, prop } = altarOf(step.realm);
       const tip = 'Mang đủ đan dược trước khi độ kiếp';
-      return { ...base, action: 'use', props: [altar], map: 'truc_lam', x: altar.x, y: altar.y, tip };
+      return { ...base, action: 'use', props: [prop], map, x: prop.x, y: prop.y, tip };
     }
   }
 }

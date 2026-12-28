@@ -1,4 +1,16 @@
-import { currentQuest, DUNGEON_ROOMS, itemName, MAPS, QUALITIES, QUESTS, realmTitle } from '@ctl/shared';
+import {
+  currentQuest,
+  DUNGEON_ROOMS,
+  firstLevelOf,
+  itemName,
+  MAPS,
+  PRIVATE_MAPS,
+  QUALITIES,
+  QUESTS,
+  REALMS,
+  realmTitle,
+  TRIBULATIONS,
+} from '@ctl/shared';
 import type { EventOf, GameEvent, MobId } from '@ctl/shared';
 import { itemIcon } from '../../art/icons/item-icon';
 import { miscIcon } from '../../art/icons/misc-icon';
@@ -23,13 +35,6 @@ const SKILL_UNLOCKED_BY_QUEST: Record<string, string> = {
   q19: 'Lĩnh ngộ Ngự Kiếm Thuật',
 };
 
-const TRIBULATION_WAVES = [
-  { title: '', subtitle: '' },
-  { title: 'Đợt một: Vấn Tâm', subtitle: 'Rời khỏi vệt sáng trước khi sét đánh' },
-  { title: 'Đợt hai: Vấn Đạo', subtitle: 'Tìm khe trống giữa các tia sét' },
-  { title: 'Đợt ba: Tâm Ma', subtitle: 'Đánh bại chính mình' },
-];
-
 const LOOT_NOTICES: Partial<Record<EventOf<'loot'>['kind'], Notice<EventOf<'loot'>>>> = {
   item: (ui, { item }) =>
     ui.toast(`${itemName(item!)} (${QUALITIES[item!.quality].name})`, 'quality-' + item!.quality, itemIcon(item!)),
@@ -40,7 +45,7 @@ const LOOT_NOTICES: Partial<Record<EventOf<'loot'>['kind'], Notice<EventOf<'loot
 
 const TRIBULATION_NOTICES: Partial<Record<EventOf<'tribulation'>['phase'], Notice<EventOf<'tribulation'>>>> = {
   wave: (ui, { wave }) => {
-    const { title, subtitle } = TRIBULATION_WAVES[wave!];
+    const { title, subtitle } = TRIBULATIONS[ui.app.game!.character.realm].waves[wave! - 1];
     ui.banners.show(title, subtitle, 'realm');
   },
   lose: ui => ui.banners.show('Thiên kiếp thất bại', 'Mất 10% linh khí. Dưỡng sức rồi thử lại', 'failure'),
@@ -83,8 +88,8 @@ const EVENT_NOTICES: { [Type in GameEvent['type']]?: Notice<EventOf<Type>> } = {
   },
   level: (ui, { level }) => {
     const { character } = ui.app.game!;
-    if (character.level === 11 && character.realm) {
-      ui.banners.show('Trúc Cơ thành công', 'Sinh lực và sát thương tăng mạnh', 'realm');
+    if (character.realm && character.level === firstLevelOf(character.realm)) {
+      ui.banners.show(`${REALMS[character.realm].name} thành công`, 'Sinh lực và sát thương tăng mạnh', 'realm');
     } else {
       ui.banners.show(realmTitle(level), '+10 điểm tiềm năng, +1 điểm kỹ năng', 'level');
     }
@@ -102,7 +107,7 @@ const EVENT_NOTICES: { [Type in GameEvent['type']]?: Notice<EventOf<Type>> } = {
   spawnElite: (ui, { name }) => ui.toast(`Tinh Anh ${name} vừa xuất hiện!`, 'elite'),
   spawnLeader: (ui, { name, text }) => ui.banners.show(name, text, 'leader'),
   map: (ui, { mapId, firstVisit }) => {
-    if (mapId === 'do_kiep' || mapId === 'bi_canh') return;
+    if (PRIVATE_MAPS[mapId]) return;
     const { name, subtitle } = MAPS[mapId];
     ui.banners.show(name, firstVisit ? `${subtitle}. Vùng đất mới!` : subtitle, 'map');
   },
