@@ -1,4 +1,4 @@
-import { DUNGEON_LIVES, DUNGEON_ROOMS, mobName } from '@ctl/shared';
+import { DUNGEON_LIVES, DUNGEON_ROOMS, levelThreat, mobName } from '@ctl/shared';
 import type { Game, Mob } from '@ctl/shared';
 import { formatNumber, h } from '../dom';
 import { setBar, setPips, setText } from './live-dom';
@@ -20,6 +20,7 @@ export class BossBar {
     if (!boss) return;
     const isRaging = !!boss.def.boss && boss.enraged;
     setText(this.name, mobName(boss.type, boss.rank) + (isRaging ? ', cuồng nộ' : ''));
+    this.element.dataset.threat = boss.type === 'tam_ma' ? 'even' : levelThreat(game.character.level, boss.level);
     setBar(this.trail, boss.hp / boss.stats.hp);
     setBar(this.fill, boss.hp / boss.stats.hp);
     setText(this.hp, formatNumber(Math.max(0, boss.hp)));

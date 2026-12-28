@@ -1,5 +1,5 @@
 /** Quái và người chơi khác: nội suy giữa hai ảnh chụp cho chuyển động mượt. */
-import { MOBS } from '../content/mobs';
+import { leaderLevel, MOBS } from '../content/mobs';
 import { TICK_SECONDS, TILE } from '../core/physics';
 import type { Rank } from '../core/types';
 import { createMob } from '../world/entities';
@@ -106,7 +106,7 @@ function mobFromRow(game: NetGame, row: number[]): Mob {
   const [id, typeIndex, x, y, hp, flags, homeRow, , dungeonHp, dungeonLevel] = row;
   const type = MOB_IDS[typeIndex];
   const rank = ((flags >> MOB_FLAGS.rankShift) & 3) as Rank;
-  const level = dungeonLevel ?? MOBS[type].level + (rank === 2 ? 1 : 0);
+  const level = dungeonLevel ?? (rank === 2 ? leaderLevel(type) : MOBS[type].level);
   const stats = mobStats(type, rank, level);
   if (dungeonHp) {
     stats.hp = dungeonHp;

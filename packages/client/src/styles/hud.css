@@ -298,7 +298,15 @@
   font:
     700 24px/1.2 Charm,
     serif;
-  color: #ffb8a0;
+  color: #ffd45a;
+}
+
+.boss-bar[data-threat='deadly'] b {
+  color: #ff8a7a;
+}
+
+.boss-bar[data-threat='easy'] b {
+  color: #8cf0a0;
 }
 
 .boss-bar .bar {

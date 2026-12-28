@@ -49,8 +49,11 @@ export function giveExp(player: Game, amount: number) {
   player.advanceQuest({ type: 'check' });
 }
 
-/** Quái thường rơi theo may rủi, tinh anh, thủ lĩnh và trùm thì chắc chắn có tiền, tinh thạch và đồ. */
-export function dropLoot(player: Game, mob: Mob) {
+/**
+ * Quái thường rơi theo may rủi, tinh anh, thủ lĩnh và trùm thì chắc chắn có tiền, tinh thạch và đồ.
+ * scale: phần thưởng còn lại khi đã hạ con này nhiều lần trong ngày.
+ */
+export function dropLoot(player: Game, mob: Mob, scale = 1) {
   const { rng, character } = player;
   const { level, rank } = mob;
   const boss = !!mob.def.boss;
@@ -63,10 +66,11 @@ export function dropLoot(player: Game, mob: Mob) {
   };
   if (guaranteed || rng.chance(0.7)) {
     const multiplier = boss ? 15 : [1, 5, 10][rank];
-    drop('gold', Math.round((4 + 3.2 * level) * rng.range(0.8, 1.3) * multiplier));
+    drop('gold', Math.round((4 + 3.2 * level) * rng.range(0.8, 1.3) * multiplier * scale));
   }
   if (guaranteed || rng.chance(0.11)) {
-    drop('stone', boss ? 10 + Math.floor(level / 5) : [1, 3 + Math.floor(level / 4), 6 + Math.floor(level / 3)][rank]);
+    const amount = boss ? 10 + Math.floor(level / 5) : [1, 3 + Math.floor(level / 4), 6 + Math.floor(level / 3)][rank];
+    drop('stone', Math.max(1, Math.round(amount * scale)));
   }
   if (rng.chance(rank ? 0.6 : 0.06)) {
     drop('hp', rank === 2 ? 3 : 1);
@@ -77,7 +81,7 @@ export function dropLoot(player: Game, mob: Mob) {
   const tier = lootTier(mob);
   const itemCount = boss ? 3 : rank === 2 ? 2 : 1;
   for (let i = 0; i < itemCount; i++) {
-    if (guaranteed || rng.chance(0.08)) {
+    if (guaranteed ? scale === 1 || rng.chance(scale) : rng.chance(0.08)) {
       const uid = character.nextUid++;
       const slot = rng.pick(SLOTS);
       drop('item', 1, rollItem(rng, uid, slot, tier, rollQuality(rng, rank, boss), character.classId));

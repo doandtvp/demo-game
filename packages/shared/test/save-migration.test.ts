@@ -53,6 +53,12 @@ describe('nâng cấp dữ liệu đã lưu', () => {
     });
     expect(character.bag).toHaveLength(saved.bag.length);
   });
+  it('bản 2 có thêm sổ đếm số lần hạ trùm trong ngày, lượt bí cảnh giữ nguyên', () => {
+    const { bossKills: _bossKills, ...daily } = { ...migrateCharacter(oldSave()).daily, dungeonRuns: 1 };
+    const character = migrateCharacter({ ...migrateCharacter(oldSave()), version: 2, daily });
+    expect(character.daily).toEqual({ ...daily, bossKills: {} });
+    expect(character.version).toBe(SAVE_VERSION);
+  });
   it('bản 1 không còn sót trường tên cũ', () => {
     const current = createCharacter('Mới', 'kiem', 'hoa', new Rng(1));
     expect(Object.keys(migrateCharacter(oldSave())).sort()).toEqual(Object.keys(current).sort());

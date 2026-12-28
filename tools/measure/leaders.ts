@@ -37,20 +37,23 @@ function measureFight(classId: ClassId, { mob: mobId, rank, map, x, y }: Target,
   bot.onlyTarget = { mob: mobId, rank };
   const { game } = bot;
   const { character } = game;
-  const potionsBefore = character.hpPotions;
+  const fullPotions = character.hpPotions;
+  let potionsUsed = 0;
   const findTarget = () => game.mobs.find(mob => mob.type === mobId && mob.rank === rank);
   let wasDead = false;
   for (let tick = 0; tick < TIME_LIMIT_SECONDS * 60; tick++) {
     game.tick(bot.think(tick));
     game.drainEvents();
     if (findTarget()?.state === 'dead') {
-      return `${(tick / 60).toFixed(0)}s/${character.deaths}†/${potionsBefore - character.hpPotions}đan`;
+      return `${(tick / 60).toFixed(0)}s/${character.deaths}†/${potionsUsed + fullPotions - character.hpPotions}đan`;
     }
-    // hồi sinh xong thì quay lại ngay chỗ cũ để đánh tiếp
+    // hồi sinh xong thì mua lại đan rồi quay về chỗ cũ đánh tiếp
     if (game.deadTimer > 0) {
       wasDead = true;
     } else if (wasDead) {
       wasDead = false;
+      potionsUsed += fullPotions - character.hpPotions;
+      character.hpPotions = fullPotions;
       game.enterMap(map, x, y);
     }
   }

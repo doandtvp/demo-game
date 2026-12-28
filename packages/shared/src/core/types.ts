@@ -148,7 +148,12 @@ export interface Character {
   bountiesDone: number;
   tribulationCooldown: number;
   /** Lượt dùng trong ngày; day là số ngày tính theo giờ Việt Nam. */
-  daily: { day: number; dungeonRuns: number };
+  daily: {
+    day: number;
+    dungeonRuns: number;
+    /** Số lần đã hạ từng thủ lĩnh, từng trùm trong ngày: hạ nhiều thì thưởng giảm. */
+    bossKills: Partial<Record<MobId, number>>;
+  };
   dungeonClears: number;
   leaderKills: number;
   map: MapId;

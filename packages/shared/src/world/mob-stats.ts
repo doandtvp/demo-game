@@ -1,6 +1,6 @@
 /** Chỉ số của quái theo loài, cấp và bậc. */
 import { mobExp } from '../character/progression';
-import { MOBS } from '../content/mobs';
+import { LEADERS, MOBS } from '../content/mobs';
 import type { MobId, Rank } from '../core/types';
 
 export interface MobStats {
@@ -35,7 +35,7 @@ export function mobStats(id: MobId, rank: Rank = 0, level = MOBS[id].level, scal
     rank === 2
       ? {
           ...def,
-          hp: flattenSpecies(def.hp, 0.4),
+          hp: flattenSpecies(def.hp, 0.4) * (LEADERS[id]?.hpScale ?? 1),
           def: flattenSpecies(def.def, 0.4),
           atk: earlyLeaderFactor(mobLevel) * (1 + (def.atk - 1) * 0.5),
         }

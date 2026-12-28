@@ -1,5 +1,5 @@
 /** Đặt quái vào khu và tính thời gian mọc lại. */
-import { MOBS } from '../content/mobs';
+import { leaderLevel, MOBS } from '../content/mobs';
 import type { MobDef } from '../content/mobs';
 import { TILE } from '../core/physics';
 import type { MobId, Rank } from '../core/types';
@@ -56,7 +56,7 @@ function rollRank(world: World, def: MobDef): Rank {
 export function addMob(world: World, type: MobId, x0: number, x1: number, y: number, options: AddMobOptions = {}): Mob {
   const def = MOBS[type];
   const rank = options.rank ?? rollRank(world, def);
-  const level = options.level ?? def.level + (rank === 2 ? 1 : 0);
+  const level = options.level ?? (rank === 2 ? leaderLevel(type) : def.level);
   const stats = mobStats(type, rank, level, options.hpScale);
   if (type === 'tam_ma') {
     stats.hp = shadowMobHp(options.owner!);

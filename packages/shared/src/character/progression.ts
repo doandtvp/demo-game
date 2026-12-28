@@ -6,6 +6,12 @@ export function realmTitle(level: number): string {
   return level <= 10 ? `Luyện Khí tầng ${level}` : `Trúc Cơ tầng ${level - 10}`;
 }
 
+/** Kẻ địch này nguy hiểm tới đâu với người chơi: hơn cấp, ngang sức, hay đã yếu hơn từ hai cấp. */
+export function levelThreat(player: number, mob: number): 'deadly' | 'even' | 'easy' {
+  if (mob > player) return 'deadly';
+  return player - mob >= 2 ? 'easy' : 'even';
+}
+
 export const mobExp = (level: number) => Math.round(9 + 4 * level + 0.6 * level * level);
 
 /** Số quái cùng cấp cần hạ để lên cấp nếu không làm nhiệm vụ. */

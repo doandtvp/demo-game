@@ -36,7 +36,7 @@ export function createCharacter(name: string, classId: ClassId, spiritRoot: Elem
     bounty: null,
     bountiesDone: 0,
     tribulationCooldown: 0,
-    daily: { day: 0, dungeonRuns: 0 },
+    daily: { day: 0, dungeonRuns: 0, bossKills: {} },
     dungeonClears: 0,
     leaderKills: 0,
     map: 'thanh_van',

@@ -317,8 +317,8 @@ export const MOBS: Record<MobId, MobDef> = {
     level: 20,
     element: 'hoa',
     ai: 'blood',
-    hp: 24,
-    atk: 1.15,
+    hp: 41,
+    atk: 1.05,
     def: 1.3,
     speed: 80,
     w: 26,
@@ -354,6 +354,8 @@ export type LeaderMove = 'quake' | 'rain' | 'call' | 'volley';
 export interface LeaderDef {
   name: string;
   moves: LeaderMove[];
+  /** Nhân thêm máu cho thủ lĩnh ngã quá nhanh so với đồng cấp. */
+  hpScale?: number;
   shotKind?: 'venom' | 'fox' | 'gust' | 'dark';
   arrivalText: string;
 }
@@ -370,6 +372,7 @@ export const LEADERS: Partial<Record<MobId, LeaderDef>> = {
   thach_linh: { name: 'Cự Nham Tướng', moves: ['quake', 'rain'], arrivalText: 'Một hòn đảo mây vừa cựa mình...' },
   hong_ho: {
     name: 'Cửu Vĩ Hồ Cơ',
+    hpScale: 1.7,
     moves: ['volley', 'rain', 'call'],
     shotKind: 'fox',
     arrivalText: 'Lá phong rơi ngược lên trời, có tiếng ai cười...',
@@ -387,6 +390,9 @@ export const LEADERS: Partial<Record<MobId, LeaderDef>> = {
     arrivalText: 'Trống trận nổi lên giữa bãi xương...',
   },
 };
+
+/** Thủ lĩnh hơn đồng loại một cấp. */
+export const leaderLevel = (id: MobId) => MOBS[id].level + 1;
 
 export const mobName = (id: MobId, rank: Rank = 0) =>
   rank === 2 ? (LEADERS[id]?.name ?? MOBS[id].name) : (rank ? 'Tinh Anh ' : '') + MOBS[id].name;

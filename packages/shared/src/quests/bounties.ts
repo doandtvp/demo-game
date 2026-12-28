@@ -1,6 +1,6 @@
 /** Lệnh treo thưởng. */
 import { leaderSpawnOf, MAP_ORDER, MAPS } from '../content/maps/maps';
-import { MOBS } from '../content/mobs';
+import { leaderLevel, MOBS } from '../content/mobs';
 import type { Bounty, Character, MobId } from '../core/types';
 import { mobStats } from '../world/mob-stats';
 
@@ -33,10 +33,10 @@ export function bountyOffers(character: Character, seed: number): Bounty[] {
       stones: 2 + Math.floor(level / 3),
     };
   });
-  // thêm một lệnh săn thủ lĩnh vừa sức
+  // thêm một lệnh săn thủ lĩnh, chỉ khi đã đủ cấp của nó
   const lead = MAP_ORDER.filter(id => character.visitedMaps.includes(id))
     .map(leaderSpawnOf)
-    .filter(spawn => spawn && MOBS[spawn.mob].level <= character.level + 1)
+    .filter(spawn => spawn && leaderLevel(spawn.mob) <= character.level)
     .pop();
   if (lead) {
     const level = MOBS[lead.mob].level;

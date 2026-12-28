@@ -1,4 +1,6 @@
 /** Quái ngã: chia công theo sát thương và theo tổ đội. */
+import { bossRewardScale, countBossKill } from '../character/daily';
+import { mobName } from '../content/mobs';
 import type { Game } from '../game/game';
 import { dropLoot, onKill } from '../game/rewards';
 import { winTribulation } from '../game/tribulation';
@@ -13,6 +15,22 @@ const SHARE_RANGE = 520;
 const MIN_CREDIT_SHARE = 0.2;
 
 export const partyExpBonus = (members: number) => 1 + 0.15 * (members - 1);
+
+/**
+ * Thủ lĩnh và trùm truyện hạ đi hạ lại trong ngày thì thưởng ít dần. Bí cảnh đã có giới hạn lượt nên không tính.
+ * Trả về phần thưởng của lần này và ghi thêm một lần hạ.
+ */
+function takeBossReward(player: Game, mob: Mob): number {
+  if (mob.noRespawn) return 1;
+  const { character } = player;
+  const scale = bossRewardScale(character, mob.type);
+  countBossKill(character, mob.type);
+  if (scale < 1) {
+    const text = `Hôm nay đã hạ ${mobName(mob.type, mob.rank)} nhiều lần, thưởng còn ${scale * 100}%`;
+    player.emit({ type: 'warn', text });
+  }
+  return scale;
+}
 
 /** Những người cùng chia một phần công: cả tổ đội, hoặc một người đi lẻ. */
 interface KillGroup {
@@ -33,22 +51,21 @@ export function kill(world: World, mob: Mob) {
   const groups = groupByParty(world, mob);
   const totalDamage = groups.reduce((sum, group) => sum + group.damage, 0);
   if (!totalDamage) return;
-  const everyoneGetsLoot = !!mob.def.boss || rank === 2;
+  const isBossLike = !!mob.def.boss || rank === 2;
   let lootRoll = world.rng.next() * totalDamage;
   for (const { damage, members } of groups) {
     const share = damage / totalDamage;
     const credited = share >= MIN_CREDIT_SHARE;
     const levelSum = members.reduce((sum, player) => sum + player.character.level, 0);
     for (const player of members) {
-      onKill(player, mob, (share * partyExpBonus(members.length) * player.character.level) / levelSum, credited);
-    }
-    if (mobType === 'moc_nhan') continue;
-    if (everyoneGetsLoot) {
-      if (credited) {
-        members.forEach(player => dropLoot(player, mob));
+      const expShare = (share * partyExpBonus(members.length) * player.character.level) / levelSum;
+      const rewardScale = isBossLike && credited ? takeBossReward(player, mob) : 1;
+      onKill(player, mob, expShare * rewardScale, credited);
+      if (isBossLike && credited) {
+        dropLoot(player, mob, rewardScale);
       }
-      continue;
     }
+    if (isBossLike || mobType === 'moc_nhan') continue;
     // quái thường: một người nhặt, nhóm đánh nhiều thì dễ trúng hơn
     if (lootRoll >= 0 && lootRoll < damage) {
       dropLoot(world.rng.pick(members), mob);

@@ -1,6 +1,6 @@
 /** Hình của quái: thân, bóng, tên, thanh máu và dấu hiệu sắp ra đòn. */
 import * as Phaser from 'phaser';
-import { isFlying, LEADER_MOVE, mobName, MOBS, RANK_SIZE } from '@ctl/shared';
+import { isFlying, LEADER_MOVE, levelThreat, mobName, MOBS, RANK_SIZE } from '@ctl/shared';
 import type { MapDef, Mob, MobId, Rank } from '@ctl/shared';
 import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
 import { lerp } from '../art/drawing/math';
@@ -53,8 +53,16 @@ export const leaderTint = (type: MobId, fallback = DEFAULT_LEADER_TINT) => LEADE
 /** Tâm ma không có hình riêng: nó mang hình chính người chơi. */
 const HEART_DEMON: MobId = 'tam_ma';
 const TRAINING_DUMMY: MobId = 'moc_nhan';
-const LABEL_COLORS = { leader: '#ff9d6a', elite: '#ffb84d', dangerous: '#ff8a7a', normal: '#f0e8e0' };
+const LABEL_COLORS = { elite: '#ffb84d', dangerous: '#ff8a7a', normal: '#f0e8e0' };
+/** Tên thủ lĩnh nói ngay có nên đánh không: đỏ là nó hơn cấp, vàng là ngang sức, xanh là đã dễ. */
+const LEADER_LABEL_COLORS = { deadly: '#ff7a6a', even: '#ffd45a', easy: '#8cf0a0' };
 const LABEL_SIZES: Record<Rank, number> = { 0: 7, 1: 8, 2: 9 };
+
+function labelColor({ rank, level }: Mob, playerLevel: number) {
+  if (rank === 2) return LEADER_LABEL_COLORS[levelThreat(playerLevel, level)];
+  if (rank === 1) return LABEL_COLORS.elite;
+  return LABEL_COLORS[level > playerLevel + 2 ? 'dangerous' : 'normal'];
+}
 
 export class MobViews {
   private views = new Map<number, MobView>();
@@ -118,9 +126,6 @@ export class MobViews {
     const texture = isHeartDemon
       ? scene.wardrobe.textureFor({ classId: character.classId, robe: 0, weapon: 0, shadow: true }, true)!
       : particleTexture('dot');
-    const labelColor = mob.rank
-      ? LABEL_COLORS[mob.rank === 2 ? 'leader' : 'elite']
-      : LABEL_COLORS[mob.level > character.level + 2 ? 'dangerous' : 'normal'];
     const view: MobView = {
       sheet: null,
       hasOwnSheet: isHeartDemon,
@@ -133,7 +138,12 @@ export class MobViews {
       aura: null,
       breath: null,
       iceBlock: null,
-      label: createLabel(scene, mobName(mob.type, mob.rank), LABEL_SIZES[mob.rank], labelColor).setDepth(44),
+      label: createLabel(
+        scene,
+        mobName(mob.type, mob.rank),
+        LABEL_SIZES[mob.rank],
+        labelColor(mob, character.level),
+      ).setDepth(44),
       animation: createMobAnimation(mob.state),
       flashTimer: 0,
       shownHp: mob.hp / mob.stats.hp,
@@ -304,6 +314,10 @@ export class MobViews {
     const isNoticed = isTarget || mob.hp < mob.stats.hp || mob.rank > 0;
     const hasBar = isNoticed && !isBoss && !(isLeader && mob.aggressive);
     view.label.setPosition(x, top - (hasBar ? 5 : 0)).setVisible(isNoticed && !isBoss);
+    const color = labelColor(mob, this.scene.gameState.character.level);
+    if (isLeader && view.label.style.color !== color) {
+      view.label.setColor(color); // người chơi vừa lên cấp
+    }
     if (hasBar) {
       this.drawHpBar(mob.rank, x, top, view.shownHp, hpRatio);
     }
