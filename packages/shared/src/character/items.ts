@@ -72,9 +72,14 @@ export const luckOf = (item: Item) => item.luck?.[item.enhanceLevel] ?? 0;
 export const enhanceRate = (item: Item) =>
   Math.min(1, (ENHANCE_RATES[item.enhanceLevel] / 100) * (1 + 0.2 * luckOf(item)));
 
-export const enhanceCost = (item: Item) => ({
-  stones: [1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15][item.enhanceLevel],
-  gold: (item.enhanceLevel + 1) * [15, 30, 45, 60, 80, 105][item.tier],
+/** Giá ép ở từng cấp. Từ +9 giá nhảy hẳn lên: đó là chặng dành cho người đã theo game lâu. */
+const ENHANCE_STONES = [1, 1, 2, 2, 3, 4, 5, 6, 15, 20, 26, 34];
+const ENHANCE_GOLD_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 17, 22, 28, 33];
+const ENHANCE_GOLD_BY_TIER = [15, 30, 45, 60, 80, 105];
+
+export const enhanceCost = ({ enhanceLevel, tier }: Item) => ({
+  stones: ENHANCE_STONES[enhanceLevel],
+  gold: ENHANCE_GOLD_STEPS[enhanceLevel] * ENHANCE_GOLD_BY_TIER[tier],
 });
 
 export function rollEnhancement(item: Item, rng: Rng): { ok: boolean; dropped: boolean } {
@@ -98,7 +103,8 @@ export function rollEnhancement(item: Item, rng: Rng): { ok: boolean; dropped: b
   return { ok, dropped };
 }
 
-export const dismantleValue = (item: Item) => 1 + item.tier + item.quality * 2 + Math.floor(item.stonesSpent / 2);
+export const dismantleValue = (item: Item) =>
+  1 + Math.floor(item.tier / 2) + item.quality * 2 + Math.floor(item.stonesSpent / 2);
 
 /** Từ phẩm này trở lên là đồ quý: không dọn chung với đồ thừa, bỏ đi thì phải hỏi lại. */
 const PRECIOUS_QUALITY = 2;

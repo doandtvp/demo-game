@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { enhanceItem, enhanceRate, itemName, itemStats, Rng, rollEnhancement, rollItem } from '../src';
+import {
+  dropTierOf,
+  enhanceCost,
+  enhanceItem,
+  enhanceRate,
+  itemName,
+  itemStats,
+  MAX_ENHANCE_LEVEL,
+  Rng,
+  rollEnhancement,
+  rollItem,
+  SLOTS,
+} from '../src';
 import type { ClassId, Item, SlotId } from '../src';
-import { newCharacter } from './helpers/test-games';
+import { dropLoot } from '../src/game/rewards';
+import { newCharacter, startVeteranAt } from './helpers/test-games';
 
 const ALWAYS_FAIL = { chance: () => false } as unknown as Rng;
 const ALWAYS_SUCCEED = { chance: () => true } as unknown as Rng;
@@ -53,6 +66,30 @@ describe('cường hóa', () => {
     const rateWithoutLuck = enhanceRate(item);
     item.luck = { 7: 2 };
     expect(enhanceRate(item)).toBeCloseTo(rateWithoutLuck * 1.4);
+  });
+  // treo máy thật thì lâu hơn chừng một phần mười, vì tốn đan và có đồ không kịp nhặt: xem measure/farm
+  it('ép cả bộ cấp 18 lên +12 cần 13 tới 18 giờ vàng rơi', () => {
+    const KILLS_PER_HOUR = 28 * 60;
+    const ELITE_CHANCE = 0.05;
+    const rng = new Rng(5);
+    const SETS = 60;
+    let cost = 0;
+    for (let i = 0; i < SETS * SLOTS.length; i++) {
+      const item = rollItem(rng, 1, SLOTS[i % SLOTS.length], dropTierOf(18), 1, 'kiem');
+      while (item.enhanceLevel < MAX_ENHANCE_LEVEL) {
+        cost += enhanceCost(item).gold;
+        rollEnhancement(item, rng);
+      }
+    }
+    const game = startVeteranAt('co_chien', 60, 44, 18);
+    const mob = { ...game.mobs.find(({ type }) => type === 'am_binh')!, level: 18 };
+    const hours = 4;
+    for (let kill = 0; kill < KILLS_PER_HOUR * hours; kill++) {
+      dropLoot(game, { ...mob, rank: rng.chance(ELITE_CHANCE) ? 1 : 0 });
+    }
+    const gold = game.drops.reduce((sum, { kind, amount }) => sum + (kind === 'gold' ? amount : 0), 0);
+    expect(cost / SETS / (gold / hours)).toBeGreaterThan(13);
+    expect(cost / SETS / (gold / hours)).toBeLessThan(18);
   });
   it('số lần ép trung bình tới +8 khoảng 15 lần như trong kế hoạch', () => {
     const averageAttempts = average(countAttempts(8, 3000, 9));
