@@ -14,7 +14,7 @@ export const ANH_TU: ClassDef = {
     description:
       'Đòn thường trúng địch khắc một ấn, trúng từ sau lưng khắc hai. Đủ năm ấn thì chiêu kế là nhát kết liễu.',
     max: 5,
-    bonus: 0.12,
+    bonus: 0.07,
     needsFull: true,
     forStrike: { front: 1, behind: 2 },
   },

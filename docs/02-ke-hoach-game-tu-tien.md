@@ -474,22 +474,22 @@ Giai đoạn 4 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Đ�
 
 Số quái bot hạ mỗi phút, trung bình 3 lượt, mỗi lượt 8 phút. Mức cho phép là lệch không quá 15% so với trung bình Kiếm Tu và Pháp Tu.
 
-| Bản đồ, cấp         | Kiếm Tu | Pháp Tu | Ảnh Tu     |
-| ------------------- | ------- | ------- | ---------- |
-| Linh Điền, 3        | 63,4    | 61,7    | 57,6 (−8%) |
-| U Minh Trúc Lâm, 7  | 49,5    | 38,1    | 42,1 (−4%) |
-| Hắc Phong Động, 10  | 42,5    | 42,6    | 43,5 (+2%) |
-| Vân Hải Nhai, 12    | 32,3    | 26,5    | 27,5 (−6%) |
-| Huyết Phong Lâm, 15 | 43,5    | 37,2    | 38,9 (−4%) |
-| Cổ Chiến Trường, 18 | 30,0    | 25,5    | 28,3 (+2%) |
+| Bản đồ, cấp         | Kiếm Tu | Pháp Tu | Ảnh Tu      |
+| ------------------- | ------- | ------- | ----------- |
+| Linh Điền, 3        | 63,4    | 61,7    | 54,4 (−13%) |
+| U Minh Trúc Lâm, 7  | 49,5    | 38,1    | 43,3 (−1%)  |
+| Hắc Phong Động, 10  | 42,5    | 42,6    | 42,8 (+1%)  |
+| Vân Hải Nhai, 12    | 32,3    | 26,5    | 27,0 (−8%)  |
+| Huyết Phong Lâm, 15 | 43,5    | 37,2    | 38,5 (−5%)  |
+| Cổ Chiến Trường, 18 | 30,0    | 25,5    | 29,5 (+6%)  |
 
-| Kiểm tra                              | Ảnh Tu                      |
-| ------------------------------------- | --------------------------- |
-| Bot chơi hết 36 nhiệm vụ, 4 lượt      | 75–77 phút, ngã 2–4 lần     |
-| Hạ Hộ Pháp khi ngang cấp              | 45–50 giây                  |
-| Hạ Trư Đại Vương khi ngang cấp        | 51–193 giây, thắng 5 trên 6 |
-| Hạ các thủ lĩnh còn lại khi ngang cấp | 20–69 giây                  |
-| Bí cảnh cấp 15 một mình, 6 lượt       | Thắng cả 6, 136–154 giây    |
+| Kiểm tra                              | Ảnh Tu                         |
+| ------------------------------------- | ------------------------------ |
+| Bot chơi hết 36 nhiệm vụ, 4 lượt      | 73–74 phút, ngã 2–5 lần        |
+| Hạ Hộ Pháp khi ngang cấp              | 46–57 giây                     |
+| Hạ Trư Đại Vương khi ngang cấp        | 57–65 giây, không ngã 3 trên 6 |
+| Hạ các thủ lĩnh còn lại khi ngang cấp | 19–82 giây                     |
+| Bí cảnh cấp 15 một mình, 6 lượt       | Thắng cả 6, 141–157 giây       |
 
 Đo lại tiền khi đã đủ sáu phái, treo máy ở Cổ Chiến Trường cấp 18. Mục tiêu là cường hóa trọn bộ +12 mất 15–20 giờ.
 
@@ -502,6 +502,8 @@ Số quái bot hạ mỗi phút, trung bình 3 lượt, mỗi lượt 8 phút. M
 | Cầm Tu  | 60.258          | 1.158              | 14,4                          |
 | Ảnh Tu  | 50.610          | 875                | 17,2                          |
 
+- **Giảm đòn kết liễu của Ảnh Tu:** từ +60% xuống +35%. Trước đó Ảnh Tu hạ trùm và đi bí cảnh nhanh hơn trung bình Kiếm Tu và Pháp Tu 18%; nay còn 12% với trùm và 16% trong bí cảnh. Các số của Ảnh Tu ở hai bảng đầu đã đo lại sau khi giảm, bảng tiền thì chưa.
+- **Kiếm Tu và Pháp Tu không có phần tích lực (`charge`):** không bị thiệt. Tích lực giúp bốn phái kia hạ trùm nhanh hơn 4–13%, còn Kiếm Tu đứng thứ hai và Pháp Tu đứng thứ tư về tốc độ hạ trùm.
 - **Chưa giải quyết:** Trư Đại Vương khi ngang cấp vẫn quá sức với mọi phái. Về tiền, Cầm Tu nhanh hơn mục tiêu nửa giờ, Pháp Tu chậm hơn nửa giờ; để nguyên vì lệch ít.
 - **Chưa kiểm chứng:** mọi số trên đo bằng bot đánh một mình. Chưa có người chơi thử, chưa thử điện thoại thật.
 
