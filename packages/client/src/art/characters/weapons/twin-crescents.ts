@@ -4,7 +4,7 @@ import { drawCrescentBlade, PLAIN_CRESCENT } from '../../drawing/crescent-blade'
 import type { CrescentShape } from '../../drawing/crescent-blade';
 import { lerp } from '../../drawing/math';
 import { WHITE } from '../../drawing/palette';
-import { HILT_GOLD } from './weapon-kit';
+import { CORAL, DEEP_SEA, HILT_GOLD, PEARL, STARLIGHT } from './weapon-kit';
 import type { WeaponArt, WeaponStroke } from './weapon-kit';
 
 const FRAME_IRON = rgb('#5c546c');
@@ -19,10 +19,14 @@ const CHAIN_REACH = 14;
 
 interface TierArt extends CrescentShape {
   /** Hoa văn trên lưỡi, vẽ cho từng nửa. */
-  detail: (raster: WeaponStroke['raster'], on: (along: number, across: number) => [number, number]) => void;
+  detail: (
+    raster: WeaponStroke['raster'],
+    on: (along: number, across: number) => [number, number],
+    weapon: WeaponStroke['weapon'],
+  ) => void;
 }
 
-/** Mỗi bậc một dáng lưỡi: nha gỗ cùn, nha lá trúc, nha răng dơi, nha mây, nha lửa, nha song nguyệt. */
+/** Mỗi bậc một dáng lưỡi: nha gỗ cùn, nha lá trúc, nha răng dơi, nha mây, nha lửa, nha song nguyệt, nha vỡ sao, nha vây rồng. */
 const SHAPES: TierArt[] = [
   {
     edge: [
@@ -166,6 +170,71 @@ const SHAPES: TierArt[] = [
         .dot(...on(3.6, 0), WHITE);
     },
   },
+  {
+    edge: [
+      [-1, -8.4],
+      [2, -10.4],
+      [4.6, -7.4],
+      [7.6, -5.6],
+      [6.8, -2.4],
+      [15, 0],
+    ],
+    body: [
+      [0.6, -7.4],
+      [3, -7.6],
+      [5.6, -4.4],
+      [5.4, -1.8],
+      [10, 0],
+    ],
+    hollow: PLAIN_CRESCENT.hollow,
+    detail(raster, on, { blade }) {
+      // sừng vỡ rời thành hai mảnh, ánh sao kéo lại
+      raster.beginPart().polygon([...on(-2.6, 9.4), ...on(-0.6, 12), ...on(-6.4, 12.4)], blade, 0.6);
+      raster.beginPart().polygon([...on(-7.4, 11.4), ...on(-9, 13), ...on(-11.4, 9.4)], blade, 0.6);
+      raster
+        .line(...on(1.4, 9), ...on(-3, 11), STARLIGHT)
+        .dot(...on(-7, 11.8), STARLIGHT)
+        .line(...on(4, 0), ...on(4, 4), STARLIGHT)
+        .line(...on(2, 1.8), ...on(8, 1), STARLIGHT);
+      raster.dot(...on(4, 1), WHITE);
+    },
+  },
+  {
+    edge: [
+      [-10.4, -7],
+      [-6.6, -10.4],
+      [-7.4, -13],
+      [-1.4, -11.4],
+      [0, -13.4],
+      [4.6, -9.4],
+      [7.4, -9],
+      [7.8, -4.4],
+      [9.4, -2.4],
+      [16, 0],
+    ],
+    body: [
+      [-5, -9],
+      [-0.6, -9.8],
+      [3.6, -7.4],
+      [5.8, -5],
+      [6.2, -2],
+      [11, 0],
+    ],
+    hollow: [
+      [-1.4, 7.6],
+      [1.4, 5.6],
+      [3, 3.2],
+    ],
+    detail(raster, on) {
+      raster
+        .line(...on(-4, 8.6), ...on(1, 8), CORAL[1])
+        .line(...on(1, 8), ...on(4.4, 4.4), CORAL[1])
+        .line(...on(-1, 9), ...on(-1.4, 11), CORAL[2])
+        .line(...on(3, 7), ...on(4.6, 8.4), CORAL[2])
+        .line(...on(5, 3), ...on(8, 0.8), DEEP_SEA);
+      raster.beginPart().ellipse(...on(3.4, 0), 1.7, 1.7, PEARL);
+    },
+  },
 ];
 
 /** Từ nắm tay tới mũi giữa. */
@@ -197,7 +266,7 @@ export const TWIN_CRESCENTS: WeaponArt = {
     };
     drawCrescentBlade(raster, at, colors, 1, SHAPES[tier]);
     for (const side of [-1, 1]) {
-      SHAPES[tier].detail(raster, (along, across) => at(along, across * side));
+      SHAPES[tier].detail(raster, (along, across) => at(along, across * side), weapon);
     }
   },
 };

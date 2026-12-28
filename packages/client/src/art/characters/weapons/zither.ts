@@ -1,7 +1,7 @@
 import { darkenRamp, ramp, rgb } from '../../drawing/colors';
 import { lerp } from '../../drawing/math';
 import { WHITE } from '../../drawing/palette';
-import { HANDLE_WOOD, HILT_GOLD } from './weapon-kit';
+import { CORAL, DEEP_SEA, HANDLE_WOOD, HILT_GOLD, PEARL, STAR_GOLD, STARLIGHT } from './weapon-kit';
 import type { WeaponArt, WeaponStroke } from './weapon-kit';
 
 type At = WeaponStroke['at'];
@@ -23,6 +23,7 @@ const BLOOD_GEM = rgb('#ff6a7a');
 const FLAME = ramp('#c06018', '#ffb040', '#fff0b0');
 const DARK_FLAME = ramp('#a83018', '#f07030', '#ffd070');
 const MOONLIGHT = ramp('#2cb8b0', '#a8fff0', '#ffffff');
+const WAVE_FIN = ramp('#1c7c9c', '#5cd0dc', '#e0fff8');
 
 /** Hàng nhạc huy bằng vàng trên mép đàn. */
 const paintFrets = ({ raster }: WeaponStroke, at: At, places: number[]) => {
@@ -31,7 +32,7 @@ const paintFrets = ({ raster }: WeaponStroke, at: At, places: number[]) => {
   }
 };
 
-/** Mỗi bậc một cây đàn: đàn ván, đàn ống trúc, đàn sừng, đàn mây, đàn phượng, đàn nguyệt. */
+/** Mỗi bậc một cây đàn: đàn ván, đàn ống trúc, đàn sừng, đàn mây, đàn phượng, đàn nguyệt, đàn vỡ sao, đàn long ngâm. */
 const SHAPES: ZitherShape[] = [
   {
     body: [
@@ -223,6 +224,110 @@ const SHAPES: ZitherShape[] = [
         .line(...at(-12, 2.2), ...at(8, 3.4), MOONLIGHT[2])
         .dot(...at(0, 0), WHITE);
       paintFrets(stroke, at, [-7, -4, -1, 2, 5, 8]);
+    },
+  },
+  {
+    body: [
+      [-12, 0.8],
+      [-9.4, 3.2],
+      [-6, 3.4],
+      [-5, 2.2],
+      [-3.6, 3.4],
+      [6, 3.8],
+      [9, 2.4],
+      [11.4, 0.6],
+    ],
+    strings: [-11, 10],
+    behind({ raster, weapon }, at) {
+      // đầu đàn vỡ thành năm mảnh tỏa ra quanh một ngôi sao
+      for (const [along, across, reach, lean] of [
+        [12, -4.4, 6, -5],
+        [14.6, -2, 8, -2.4],
+        [15, 1.4, 7, 1],
+        [13, 4, 6, 4],
+      ]) {
+        raster
+          .beginPart()
+          .polygon(
+            [...at(along, across - 1.4), ...at(along + reach, across + lean * 0.6), ...at(along + 0.6, across + 1.5)],
+            weapon.blade,
+            0.7,
+          );
+      }
+      raster
+        .beginPart()
+        .polygon([...at(-13, -3.4), ...at(-18.4, -4.4), ...at(-14.4, -0.4)], weapon.blade, 0.7)
+        .polygon([...at(-13.4, 1), ...at(-19.4, 2.4), ...at(-13, 3.4)], weapon.blade, 0.7);
+    },
+    detail(stroke, at) {
+      const { raster } = stroke;
+      raster.line(...at(-12, 0), ...at(-16.4, -2.4), STARLIGHT).line(...at(-12, 0.6), ...at(-17, 2), STARLIGHT);
+      raster
+        .beginPart()
+        .polygon([...at(8, 0), ...at(12, -1.6), ...at(17, 0), ...at(12, 1.6)], STAR_GOLD, 0.6)
+        .polygon([...at(12, -7), ...at(13.6, 0), ...at(12, 7), ...at(10.4, 0)], STAR_GOLD, 0.6)
+        .dot(...at(12), WHITE);
+      paintFrets(stroke, at, [-8, -5, -2, 1, 4]);
+    },
+  },
+  {
+    body: [
+      [-15, 1.6],
+      [-12, 3.2],
+      [-8, 2.4],
+      [-5, 3.4],
+      [-1, 2.8],
+      [4, 3.8],
+      [7, 3],
+      [12, 3.4],
+    ],
+    strings: [-12, 9],
+    behind({ raster, weapon }, at) {
+      // đuôi đàn là vây sóng
+      for (const [length, spread] of [
+        [-21, -6],
+        [-22, 0],
+        [-20, 5.4],
+      ]) {
+        raster.beginPart().polygon([...at(-12, -2.4), ...at(length, spread), ...at(-12, 2.4)], WAVE_FIN, 0.7);
+      }
+      // sừng san hô, đầu rồng há miệng
+      raster
+        .beginPart()
+        .polygon(
+          [...at(12.6, -3), ...at(3.6, -10.4), ...at(9, -8.6), ...at(9.6, -13), ...at(12, -8.4), ...at(16, -4)],
+          CORAL,
+          0.7,
+        );
+      raster
+        .beginPart()
+        .polygon(
+          [
+            ...at(11, -4),
+            ...at(15.4, -6),
+            ...at(18, -4.2),
+            ...at(23.4, -5.6),
+            ...at(25, -3),
+            ...at(19, -1.2),
+            ...at(18.4, 0.6),
+            ...at(23.4, 2.2),
+            ...at(21.6, 4.6),
+            ...at(15.4, 5),
+            ...at(11, 4),
+          ],
+          weapon.blade,
+          0.9,
+        );
+    },
+    detail(stroke, at) {
+      const { raster } = stroke;
+      raster
+        .line(...at(9.6, -3), ...at(9.6, 3), CORAL[1], 2)
+        .line(...at(-12, 2.6), ...at(8, 3.6), DEEP_SEA)
+        .dot(...at(16.4, -3), DEEP_SEA)
+        .line(...at(15, 3.4), ...at(12, 7.4), CORAL[2]);
+      raster.beginPart().ellipse(...at(22, -0.4), 1.7, 1.7, PEARL);
+      paintFrets(stroke, at, [-10, -7, -4, -1, 2, 5]);
     },
   },
 ];

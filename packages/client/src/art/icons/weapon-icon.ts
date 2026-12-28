@@ -33,11 +33,15 @@ const PLACEMENTS: Record<WeaponKind, Placement[]> = {
 };
 /** Tay kéo dây cách tay cầm cung bao xa. */
 const DRAW_LENGTH = 13;
+/** Vũ khí Kim Đan to hơn hẳn, phải thu nhỏ thêm mới lọt ô. */
+const GRAND_TIER = 6;
+const GRAND_SCALE = 0.88;
 
 export function weaponIcon(classId: ClassId, tier: number): HTMLCanvasElement {
   const look = bodyLookOf({ classId, robe: tier, weapon: tier });
   return bakeAtlas(ICON_SIZE, ICON_SIZE, 1, raster => {
-    for (const { x, y, angle, scale, pull = 0 } of PLACEMENTS[look.weapon!.kind]) {
+    for (const { x, y, angle, scale: usualScale, pull = 0 } of PLACEMENTS[look.weapon!.kind]) {
+      const scale = usualScale * (tier >= GRAND_TIER ? GRAND_SCALE : 1);
       const hand = { x: x / scale, y: y / scale };
       const otherHand = { x: hand.x - Math.cos(angle) * DRAW_LENGTH, y: hand.y - Math.sin(angle) * DRAW_LENGTH };
       drawWeapon(new ScaledRaster(raster, scale), look, hand, { angle, lift: 0, pull, otherHand });

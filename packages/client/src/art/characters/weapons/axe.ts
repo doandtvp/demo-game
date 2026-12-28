@@ -1,7 +1,7 @@
 import { darkenRamp, ramp, rgb } from '../../drawing/colors';
 import type { Ramp } from '../../drawing/colors';
 import { WHITE } from '../../drawing/palette';
-import { HANDLE_WOOD, HILT_GOLD } from './weapon-kit';
+import { CORAL, DEEP_SEA, HANDLE_WOOD, HILT_GOLD, PEARL, SEA_FOAM, STAR_GOLD, STARLIGHT } from './weapon-kit';
 import type { WeaponArt, WeaponStroke } from './weapon-kit';
 
 /** Từ tay cầm tới giữa đầu rìu. */
@@ -20,6 +20,8 @@ interface AxeShape {
   back: Outline;
   /** Mép sắc của lưỡi lớn, vẽ sáng lên. */
   edge: Outline;
+  /** Mảnh lưỡi rời lơ lửng quanh đầu rìu. */
+  shards?: Outline[];
   /** Hoa văn, vẽ sau khi đã có hai lưỡi; `on` tính từ giữa đầu rìu. */
   detail: (stroke: WeaponStroke, on: (along: number, across?: number) => [number, number]) => void;
 }
@@ -34,7 +36,7 @@ const EMBER = rgb('#ffd060');
 const JADE = rgb('#2cb8b0');
 const MOON = rgb('#d8fff8');
 
-/** Mỗi bậc một cây rìu, bậc sau lớn hơn bậc trước: rìu buộc dây, rìu râu, rìu răng cưa, rìu mây, rìu lửa, rìu trăng. */
+/** Mỗi bậc một cây rìu, bậc sau lớn hơn bậc trước: rìu buộc dây, rìu râu, rìu răng cưa, rìu mây, rìu lửa, rìu trăng, rìu vỡ quanh lõi sao, rìu sóng thần. */
 const SHAPES: AxeShape[] = [
   {
     inlayShade: 0.7,
@@ -273,6 +275,137 @@ const SHAPES: AxeShape[] = [
         .line(...on(-20, -1), ...on(-20, 1), HILT_GOLD, 2);
     },
   },
+  {
+    handle: ramp('#24244c', '#4848a0', '#a0a0f0'),
+    front: [
+      [-2, 3.4],
+      [-4.6, 7],
+      [-4, 11.6],
+      [0, 13],
+      [4, 11.6],
+      [4.6, 7],
+      [2, 3.4],
+    ],
+    back: [
+      [-1.8, -3.4],
+      [-3, -5.6],
+      [0, -10],
+      [3, -5.6],
+      [1.8, -3.4],
+    ],
+    edge: [
+      [-4, 11.2],
+      [0, 12.6],
+      [4, 11.2],
+    ],
+    shards: [
+      [
+        [-6, 7.4],
+        [-10.4, 5.4],
+        [-13, 0.6],
+        [-8.6, 3],
+        [-5.4, 4.6],
+      ],
+      [
+        [-5.4, 8.6],
+        [-9.4, 7.4],
+        [-8, 9.8],
+        [-5.4, 11.2],
+      ],
+      [
+        [6, 7.4],
+        [10.4, 5.4],
+        [13, 0.6],
+        [8.6, 3],
+        [5.4, 4.6],
+      ],
+      [
+        [5.4, 8.6],
+        [9.4, 7.4],
+        [8, 9.8],
+        [5.4, 11.2],
+      ],
+    ],
+    detail({ raster }, on) {
+      // lõi sao tám cánh hút các mảnh vỡ lại
+      raster.line(...on(0, 3), ...on(0, 10), STARLIGHT);
+      for (const side of [-1, 1]) {
+        raster.line(...on(side * 2, 1), ...on(side * 8, 4.4), STARLIGHT);
+      }
+      raster
+        .beginPart()
+        .polygon([...on(-6, 0), ...on(0, -1.6), ...on(7.6, 0), ...on(0, 1.6)], STAR_GOLD, 0.6)
+        .polygon([...on(0, -5), ...on(-1.6, 0), ...on(0, 5), ...on(1.6, 0)], STAR_GOLD, 0.6)
+        .dot(...on(0), WHITE)
+        .dot(...on(1), WHITE)
+        .line(...on(-20, -1), ...on(-20, 1), HILT_GOLD, 2);
+    },
+  },
+  {
+    handle: ramp('#1c5c78', '#2c98b0', '#a0f0f0'),
+    front: [
+      [-2, 0.6],
+      [-4, 3.6],
+      [-8, 3],
+      [-10, -1],
+      [-13.4, 0],
+      [-15, 5.4],
+      [-12, 10.4],
+      [-6.4, 12],
+      [-2.8, 15],
+      [0, 12],
+      [2.8, 15],
+      [6.4, 12],
+      [12, 10.4],
+      [15, 5.4],
+      [13.4, 0],
+      [10, -1],
+      [8, 3],
+      [4, 3.6],
+      [2, 0.6],
+    ],
+    back: [
+      [-1.8, -1],
+      [-6.6, -2.6],
+      [-10.4, -7],
+      [-5, -6],
+      [0, -9.6],
+      [5, -6],
+      [10.4, -7],
+      [6.6, -2.6],
+      [1.8, -1],
+    ],
+    edge: [
+      [-13.2, 1],
+      [-14.4, 5.2],
+      [-11.6, 9.8],
+      [-6.2, 11.6],
+      [-2.8, 14.2],
+      [0, 11.6],
+      [2.8, 14.2],
+      [6.2, 11.6],
+      [11.6, 9.8],
+      [14.4, 5.2],
+      [13.2, 1],
+    ],
+    detail({ raster }, on) {
+      // hai con sóng cuộn khắc trên lưỡi
+      for (const side of [-1, 1]) {
+        raster
+          .line(...on(side * 0.6, 9), ...on(side * 6.4, 9), DEEP_SEA, 2)
+          .line(...on(side * 6.4, 9), ...on(side * 11, 6), DEEP_SEA, 2)
+          .line(...on(side * 11, 6), ...on(side * 9, 4), DEEP_SEA)
+          .line(...on(side * 2, 6), ...on(side * 6, 6), SEA_FOAM);
+        raster.beginPart().polygon([...on(side * 2, -1.4), ...on(side * 5.4, -5), ...on(side * 3.6, -1)], CORAL, 0.6);
+      }
+      raster
+        .beginPart()
+        .polygon([...on(3, -1.8), ...on(11, 0), ...on(3, 1.8)], CORAL, 0.6)
+        .line(...on(-20, -1), ...on(-20, 1), HILT_GOLD, 2)
+        .line(...on(-6, -1.4), ...on(-6, 1.4), CORAL[1], 2);
+      raster.beginPart().ellipse(...on(0), 3, 3, PEARL);
+    },
+  },
 ];
 
 /** Đại rìu: lưỡi lớn ở phía chém tới, lưỡi nhỏ phía sau, cán dài để cầm hai tay. */
@@ -282,7 +415,7 @@ export const AXE: WeaponArt = {
   floating: { height: 22, angle: Math.PI / 2 },
   paint(stroke) {
     const { raster, look, weapon, at, lift } = stroke;
-    const { inlayShade, handle, front, back, edge, detail } = SHAPES[weapon.tier];
+    const { inlayShade, handle, front, back, edge, shards = [], detail } = SHAPES[weapon.tier];
     const on = (along: number, across = 0) => at(HEAD_AT + along, across);
     const inlay = front.map(([along, across]): [number, number] => [along * INLAY, across * INLAY]);
     const outline = (points: Outline) => points.flatMap(([along, across]) => on(along, across));
@@ -291,6 +424,9 @@ export const AXE: WeaponArt = {
     raster.dot(...at(-9), HILT_GOLD);
     raster.beginPart().polygon(outline(back), darkenRamp(weapon.blade, 0.86), 0.8);
     raster.beginPart().polygon(outline(front), weapon.blade, 1.4);
+    for (const shard of shards) {
+      raster.beginPart().polygon(outline(shard), weapon.blade, 0.8);
+    }
     if (inlayShade) {
       raster.polygon(outline(inlay), darkenRamp(weapon.blade, inlayShade), 0);
     }

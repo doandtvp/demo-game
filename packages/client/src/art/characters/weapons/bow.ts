@@ -1,7 +1,7 @@
 import { ramp, rgb } from '../../drawing/colors';
 import { lerp } from '../../drawing/math';
 import { WHITE } from '../../drawing/palette';
-import { HANDLE_WOOD, HILT_GOLD } from './weapon-kit';
+import { CORAL, DEEP_SEA, HANDLE_WOOD, HILT_GOLD, PEARL, SEA_FOAM, STAR_GOLD, STARLIGHT } from './weapon-kit';
 import type { WeaponArt, WeaponStroke } from './weapon-kit';
 
 /** Một đốt cánh cung: nằm trước (dương) hay sau tay cầm bao nhiêu, cách tay cầm bao xa, dày bao nhiêu. */
@@ -27,7 +27,7 @@ const BLOOD_GEM = rgb('#ff6a7a');
 const LEAF = rgb('#7fb85c');
 const CORD = rgb('#c8493f');
 
-/** Mỗi bậc một cây cung: cung gỗ, cung trúc, cung sừng sắt đen, cung mây, cung lửa, cung trăng. */
+/** Mỗi bậc một cây cung: cung gỗ, cung trúc, cung sừng sắt đen, cung mây, cung lửa, cung trăng, cung chòm sao, cung vây rồng. */
 const SHAPES: BowShape[] = [
   {
     limb: [
@@ -117,6 +117,62 @@ const SHAPES: BowShape[] = [
         .line(...on(2.2, 11.4), ...on(-2.1, 16), MOONLIGHT[2])
         .dot(...on(2.5, 7), MOONLIGHT[0])
         .dot(...on(0.2, 11), MOONLIGHT[0]);
+    },
+  },
+  {
+    limb: [
+      [2.7, 0, 1.7],
+      [6.4, 4.4, 1.6],
+      [2.4, 8, 1.4],
+      [2.8, 12.4, 1.2],
+      [-3.8, 16.4, 0.8],
+    ],
+    detail({ raster, weapon }, on) {
+      // mảnh vỡ lơ lửng ngoài lưng cung, mỗi khúc gãy là một ngôi sao
+      raster.beginPart().polygon([...on(7.4, 7), ...on(9.6, 9.6), ...on(6, 11.4), ...on(5.2, 9)], weapon.blade, 0.6);
+      raster.beginPart().polygon([...on(4.6, 14), ...on(5.6, 17.6), ...on(1.4, 17)], weapon.blade, 0.6);
+      raster
+        .line(...on(6.4, 4.4), ...on(7.6, 8.6), STARLIGHT)
+        .line(...on(2.8, 12.4), ...on(4, 15.6), STARLIGHT)
+        .beginPart()
+        .polygon([...on(6.6, 1.6), ...on(9.4, 4.4), ...on(6.6, 7), ...on(4.4, 4.4)], STAR_GOLD, 0.6)
+        .dot(...on(2.8, 12.4), STAR_GOLD[2])
+        .dot(...on(-3.8, 16.4), STAR_GOLD[2]);
+    },
+  },
+  {
+    limb: [
+      [3.4, 0, 2.2],
+      [5.6, 4.6, 2.2],
+      [3.4, 10, 1.9],
+      [-3.2, 14.4, 1.5],
+      [-3, 18, 1.2],
+      [1, 19, 0.9],
+    ],
+    detail({ raster }, on) {
+      // vây rồng san hô dựng dọc sống cung, đầu cánh ngậm ngọc
+      for (const [forward, outward] of [
+        [6.6, 2],
+        [6.4, 6.4],
+        [3.4, 11],
+      ]) {
+        raster
+          .beginPart()
+          .polygon(
+            [
+              ...on(forward - 0.6, outward - 1.6),
+              ...on(forward + 4.4, outward + 3),
+              ...on(forward - 1.6, outward + 2.4),
+            ],
+            CORAL,
+            0.6,
+          );
+      }
+      raster
+        .line(...on(4.4, 2), ...on(5, 5.4), DEEP_SEA)
+        .line(...on(5, 5.4), ...on(3, 10), DEEP_SEA)
+        .line(...on(3, 10), ...on(-2.6, 14), SEA_FOAM);
+      raster.beginPart().ellipse(...on(1.6, 18), 1.7, 1.7, PEARL);
     },
   },
 ];

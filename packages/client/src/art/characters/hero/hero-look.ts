@@ -37,6 +37,8 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
       ramp('#a3b8da', '#e6edf8', '#ffffff'),
       ramp('#7c2424', '#c0402e', '#f4865a'),
       ramp('#143c4c', '#23707c', '#7ce0d4'),
+      ramp('#2a2a6c', '#4a4cac', '#b0b0ff'),
+      ramp('#2c7088', '#74ccd4', '#f0fffa'),
     ],
     sash: ramp('#8f2f2c', '#cf4a40', '#f0806c'),
     whiteRobeCollar: '#5d86c8',
@@ -51,6 +53,8 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
       ramp('#bca0e0', '#efe5fa', '#ffffff'),
       ramp('#7a2438', '#b83c4c', '#f49a7c'),
       ramp('#1c3560', '#345c9c', '#9cd0f4'),
+      ramp('#40246c', '#7044b0', '#d4b0ff'),
+      ramp('#6c74b0', '#b8c4ec', '#ffffff'),
     ],
     sash: ramp('#a87c2c', '#e4b850', '#ffe08c'),
     whiteRobeCollar: '#9468c8',
@@ -65,6 +69,8 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
       ramp('#ccb096', '#f4ebde', '#ffffff'),
       ramp('#6c1f1c', '#a83426', '#f08048'),
       ramp('#1c3a3c', '#2f6a68', '#8ed8c0'),
+      ramp('#26284c', '#44487c', '#a4a8e0'),
+      ramp('#7c5424', '#c89444', '#ffe8a0'),
     ],
     sash: ramp('#8a4a1c', '#d8823a', '#ffbe78'),
     whiteRobeCollar: '#c07840',
@@ -80,6 +86,8 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
       ramp('#a8ccb0', '#e8f6ec', '#ffffff'),
       ramp('#74301c', '#b4562c', '#f4a060'),
       ramp('#164a40', '#28806a', '#88e8c0'),
+      ramp('#1c3c70', '#3468b0', '#a0d0ff'),
+      ramp('#2c8074', '#78d0b4', '#f4ffec'),
     ],
     sash: ramp('#2c5a80', '#4a90c0', '#a0d8f4'),
     whiteRobeCollar: '#4a9c68',
@@ -93,6 +101,8 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
       ramp('#e0b0c8', '#fbe8f0', '#ffffff'),
       ramp('#84283c', '#c44458', '#ffa090'),
       ramp('#2c3c70', '#4c68a8', '#b0d4f8'),
+      ramp('#582c78', '#9450b8', '#f0b8ff'),
+      ramp('#b8607c', '#f8b0b8', '#fff8ec'),
     ],
     sash: ramp('#a83c6c', '#f078a4', '#ffc0d8'),
     whiteRobeCollar: '#e070a0',
@@ -106,6 +116,8 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
       ramp('#aaa4cc', '#e8e4f8', '#ffffff'),
       ramp('#4e1830', '#8a2c4a', '#e07c94'),
       ramp('#1a2044', '#38407c', '#98a4f0'),
+      ramp('#1c1440', '#382c78', '#9c8cf0'),
+      ramp('#0c2c3c', '#1c5868', '#74d8d0'),
     ],
     sash: ramp('#50308c', '#8a5cd8', '#c8a4ff'),
     whiteRobeCollar: '#7c58c4',
@@ -121,16 +133,20 @@ const BLADES = [
   ramp('#a4c8ec', '#e4f4ff', '#ffffff'),
   ramp('#c0401c', '#ff9040', '#ffe08c'),
   ramp('#2c9c98', '#90f0e0', '#f0fffc'),
+  ramp('#3c3ca4', '#8c90ff', '#f0ecff'),
+  ramp('#a8701c', '#ffd058', '#fffbe0'),
 ];
 
-const BLADE_GLOW = ['#f0d0a0', '#e8ffe8', '#e0e6ff', '#ffffff', '#fff0b0', '#ffffff'];
+const BLADE_GLOW = ['#f0d0a0', '#e8ffe8', '#e0e6ff', '#ffffff', '#fff0b0', '#ffffff', '#fff0a0', '#c8fff8'];
 
-/** Hai bộ áo cao cấp nhất có thắt lưng và viền cổ riêng, phái nào mặc cũng vậy. */
+/** Từ Hồng Phong trở lên áo có thắt lưng và viền cổ riêng, phái nào mặc cũng vậy. */
 const ROBE_SASHES: Partial<Record<number, Ramp>> = {
   4: ramp('#a87420', '#f0b840', '#fff0a8'),
   5: ramp('#8894a8', '#d4deea', '#ffffff'),
+  6: ramp('#a8842c', '#ffe07c', '#fffce0'),
+  7: ramp('#a82c3c', '#f0605c', '#ffc0a0'),
 };
-const ROBE_COLLARS: Partial<Record<number, string>> = { 4: '#ffd070', 5: '#c8fff0' };
+const ROBE_COLLARS: Partial<Record<number, string>> = { 4: '#ffd070', 5: '#c8fff0', 6: '#ffe9a0', 7: '#ffd45c' };
 const PLAIN_COLLAR = '#f2ead8';
 const WHITE_ROBE = 3;
 

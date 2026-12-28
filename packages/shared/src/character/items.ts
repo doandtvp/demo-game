@@ -1,11 +1,11 @@
 /** Chỉ số, cường hóa, giá trị và cách tạo ra một món đồ. */
-import { QUALITIES, SLOT_INFO } from '../content/items';
+import { QUALITIES, SLOT_INFO, TIER_LEVEL } from '../content/items';
 import type { Rng } from '../core/rng';
 import type { ClassId, Item, Rank, SlotId, StatId } from '../core/types';
 
 const BONUS_STAT_BASE: Record<StatId, number> = { atk: 3, hp: 16, mp: 9, def: 3, crit: 7, acc: 7, eva: 5 };
 
-const BONUS_STAT_TIER_MULTIPLIER = [1, 2.1, 3.4, 5, 6.9, 9.2];
+const BONUS_STAT_TIER_MULTIPLIER = [1, 2.1, 3.4, 5, 6.9, 9.2, 12.2, 16.2];
 
 export function itemStats(item: Item): [StatId, number][] {
   const multiplier = QUALITIES[item.quality].statMultiplier * (1 + 0.1 * item.enhanceLevel);
@@ -75,7 +75,7 @@ export const enhanceRate = (item: Item) =>
 /** Giá ép ở từng cấp. Từ +9 giá nhảy hẳn lên: đó là chặng dành cho người đã theo game lâu. */
 const ENHANCE_STONES = [1, 1, 2, 2, 3, 4, 5, 6, 15, 20, 26, 34];
 const ENHANCE_GOLD_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 17, 22, 28, 33];
-const ENHANCE_GOLD_BY_TIER = [15, 30, 45, 60, 80, 105];
+const ENHANCE_GOLD_BY_TIER = [15, 30, 45, 60, 80, 105, 135, 170];
 
 export const enhanceCost = ({ enhanceLevel, tier }: Item) => ({
   stones: ENHANCE_STONES[enhanceLevel],
@@ -111,7 +111,9 @@ export const PRECIOUS_QUALITY = 2;
 
 export const isPrecious = (item: Item) => item.quality >= PRECIOUS_QUALITY || item.enhanceLevel > 0;
 
-export const sellValue = (item: Item) => Math.round([12, 30, 60, 100, 150, 220][item.tier] * (1 + item.quality * 0.8));
+const SELL_VALUE_BY_TIER = [12, 30, 60, 100, 150, 220, 300, 400];
+
+export const sellValue = (item: Item) => Math.round(SELL_VALUE_BY_TIER[item.tier] * (1 + item.quality * 0.8));
 
 export function rollItem(rng: Rng, uid: number, slot: SlotId, tier: number, quality: number, classId: ClassId): Item {
   const keys: StatId[] = ['atk', 'hp', 'def', 'crit', 'acc', 'eva', 'mp'];
@@ -142,8 +144,7 @@ export function rollQuality(rng: Rng, rank: Rank, boss: boolean): number {
 }
 
 /** Bậc đồ rơi theo cấp quái. */
-export const dropTierOf = (level: number) =>
-  level >= 17 ? 5 : level >= 13 ? 4 : level >= 10 ? 3 : level >= 7 ? 2 : level >= 4 ? 1 : 0;
+export const dropTierOf = (level: number) => TIER_LEVEL.filter(from => level >= from).length - 1;
 
 /** Điểm ước lượng để so sánh hai món đồ. */
 export function itemScore(item: Item): number {

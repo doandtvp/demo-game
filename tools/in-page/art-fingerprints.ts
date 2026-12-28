@@ -1,4 +1,4 @@
-import { CLASSES, MAPS, MOBS, NPCS, SLOTS } from '@ctl/shared';
+import { CLASSES, MAPS, MOBS, NPCS, SLOTS, TIER_LEVEL } from '@ctl/shared';
 import type { ClassId, MobId } from '@ctl/shared';
 import { bakeHero } from '../../packages/client/src/art/characters/hero/hero-atlas';
 import { bakeTrails } from '../../packages/client/src/art/characters/hero/weapon-trails';
@@ -16,7 +16,7 @@ import { mobSheet } from '../../packages/client/src/art/mobs/mob-sheets';
 import { hashCanvas, hashText } from './pixel-hash';
 
 type Prints = Record<string, string>;
-const TIERS = [0, 1, 2, 3, 4, 5];
+const TIERS = TIER_LEVEL.map((_, tier) => tier);
 const SKILLS = [0, 1, 2, 3, 4, 5, 6, 7];
 /** Tâm ma vẽ bằng hình của chính người chơi nên không có hình riêng. */
 const DRAWN_MOBS = (Object.keys(MOBS) as MobId[]).filter(id => id !== 'tam_ma');

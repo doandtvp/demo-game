@@ -10,6 +10,8 @@ const TIER_COLORS = [
   ['#a8c8e8', '#ffffff', '#6080b0'],
   ['#e0603c', '#ffc070', '#8c2430'],
   ['#4cc0b0', '#e0fff0', '#1f5a78'],
+  ['#6c68e0', '#fff0a8', '#2c2878'],
+  ['#f0bc48', '#fffbe0', '#1c6c88'],
 ];
 
 export function itemIcon(item: Pick<Item, 'slot' | 'tier' | 'classId'>): string {

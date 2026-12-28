@@ -1,11 +1,19 @@
 /** Đồ dùng chung khi vẽ vũ khí. */
-import { flatRamp, rgb } from '../../drawing/colors';
+import { flatRamp, ramp, rgb } from '../../drawing/colors';
 import type { Point } from '../../drawing/math';
 import type { Raster } from '../../drawing/raster';
 import type { BodyLook } from '../skeleton';
 
 export const HANDLE_WOOD = flatRamp('#6b4a2f');
 export const HILT_GOLD = rgb('#e8bc54');
+/** Bộ Toái Tinh: thép chàm vỡ mảnh, ánh sao vàng giữ lại. */
+export const STARLIGHT = rgb('#ffe88c');
+export const STAR_GOLD = ramp('#d8982c', '#ffe07c', '#fffce0');
+/** Bộ Trầm Thiên: vàng dưới biển, san hô và ngọc trai. */
+export const CORAL = ramp('#b02c44', '#ff6c64', '#ffc8a8');
+export const PEARL = ramp('#a8b8dc', '#f4ecff', '#ffffff');
+export const DEEP_SEA = rgb('#1c7c9c');
+export const SEA_FOAM = rgb('#a8fff0');
 
 /** Một lần vẽ vũ khí trên tay. */
 export interface WeaponStroke {
