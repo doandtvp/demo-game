@@ -82,6 +82,17 @@ export const enhanceCost = ({ enhanceLevel, tier }: Item) => ({
   gold: ENHANCE_GOLD_STEPS[enhanceLevel] * ENHANCE_GOLD_BY_TIER[tier],
 });
 
+/** Chuyển cấp rẻ hơn ép lại: chỉ trả ngần này phần linh tệ, không tốn tinh thạch và không sợ hỏng. */
+const TRANSFER_GOLD_SHARE = 0.5;
+
+/** Giá chuyển cấp từ món cũ sang món mới, tính theo bậc của món mới. */
+export const transferCost = ({ enhanceLevel }: Pick<Item, 'enhanceLevel'>, { tier }: Pick<Item, 'tier'>) =>
+  Math.round(
+    ENHANCE_GOLD_STEPS.slice(0, enhanceLevel).reduce((sum, step) => sum + step, 0) *
+      ENHANCE_GOLD_BY_TIER[tier] *
+      TRANSFER_GOLD_SHARE,
+  );
+
 export function rollEnhancement(item: Item, rng: Rng): { ok: boolean; dropped: boolean } {
   const ok = rng.chance(enhanceRate(item));
   item.stonesSpent += enhanceCost(item).stones;

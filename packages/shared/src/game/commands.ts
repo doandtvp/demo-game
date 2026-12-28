@@ -12,7 +12,7 @@ import { SKILL_SLOT_COUNT } from '../content/classes/class-types';
 import { CLASSES } from '../content/classes/classes';
 import { DUNGEON_IDS, DUNGEONS } from '../content/dungeons';
 import { MAPS } from '../content/maps/maps';
-import { NPC_IDS } from '../content/npcs';
+import { NPC_IDS, SMITHS } from '../content/npcs';
 import { TILE } from '../core/physics';
 import { SLOTS } from '../core/types';
 import type { AttributeId, DungeonId, MapId, NpcId, SlotId } from '../core/types';
@@ -27,6 +27,7 @@ import {
   equipBest,
   learn,
   resetPoints,
+  transfer,
   unequip,
 } from './character-actions';
 import type { Game } from './game';
@@ -46,6 +47,8 @@ export interface Commands {
   unequip: [[slot: SlotId], boolean];
   equipBest: [[], number];
   enhance: [[uid: number], EnhanceResult];
+  /** Chuyển cấp cường hóa sang món mới cùng ô. Trả về lý do nếu chưa được. */
+  transfer: [[fromUid: number, toUid: number], string | null];
   lock: [[uid: number, isLocked: boolean], boolean];
   dismantle: [[uid: number], number];
   junk: [[includeRare: boolean], { count: number; stones: number }];
@@ -109,8 +112,12 @@ const HANDLERS: CommandHandlers = {
   unequip: (game, [slot]) => unequip(game, requireOneOf(slot, SLOTS)),
   equipBest: game => equipBest(game),
   enhance: (game, [uid]) => {
-    requireNpcNearby(game, 'dai_nguu', 'hoa_lao');
+    requireNpcNearby(game, ...SMITHS);
     return enhance(game, requireItemUid(uid));
+  },
+  transfer: (game, [fromUid, toUid]) => {
+    requireNpcNearby(game, ...SMITHS);
+    return transfer(game, requireItemUid(fromUid), requireItemUid(toUid));
   },
   lock: (game, [uid, isLocked]) => setItemLock(game.character, requireItemUid(uid), isLocked === true),
   dismantle: (game, [uid]) => dismantleItem(game.character, requireItemUid(uid)),

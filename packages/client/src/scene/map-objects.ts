@@ -4,6 +4,7 @@ import {
   npcInfo,
   portalLockReason,
   propState,
+  SMITHS,
   talkTo,
   TILE,
   visibleNpcs,
@@ -41,9 +42,6 @@ interface NpcView {
   phase: number;
 }
 const PORTAL_FRAMES = 18;
-/** Hai thợ rèn luôn quay mặt về lò, không ngoảnh theo người chơi. */
-const FIXED_FACING: NpcId[] = ['dai_nguu', 'hoa_lao'];
-
 export class MapObjects {
   private portals: PortalView[] = [];
   private props: PropView[] = [];
@@ -204,7 +202,8 @@ export class MapObjects {
   private updateNpc({ id, sprite, mark, x, y, phase }: NpcView) {
     const { gameState, clock } = this.scene;
     const action = talkTo(gameState.character, id).action;
-    const facing = !FIXED_FACING.includes(id) && gameState.motion.x < x ? -1 : 1;
+    // thợ rèn luôn quay mặt về lò, không ngoảnh theo người chơi
+    const facing = !SMITHS.includes(id) && gameState.motion.x < x ? -1 : 1;
     const cycle = ((clock + phase) / NPC_FRAME.duration) % 1;
     sprite.setFrame(Math.floor(cycle * NPC_FRAME.frameCount), false, false).setScale(facing, 1);
     // dấu nhiệm vụ nảy trên đầu, chạm đáy thì bẹt ra một chút

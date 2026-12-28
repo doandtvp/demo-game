@@ -1,6 +1,6 @@
 /** Thao tác từ các bảng giao diện: nói chuyện, cộng điểm, học chiêu, mặc và rèn đồ. */
 import { allocatePoints, learnSkill } from '../character/character';
-import { enhanceItem, equipBestItems, equipItem, unequipItem } from '../character/inventory';
+import { enhanceItem, equipBestItems, equipItem, transferEnhancement, unequipItem } from '../character/inventory';
 import { resetAttributes, resetSkills } from '../character/point-reset';
 import type { AttributeId, Bounty, NpcId, SlotId } from '../core/types';
 import { resolveTalk } from '../quests/dialogue';
@@ -88,4 +88,13 @@ export function enhance(player: Game, uid: number) {
     player.advanceQuest({ type: 'check' });
   }
   return result;
+}
+
+export function transfer(player: Game, fromUid: number, toUid: number) {
+  const problem = transferEnhancement(player.character, fromUid, toUid);
+  if (!problem) {
+    player.refreshStats();
+    player.advanceQuest({ type: 'check' });
+  }
+  return problem;
 }

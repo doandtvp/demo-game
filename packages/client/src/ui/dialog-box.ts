@@ -8,6 +8,7 @@ import {
   potionSellers,
   progressAtLeast,
   QUESTS,
+  SMITHS,
   talkTo,
 } from '@ctl/shared';
 import type { NpcId, Talk } from '@ctl/shared';
@@ -164,7 +165,7 @@ export class DialogBox {
         },
         label,
       );
-    if (npc === 'dai_nguu' || npc === 'hoa_lao') {
+    if (SMITHS.includes(npc)) {
       return button('Mở lò luyện khí', () => this.ui.openPanel('forge'));
     }
     if (potionSellers(this.character).includes(npc)) return button('Mua đan dược', () => this.ui.openPanel('shop'));

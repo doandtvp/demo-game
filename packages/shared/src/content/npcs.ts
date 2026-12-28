@@ -17,6 +17,9 @@ export interface NpcInfo {
   everyday: EverydayLines[];
 }
 
+/** Những người mở lò luyện khí, xếp theo thứ tự gặp trong truyện. */
+export const SMITHS: NpcId[] = ['dai_nguu', 'hoa_lao'];
+
 const SCRAP_LINE = 'Đồ thừa cứ đem đây, ta phân giải thành tinh thạch cho.';
 
 /** Mọi người trừ sư tôn: sư tôn nằm trong bảng tông môn ở sects.ts. */

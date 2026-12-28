@@ -4,7 +4,7 @@
  */
 import type { Page } from 'playwright-core';
 import { endTribulation, Rng, rollItem, TILE } from '@ctl/shared';
-import type { Character, NpcId, Prop } from '@ctl/shared';
+import type { Character, Item, NpcId, Prop } from '@ctl/shared';
 import { startServer } from '../../packages/server/src/server';
 import type { RunningServer } from '../../packages/server/src/server';
 import type { Seat } from '../../packages/server/src/zone/seat';
@@ -199,13 +199,28 @@ async function checkSkills(player: OnlinePlayer) {
   await player.expect('học lại', () => player.character.skillPoints === 3);
   await player.press('Escape');
 }
+/** Cho một vũ khí mới bậc cao vào túi rồi dời cấp từ vũ khí đang cầm sang. */
+/** Một thanh kiếm bậc cao hơn, +0, để thử chuyển cấp từ thanh đang đeo. */
+async function giveBetterWeapon(player: OnlinePlayer) {
+  const { character } = player;
+  const worn = character.equipment.vu_khi!;
+  const fresh: Item = { ...worn, uid: character.nextUid++, tier: worn.tier + 1, enhanceLevel: 0, stonesSpent: 0 };
+  worn.enhanceLevel = 1;
+  await player.edit({ bag: [fresh, ...character.bag], gold: 5000 });
+  return fresh;
+}
 async function checkForge(player: OnlinePlayer) {
-  const { stones } = player.character;
+  const { character, page } = player;
+  const { stones, equipment } = character;
+  const fresh = await giveBetterWeapon(player);
   await player.talkUntil('dai_nguu', 'text=Mở lò luyện khí');
   await player.click('.btn.big >> text=Cường hóa');
-  await player.expect('cường hóa', () => player.character.stones < stones);
-  await player.page.waitForTimeout(400);
-  await saveScreenshot(player.page, 'online-ui/lò-rèn');
+  await player.expect('cường hóa', () => character.stones < stones);
+  await page.waitForTimeout(400);
+  await player.click(`.item-grid .item-cell >> nth=${Object.keys(equipment).length}`);
+  await saveScreenshot(page, 'online-ui/lò-rèn');
+  await player.click('.transfer-row .btn');
+  await player.expect('chuyển cấp', () => fresh.enhanceLevel > 0 && equipment.vu_khi!.enhanceLevel === 0);
   await player.press('Escape');
 }
 async function checkShop(player: OnlinePlayer) {

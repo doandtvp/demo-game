@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dismantleValue,
   dropTierOf,
   enhanceCost,
   enhanceItem,
@@ -11,6 +12,9 @@ import {
   rollEnhancement,
   rollItem,
   SLOTS,
+  transferCost,
+  transferEnhancement,
+  transferSource,
 } from '../src';
 import type { ClassId, Item, SlotId } from '../src';
 import { dropLoot } from '../src/game/rewards';
@@ -130,5 +134,49 @@ describe('cường hóa', () => {
     const statBefore = mainStat();
     item.enhanceLevel = 5;
     expect(mainStat()).toBeGreaterThan(statBefore);
+  });
+});
+
+describe('chuyển cấp cường hóa', () => {
+  /** Nhân vật có vũ khí cũ +8 trên người và một món mới cao hơn hai bậc trong túi. */
+  function withOldAndNewWeapon() {
+    const character = newCharacter('kiem', 20);
+    const rng = new Rng(4);
+    const old = { ...rollItem(rng, 901, 'vu_khi', 3, 1, 'kiem'), enhanceLevel: 8, stonesSpent: 40, luck: { 8: 2 } };
+    const fresh = rollItem(rng, 902, 'vu_khi', 5, 1, 'kiem');
+    character.equipment.vu_khi = old;
+    character.bag = [fresh];
+    character.gold = 100_000;
+    return { character, old, fresh };
+  }
+  it('món mới nhận đủ cấp, may mắn và tinh thạch, món cũ về +0', () => {
+    const { character, old, fresh } = withOldAndNewWeapon();
+    const price = transferCost(old, fresh);
+    expect(transferSource(character, fresh)?.uid).toBe(old.uid);
+    expect(transferEnhancement(character, old.uid, fresh.uid)).toBeNull();
+    expect(fresh).toMatchObject({ enhanceLevel: 8, stonesSpent: 40, luck: { 8: 2 } });
+    expect(old).toMatchObject({ enhanceLevel: 0, stonesSpent: 0 });
+    expect(old.luck).toBeUndefined();
+    expect(character.gold).toBe(100_000 - price);
+  });
+  it('rẻ hơn hẳn ép lại từ đầu, và không đẻ thêm tinh thạch khi phân giải', () => {
+    const { character, old, fresh } = withOldAndNewWeapon();
+    const rebuilt = Array.from({ length: 8 }, (_, enhanceLevel) => enhanceCost({ ...fresh, enhanceLevel }).gold);
+    expect(transferCost(old, fresh)).toBeLessThan(rebuilt.reduce((sum, gold) => sum + gold, 0) * 0.6);
+    const before = dismantleValue(old) + dismantleValue(fresh);
+    transferEnhancement(character, old.uid, fresh.uid);
+    expect(dismantleValue(old) + dismantleValue(fresh)).toBeLessThanOrEqual(before);
+  });
+  it('không chuyển được sang ô khác, sang món kém bậc, hay khi thiếu tiền', () => {
+    const { character, old, fresh } = withOldAndNewWeapon();
+    const robe = { ...newRobe(5), uid: 903 };
+    const worse = { ...newWeapon(new Rng(5)), uid: 904 };
+    character.bag.push(robe, worse);
+    expect(transferEnhancement(character, old.uid, robe.uid)).toBeTypeOf('string');
+    expect(transferEnhancement(character, old.uid, worse.uid)).toBeTypeOf('string');
+    expect(transferEnhancement(character, fresh.uid, old.uid)).toBeTypeOf('string');
+    character.gold = 10;
+    expect(transferEnhancement(character, old.uid, fresh.uid)).toBe('Thiếu linh tệ');
+    expect(old.enhanceLevel).toBe(8);
   });
 });

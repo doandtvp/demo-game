@@ -11,6 +11,8 @@ import {
   QUALITIES,
   SLOTS,
   STAT_NAMES,
+  transferCost,
+  transferSource,
 } from '@ctl/shared';
 import type { EnhanceResult, Item } from '@ctl/shared';
 import { itemIcon } from '../../art/icons/item-icon';
@@ -85,8 +87,35 @@ export class ForgePanel extends Panel {
         this.message?.text ??
           'Từ +5 trở đi, thất bại sẽ tụt 1 cấp nhưng không dưới mốc +4 và +8. May mắn được nhớ riêng cho từng cấp.',
       ),
+      this.renderTransfer(item),
       ...(isMaxed ? [h('p.muted', {}, 'Đã đạt cấp tối đa.')] : this.renderNextLevel(item)),
     ];
+  }
+
+  /** Có món cũ cùng ô cao cấp hơn thì mời chuyển cấp sang món đang chọn. */
+  private renderTransfer(item: Item) {
+    const source = transferSource(this.character, item);
+    if (!source) return null;
+    const { gold } = this.character;
+    const price = transferCost(source, item);
+    return h(
+      'div.transfer-row',
+      { title: `Dời +${source.enhanceLevel} từ ${itemName(source)} sang, món cũ về +0` },
+      img(itemIcon(source)),
+      h('b', {}, `+${source.enhanceLevel}`),
+      h('span.chip' + (gold >= price ? '' : '.insufficient'), {}, img(miscIcon('gold')), formatNumber(price)),
+      h('button.btn', { disabled: gold < price, onclick: () => this.transfer(source, item) }, 'Chuyển cấp'),
+    );
+  }
+
+  private transfer(source: Item, item: Item) {
+    this.app.runCommand('transfer', [source.uid, item.uid], problem => {
+      this.message = problem
+        ? { text: problem, tone: 'bad' }
+        : { text: `${itemName(item)} đã nhận +${findItem(this.character, item.uid)!.enhanceLevel}`, tone: 'good' };
+      this.app.audio.play(problem ? 'warn' : 'ok');
+      this.ui.renderPanel();
+    });
   }
 
   private renderNextLevel(item: Item) {
@@ -107,14 +136,12 @@ export class ForgePanel extends Panel {
     const { stones, gold } = this.character;
     const cost = enhanceCost(item);
     const isAffordable = stones >= cost.stones && gold >= cost.gold;
-    const costChip = (icon: 'stone' | 'gold', have: string, need: number, isEnough: boolean) =>
-      h('span.chip' + (isEnough ? '' : '.insufficient'), {}, img(miscIcon(icon)), `${have}/${need}`);
     return [
       h(
         'div.chips',
         {},
-        costChip('stone', String(stones), cost.stones, stones >= cost.stones),
-        costChip('gold', formatNumber(gold), cost.gold, gold >= cost.gold),
+        this.renderCostChip('stone', String(stones), cost.stones, stones >= cost.stones),
+        this.renderCostChip('gold', formatNumber(gold), cost.gold, gold >= cost.gold),
       ),
       h(
         'button.btn.gold.big' + (isAffordable ? '.pulse' : ''),
@@ -122,6 +149,10 @@ export class ForgePanel extends Panel {
         isAffordable ? 'Cường hóa' : 'Thiếu nguyên liệu',
       ),
     ];
+  }
+
+  private renderCostChip(icon: 'stone' | 'gold', have: string, need: number, isEnough: boolean) {
+    return h('span.chip' + (isEnough ? '' : '.insufficient'), {}, img(miscIcon(icon)), `${have}/${need}`);
   }
 
   private enhance(item: Item) {

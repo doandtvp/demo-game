@@ -12,6 +12,7 @@ import {
   PRECIOUS_QUALITY,
   rollEnhancement,
   sellValue,
+  transferCost,
 } from './items';
 import { clampVitals } from './stats';
 
@@ -85,6 +86,39 @@ export function enhanceItem(character: Character, uid: number, rng: Rng): { ok: 
   const outcome = rollEnhancement(item, rng);
   clampVitals(character);
   return outcome;
+}
+
+/** Món cũ này trao cấp cho món mới kia được không: cùng ô, cao cấp hơn, và món mới không kém bậc. */
+const canTransfer = (from: Item, to: Item) =>
+  from.uid !== to.uid && from.slot === to.slot && from.enhanceLevel > to.enhanceLevel && to.tier >= from.tier;
+
+/** Món đáng lấy cấp nhất để trao cho `to`, trong đồ đang mặc và trong túi. */
+export function transferSource({ equipment, bag }: Character, to: Item): Item | undefined {
+  const worn = equipment[to.slot];
+  return [...(worn ? [worn] : []), ...bag]
+    .filter(item => canTransfer(item, to))
+    .sort((a, b) => b.enhanceLevel - a.enhanceLevel)[0];
+}
+
+/** Dời cả cấp, may mắn và tinh thạch đã đổ vào món cũ sang món mới. Trả về lý do nếu chưa được. */
+export function transferEnhancement(character: Character, fromUid: number, toUid: number): string | null {
+  const from = findItem(character, fromUid);
+  const to = findItem(character, toUid);
+  if (!from || !to) return 'Không tìm thấy vật phẩm';
+  if (!canTransfer(from, to)) return 'Hai món này không chuyển cấp cho nhau được';
+  const gold = transferCost(from, to);
+  if (character.gold < gold) return 'Thiếu linh tệ';
+  character.gold -= gold;
+  to.enhanceLevel = from.enhanceLevel;
+  to.stonesSpent += from.stonesSpent;
+  from.enhanceLevel = 0;
+  from.stonesSpent = 0;
+  if (from.luck) {
+    to.luck = from.luck;
+    delete from.luck;
+  }
+  clampVitals(character);
+  return null;
 }
 
 /** Khóa hoặc mở khóa một món, đang mặc hay trong túi đều được. */

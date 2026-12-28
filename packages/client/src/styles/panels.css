@@ -431,6 +431,21 @@
   }
 }
 
+.transfer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.transfer-row > img {
+  width: 30px;
+  image-rendering: pixelated;
+}
+
+.transfer-row .btn {
+  margin-left: auto;
+}
+
 .forge-message {
   min-height: 44px;
   line-height: 1.25;
