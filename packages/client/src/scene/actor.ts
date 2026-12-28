@@ -1,6 +1,6 @@
 /** Một người trên màn hình, là chính mình hoặc người chơi khác. */
 import type * as Phaser from 'phaser';
-import { ACTIVE_SKILL_COUNT } from '@ctl/shared';
+import { ACTIVE_SKILL_COUNT, CLASSES } from '@ctl/shared';
 import type { ClassId } from '@ctl/shared';
 import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
 import { HERO_CLIP_RANGES, heroFrameAt } from '../art/characters/hero/hero-clips';
@@ -24,6 +24,7 @@ export interface ActorState {
 }
 
 type ClipChoice = [clip: ClipName, time: number];
+const VANISHING_SKILLS = new Set(['thuan_di']);
 /** Đứng yên lâu hơn ngần này giây thì ngồi xuống tọa thiền. */
 const SECONDS_UNTIL_SEATED = 14;
 /** Chạy được ngần này điểm ảnh thì hết một vòng bước chân. */
@@ -70,6 +71,16 @@ export class Actor {
   destroy() {
     this.sprite.destroy();
     this.trail.destroy();
+  }
+  /** Ô của chiêu thân pháp, chiêu duy nhất vừa lướt vừa có động tác riêng. */
+  private get dashSkill() {
+    return CLASSES[this.classId].skills.findIndex(skill => skill.dashTime);
+  }
+  /** Đang lướt bằng chiêu tan vào hư không thì gần như không thấy người. */
+  isVanished(isDashing: boolean) {
+    const { dashSkill } = this;
+    const isDashCast = isDashing && this.clip === `cast${dashSkill}`;
+    return isDashCast && VANISHING_SKILLS.has(CLASSES[this.classId].skills[dashSkill].id);
   }
   get isSeated() {
     return this.clip === 'sit';
@@ -123,8 +134,7 @@ export class Actor {
       this.action = null;
       return this.continueClip('dead', dt);
     }
-    const dashSkillClip = this.classId === 'kiem' ? 'cast3' : 'cast4';
-    if (pose.dashing && this.action !== dashSkillClip) {
+    if (pose.dashing && this.action !== `cast${this.dashSkill}`) {
       this.action = null;
       return this.continueClip('dash', dt);
     }

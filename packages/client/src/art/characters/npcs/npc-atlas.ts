@@ -1,4 +1,5 @@
-import type { ClassId, NpcId } from '@ctl/shared';
+import { CLASSES } from '@ctl/shared';
+import type { ClassId, NpcId, SectId } from '@ctl/shared';
 import { bakeAtlas } from '../../drawing/atlas';
 import type { Atlas } from '../../drawing/atlas';
 import { clipPainter } from '../body';
@@ -17,14 +18,14 @@ import { trucOng } from './truc-ong';
 export const NPC_FRAME = { w: 88, h: 70, anchorX: 44, anchorY: 62, frameCount: 40, duration: 4 };
 
 /** Thêm NPC mới: viết một file cạnh đây rồi ghi vào bảng này. */
-const NPC_ART: Record<Exclude<NpcId, 'su_ton'> | 'su_ton_kiem' | 'su_ton_phap', NpcArt> = {
+const NPC_ART: Record<Exclude<NpcId, 'su_ton'> | `su_ton_${SectId}`, NpcArt> = {
   moc_lao: mocLao,
   to_linh: toLinh,
   dai_nguu: daiNguu,
   truc_ong: trucOng,
   lang_van: langVan,
-  su_ton_kiem: suTonKiem,
-  su_ton_phap: suTonPhap,
+  su_ton_thien_kiem: suTonKiem,
+  su_ton_van_phap: suTonPhap,
   lam_tich: lamTich,
   hoa_lao: hoaLao,
   to_moc: toMoc,
@@ -32,8 +33,9 @@ const NPC_ART: Record<Exclude<NpcId, 'su_ton'> | 'su_ton_kiem' | 'su_ton_phap', 
 
 const atlases = new Map<string, Atlas>();
 
-/** Sư tôn đổi theo hệ phái nên khóa ảnh gồm cả hệ. */
-export const npcArtKey = (id: NpcId, classId: ClassId) => (id === 'su_ton' ? (`su_ton_${classId}` as const) : id);
+/** Mỗi tông môn một sư tôn nên khóa ảnh gồm cả tông môn. */
+export const npcArtKey = (id: NpcId, classId: ClassId) =>
+  id === 'su_ton' ? (`su_ton_${CLASSES[classId].sect}` as const) : id;
 
 export function npcAtlas(id: keyof typeof NPC_ART): Atlas {
   let atlas = atlases.get(id);

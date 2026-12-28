@@ -2,7 +2,7 @@
 import type { ClassId } from '@ctl/shared';
 import { flatRamp, ramp, rgb } from '../../drawing/colors';
 import type { Ramp } from '../../drawing/colors';
-import type { BodyLook } from '../skeleton';
+import type { BodyLook, WeaponKind } from '../skeleton';
 
 export interface HeroLook {
   classId: ClassId;
@@ -11,23 +11,47 @@ export interface HeroLook {
   shadow?: boolean;
 }
 
-const ROBES: Record<ClassId, Ramp[]> = {
-  kiem: [
-    ramp('#53637d', '#7d8fa8', '#aebdd0'),
-    ramp('#2f6e60', '#4aa088', '#92d8ba'),
-    ramp('#2f3a62', '#4c5c8e', '#8c9fdc'),
-    ramp('#a3b8da', '#e6edf8', '#ffffff'),
-    ramp('#7c2424', '#c0402e', '#f4865a'),
-    ramp('#143c4c', '#23707c', '#7ce0d4'),
-  ],
-  phap: [
-    ramp('#6e5669', '#9a7f92', '#c8aec0'),
-    ramp('#48693c', '#6f9e58', '#b0d890'),
-    ramp('#452f62', '#6c4b90', '#ab88d8'),
-    ramp('#bca0e0', '#efe5fa', '#ffffff'),
-    ramp('#7a2438', '#b83c4c', '#f49a7c'),
-    ramp('#1c3560', '#345c9c', '#9cd0f4'),
-  ],
+/** Phần riêng của mỗi phái trong ngoại hình. */
+interface ClassLook {
+  weapon: WeaponKind;
+  /** Áo theo từng bậc trang bị. */
+  robes: Ramp[];
+  sash: Ramp;
+  /** Màu viền cổ của bộ áo trắng Lưu Vân. */
+  whiteRobeCollar: string;
+  /** Vệt sáng khi vung vũ khí, [màu đậm, màu nhạt]: đòn thường, và đòn mạnh hay chiêu thức. */
+  trail: { light: [string, string]; strong: [string, string] };
+}
+
+export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
+  kiem: {
+    weapon: 'sword',
+    robes: [
+      ramp('#53637d', '#7d8fa8', '#aebdd0'),
+      ramp('#2f6e60', '#4aa088', '#92d8ba'),
+      ramp('#2f3a62', '#4c5c8e', '#8c9fdc'),
+      ramp('#a3b8da', '#e6edf8', '#ffffff'),
+      ramp('#7c2424', '#c0402e', '#f4865a'),
+      ramp('#143c4c', '#23707c', '#7ce0d4'),
+    ],
+    sash: ramp('#8f2f2c', '#cf4a40', '#f0806c'),
+    whiteRobeCollar: '#5d86c8',
+    trail: { light: ['#4ab0ff', '#c8f0ff'], strong: ['#ffb84a', '#ffe9a8'] },
+  },
+  phap: {
+    weapon: 'staff',
+    robes: [
+      ramp('#6e5669', '#9a7f92', '#c8aec0'),
+      ramp('#48693c', '#6f9e58', '#b0d890'),
+      ramp('#452f62', '#6c4b90', '#ab88d8'),
+      ramp('#bca0e0', '#efe5fa', '#ffffff'),
+      ramp('#7a2438', '#b83c4c', '#f49a7c'),
+      ramp('#1c3560', '#345c9c', '#9cd0f4'),
+    ],
+    sash: ramp('#a87c2c', '#e4b850', '#ffe08c'),
+    whiteRobeCollar: '#9468c8',
+    trail: { light: ['#9a5aff', '#e8d0ff'], strong: ['#9a5aff', '#e8d0ff'] },
+  },
 };
 
 const BLADES = [
@@ -41,10 +65,19 @@ const BLADES = [
 
 const BLADE_GLOW = ['#f0d0a0', '#e8ffe8', '#e0e6ff', '#ffffff', '#fff0b0', '#ffffff'];
 
+/** Hai bộ áo cao cấp nhất có thắt lưng và viền cổ riêng, phái nào mặc cũng vậy. */
+const ROBE_SASHES: Partial<Record<number, Ramp>> = {
+  4: ramp('#a87420', '#f0b840', '#fff0a8'),
+  5: ramp('#8894a8', '#d4deea', '#ffffff'),
+};
+const ROBE_COLLARS: Partial<Record<number, string>> = { 4: '#ffd070', 5: '#c8fff0' };
+const PLAIN_COLLAR = '#f2ead8';
+const WHITE_ROBE = 3;
+
 export function bodyLookOf(look: HeroLook, armed = true): BodyLook {
-  const isSword = look.classId === 'kiem';
+  const classLook = CLASS_LOOKS[look.classId];
   const weapon = {
-    kind: isSword ? ('sword' as const) : ('staff' as const),
+    kind: classLook.weapon,
     tier: look.weapon,
     blade: BLADES[look.weapon],
     glow: rgb(BLADE_GLOW[look.weapon]),
@@ -64,30 +97,13 @@ export function bodyLookOf(look: HeroLook, armed = true): BodyLook {
     };
   }
   return {
-    robe: ROBES[look.classId][look.robe],
+    robe: classLook.robes[look.robe],
     pants: ramp('#3c3548', '#554c66', '#6e6482'),
     skin: ramp('#dba583', '#f8d8b8', '#ffe9d2'),
     hair: ramp('#1a1522', '#2f2638', '#5a4a70'),
-    sash:
-      look.robe === 4
-        ? ramp('#a87420', '#f0b840', '#fff0a8')
-        : look.robe === 5
-          ? ramp('#8894a8', '#d4deea', '#ffffff')
-          : isSword
-            ? ramp('#8f2f2c', '#cf4a40', '#f0806c')
-            : ramp('#a87c2c', '#e4b850', '#ffe08c'),
+    sash: ROBE_SASHES[look.robe] ?? classLook.sash,
     boot: ramp('#241c2a', '#3f3345', '#5c4d64'),
-    collar: rgb(
-      look.robe === 3
-        ? isSword
-          ? '#5d86c8'
-          : '#9468c8'
-        : look.robe === 4
-          ? '#ffd070'
-          : look.robe === 5
-            ? '#c8fff0'
-            : '#f2ead8',
-    ),
+    collar: rgb(look.robe === WHITE_ROBE ? classLook.whiteRobeCollar : (ROBE_COLLARS[look.robe] ?? PLAIN_COLLAR)),
     eye: rgb('#231a2c'),
     glint: true,
     weapon: armed ? weapon : undefined,

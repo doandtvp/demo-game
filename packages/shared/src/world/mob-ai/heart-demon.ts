@@ -1,4 +1,4 @@
-/** Tâm ma trong thiên kiếp: bản sao của người chơi, dùng đòn của đạo tu tương ứng. */
+/** Tâm ma trong thiên kiếp: bản sao của người chơi, bắn xa hay áp sát tùy người chơi đánh kiểu nào. */
 import { hurtPlayer } from '../../game/combat';
 import type { Mob } from '../entities';
 import type { World } from '../world';
@@ -11,7 +11,7 @@ const LEVEL = 10;
 
 export const heartDemon: MobBehavior = (world, mob, turn) => {
   const { target, dx, dy, distance, speed, dt } = turn;
-  const ranged = target.character.classId === 'phap';
+  const ranged = !!target.classDef.basic.shot;
   if (mob.state === 'wind') {
     walk(world, mob, 0, dt);
     if (mob.stateTimer <= 0) {

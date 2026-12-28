@@ -1,4 +1,4 @@
-/** Chiêu thức chủ động của hai phái. Con số sát thương, tầm đánh, linh lực nằm ở content/classes.ts. */
+/** Chiêu thức chủ động của các phái. Con số sát thương, tầm đánh, linh lực nằm ở content/classes.ts. */
 import { ACTIVE_SKILL_COUNT } from '../content/classes';
 import type { SkillDef } from '../content/classes';
 import { isFlying } from '../world/entities';

@@ -94,15 +94,14 @@ export class PlayerView {
   private tintActor() {
     const game = this.scene.gameState;
     const { motion, tribulation } = game;
-    const { sprite, clip } = this.actor;
+    const { sprite } = this.actor;
     const isDashing = motion.dashTimer > 0;
     const isBlinking =
       game.invulnerableTimer > 0 && game.hurtTimer <= 0 && !isDashing && game.deadTimer <= 0 && !tribulation?.endTimer;
     if (isBlinking) {
       sprite.setAlpha(Math.sin(this.scene.clock * 40) > 0 ? 0.55 : 1);
     } else {
-      const isTeleporting = game.character.classId === 'phap' && clip === 'cast4' && isDashing;
-      sprite.setAlpha(isTeleporting ? 0.08 : 1);
+      sprite.setAlpha(this.actor.isVanished(isDashing) ? 0.08 : 1);
     }
     const { FILL, MULTIPLY } = Phaser.TintModes;
     if (game.hurtTimer > 0.21) {

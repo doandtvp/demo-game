@@ -8,6 +8,8 @@ import type { Pose } from './pose';
 /** Vẽ thêm lên người. progress: vị trí trong đoạn hoạt ảnh, 0–1. */
 type DrawExtra = (raster: Raster, joints: Joints, progress: number, pose: Pose) => void;
 
+export type WeaponKind = 'sword' | 'staff';
+
 /** Ngoại hình: bộ màu và phụ kiện, dùng được với mọi tư thế. */
 export interface BodyLook {
   robe: Ramp;
@@ -20,7 +22,7 @@ export interface BodyLook {
   eye: number;
   /** Mắt có đốm sáng, má hồng và môi. Tắt cho quái dạng người. */
   glint: boolean;
-  weapon?: { kind: 'sword' | 'staff'; tier: number; blade: Ramp; glow: number };
+  weapon?: { kind: WeaponKind; tier: number; blade: Ramp; glow: number };
   /** Không vẽ tóc, để tự vẽ đầu trong `face`. */
   bald?: boolean;
   /** Tóc xõa dày thêm bao nhiêu. */

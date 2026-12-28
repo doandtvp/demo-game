@@ -6,8 +6,10 @@ import { rgb } from '../../drawing/colors';
 import { clamp01, lerp } from '../../drawing/math';
 import type { Raster } from '../../drawing/raster';
 import { solveJoints } from '../skeleton';
+import { WEAPON_ART } from '../weapons/weapons';
 import { HERO_CLIPS } from './hero-clips';
 import type { ClipName } from './hero-clips';
+import { CLASS_LOOKS } from './hero-look';
 
 export const TRAIL_FRAME = { w: 112, h: 96, anchorX: 52, anchorY: 76 };
 
@@ -29,14 +31,12 @@ const TRAILED_CLIPS = [
 export function bakeTrails(classId: ClassId): { atlas: Atlas; firstFrames: Partial<Record<ClipName, number>> } {
   const firstFrames: Partial<Record<ClipName, number>> = {};
   const jobs: ((r: Raster) => void)[] = [];
-  const isSword = classId === 'kiem';
-  const bladeLength = isSword ? 24 : 18;
+  const { weapon, trail } = CLASS_LOOKS[classId];
+  const bladeLength = WEAPON_ART[weapon].trailLength;
   for (const name of TRAILED_CLIPS) {
     const clip = HERO_CLIPS[classId][name];
     const isStrong = name.endsWith('2') || name.startsWith('cast');
-    const colors = isSword ? (isStrong ? ['#ffb84a', '#ffe9a8'] : ['#4ab0ff', '#c8f0ff']) : ['#9a5aff', '#e8d0ff'];
-    const darkColor = rgb(colors[0]);
-    const lightColor = rgb(colors[1]);
+    const [darkColor, lightColor] = trail[isStrong ? 'strong' : 'light'].map(color => rgb(color));
     firstFrames[name] = jobs.length;
     for (let i = 0; i < clip.frameCount; i++) {
       jobs.push(raster => {

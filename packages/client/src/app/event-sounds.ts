@@ -22,9 +22,20 @@ const EFFECT_SOUNDS: Partial<Record<EventOf<'effect'>['effect'], SoundName>> = {
   spike: 'stone',
   blood: 'blood',
 };
-const SPELL_SOUNDS: SoundName[] = ['fire', 'ice', 'thunder', 'wind', 'dash', 'fire'];
-/** Chiêu thứ tư của kiếm tu là một cú lướt. */
-const SWORD_DASH_SKILL = 3;
+const SKILL_SOUNDS: Partial<Record<string, SoundName>> = {
+  kiem_khi: 'sword',
+  ho_the: 'sword',
+  van_kiem: 'sword',
+  truy_anh: 'dash',
+  ngu_kiem: 'sword',
+  kiem_vuc: 'sword',
+  hoa_cau: 'fire',
+  bang_phuoc: 'ice',
+  loi_tran: 'thunder',
+  long_quyen: 'wind',
+  thuan_di: 'dash',
+  thien_hoa: 'fire',
+};
 const DUNGEON_SOUNDS: Partial<Record<EventOf<'dungeon'>['phase'], SoundName>> = {
   clear: 'level',
   open: 'bell',
@@ -40,10 +51,7 @@ const EVENT_SOUNDS: { [Type in GameEvent['type']]?: SoundOf<EventOf<Type>> } = {
   },
   motion: ({ motion }) => (motion === 'drop' ? null : motion),
   swing: 'swing',
-  cast: ({ skill }, { character }) => {
-    if (character.classId === 'phap') return SPELL_SOUNDS[skill];
-    return skill === SWORD_DASH_SKILL ? 'dash' : 'sword';
-  },
+  cast: ({ skill }, { classDef }) => SKILL_SOUNDS[classDef.skills[skill].id],
   effect: ({ effect }) => EFFECT_SOUNDS[effect],
   spawnLeader: 'roar',
   boss: 'roar',

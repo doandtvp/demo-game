@@ -1,0 +1,29 @@
+/** Đồ dùng chung khi vẽ vũ khí. */
+import { flatRamp, rgb } from '../../drawing/colors';
+import type { Raster } from '../../drawing/raster';
+import type { BodyLook } from '../skeleton';
+
+export const HANDLE_WOOD = flatRamp('#6b4a2f');
+export const HILT_GOLD = rgb('#e8bc54');
+
+/** Một lần vẽ vũ khí trên tay. */
+export interface WeaponStroke {
+  raster: Raster;
+  look: BodyLook;
+  weapon: NonNullable<BodyLook['weapon']>;
+  /** Điểm cách tay cầm d dọc theo thân vũ khí, lệch ngang n. */
+  at: (d: number, n?: number) => [number, number];
+  angle: number;
+  /** Đang vận chiêu thì phần phát sáng phình thêm bao nhiêu. */
+  lift: number;
+}
+
+export interface WeaponArt {
+  /** Từ tay tới đầu mũi, theo bậc của vũ khí. */
+  reach: (tier: number) => number;
+  /** Vệt sáng khi vung dài bao nhiêu. */
+  trailLength: number;
+  /** Lúc tĩnh tọa vũ khí lơ lửng sau lưng: cách đất bao nhiêu, xoay góc nào. */
+  floating: { height: number; angle: number };
+  paint: (stroke: WeaponStroke) => void;
+}

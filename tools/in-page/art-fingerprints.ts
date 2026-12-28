@@ -2,7 +2,7 @@ import { CLASSES, MAPS, MOBS, NPCS, SLOTS } from '@ctl/shared';
 import type { ClassId, MobId } from '@ctl/shared';
 import { bakeHero } from '../../packages/client/src/art/characters/hero/hero-atlas';
 import { bakeTrails } from '../../packages/client/src/art/characters/hero/weapon-trails';
-import { drawPortrait, npcAtlas } from '../../packages/client/src/art/characters/npcs/npc-atlas';
+import { drawPortrait, npcArtKey, npcAtlas } from '../../packages/client/src/art/characters/npcs/npc-atlas';
 import { CORE_EFFECTS, effectAnimation, LATE_EFFECTS } from '../../packages/client/src/art/effects/effect-library';
 import { drawHills } from '../../packages/client/src/art/environment/hills';
 import { bakeMap } from '../../packages/client/src/art/environment/map-painter';
@@ -50,13 +50,12 @@ function printMobs(prints: Prints) {
 }
 function printCharacters(prints: Prints) {
   for (const id of Object.keys(NPCS) as (keyof typeof NPCS)[]) {
-    if (id === 'su_ton') continue; // sư tôn có hai hình theo đạo tu, xem bên dưới
     const { canvas } = npcAtlas(id);
     prints[`nhân vật ${id}`] = hashCanvas(canvas);
     prints[`chân dung ${id}`] = hashImage(drawPortrait(canvas).toDataURL());
   }
   for (const classId of Object.keys(CLASSES) as ClassId[]) {
-    prints[`sư tôn ${classId}`] = hashCanvas(npcAtlas(`su_ton_${classId}`).canvas);
+    prints[`sư tôn ${classId}`] = hashCanvas(npcAtlas(npcArtKey('su_ton', classId)).canvas);
     prints[`vệt binh khí ${classId}`] = hashCanvas(bakeTrails(classId).atlas.canvas);
     for (const tier of TIERS) {
       const job = bakeHero({ classId, robe: tier, weapon: tier, shadow: false });

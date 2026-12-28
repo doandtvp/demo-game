@@ -43,8 +43,8 @@ export const tienMon: MapDef = {
     },
   ],
   npcs: [
-    { id: 'su_ton', x: 27, y: 29, classId: 'kiem' },
-    { id: 'su_ton', x: 96, y: 29, classId: 'phap' },
+    { id: 'su_ton', x: 27, y: 29, sect: 'thien_kiem' },
+    { id: 'su_ton', x: 96, y: 29, sect: 'van_phap' },
     { id: 'lam_tich', x: 61, y: 32 },
     { id: 'to_linh', x: 47, y: 34, from: 'q24' },
     { id: 'to_moc', x: 42, y: 34, from: 'q36+' },

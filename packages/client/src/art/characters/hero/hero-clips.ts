@@ -26,8 +26,6 @@ export type ClipName =
   | 'fly'
   | 'sit';
 
-const CLASS_MOVES: Record<ClassId, ClassMoves> = { kiem: SWORD_MOVES, phap: SPELL_MOVES };
-
 const AIRBORNE_LEGS: Partial<Pose> = { frontFootX: 5, frontFootY: -4.5, backFootX: -4.5, backFootY: -1 };
 
 /** Mỗi nhịp đánh có ba bản: đứng (atk), trên không (atkA), vừa chạy vừa đánh (atkR). */
@@ -64,15 +62,16 @@ const castClips = (casts: Move[]) =>
   );
 
 /** Thứ tự ở đây cũng là thứ tự khung trong tấm ảnh. */
-function buildClips(classId: ClassId): Record<string, PoseClip> {
-  const { rest, attacks, casts } = CLASS_MOVES[classId];
-  const stance = { rest, isSword: classId === 'kiem' };
-  return { ...movementClips(stance), ...attackClips(attacks), ...castClips(casts), ...conditionClips(stance) };
-}
+const buildClips = (moves: ClassMoves): Record<string, PoseClip> => ({
+  ...movementClips(moves),
+  ...attackClips(moves.attacks),
+  ...castClips(moves.casts),
+  ...conditionClips(moves),
+});
 
 export const HERO_CLIPS: Record<ClassId, Record<string, PoseClip>> = {
-  kiem: buildClips('kiem'),
-  phap: buildClips('phap'),
+  kiem: buildClips(SWORD_MOVES),
+  phap: buildClips(SPELL_MOVES),
 };
 
 export interface ClipRange {

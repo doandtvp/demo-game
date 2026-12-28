@@ -2,6 +2,7 @@
 import { BASE_POSE, poseTrack } from '../pose';
 import type { Pose } from '../pose';
 import type { ClassMoves, Move } from './class-moves';
+import { STAFF_GRIP } from './grips';
 
 const REST: Pose = {
   ...BASE_POSE,
@@ -550,4 +551,4 @@ const CASTS: Move[] = [
   },
 ];
 
-export const SPELL_MOVES: ClassMoves = { rest: REST, attacks: ATTACKS, casts: CASTS };
+export const SPELL_MOVES: ClassMoves = { rest: REST, grip: STAFF_GRIP, attacks: ATTACKS, casts: CASTS };

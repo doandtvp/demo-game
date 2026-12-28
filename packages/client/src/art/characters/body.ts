@@ -9,11 +9,12 @@ import { solveJoints } from './skeleton';
 import type { BodyLook, FullJoints } from './skeleton';
 import { simulateSoftParts } from './soft-parts';
 import type { SoftParts } from './soft-parts';
-import { drawWeapon, HILT_GOLD } from './weapon';
+import { HILT_GOLD } from './weapons/weapon-kit';
+import type { WeaponArt } from './weapons/weapon-kit';
+import { drawWeapon, WEAPON_ART } from './weapons/weapons';
 
-/** Tầm với của vũ khí tính từ tay, dùng cho vệt chém. */
-const STAFF_REACH = 14;
-const SWORD_REACH = 17;
+/** Tay không thì coi như cầm vật dài chừng này. */
+const BARE_HAND_REACH = 17;
 const BLUSH = rgb('#f08070');
 const LIPS = rgb('#c0685c');
 
@@ -39,7 +40,7 @@ class BodyPainter {
     private progress: number,
   ) {
     const { weapon, robe, wide = 0 } = look;
-    const reach = weapon?.kind === 'staff' ? STAFF_REACH : SWORD_REACH + Math.min(4, weapon?.tier ?? 0);
+    const reach = weapon ? WEAPON_ART[weapon.kind].reach(weapon.tier) : BARE_HAND_REACH;
     this.joints = solveJoints(pose, originX, originY, reach);
     this.extraWidth = wide;
     this.darkRobe = darkenRamp(robe, 0.74);
@@ -52,7 +53,7 @@ class BodyPainter {
     const { raster, look, pose, joints, darkRobe, progress } = this;
     look.behind?.(raster, joints, progress, pose);
     if (look.weapon && pose.weaponShown < 0.5 && pose.sit) {
-      this.drawFloatingWeapon(look.weapon.kind);
+      this.drawFloatingWeapon(WEAPON_ART[look.weapon.kind].floating);
     }
     if (!look.bald) {
       this.drawLongHair();
@@ -83,11 +84,9 @@ class BodyPainter {
 
   // ---------- Vũ khí ----------
   /** Ngồi thiền thì vũ khí lơ lửng sau lưng. */
-  private drawFloatingWeapon(kind: 'sword' | 'staff') {
-    const isSword = kind === 'sword';
+  private drawFloatingWeapon({ height, angle }: WeaponArt['floating']) {
     const bob = Math.sin(this.progress * 6.283) * 1.5;
-    const y = this.originY - (isSword ? 25 : 15) + bob;
-    drawWeapon(this.raster, this.look, this.originX - 12, y, isSword ? Math.PI / 2 : -Math.PI / 2, 0);
+    drawWeapon(this.raster, this.look, this.originX - 12, this.originY - height + bob, angle, 0);
   }
 
   // ---------- Tóc dài và dải lụa ----------

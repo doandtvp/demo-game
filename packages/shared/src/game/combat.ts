@@ -16,7 +16,7 @@ const DAMAGE_SPREAD = 0.05;
 /** Đòn thường: ba nhịp nối nhau, nhịp cuối chậm hơn mà nặng hơn. */
 export function basicAttack(player: Game) {
   const { motion } = player;
-  const { damage, range, interval, targets } = player.classDef.basic;
+  const { damage, range, interval, targets, shot } = player.classDef.basic;
   const target = targetMob(player);
   const combo = player.comboTimer > 0 ? player.comboStep : 0;
   const finisher = combo === 2;
@@ -28,7 +28,7 @@ export function basicAttack(player: Game) {
   }
   player.emit({ type: 'swing', combo });
   const damageMultiplier = damage * (finisher ? 1.4 : 1);
-  if (player.character.classId === 'kiem') {
+  if (!shot) {
     player.schedule(0.09, () => {
       for (const mob of mobsInFront(player, range, 46).slice(0, targets)) {
         hitMob(player, mob, damageMultiplier, finisher ? 70 : 25);
@@ -38,9 +38,7 @@ export function basicAttack(player: Game) {
   }
   player.schedule(0.1, () =>
     fireShot(player, {
-      kind: 'orb',
-      speed: 330,
-      life: 0.62,
+      ...shot,
       radius: finisher ? 9 : 6,
       damageMultiplier,
       targetId: target && isWithin(target.body, motion, range + 30, 90) ? target.id : 0,

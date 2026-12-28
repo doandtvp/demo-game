@@ -3,8 +3,9 @@ import { lerp, sinTurn, smooth } from '../../drawing/math';
 import { poseTrack, runLegs } from '../pose';
 import type { Pose, PoseClip } from '../pose';
 import type { Stance } from './class-moves';
+import type { Grip } from './grips';
 
-const idleClip = ({ rest, isSword }: Stance): PoseClip => ({
+const idleClip = ({ rest, grip }: Stance): PoseClip => ({
   frameCount: 24,
   duration: 2.6,
   loop: true,
@@ -17,14 +18,14 @@ const idleClip = ({ rest, isSword }: Stance): PoseClip => ({
       upperArm: rest.upperArm + b * 0.05,
       forearm: rest.forearm + b * 0.07,
       backUpperArm: rest.backUpperArm - b * 0.05,
-      weaponAngle: rest.weaponAngle + (isSword ? sinTurn(t, -0.1) * 0.05 : 0),
+      weaponAngle: rest.weaponAngle + sinTurn(t, -0.1) * grip.idleSway,
       blink: t > 0.86 && t < 0.93 ? 1 : 0,
     };
   },
   wind: t => [-46 - 60 * Math.max(0, sinTurn(t * 2)), 10 * sinTurn(t)],
 });
 
-const runClip = ({ rest, isSword }: Stance): PoseClip => ({
+const runClip = ({ rest, grip }: Stance): PoseClip => ({
   frameCount: 18,
   duration: 0.5,
   loop: true,
@@ -36,8 +37,7 @@ const runClip = ({ rest, isSword }: Stance): PoseClip => ({
         lean: 0.36,
         headX: 1,
         upperArm: 2.45 - s * 0.35,
-        forearm: isSword ? 2.5 - s * 0.3 : 1.75 - s * 0.4,
-        weaponAngle: isSword ? 2.86 + s * 0.09 : 2.3 + s * 0.12,
+        ...grip.running(s),
         backUpperArm: 1.75 + s * 0.95,
         backForearm: 0.75 + s * 0.8,
       },
@@ -47,12 +47,10 @@ const runClip = ({ rest, isSword }: Stance): PoseClip => ({
   wind: t => [-760, -90 + 110 * sinTurn(t * 2)],
 });
 
-const risingPose = (isSword: boolean): Partial<Pose> => ({
+const risingPose = (grip: Grip): Partial<Pose> => ({
   y: -0.5,
   lean: 0.12,
-  upperArm: isSword ? 2.5 : 1.9,
-  forearm: isSword ? 2.2 : 0.9,
-  weaponAngle: isSword ? 2.5 : -1.2,
+  ...grip.rising,
   backUpperArm: -0.4,
   backForearm: -0.9,
   frontFootX: 3.6,
@@ -61,8 +59,8 @@ const risingPose = (isSword: boolean): Partial<Pose> => ({
   backFootY: -0.5,
 });
 
-function jumpClip({ rest, isSword }: Stance): PoseClip {
-  const rising = risingPose(isSword);
+function jumpClip({ rest, grip }: Stance): PoseClip {
+  const rising = risingPose(grip);
   return {
     frameCount: 6,
     duration: 0.28,
@@ -76,7 +74,7 @@ function jumpClip({ rest, isSword }: Stance): PoseClip {
           forearm: 2.2,
           backUpperArm: 2.3,
           backForearm: 2,
-          weaponAngle: isSword ? 2.2 : -1.2,
+          weaponAngle: grip.crouchAngle,
           frontFootX: 4,
           backFootX: -4,
         },
@@ -88,16 +86,14 @@ function jumpClip({ rest, isSword }: Stance): PoseClip {
   };
 }
 
-const fallClip = ({ rest, isSword }: Stance): PoseClip => ({
+const fallClip = ({ rest, grip }: Stance): PoseClip => ({
   frameCount: 10,
   duration: 0.5,
   loop: true,
   pose: t => ({
     ...rest,
     lean: 0.05,
-    upperArm: isSword ? 2.7 : 2,
-    forearm: (isSword ? 2.9 : 0.5) + sinTurn(t) * 0.1,
-    weaponAngle: isSword ? 2.75 + sinTurn(t) * 0.05 : -1.05,
+    ...grip.falling(t),
     backUpperArm: 3.5,
     backForearm: 3.9 + sinTurn(t) * 0.16,
     frontFootX: 4 + sinTurn(t) * 0.5,
@@ -132,7 +128,7 @@ const landClip = ({ rest }: Stance): PoseClip => ({
   wind: t => [-40, -500 * (1 - t)],
 });
 
-const flipClip = ({ rest, isSword }: Stance): PoseClip => ({
+const flipClip = ({ rest, grip }: Stance): PoseClip => ({
   frameCount: 12,
   duration: 0.36,
   pose: t => {
@@ -149,7 +145,7 @@ const flipClip = ({ rest, isSword }: Stance): PoseClip => ({
       backFootY: lerp(-7, -1, t),
       upperArm: 1.2,
       forearm: 0.2,
-      weaponAngle: isSword ? 2.3 : 1,
+      weaponAngle: grip.flipAngle,
       backUpperArm: 1.3,
       backForearm: 0.1,
     };
@@ -157,7 +153,7 @@ const flipClip = ({ rest, isSword }: Stance): PoseClip => ({
   wind: () => [-120, -120],
 });
 
-const dashClip = ({ rest, isSword }: Stance): PoseClip => ({
+const dashClip = ({ rest, grip }: Stance): PoseClip => ({
   frameCount: 6,
   duration: 0.22,
   pose: poseTrack(rest, [
@@ -192,7 +188,7 @@ const dashClip = ({ rest, isSword }: Stance): PoseClip => ({
         backFootX: -10,
         upperArm: 2.6,
         forearm: 2.8,
-        weaponAngle: isSword ? 2.9 : 2.7,
+        weaponAngle: grip.dashEndAngle,
         backUpperArm: 2.7,
         backForearm: 2.6,
         blink: 2,

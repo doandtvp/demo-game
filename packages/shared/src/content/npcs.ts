@@ -1,5 +1,7 @@
 /** Nhân vật trong truyện: tên, vai và câu nói thường ngày. */
 import type { ClassId, NpcId } from '../core/types';
+import { CLASSES } from './classes';
+import { SECTS } from './sects';
 
 /** Câu nói thường ngày kể từ một mốc truyện. Mốc viết như trong map-types.ts: 'q18' là từ lúc mở ra, 'q18+' là từ lúc đã nhận. */
 export interface EverydayLines {
@@ -15,7 +17,8 @@ export interface NpcInfo {
 
 const SCRAP_LINE = 'Đồ thừa cứ đem đây, ta phân giải thành tinh thạch cho.';
 
-export const NPCS: Record<NpcId, NpcInfo> = {
+/** Mọi người trừ sư tôn: sư tôn nằm trong bảng tông môn ở sects.ts. */
+export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
   moc_lao: {
     name: 'Mộc Lão',
     title: 'Trưởng thôn',
@@ -225,33 +228,6 @@ export const NPCS: Record<NpcId, NpcInfo> = {
       },
     ],
   },
-  su_ton: {
-    name: 'Kiếm Tôn Vô Trần',
-    title: 'Tông chủ Thiên Kiếm Tông',
-    everyday: [
-      {
-        from: 'q1',
-        lines: [
-          'Kiếm nặng ở tay, nhẹ ở lòng. Ngươi đang cầm ngược.',
-          'Luyện một vạn lần rồi hẵng hỏi ta lần thứ nhất.',
-        ],
-      },
-      {
-        from: 'q29',
-        lines: [
-          'Cổ Chiến Trường không thiếu kiếm gãy. Đừng để có thêm một thanh.',
-          'Luyện một vạn lần rồi hẵng hỏi ta lần thứ nhất.',
-        ],
-      },
-      {
-        from: 'q36+',
-        lines: [
-          'Mang bốn mảnh ngọc mà bước chân vẫn nhẹ. Khá.',
-          'Muốn kết đan thì trước hết phải ngủ cho đủ. Ta nói thật.',
-        ],
-      },
-    ],
-  },
   lam_tich: {
     name: 'Lâm Tịch',
     title: 'Chấp sự bí cảnh',
@@ -325,34 +301,6 @@ export const NPCS: Record<NpcId, NpcInfo> = {
   },
 };
 
-/** Sư tôn của mỗi đạo tu là một người khác nhau, dùng chung mã su_ton. */
-const PHAP_TU_MASTER: NpcInfo = {
-  name: 'Diệu Huyền Chân Quân',
-  title: 'Cốc chủ Vạn Pháp Cốc',
-  everyday: [
-    {
-      from: 'q1',
-      lines: [
-        'Pháp không nằm trong sách. Sách chỉ để kê chân bàn cho khỏi lệch.',
-        'Lửa, băng, sấm, gió. Ngươi hỏi cái nào mạnh nhất? Cái nào đúng lúc nhất.',
-      ],
-    },
-    {
-      from: 'q29',
-      lines: [
-        'Lửa ở chiến trường cũ không tắt vì nước. Nó tắt khi có người nhớ tên nó.',
-        'Pháp không nằm trong sách. Sách chỉ để kê chân bàn cho khỏi lệch.',
-      ],
-    },
-    {
-      from: 'q36+',
-      lines: [
-        'Dập được trăng mà áo không cháy. Vạn Pháp Cốc nở mày nở mặt.',
-        'Kim Đan không phải viên thuốc. Đừng hỏi mua của Tô Linh.',
-      ],
-    },
-  ],
-};
-
-export const npcInfo = (id: NpcId, classId: ClassId) =>
-  id === 'su_ton' && classId === 'phap' ? PHAP_TU_MASTER : NPCS[id];
+/** Sư tôn mỗi tông môn là một người khác nhau, dùng chung mã su_ton. */
+export const npcInfo = (id: NpcId, classId: ClassId): NpcInfo =>
+  id === 'su_ton' ? SECTS[CLASSES[classId].sect].master : NPCS[id];

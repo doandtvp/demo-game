@@ -1,5 +1,6 @@
 /** Chỉ đường: bước hiện tại cần làm gì, ở đâu. */
 import { CLASSES } from '../content/classes';
+import { ATTRIBUTES } from '../content/items';
 import type { MapDef, Prop } from '../content/maps/map-types';
 import { MAP_ORDER, MAPS } from '../content/maps/maps';
 import { LEADERS, mobName, MOBS } from '../content/mobs';
@@ -138,8 +139,12 @@ function guideForStep(character: Character, step: Objective): Guide {
       return { ...base, action: 'ui', panel: 'bag', tip: 'Mở Hành trang rồi chọn "Mặc đồ tốt nhất"' };
     case 'allocate': {
       const { name, mainAttribute } = CLASSES[character.classId];
-      const attribute = mainAttribute === 'can' ? 'Căn Cốt' : 'Linh Lực';
-      return { ...base, action: 'ui', panel: 'stats', tip: `${name} nên ưu tiên ${attribute} và Thể Phách` };
+      return {
+        ...base,
+        action: 'ui',
+        panel: 'stats',
+        tip: `${name} nên ưu tiên ${ATTRIBUTES[mainAttribute].name} và Thể Phách`,
+      };
     }
     case 'learn': {
       const { name, level } = CLASSES[character.classId].skills[step.skill];

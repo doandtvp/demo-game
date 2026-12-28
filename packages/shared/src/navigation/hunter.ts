@@ -4,78 +4,10 @@ import type { Game } from '../game/game';
 import type { Input } from '../game/input';
 import { isFlying } from '../world/entities';
 import type { Mob } from '../world/entities';
-import { hasFloorAt } from '../world/terrain';
 import type { FarmActivity } from './auto-farm';
 import { AutoPilot, flightMpCost } from './autopilot';
 import { isLevelFloor, navGraphFor, nodeBelow, standingNode, travelTimes } from './nav-graph';
-
-/** Thứ tự ưu tiên: chiêu mạnh trước. */
-const SKILL_PRIORITY = [5, 2, 4, 3, 1, 0];
-/** Chiêu bay ngang, không với tới mục tiêu lệch độ cao. */
-const HORIZONTAL_SKILLS = new Set(['kiem_khi', 'van_kiem', 'truy_anh', 'long_quyen']);
-
-/** Những điều cần biết về trận đánh để quyết định có nên ra chiêu không. */
-interface FightSituation {
-  gap: number;
-  crowd: number;
-  isTough: boolean;
-  isHurt: boolean;
-}
-function assessFight(game: Game, target: Mob): FightSituation {
-  const crowd = game.mobs.filter(
-    mob =>
-      game.isMobActive(mob) &&
-      mob.def.ai !== 'dummy' &&
-      Math.abs(mob.body.x - target.body.x) < 80 &&
-      Math.abs(mob.body.y - target.body.y) < 50,
-  ).length;
-  return {
-    gap: Math.abs(target.body.x - game.motion.x) - target.body.w / 2,
-    crowd,
-    isTough: target.hp > game.stats.atk * 5,
-    isHurt: game.character.hp < game.stats.hp * 0.9,
-  };
-}
-
-function isWorthCasting(game: Game, target: Mob, slot: number, situation: FightSituation): boolean {
-  const { gap, crowd, isTough, isHurt } = situation;
-  const me = game.motion;
-  const skill = game.classDef.skills[slot];
-  switch (skill.id) {
-    case 'ho_the':
-      return gap < 60 && target.aggressive && (isHurt || crowd > 1);
-    case 'kiem_vuc':
-      return gap < 50 && target.aggressive && (crowd > 1 || isTough);
-    case 'truy_anh':
-    case 'thuan_di': {
-      // đừng lướt xuống vực hoặc ra khỏi sân
-      const landingX = me.x + Math.sign(target.body.x - me.x) * 110;
-      const minGap = skill.id === 'truy_anh' ? 0 : -20;
-      const inReach = gap > minGap && gap < 90;
-      return inReach && target.aggressive && (crowd > 1 || isTough) && hasFloorAt(game.world, landingX, me.y);
-    }
-  }
-  if (HORIZONTAL_SKILLS.has(skill.id) && Math.abs(target.body.y - me.y) > 34) {
-    const willSwoopDown = target.def.ai === 'fly' && target.body.y > me.y - 50;
-    if (!willSwoopDown) return false;
-  }
-  if (gap > skill.range * 0.8) return false;
-  // đừng phí chiêu lớn lên con sắp ngã
-  return slot === 0 || crowd >= 2 || target.hp >= game.stats.atk * 1.5;
-}
-
-/** Chọn chiêu hợp lúc: chiêu lớn dành cho bầy đông hoặc con trâu, chiêu lướt chỉ dùng khi còn đủ chỗ. Trả về -1 nếu nên đánh thường. */
-export function chooseSkill(game: Game, target: Mob, allowed: readonly boolean[] = []): number {
-  if (game.castTimer > 0 || game.motion.flying) return -1;
-  const { character, classDef, skillCooldowns } = game;
-  const situation = assessFight(game, target);
-  const isReady = (slot: number) =>
-    allowed[slot] !== false &&
-    !!character.skills[slot] &&
-    skillCooldowns[slot] <= 0 &&
-    character.mp >= classDef.skills[slot].mp;
-  return SKILL_PRIORITY.find(slot => isReady(slot) && isWorthCasting(game, target, slot, situation)) ?? -1;
-}
+import { chooseSkill } from './skill-choice';
 
 /** Tìm đường tới một con quái rồi đánh nó, kể cả khi nó ở trên bục cao hay đảo bay. Treo máy và bot kiểm thử dùng chung. */
 export class Hunter {

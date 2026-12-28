@@ -4,12 +4,19 @@ import { Raster } from '../drawing/raster';
 import { cachedImage } from './image-cache';
 import { PASSIVE_SKILL_ICONS } from './passive-skill-icons';
 import { ICON_SIZE } from './skill-icon-kit';
+import type { IconPainter } from './skill-icon-kit';
 import { SPELL_SKILL_ICONS } from './spell-skill-icons';
 import { SWORD_SKILL_ICONS } from './sword-skill-icons';
 
+/** Theo thứ tự chiêu trong bảng kỹ năng: chiêu bấm trước, tâm pháp sau. */
+const SKILL_ICONS: Record<ClassId, IconPainter[]> = {
+  kiem: [...SWORD_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.kiem],
+  phap: [...SPELL_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.phap],
+};
+
 function drawSkillIcon(classId: ClassId, index: number): HTMLCanvasElement {
   const raster = new Raster(ICON_SIZE, ICON_SIZE);
-  (classId === 'kiem' ? SWORD_SKILL_ICONS : SPELL_SKILL_ICONS).concat(PASSIVE_SKILL_ICONS[classId])[index](raster);
+  SKILL_ICONS[classId][index](raster);
   // tối bốn góc cho hình lọt vào khung ô
   for (let y = 0; y < ICON_SIZE; y++) {
     for (let x = 0; x < ICON_SIZE; x++) {

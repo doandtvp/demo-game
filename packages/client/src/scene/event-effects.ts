@@ -1,6 +1,7 @@
 import { CLASSES, TILE } from '@ctl/shared';
 import type { EventOf, GameEvent, MobId } from '@ctl/shared';
-import { GOLD, TEAL, VIOLET } from '../effects/colors';
+import { CLASS_EFFECTS } from '../effects/class-effects';
+import { GOLD, TEAL } from '../effects/colors';
 import { playMobClip } from './mob-animation';
 import { playMobDeath } from './mob-death';
 import { tileCenterX } from './scene-kit';
@@ -174,19 +175,12 @@ function showMotion(scene: WorldScene, { motion }: EventOf<'motion'>) {
 }
 
 function showSwing(scene: WorldScene, { combo }: EventOf<'swing'>) {
-  const { effects, spells, player } = scene;
+  const { spells, player } = scene;
   const { motion, character } = scene.gameState;
-  const { x, y, face } = motion;
+  const { face, onGround } = motion;
   player.actor.swing(combo);
-  if (character.classId === 'phap') {
-    effects.play('hit', face * 20, -20, { follow: scene.followPlayer, tint: VIOLET, scale: 0.55, delay: 0.08 });
-  } else if (combo === 2) {
-    // nhát thứ ba của Kiếm Tu quét một vòng lớn
-    effects.play('swordSweep', x + face * 10, y - 17, { tint: GOLD, scaleX: face, delay: 0.09, duration: 0.2 });
-    if (motion.onGround) {
-      spells.dust(x + face * 4, y, -face);
-    }
-  }
+  const follow = scene.followPlayer;
+  CLASS_EFFECTS[character.classId].swing(spells, { combo, origin: motion, follow, face, isMine: true, onGround });
 }
 
 function showCast(scene: WorldScene, { skill }: EventOf<'cast'>) {

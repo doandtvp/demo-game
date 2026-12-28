@@ -1,7 +1,7 @@
 import { ACT_CODES } from '@ctl/shared';
 import type { NetGame, RemotePlayer } from '@ctl/shared';
 import { lerp } from '../art/drawing/math';
-import { GOLD, SKY, VIOLET } from '../effects/colors';
+import { CLASS_EFFECTS } from '../effects/class-effects';
 import { Actor } from './actor';
 import { createLabel, createShadow, loopFrame, placeShadow } from './scene-kit';
 import type { SceneImage, SceneLabel } from './scene-kit';
@@ -77,8 +77,7 @@ export class RemotePlayers {
     }
     player.acts.length = 0;
     actor.update(x, bodyY, player.face, { dead, dashing, hurt: false, flying, onGround, vx, vy, calm: true }, dt);
-    const isTeleporting = dashing && classId === 'phap' && actor.clip === 'cast4';
-    actor.sprite.setAlpha(dead ? 0.7 : isTeleporting ? 0.08 : 1);
+    actor.sprite.setAlpha(dead ? 0.7 : actor.isVanished(dashing) ? 0.08 : 1);
     placeShadow(shadow, game.map.tiles, x, y, 24);
     sword
       .setVisible(flying)
@@ -109,18 +108,19 @@ export class RemotePlayers {
   }
   private playAct(player: RemotePlayer, { actor }: RemotePlayerView, { code, value }: RemotePlayer['acts'][number]) {
     const { effects, spells } = this.scene;
-    const { x, y, face, classId } = player;
+    const { x, y, face, classId, onGround } = player;
     const hasFullEffects = this.views.size < FULL_EFFECTS_SIZE;
     switch (code) {
       case ACT_CODES.swing:
         actor.swing(value);
-        if (hasFullEffects && classId === 'kiem' && value === 2) {
-          effects.play('swordSweep', x + face * 10, y - 17, {
-            tint: GOLD,
-            scaleX: face,
-            delay: 0.09,
-            duration: 0.2,
-            alpha: 0.6,
+        if (hasFullEffects) {
+          CLASS_EFFECTS[classId].swing(spells, {
+            combo: value,
+            origin: player,
+            follow: () => player,
+            face,
+            isMine: false,
+            onGround,
           });
         }
         break;
@@ -129,7 +129,7 @@ export class RemotePlayers {
         if (hasFullEffects) {
           spells.cast(classId, value, () => player, face, 0.6);
         } else {
-          spells.wave(x, y, 30, classId === 'kiem' ? SKY : VIOLET);
+          spells.wave(x, y, 30, CLASS_EFFECTS[classId].color);
         }
         break;
       case ACT_CODES.airjump:

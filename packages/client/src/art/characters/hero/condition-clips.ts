@@ -4,7 +4,7 @@ import { poseTrack } from '../pose';
 import type { PoseClip } from '../pose';
 import type { Stance } from './class-moves';
 
-const hurtClip = ({ rest, isSword }: Stance): PoseClip => ({
+const hurtClip = ({ rest, grip }: Stance): PoseClip => ({
   frameCount: 6,
   duration: 0.28,
   pose: poseTrack(rest, [
@@ -21,7 +21,7 @@ const hurtClip = ({ rest, isSword }: Stance): PoseClip => ({
         backFootX: -5,
         upperArm: 0.5,
         forearm: 0.1,
-        weaponAngle: isSword ? -0.2 : -1.2,
+        weaponAngle: grip.hurtAngle,
         backUpperArm: 0.6,
         backForearm: 0.3,
         blink: 1,
@@ -33,7 +33,7 @@ const hurtClip = ({ rest, isSword }: Stance): PoseClip => ({
   wind: () => [500, 0],
 });
 
-const deadClip = ({ rest, isSword }: Stance): PoseClip => ({
+const deadClip = ({ rest, grip }: Stance): PoseClip => ({
   frameCount: 16,
   duration: 0.75,
   pose: poseTrack(rest, [
@@ -64,7 +64,7 @@ const deadClip = ({ rest, isSword }: Stance): PoseClip => ({
         x: -5,
         upperArm: 2.6,
         forearm: 2.9,
-        weaponAngle: isSword ? 1.75 : 1.5,
+        weaponAngle: grip.lyingAngle,
         backUpperArm: 3.4,
         backForearm: 3.7,
         frontFootX: 1.5,
@@ -83,7 +83,7 @@ const deadClip = ({ rest, isSword }: Stance): PoseClip => ({
         x: -5,
         upperArm: 2.7,
         forearm: 3.0,
-        weaponAngle: isSword ? 1.75 : 1.5,
+        weaponAngle: grip.lyingAngle,
         backUpperArm: 3.4,
         backForearm: 3.6,
         frontFootX: 1.5,
@@ -96,7 +96,7 @@ const deadClip = ({ rest, isSword }: Stance): PoseClip => ({
   ]),
 });
 
-const flyClip = ({ rest, isSword }: Stance): PoseClip => ({
+const flyClip = ({ rest, grip }: Stance): PoseClip => ({
   frameCount: 18,
   duration: 1.4,
   loop: true,
@@ -106,9 +106,7 @@ const flyClip = ({ rest, isSword }: Stance): PoseClip => ({
     lean: 0.2,
     frontFootX: 6,
     backFootX: -6,
-    upperArm: isSword ? 2.5 : 0.9,
-    forearm: isSword ? 2.2 : 0.1,
-    weaponAngle: isSword ? 2.55 : -1.35,
+    ...grip.flying,
     backUpperArm: 2.7,
     backForearm: 2.9 + sinTurn(t) * 0.08,
     weaponShown: 1,

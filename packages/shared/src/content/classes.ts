@@ -1,5 +1,5 @@
-/** Hai phái và chiêu thức. */
-import type { ClassId, ElementId, StatId } from '../core/types';
+/** Các phái và chiêu thức. */
+import type { ClassId, ElementId, SectId, StatId } from '../core/types';
 
 export const ELEMENTS: Record<ElementId, { name: string; color: string; beats: ElementId; desc: string }> = {
   kim: { name: 'Kim', color: '#e8d9a0', beats: 'moc', desc: 'Sắc bén. Khắc Mộc.' },
@@ -25,14 +25,24 @@ export interface SkillDef {
   passive?: Partial<Record<StatId, [flat: number, pct: number]>>;
 }
 
+/** Đòn thường. Có `shot` là bắn từ xa, không có là quét ngay trước mặt. */
+export interface BasicAttack {
+  damage: number;
+  range: number;
+  interval: number;
+  /** Đòn quét trúng nhiều nhất mấy con. */
+  targets: number;
+  shot?: { kind: 'orb'; speed: number; life: number };
+}
+
 export interface ClassDef {
   name: string;
-  sect: string;
+  sect: SectId;
   mainAttribute: 'can' | 'linh';
   color: string;
   tagline: string;
   description: string;
-  basic: { damage: number; range: number; interval: number; targets: number };
+  basic: BasicAttack;
   skills: SkillDef[];
 }
 
@@ -46,7 +56,7 @@ export const ACTIVE_SKILL_SLOTS = [0, 1, 2, 3, 4, 5];
 export const CLASSES: Record<ClassId, ClassDef> = {
   kiem: {
     name: 'Kiếm Tu',
-    sect: 'Thiên Kiếm Tông',
+    sect: 'thien_kiem',
     mainAttribute: 'can',
     color: '#7fd4ff',
     tagline: 'Cận chiến, bền bỉ, phản đòn',
@@ -150,12 +160,12 @@ export const CLASSES: Record<ClassId, ClassDef> = {
   },
   phap: {
     name: 'Pháp Tu',
-    sect: 'Vạn Pháp Cốc',
+    sect: 'van_phap',
     mainAttribute: 'linh',
     color: '#c79bff',
     tagline: 'Tầm xa, diện rộng, khống chế',
     description: 'Mượn linh khí trời đất hóa thành lửa, băng và sấm. Giữ khoảng cách, đóng băng rồi thiêu rụi cả bầy.',
-    basic: { damage: 1.02, range: 165, interval: 0.5, targets: 1 },
+    basic: { damage: 1.02, range: 165, interval: 0.5, targets: 1, shot: { kind: 'orb', speed: 330, life: 0.62 } },
     skills: [
       {
         id: 'hoa_cau',

@@ -13,6 +13,7 @@ import {
   progressAtLeast,
   questIndex,
   QUESTS,
+  SECTS,
   talkTo,
   visibleNpcs,
 } from '../src';
@@ -92,7 +93,7 @@ describe('nhiệm vụ chính tuyến', () => {
       expect(quest.level).toBeGreaterThanOrEqual(QUESTS[index - 1]?.level ?? 0);
       expect(quest.steps.length && quest.start.length && quest.end.length).toBeTruthy();
       for (const { speaker } of [...quest.start, ...quest.end]) {
-        expect(speaker === 'me' || NPCS[speaker]).toBeTruthy();
+        expect(speaker === 'me' || npcInfo(speaker, 'kiem')).toBeTruthy();
       }
     }
   });
@@ -139,7 +140,7 @@ describe('nhiệm vụ chính tuyến', () => {
   });
   it('câu nói thường ngày xếp đúng thứ tự truyện, luôn có câu cho người mới', () => {
     const order = (mark: string) => questIndex(mark.replace('+', '')) + (mark.endsWith('+') ? 0.5 : 0);
-    const people = [...Object.values(NPCS), npcInfo('su_ton', 'phap')];
+    const people = [...Object.values(NPCS), ...Object.values(SECTS).map(({ master }) => master)];
     for (const { name, everyday } of people) {
       const marks = everyday.map(({ from }) => order(from));
       expect(marks[0], name).toBe(0);

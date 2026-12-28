@@ -4,6 +4,7 @@ import { CLASSES } from '../content/classes';
 import type { MapDef } from '../content/maps/map-types';
 import { MAPS } from '../content/maps/maps';
 import { npcInfo } from '../content/npcs';
+import { SECTS } from '../content/sects';
 import { questIndex, QUESTS } from '../content/quests/quests';
 import type { Rng } from '../core/rng';
 import type { Character, MapId, MobId, NpcId, Objective, Quest, Rank } from '../core/types';
@@ -33,7 +34,7 @@ export function progressAtLeast(character: Character, mark: string): boolean {
 export const visibleNpcs = (character: Character, map: MapDef) =>
   map.npcs.filter(
     npc =>
-      (!npc.classId || npc.classId === character.classId) &&
+      (!npc.sect || npc.sect === CLASSES[character.classId].sect) &&
       (!npc.from || progressAtLeast(character, npc.from)) &&
       (!npc.until || !progressAtLeast(character, npc.until)),
   );
@@ -150,6 +151,6 @@ export const fillNames = (character: Character, text: string) =>
   text.includes('{')
     ? text
         .replaceAll('{ten}', character.name)
-        .replaceAll('{tong}', CLASSES[character.classId].sect)
+        .replaceAll('{tong}', SECTS[CLASSES[character.classId].sect].name)
         .replaceAll('{su}', npcInfo('su_ton', character.classId).name)
     : text;

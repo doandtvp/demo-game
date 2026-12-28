@@ -1,4 +1,4 @@
-import type { Item, SlotId } from '@ctl/shared';
+import type { ClassId, Item, SlotId } from '@ctl/shared';
 import { PixelCanvas } from '../drawing/pixel-canvas';
 import { cachedImage } from './image-cache';
 
@@ -11,19 +11,23 @@ const TIER_COLORS = [
   ['#4cc0b0', '#e0fff0', '#1f5a78'],
 ];
 
+const WEAPON_ICONS: Record<ClassId, (pixels: PixelCanvas, middle: string, light: string) => unknown> = {
+  kiem: (pixels, middle, light) =>
+    pixels
+      .line(9, 15, 19, 4, middle, 3)
+      .line(9, 14, 18, 4, light, 1)
+      .line(6, 12, 12, 18, '#e0b24a', 2)
+      .line(4, 20, 8, 16, '#6b4a2f', 2),
+  phap: (pixels, middle, light) =>
+    pixels.line(4, 21, 15, 9, '#7a5638', 3).ellipse(17, 6, 4, 4, middle).ellipse(16, 5, 2, 2, light),
+};
+
 export function itemIcon(item: Pick<Item, 'slot' | 'tier' | 'classId'>): string {
   return cachedImage(`item-${item.slot}-${item.tier}-${item.classId}`, () => {
     const pixels = new PixelCanvas(24, 24);
     const [middle, light, dark] = TIER_COLORS[item.tier];
     const painters: Record<SlotId, () => unknown> = {
-      vu_khi: () =>
-        item.classId === 'phap'
-          ? pixels.line(4, 21, 15, 9, '#7a5638', 3).ellipse(17, 6, 4, 4, middle).ellipse(16, 5, 2, 2, light)
-          : pixels
-              .line(9, 15, 19, 4, middle, 3)
-              .line(9, 14, 18, 4, light, 1)
-              .line(6, 12, 12, 18, '#e0b24a', 2)
-              .line(4, 20, 8, 16, '#6b4a2f', 2),
+      vu_khi: () => WEAPON_ICONS[item.classId ?? 'kiem'](pixels, middle, light),
       mu: () =>
         pixels
           .ellipse(12, 10, 7, 6, middle)

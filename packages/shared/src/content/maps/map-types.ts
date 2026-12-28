@@ -1,5 +1,5 @@
 import type { TileMap } from '../../core/physics';
-import type { ClassId, MapId, MobId, NpcId, PropKind, Rank } from '../../core/types';
+import type { SectId, MapId, MobId, NpcId, PropKind, Rank } from '../../core/types';
 
 /** Tọa độ tính theo ô 16px; y là hàng đất dưới chân. */
 export interface Portal {
@@ -60,7 +60,7 @@ export interface MapDef {
   tiles: TileMap;
   portals: Portal[];
   /** from/until: 'q18' là từ lúc nhiệm vụ mở ra, 'q18+' là từ lúc đã nhận. */
-  npcs: { id: NpcId; x: number; y: number; from?: string; until?: string; classId?: ClassId }[];
+  npcs: { id: NpcId; x: number; y: number; from?: string; until?: string; sect?: SectId }[];
   props: Prop[];
   spawns: Spawn[];
   houses?: { x: number; y: number; w: number; kind: number }[];
