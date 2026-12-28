@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   findNpc,
   findSpawnOf,
+  Game,
   leaderSpawnOf,
   MAP_ORDER,
   MAPS,
   MOBS,
+  NPC_IDS,
   npcInfo,
   NPCS,
   portalLock,
@@ -13,6 +15,7 @@ import {
   progressAtLeast,
   questIndex,
   QUESTS,
+  runCommand,
   SECTS,
   talkTo,
   visibleNpcs,
@@ -126,17 +129,27 @@ describe('nhiệm vụ chính tuyến', () => {
   });
   it('không ai đứng hai nơi cùng lúc, và ai đã gặp rồi thì hết truyện vẫn tìm lại được', () => {
     const character = newCharacter();
-    const npcs = Object.keys(NPCS) as NpcId[];
     for (let index = 0; index <= QUESTS.length; index++) {
       for (const state of ['offer', 'active', 'ready'] as const) {
         character.quest = { index, state, step: 0, count: 0, used: [] };
-        for (const npc of npcs) {
+        for (const npc of NPC_IDS) {
           expect(placesOf(character, npc).length, `${npc} lúc q${index + 1} ${state}`).toBeLessThanOrEqual(1);
         }
       }
     }
     character.quest = { index: QUESTS.length, state: 'offer', step: 0, count: 0, used: [] };
-    expect(npcs.filter(npc => !placesOf(character, npc).length)).toEqual([]);
+    expect(NPC_IDS.filter(npc => !placesOf(character, npc).length)).toEqual([]);
+  });
+  it('giao diện nói chuyện được với tất cả mọi người, kể cả sư tôn', () => {
+    for (const npc of NPC_IDS) {
+      expect(() => runCommand(new Game(newCharacter(), 1), 'talk', [npc]), npc).not.toThrow();
+    }
+    const inStory = QUESTS.flatMap(({ giver, turnIn, steps }) => [
+      giver,
+      turnIn,
+      ...steps.flatMap(step => (step.type === 'talk' ? [step.npc] : [])),
+    ]);
+    expect(inStory.filter(npc => !NPC_IDS.includes(npc))).toEqual([]);
   });
   it('câu nói thường ngày xếp đúng thứ tự truyện, luôn có câu cho người mới', () => {
     const order = (mark: string) => questIndex(mark.replace('+', '')) + (mark.endsWith('+') ? 0.5 : 0);

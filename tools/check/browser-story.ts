@@ -11,6 +11,8 @@ import { findStorySave } from '../lib/story-saves';
 
 const POLL_MS = 700;
 const MAX_ERRORS = 5;
+/** Đồng hồ trong game đứng im lâu chừng này là bot đang kẹt ở một bảng hay một câu thoại. */
+const STUCK_MS = 10_000;
 
 async function createCharacter(page: Page, classIndex: number) {
   await page.click('text=Chơi một mình', { timeout: 30_000 });
@@ -34,25 +36,32 @@ export default async function checkBrowserStory(className = 'kiem', speed = '30'
   const readProgress = () => page.evaluate<BotProgress>('botProgress()');
   let progress = await readProgress();
   let lastWave = 0;
+  let movedAt = startedAt;
   while (
     progress.questIndex < QUESTS.length &&
     Date.now() - startedAt < Number(limit) * 1000 &&
+    Date.now() - movedAt < STUCK_MS &&
     browser.errors.length < MAX_ERRORS
   ) {
     await page.waitForTimeout(POLL_MS);
+    const { playSeconds } = progress;
     progress = await readProgress();
+    if (progress.playSeconds !== playSeconds) {
+      movedAt = Date.now();
+    }
     if (progress.tribulationWave && progress.tribulationWave !== lastWave) {
       lastWave = progress.tribulationWave;
       await saveScreenshot(page, `browser-story/${classId}-thiên-kiếp-${lastWave}`);
     }
   }
-  await page.waitForTimeout(POLL_MS);
-  await saveScreenshot(page, `browser-story/${classId}-cuối`);
 
   const isDone = progress.questIndex >= QUESTS.length;
-  console.log(isDone ? 'Xong cốt truyện:' : 'Dừng giữa chừng:', progress);
+  const isStuck = !isDone && Date.now() - movedAt >= STUCK_MS;
+  console.log(isDone ? 'Xong cốt truyện:' : isStuck ? 'KẸT:' : 'Hết giờ, chưa xong truyện:', progress);
   console.log(await page.evaluate<BotSummary>('botSummary()'));
+  await page.waitForTimeout(POLL_MS);
+  await saveScreenshot(page, `browser-story/${classId}-cuối`);
   browser.printErrors();
   await browser.close();
-  process.exitCode = browser.errors.length ? 1 : 0;
+  process.exitCode = browser.errors.length || isStuck ? 1 : 0;
 }

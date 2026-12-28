@@ -3,6 +3,7 @@ import {
   DUNGEON_RUNS_PER_DAY,
   dungeonRunsLeft,
   leaveDungeon,
+  MAPS,
   noInput,
   packInput,
   partyExpBonus,
@@ -259,6 +260,30 @@ describe('chơi qua đường truyền có độ trễ', () => {
       expect(netGame.character.quest.index).toBeGreaterThanOrEqual(3);
     }
   }, 60_000);
+  test('lên Hội Tiên Phong thì nói chuyện được với sư tôn và nhận nhiệm vụ mới', () => {
+    const questIndex = QUESTS.findIndex(({ steps }) =>
+      steps.some(step => step.type === 'talk' && step.npc === 'su_ton'),
+    );
+    const { x, y } = MAPS.tien_mon.npcs.find(({ id }) => id === 'su_ton')!;
+    const character = newCharacter('Bái sư', 'kiem', 4);
+    Object.assign(character, {
+      level: 12,
+      realm: 1,
+      doubleJump: true,
+      canFly: true,
+      map: 'tien_mon',
+      x: x + 3,
+      y,
+      quest: { index: questIndex, state: 'active', step: 0, count: 0, used: [] },
+    } satisfies Partial<Character>);
+    const simulation = new NetworkSimulation(40, 10);
+    const bot = simulation.addPlayer(character);
+    const isAccepted = () => {
+      const { index, state } = bot.netGame.character.quest;
+      return index === questIndex + 1 && state === 'active';
+    };
+    expect(simulation.run(20, isAccepted)).toBe(true);
+  });
   test('tới Lâm Tịch thì vào được bí cảnh và thấy quái ở cấp của mình', () => {
     const questIndex = QUESTS.findIndex(quest => quest.steps.some(({ type }) => type === 'dungeon'));
     const character = newCharacter('Mạng', 'kiem', 3);

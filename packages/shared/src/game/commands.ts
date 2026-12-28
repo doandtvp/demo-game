@@ -11,7 +11,7 @@ import { ATTRIBUTE_IDS } from '../character/stats';
 import { CLASSES } from '../content/classes/classes';
 import { DUNGEON_IDS, DUNGEONS } from '../content/dungeons';
 import { MAPS } from '../content/maps/maps';
-import { NPCS } from '../content/npcs';
+import { NPC_IDS } from '../content/npcs';
 import { TILE } from '../core/physics';
 import { SLOTS } from '../core/types';
 import type { AttributeId, DungeonId, MapId, NpcId, SlotId } from '../core/types';
@@ -91,7 +91,7 @@ type CommandHandlers = { [K in CommandName]: (game: Game, args: readonly unknown
 /** Thêm thao tác mới: khai kiểu trong Commands rồi thêm một dòng ở đây. */
 const HANDLERS: CommandHandlers = {
   talk: (game, [npcId]) => {
-    const npc = requireOneOf(npcId, Object.keys(NPCS) as NpcId[]);
+    const npc = requireOneOf(npcId, NPC_IDS);
     requireNpcNearby(game, npc);
     return { action: confirmTalk(game, npc).talk.action };
   },

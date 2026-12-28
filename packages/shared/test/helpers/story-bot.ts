@@ -1,6 +1,5 @@
 import {
   AutoPilot,
-  bountyOffers,
   buyPotion,
   chooseSkill,
   CLASSES,
@@ -18,17 +17,16 @@ import {
   questGuide,
   QUESTS,
   Rng,
+  runCommand,
   SLOTS,
   TILE,
 } from '../../src';
-import type { ClassId, DungeonId, MapId } from '../../src';
-import { acceptBounty, allocate, confirmTalk, enhance, equipBest, learn } from '../../src/game/character-actions';
+import type { ClassId, CommandName, Commands, DungeonId, MapId, NpcId } from '../../src';
+import { allocate, equipBest, learn } from '../../src/game/character-actions';
 import { noInput } from '../../src/game/input';
 import type { Input } from '../../src/game/input';
 import { nearestInteractable } from '../../src/game/interaction';
 import { targetMob } from '../../src/game/targeting';
-import { openDungeon, travel } from '../../src/game/travel';
-import { startTribulation } from '../../src/game/tribulation';
 import { dodgeLightning, escapeDirection, hazardUnderfoot, isLightningAhead, shouldJumpOverShot } from './bot-dodging';
 
 type Guide = ReturnType<typeof currentGuide>;
@@ -162,11 +160,11 @@ export class StoryBot {
           break;
         case 'board':
           if (!character.bounty) {
-            acceptBounty(game, bountyOffers(character, character.bountiesDone)[0]);
+            this.command('bounty', 0);
           }
           break;
         case 'altar':
-          startTribulation(game);
+          this.command('tribulation');
           break;
         case 'tribulation':
           this.tribulationAttempts += Number(event.phase === 'start');
@@ -180,15 +178,18 @@ export class StoryBot {
       }
     }
   }
-  private talkTo(npc: Parameters<typeof confirmTalk>[1]) {
-    const { game } = this;
-    const step = currentStep(game.character);
+  /** Đi đúng đường của giao diện thật, để lệnh nào bị chặn nhầm thì bài test cũng kẹt theo. */
+  private command<K extends CommandName>(name: K, ...args: Commands[K][0]) {
+    return runCommand(this.game, name, args) as Commands[K][1];
+  }
+  private talkTo(npc: NpcId) {
+    const step = currentStep(this.game.character);
     if (step?.type === 'dungeon' && DUNGEONS[step.map].gatekeeper === npc) {
       this.enterDungeon(step.map);
       return;
     }
     for (let page = 0; page < 4; page++) {
-      if (!confirmTalk(game, npc).talk.action) return;
+      if (!this.command('talk', npc).action) return;
     }
   }
   private enterDungeon(id: DungeonId) {
@@ -197,10 +198,10 @@ export class StoryBot {
     const shop = findNpc(character, 'to_linh');
     // cạn đan thì về mua đã, đừng vào tay không
     if (character.hpPotions < 6 && character.gold > 500 && shop && this.canTravel()) {
-      travel(game, shop.map);
+      this.command('travel', shop.map);
       return;
     }
-    if (!openDungeon(game, id)) {
+    if (!this.command('dungeon', id)) {
       this.dungeonRuns++;
     }
   }
@@ -267,7 +268,7 @@ export class StoryBot {
     }
     const isOutOfPotions = character.hpPotions === 0 && character.gold > 260;
     if (!isAtShop && isOutOfPotions && this.canTravel() && character.quest.index > 4) {
-      travel(game, shop.map);
+      this.command('travel', shop.map);
     }
   }
   /** Rảnh tay thì cường hóa cả bộ lên +4. */
@@ -276,15 +277,15 @@ export class StoryBot {
     for (const slot of SLOTS) {
       const item = character.equipment[slot];
       for (let attempt = 0; item && item.enhanceLevel < 4 && attempt < 12 && character.gold > 500; attempt++) {
-        if (typeof enhance(this.game, item.uid) === 'string') break;
+        if (typeof this.command('enhance', item.uid) === 'string') break;
       }
     }
   }
   protected teleport(map: MapId) {
-    travel(this.game, map);
+    this.command('travel', map);
   }
   protected enhanceItem(uid: number) {
-    enhance(this.game, uid);
+    this.command('enhance', uid);
   }
 
   // ---------- Giữ mạng ----------

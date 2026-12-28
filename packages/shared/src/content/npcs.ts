@@ -304,3 +304,6 @@ export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
 /** Sư tôn mỗi tông môn là một người khác nhau, dùng chung mã su_ton. */
 export const npcInfo = (id: NpcId, classId: ClassId): NpcInfo =>
   id === 'su_ton' ? SECTS[CLASSES[classId].sect].master : NPCS[id];
+
+/** Mọi người có thể nói chuyện, kể cả sư tôn vốn không nằm trong NPCS. */
+export const NPC_IDS = [...Object.keys(NPCS), 'su_ton'] as NpcId[];
