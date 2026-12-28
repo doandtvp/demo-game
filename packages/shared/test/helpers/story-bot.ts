@@ -344,7 +344,8 @@ export class StoryBot {
     if (guide.map !== game.map.id || (guide.action !== 'kill' && guide.action !== 'grind')) return null;
     if (guide.action === 'grind' && !game.character.bounty) {
       const board = game.map.props.find(prop => prop.kind === 'board');
-      if (board) return this.walkTo(input, board.x, board.y, true);
+      // đường về bảng dài cả bản đồ: cả bầy bám theo mà chỉ né thì bị dồn mãi một chỗ
+      if (board) return this.fightBack(input) ?? this.walkTo(input, board.x, board.y, true);
     }
     return this.hunt(input, { mob: guide.mob, isLeader: guide.leader });
   }
