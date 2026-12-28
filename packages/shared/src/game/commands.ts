@@ -1,4 +1,12 @@
-import { buyPotion, dismantleItem, dismantleJunk, sellItem, setItemLock } from '../character/inventory';
+import {
+  buyPotion,
+  dismantleItem,
+  dismantleJunk,
+  sellItem,
+  setItemLock,
+  storeItem,
+  takeOutItem,
+} from '../character/inventory';
 import { ATTRIBUTE_IDS } from '../character/stats';
 import { CLASSES } from '../content/classes/classes';
 import { DUNGEON_IDS, DUNGEONS } from '../content/dungeons';
@@ -9,7 +17,17 @@ import { SLOTS } from '../core/types';
 import type { AttributeId, DungeonId, MapId, NpcId, SlotId } from '../core/types';
 import { bountyOffers } from '../quests/bounties';
 import { potionSellers, visibleNpcs } from '../quests/quest-progress';
-import { acceptBounty, allocate, confirmTalk, enhance, equip, equipBest, learn, unequip } from './character-actions';
+import {
+  acceptBounty,
+  allocate,
+  confirmTalk,
+  enhance,
+  equip,
+  equipBest,
+  learn,
+  resetPoints,
+  unequip,
+} from './character-actions';
 import type { Game } from './game';
 import { openDungeon, travel } from './travel';
 import { startTribulation } from './tribulation';
@@ -22,14 +40,17 @@ export interface Commands {
   allocate: [[attribute: AttributeId, points: number], boolean];
   autoAllocate: [[], boolean];
   learn: [[skill: number], boolean];
+  resetPoints: [[kind: 'attributes' | 'skills'], boolean];
   equip: [[uid: number], boolean];
   unequip: [[slot: SlotId], boolean];
   equipBest: [[], number];
   enhance: [[uid: number], EnhanceResult];
   lock: [[uid: number, isLocked: boolean], boolean];
   dismantle: [[uid: number], number];
-  junk: [[], { count: number; stones: number }];
+  junk: [[includeRare: boolean], { count: number; stones: number }];
   sell: [[uid: number], number];
+  store: [[uid: number], boolean];
+  takeOut: [[uid: number], boolean];
   buy: [[potion: 'hpPotions' | 'mpPotions', count: number], boolean];
   travel: [[map: MapId], string | null];
   tribulation: [[], string | null];
@@ -82,6 +103,7 @@ const HANDLERS: CommandHandlers = {
     allocate(game, requireOneOf(attribute, ATTRIBUTE_IDS as AttributeId[]), requireInteger(points, 1, 999)),
   autoAllocate: game => autoAllocate(game),
   learn: (game, [skill]) => learn(game, requireInteger(skill, 0, 7)),
+  resetPoints: (game, [kind]) => resetPoints(game, requireOneOf(kind, ['attributes', 'skills'] as const)),
   equip: (game, [uid]) => equip(game, requireItemUid(uid)),
   unequip: (game, [slot]) => unequip(game, requireOneOf(slot, SLOTS)),
   equipBest: game => equipBest(game),
@@ -91,8 +113,10 @@ const HANDLERS: CommandHandlers = {
   },
   lock: (game, [uid, isLocked]) => setItemLock(game.character, requireItemUid(uid), isLocked === true),
   dismantle: (game, [uid]) => dismantleItem(game.character, requireItemUid(uid)),
-  junk: game => dismantleJunk(game.character),
+  junk: (game, [includeRare]) => dismantleJunk(game.character, includeRare === true),
   sell: (game, [uid]) => sellItem(game.character, requireItemUid(uid)),
+  store: (game, [uid]) => !!game.map.safe && storeItem(game.character, requireItemUid(uid)),
+  takeOut: (game, [uid]) => !!game.map.safe && takeOutItem(game.character, requireItemUid(uid)),
   buy: (game, [potion, count]) => {
     requireNpcNearby(game, ...potionSellers(game.character));
     const kind = requireOneOf(potion, ['hpPotions', 'mpPotions'] as const);

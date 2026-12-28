@@ -1,4 +1,4 @@
-import { ACTIVE_SKILL_COUNT, canLearn, CLASSES, MAX_SKILL_LEVEL, STAT_NAMES } from '@ctl/shared';
+import { ACTIVE_SKILL_COUNT, canLearn, CLASSES, MAX_SKILL_LEVEL, skillPointsSpent, STAT_NAMES } from '@ctl/shared';
 import type { SkillDef, StatId } from '@ctl/shared';
 import { skillIcon } from '../../art/icons/skill-icon';
 import { chargeNote } from '../charge-note';
@@ -113,7 +113,8 @@ export class SkillsPanel extends Panel {
     return h(
       'div.row.spread.skill-footer',
       {},
-      h('b', {}, `Còn ${character.skillPoints} điểm`),
+      h('b', {}, `${character.skillPoints} điểm`),
+      this.renderResetButton('skills', skillPointsSpent(character)),
       h(
         'button.btn.gold' + (isLearnable ? '.pulse' : ''),
         { disabled: !isLearnable, onclick: this.onCommand('learn', [selected], 'ok') },

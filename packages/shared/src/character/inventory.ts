@@ -9,12 +9,14 @@ import {
   isPrecious,
   itemScore,
   MAX_ENHANCE_LEVEL,
+  PRECIOUS_QUALITY,
   rollEnhancement,
   sellValue,
 } from './items';
-import { computeStats } from './stats';
+import { clampVitals } from './stats';
 
 export const BAG_SIZE = 40;
+export const STORAGE_SIZE = 40;
 
 export const POTION_PRICE = { hpPotions: 25, mpPotions: 20 };
 
@@ -45,12 +47,6 @@ export function unequipItem(character: Character, slot: SlotId): boolean {
   character.bag.push(item);
   clampVitals(character);
   return true;
-}
-
-function clampVitals(character: Character) {
-  const stats = computeStats(character);
-  character.hp = Math.min(character.hp, stats.hp);
-  character.mp = Math.min(character.mp, stats.mp);
 }
 
 export const isBetter = (character: Character, item: Item) =>
@@ -103,6 +99,16 @@ export function setItemLock(character: Character, uid: number, isLocked: boolean
   return true;
 }
 
+function moveItem(from: Item[], to: Item[], capacity: number, uid: number): boolean {
+  const index = from.findIndex(item => item.uid === uid);
+  if (index < 0 || to.length >= capacity) return false;
+  to.push(...from.splice(index, 1));
+  return true;
+}
+/** Cất một món từ túi vào kho. Đồ trong kho không bị dọn, bán hay mặc. */
+export const storeItem = ({ bag, storage }: Character, uid: number) => moveItem(bag, storage, STORAGE_SIZE, uid);
+export const takeOutItem = ({ bag, storage }: Character, uid: number) => moveItem(storage, bag, BAG_SIZE, uid);
+
 /** Lấy hẳn một món ra khỏi túi để bán hoặc phân giải. Đồ đã khóa thì không lấy được. */
 function takeFromBag(character: Character, uid: number): Item | null {
   const bagIndex = character.bag.findIndex(item => item.uid === uid && !item.locked);
@@ -125,23 +131,23 @@ export function sellItem(character: Character, uid: number): number {
   return price;
 }
 
-/** Phân giải mọi đồ Phàm và Linh kém hơn đồ đang mặc. */
-export function dismantleJunk(character: Character): { count: number; stones: number } {
-  let count = 0;
-  let stones = 0;
-  for (const item of [...character.bag]) {
-    if (
-      item.locked ||
-      isPrecious(item) ||
-      !character.equipment[item.slot] ||
-      itemScore(item) > itemScore(character.equipment[item.slot]!)
-    ) {
-      continue;
-    }
-    stones += dismantleItem(character, item.uid);
-    count++;
-  }
-  return { count, stones };
+/** Đồ thừa trong túi: không khóa, chưa cường hóa, kém hơn món đang mặc, phẩm Phàm hoặc Linh. */
+export const junkItems = (character: Character) =>
+  character.bag.filter(item => !isPrecious(item) && isOutclassed(character, item));
+/** Như đồ thừa nhưng phẩm Huyền. Chỉ dọn khi người chơi bảo. */
+export const rareJunkItems = (character: Character) =>
+  character.bag.filter(
+    item => item.quality === PRECIOUS_QUALITY && !item.enhanceLevel && isOutclassed(character, item),
+  );
+function isOutclassed({ equipment }: Character, item: Item) {
+  const worn = equipment[item.slot];
+  return !item.locked && !!worn && itemScore(item) <= itemScore(worn);
+}
+
+export function dismantleJunk(character: Character, includeRare = false): { count: number; stones: number } {
+  const items = [...junkItems(character), ...(includeRare ? rareJunkItems(character) : [])];
+  const stones = items.reduce((total, { uid }) => total + dismantleItem(character, uid), 0);
+  return { count: items.length, stones };
 }
 
 export function buyPotion(character: Character, potion: 'hpPotions' | 'mpPotions', count: number): boolean {

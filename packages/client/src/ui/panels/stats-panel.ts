@@ -1,5 +1,6 @@
 import {
   ATTRIBUTE_IDS,
+  attributePointsSpent,
   ATTRIBUTES,
   CLASSES,
   combatPower,
@@ -76,7 +77,12 @@ export class StatsPanel extends Panel {
     return h(
       'div.column.grow',
       {},
-      h('h3', {}, `Điểm tiềm năng: ${attributePoints}`),
+      h(
+        'div.row.spread',
+        {},
+        h('h3', {}, `Điểm tiềm năng: ${attributePoints}`),
+        this.renderResetButton('attributes', attributePointsSpent(this.character)),
+      ),
       ...ATTRIBUTE_IDS.map(id => this.renderAttribute(id, id === main)),
       attributePoints > 0 && h('button.btn.gold.pulse', suggestion, 'Cộng theo gợi ý'),
     );

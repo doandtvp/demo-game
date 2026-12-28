@@ -5,29 +5,28 @@ interface SegmentedOption<T> {
   label: string;
 }
 
-/** Dòng chọn một trong vài phương án. */
-export const segmentedField = <T>(
+/** Hàng nút chọn một trong vài phương án. */
+export const segmentedButtons = <T>(
   label: string,
   current: T,
   options: SegmentedOption<T>[],
   onChoose: (value: T) => void,
 ) =>
   h(
-    'div.field',
-    {},
-    h('span', {}, label),
-    h(
-      'div.segmented',
-      { role: 'radiogroup', 'aria-label': label },
-      ...options.map(({ value, label: text }) =>
-        h(
-          'button' + (value === current ? '.on' : ''),
-          { role: 'radio', 'aria-checked': String(value === current), onclick: () => onChoose(value) },
-          text,
-        ),
+    'div.segmented',
+    { role: 'radiogroup', 'aria-label': label },
+    ...options.map(({ value, label: text }) =>
+      h(
+        'button' + (value === current ? '.on' : ''),
+        { role: 'radio', 'aria-checked': String(value === current), onclick: () => onChoose(value) },
+        text,
       ),
     ),
   );
+
+/** Như trên, có tên đứng trước. */
+export const segmentedField = <T>(...choice: Parameters<typeof segmentedButtons<T>>) =>
+  h('div.field', {}, h('span', {}, choice[0]), segmentedButtons(...choice));
 
 /** Dòng bật tắt. */
 export const switchRow = (label: string, isOn: boolean, onToggle: () => void) =>

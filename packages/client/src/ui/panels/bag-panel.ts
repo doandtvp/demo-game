@@ -9,6 +9,7 @@ import {
   sellValue,
   SLOT_INFO,
   SLOTS,
+  STORAGE_SIZE,
   TIER_LEVEL,
 } from '@ctl/shared';
 import type { Item, SlotId } from '@ctl/shared';
@@ -18,6 +19,7 @@ import { animatedHero } from '../animated-hero';
 import { h, img } from '../dom';
 import { robeTierOf, weaponTierOf } from '../hero-portrait';
 import { renderEmptyCell, renderItemCell, renderItemDetail } from '../item-view';
+import { segmentedButtons } from './form-controls';
 import { Panel } from './panel';
 
 /** Số ô trống vẽ thêm cho túi khỏi trông lổn nhổn. */
@@ -25,26 +27,30 @@ const MIN_VISIBLE_CELLS = 20;
 
 type DiscardAction = 'dismantle' | 'sell';
 
-/** Hành trang: đồ đang mặc, túi đồ và chi tiết món đang chọn. */
+/** Hành trang: đồ đang mặc, túi đồ hoặc kho, và chi tiết món đang chọn. */
 export class BagPanel extends Panel {
   private selectedUid = 0;
-  /** Việc bỏ một món đồ quý đang chờ bấm lần thứ hai. */
-  private askingAbout: DiscardAction | null = null;
+  private wantsStorage = false;
 
   override onOpen() {
-    this.askingAbout = null;
+    this.wantsStorage = false;
+  }
+
+  /** Kho chỉ mở được ở nơi an toàn. */
+  private get isStorageShown() {
+    return this.wantsStorage && !!this.game.map.safe;
   }
 
   render() {
-    const { equipment, bag } = this.character;
-    const selected = findItem(this.character, this.selectedUid) ?? equipment.vu_khi ?? bag[0];
-    return [this.renderEquipment(), this.renderBag(), this.renderSelected(selected)];
+    const { equipment, bag, storage } = this.character;
+    const stored = this.isStorageShown ? storage.find(({ uid }) => uid === this.selectedUid) : undefined;
+    const selected = stored ?? findItem(this.character, this.selectedUid) ?? equipment.vu_khi ?? bag[0];
+    return [this.renderEquipment(), this.renderItems(), this.renderSelected(selected)];
   }
 
   private select(item: Item) {
     return this.onClick(() => {
       this.selectedUid = item.uid;
-      this.askingAbout = null;
     });
   }
 
@@ -70,14 +76,15 @@ export class BagPanel extends Panel {
     );
   }
 
-  private renderBag() {
+  private renderItems() {
     const { character } = this;
-    const { bag } = character;
-    const sorted = [...bag].sort((a, b) => itemScore(b) - itemScore(a));
-    const emptyCount = Math.max(0, Math.min(MIN_VISIBLE_CELLS, BAG_SIZE) - bag.length);
+    const items = this.isStorageShown ? character.storage : character.bag;
+    const sorted = [...items].sort((a, b) => itemScore(b) - itemScore(a));
+    const emptyCount = Math.max(0, MIN_VISIBLE_CELLS - items.length);
     return h(
       'div.column.grow',
       {},
+      this.renderPlaceSwitch(),
       h(
         'div.item-grid',
         {},
@@ -90,7 +97,22 @@ export class BagPanel extends Panel {
         ),
         ...Array.from({ length: emptyCount }, () => renderEmptyCell()),
       ),
-      h('div.row.spread', {}, h('small', {}, `${bag.length}/${BAG_SIZE} ô`), this.renderDismantleJunkButton()),
+      !this.isStorageShown && h('div.row', {}, this.renderDismantleJunkButton()),
+    );
+  }
+
+  /** Ở nơi an toàn thì chuyển được giữa túi và kho, chỗ khác chỉ hiện số ô túi. */
+  private renderPlaceSwitch() {
+    const { bag, storage } = this.character;
+    if (!this.game.map.safe) return h('small', {}, `${bag.length}/${BAG_SIZE} ô`);
+    const places = [
+      { value: false, label: `Túi ${bag.length}/${BAG_SIZE}` },
+      { value: true, label: `Kho ${storage.length}/${STORAGE_SIZE}` },
+    ];
+    return segmentedButtons('Nơi để đồ', this.isStorageShown, places, value =>
+      this.onClick(() => {
+        this.wantsStorage = value;
+      })(),
     );
   }
 
@@ -98,16 +120,18 @@ export class BagPanel extends Panel {
     if (!item) return h('div.column.side-column.item-detail', {}, h('p.muted', {}, 'Túi trống.'));
     const worn = this.character.equipment[item.slot];
     const isWorn = worn === item;
+    const isStored = this.character.storage.includes(item);
+    let actions = this.renderBagActions(item);
+    if (isWorn) {
+      actions = [this.renderUnequipButton(item)];
+    } else if (isStored) {
+      actions = [this.renderMoveButton(item, 'takeOut', 'Lấy ra', this.character.bag.length >= BAG_SIZE)];
+    }
     return h(
       'div.column.side-column.item-detail',
       {},
       ...renderItemDetail(item, isWorn ? undefined : worn),
-      h(
-        'div.row.wrap',
-        {},
-        ...(isWorn ? [this.renderUnequipButton(item)] : this.renderBagActions(item)),
-        this.renderLockButton(item),
-      ),
+      h('div.row.wrap', {}, ...actions, !isStored && this.renderLockButton(item)),
     );
   }
 
@@ -126,21 +150,15 @@ export class BagPanel extends Panel {
 
   /** Bán hoặc phân giải. Đồ quý thì phải bấm hai lần. */
   private renderDiscardButton(item: Item, action: DiscardAction, label: string, sound: SoundName) {
-    const needsAsking = isPrecious(item);
-    if (needsAsking && this.askingAbout !== action) {
-      const ask = this.onClick(() => {
-        this.askingAbout = action;
-      });
-      return h('button.btn', { disabled: !!item.locked, onclick: ask }, label);
+    const discard = this.onCommand(action, [item.uid], sound);
+    if (isPrecious(item)) {
+      return this.renderAskingButton(`${action} ${item.uid}`, [label], discard, item.locked);
     }
-    const discard = this.onCommand(action, [item.uid], sound, () => {
-      this.askingAbout = null;
-    });
-    return h(
-      'button.btn' + (needsAsking ? '.danger' : ''),
-      { disabled: !!item.locked, onclick: discard },
-      needsAsking ? 'Chắc chưa? Bấm lại' : label,
-    );
+    return h('button.btn', { disabled: !!item.locked, onclick: discard }, label);
+  }
+
+  private renderMoveButton({ uid }: Item, action: 'store' | 'takeOut', label: string, isFull: boolean) {
+    return h('button.btn', { disabled: isFull, onclick: this.onCommand(action, [uid], 'item') }, label);
   }
 
   private renderBagActions(item: Item) {
@@ -153,6 +171,8 @@ export class BagPanel extends Panel {
       ),
       this.renderDiscardButton(item, 'dismantle', `Phân giải (${dismantleValue(item)} tinh thạch)`, 'click'),
       this.renderDiscardButton(item, 'sell', `Bán (${sellValue(item)})`, 'coin'),
+      this.game.map.safe &&
+        this.renderMoveButton(item, 'store', 'Cất kho', this.character.storage.length >= STORAGE_SIZE),
     ];
   }
 }

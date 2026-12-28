@@ -59,6 +59,13 @@ describe('nâng cấp dữ liệu đã lưu', () => {
     expect(character.daily).toEqual({ ...daily, bossKills: {} });
     expect(character.version).toBe(SAVE_VERSION);
   });
+  it('bản 3 có thêm kho đồ trống, túi giữ nguyên', () => {
+    const { storage: _storage, ...saved } = migrateCharacter(oldSave());
+    const character = migrateCharacter({ ...structuredClone(saved), version: 3 });
+    expect(character.storage).toEqual([]);
+    expect(character.bag).toEqual(saved.bag);
+    expect(character.version).toBe(SAVE_VERSION);
+  });
   it('bản 1 không còn sót trường tên cũ', () => {
     const current = createCharacter('Mới', 'kiem', 'hoa', new Rng(1));
     expect(Object.keys(migrateCharacter(oldSave())).sort()).toEqual(Object.keys(current).sort());

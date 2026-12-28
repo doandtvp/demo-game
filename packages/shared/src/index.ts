@@ -43,6 +43,7 @@ export * from './character/character';
 export * from './character/daily';
 export * from './character/inventory';
 export * from './character/items';
+export * from './character/point-reset';
 export * from './character/progression';
 export * from './character/save-migration';
 export * from './character/stats';

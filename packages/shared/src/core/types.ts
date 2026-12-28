@@ -144,6 +144,8 @@ export interface Character {
   mpPotions: number;
   equipment: Partial<Record<SlotId, Item>>;
   bag: Item[];
+  /** Kho đồ, chỉ mở được ở nơi an toàn. */
+  storage: Item[];
   nextUid: number;
   quest: { index: number; state: 'offer' | 'active' | 'ready'; step: number; count: number; used: string[] };
   doubleJump: boolean;

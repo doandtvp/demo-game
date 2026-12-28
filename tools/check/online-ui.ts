@@ -150,6 +150,16 @@ async function checkBag(player: OnlinePlayer) {
   await player.click('.side-column .lock-btn');
   await player.expect('mở khóa', () => character.bag.every(item => !item.locked));
   await page.waitForTimeout(400);
+  await player.click('text=Cất kho');
+  await player.expect('cất kho', () => character.storage.length === 1 && character.bag.length === itemCount - 1);
+  await player.click('text=/^Kho 1/');
+  await player.click('.item-grid .item-cell >> nth=0');
+  await page.waitForTimeout(400);
+  await saveScreenshot(page, 'online-ui/kho-đồ');
+  await player.click('text=Lấy ra');
+  await player.expect('lấy khỏi kho', () => !character.storage.length && character.bag.length === itemCount);
+  await player.click('text=/^Túi/');
+  await player.click('.item-grid .item-cell >> nth=0');
   await player.click('.side-column >> text=/^Bán/');
   if (await page.locator('.side-column .btn.danger').count()) {
     await player.click('.side-column .btn.danger'); // đồ quý thì phải bấm lần nữa
@@ -160,19 +170,33 @@ async function checkBag(player: OnlinePlayer) {
   await player.expect('phân giải', () => character.bag.length < itemCount - 1);
   await player.press('Escape');
 }
+/** Tẩy điểm phải bấm hai lần. */
+async function resetPoints(player: OnlinePlayer) {
+  await player.page.waitForTimeout(400);
+  await player.click('text=Tẩy điểm');
+  await player.click('text=Chắc chưa');
+}
 async function checkStats(player: OnlinePlayer) {
   await player.press('c');
   await player.click('text=+5 >> nth=0');
   await player.expect('cộng điểm', () => player.character.attributePoints === 25);
   await player.click('text=Cộng theo gợi ý');
   await player.expect('cộng gợi ý', () => player.character.attributePoints === 0);
+  await resetPoints(player);
+  await player.expect('tẩy điểm tiềm năng', () => player.character.attributePoints === 30);
+  await player.click('text=Cộng theo gợi ý');
+  await player.expect('cộng lại', () => player.character.attributePoints === 0);
   await player.press('Escape');
 }
 async function checkSkills(player: OnlinePlayer) {
   await player.press('k');
-  await player.click('.skill-footer .btn');
+  await player.click('.skill-footer .btn.gold');
   await player.expect('học kỹ năng', () => player.character.skillPoints === 3);
   await saveScreenshot(player.page, 'online-ui/kỹ-năng');
+  await resetPoints(player);
+  await player.expect('tẩy điểm kỹ năng', () => player.character.skillPoints === 4);
+  await player.click('.skill-footer .btn.gold');
+  await player.expect('học lại', () => player.character.skillPoints === 3);
   await player.press('Escape');
 }
 async function checkForge(player: OnlinePlayer) {
@@ -248,7 +272,7 @@ async function checkDungeon(player: OnlinePlayer) {
   await page.waitForTimeout(1500);
   await player.press('k');
   await player.click('.skill-cell >> nth=3');
-  await player.click('.skill-footer .btn');
+  await player.click('.skill-footer .btn.gold');
   await player.expect('học chiêu thứ tư', () => character.skills[3] === 1);
   await player.press('Escape');
 

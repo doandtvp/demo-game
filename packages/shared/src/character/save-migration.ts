@@ -2,7 +2,7 @@ import { CLASSES } from '../content/classes/classes';
 import type { Character } from '../core/types';
 
 /** Số phiên bản của dữ liệu nhân vật. Tăng lên khi đổi tên hoặc đổi nghĩa một trường đã lưu, rồi thêm một bước vào MIGRATIONS. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 type SavedRecord = Record<string, unknown>;
 
@@ -66,8 +66,13 @@ function fromVersion2(character: SavedRecord) {
   (character.daily as SavedRecord).bossKills ??= {};
 }
 
+/** Bản 4 có kho đồ. */
+function fromVersion3(character: SavedRecord) {
+  character.storage ??= [];
+}
+
 /** MIGRATIONS[n] đưa dữ liệu từ bản n + 1 lên bản n + 2. */
-const MIGRATIONS = [fromVersion1, fromVersion2];
+const MIGRATIONS = [fromVersion1, fromVersion2, fromVersion3];
 
 /**
  * Đưa nhân vật lưu từ bản cũ về định dạng hiện tại, sửa ngay trên đối tượng nhận vào.

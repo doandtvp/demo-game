@@ -144,7 +144,7 @@ export class Ui {
     if (this.dialog.isOpen || this.cards.isOpen) return;
     const isSwitching = !!this.activePanel;
     this.activePanel = panel;
-    this.panels[panel].onOpen();
+    this.panels[panel].open();
     this.app.autoMove.stop();
     this.app.audio.play('open');
     this.showPanel();

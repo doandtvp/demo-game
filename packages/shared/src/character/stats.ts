@@ -53,6 +53,13 @@ export function computeStats(character: Character): Stats {
   return stats;
 }
 
+/** Chỉ số vừa giảm thì máu và linh lực không được vượt trần mới. */
+export function clampVitals(character: Character) {
+  const { hp, mp } = computeStats(character);
+  character.hp = Math.min(character.hp, hp);
+  character.mp = Math.min(character.mp, mp);
+}
+
 export const damageReduction = (def: number, attackerLevel: number) =>
   Math.min(0.75, def / (def + 100 + 20 * attackerLevel));
 

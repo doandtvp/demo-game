@@ -1,4 +1,4 @@
-import { BAG_SIZE, isBetter } from '../character/inventory';
+import { BAG_SIZE, isBetter, junkItems } from '../character/inventory';
 import { TICK_SECONDS, TILE } from '../core/physics';
 import type { MapId } from '../core/types';
 import type { Game } from '../game/game';
@@ -88,9 +88,7 @@ export class AutoFarm extends Hunter {
     if (this.choreTimer > 0 || game.deadTimer > 0) return null;
     this.choreTimer = 4;
     if (this.options.wearBetterItems && game.character.bag.some(i => isBetter(game.character, i))) return 'equipBest';
-    return this.options.dismantleJunk &&
-      game.character.bag.length >= BAG_SIZE - 3 &&
-      game.character.bag.some(i => i.quality < 2 && !i.enhanceLevel)
+    return this.options.dismantleJunk && game.character.bag.length >= BAG_SIZE - 3 && junkItems(game.character).length
       ? 'junk'
       : null;
   }

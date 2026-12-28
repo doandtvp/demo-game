@@ -5,7 +5,11 @@ import type { AttributeId, Character, ClassId, ElementId } from '../core/types';
 import { rollItem } from './items';
 import { expToLevelUp, LEVEL_CAP, realmTitle, REALMS } from './progression';
 import { SAVE_VERSION } from './save-migration';
-import { computeStats } from './stats';
+import { ATTRIBUTE_IDS, computeStats } from './stats';
+
+const STARTING_ATTRIBUTE = 5;
+export const startingAttributes = () =>
+  Object.fromEntries(ATTRIBUTE_IDS.map(id => [id, STARTING_ATTRIBUTE])) as Record<AttributeId, number>;
 
 export function createCharacter(name: string, classId: ClassId, spiritRoot: ElementId, rng: Rng): Character {
   const character: Character = {
@@ -17,7 +21,7 @@ export function createCharacter(name: string, classId: ClassId, spiritRoot: Elem
     exp: 0,
     hp: 1,
     mp: 1,
-    attributes: { can: 5, linh: 5, the: 5, than: 5 },
+    attributes: startingAttributes(),
     attributePoints: 0,
     skillPoints: 0,
     skills: CLASSES[classId].skills.map(() => 0),
@@ -27,6 +31,7 @@ export function createCharacter(name: string, classId: ClassId, spiritRoot: Elem
     mpPotions: 2,
     equipment: {},
     bag: [],
+    storage: [],
     nextUid: 1,
     quest: { index: 0, state: 'offer', step: 0, count: 0, used: [] },
     doubleJump: false,
@@ -105,8 +110,9 @@ export function allocatePoints(character: Character, attribute: AttributeId, poi
   character.attributePoints -= points;
   return true;
 }
-export const attributePointsSpent = (character: Character) =>
-  character.attributes.can + character.attributes.linh + character.attributes.the + character.attributes.than - 20;
+export const attributePointsSpent = ({ attributes }: Character) =>
+  ATTRIBUTE_IDS.reduce((total, id) => total + attributes[id] - STARTING_ATTRIBUTE, 0);
+export const skillPointsSpent = ({ skills }: Character) => skills.reduce((total, level) => total + level, 0);
 
 /** Vì sao chưa học hoặc nâng được chiêu này; học được thì trả về null. */
 function learnRefusal(character: Character, index: number): string | null {

@@ -260,3 +260,10 @@ kbd {
 .side-column {
   width: 264px;
 }
+
+.btn > img {
+  display: inline-block;
+  width: 20px;
+  margin: -4px 3px -4px 8px;
+  vertical-align: middle;
+}
