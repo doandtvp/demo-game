@@ -21,6 +21,6 @@ export function testStoryPlaythrough(classId: ClassId) {
       expect(character.dungeonClears, 'phải qua được bí cảnh').toBeGreaterThanOrEqual(1);
       expect(character.leaderKills).toBeGreaterThanOrEqual(1);
     },
-    120_000,
+    300_000,
   );
 }

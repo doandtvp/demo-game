@@ -63,7 +63,12 @@
     },
     {
       // tools/run.mjs và Vite gọi hàm export default của các tệp này
-      "files": ["tools/{check,measure,view}/*.ts", "tools/lib/load-bots.ts", "packages/client/vite.config.ts"],
+      "files": [
+        "tools/{check,measure,view}/*.ts",
+        "tools/lib/load-bots.ts",
+        "packages/client/vite.config.ts",
+        "vitest.config.ts"
+      ],
       "rules": { "import/no-default-export": "off" }
     },
     {
