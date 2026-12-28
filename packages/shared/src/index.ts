@@ -117,6 +117,7 @@ export * from './game/game-events';
 export * from './game/game';
 export * from './game/input';
 export * from './game/interaction';
+export * from './game/npc-services';
 export * from './game/player-tick';
 export * from './game/rewards';
 export * from './game/skills/skills';

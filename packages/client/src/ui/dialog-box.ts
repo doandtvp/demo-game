@@ -1,17 +1,5 @@
-import {
-  CLASSES,
-  DUNGEON_IDS,
-  dungeonRunsLeft,
-  DUNGEONS,
-  isFreeEntry,
-  npcInfo,
-  potionSellers,
-  progressAtLeast,
-  QUESTS,
-  SMITHS,
-  talkTo,
-} from '@ctl/shared';
-import type { NpcId, Talk } from '@ctl/shared';
+import { CLASSES, dungeonRunsLeft, DUNGEONS, isFreeEntry, npcInfo, npcServices, QUESTS, talkTo } from '@ctl/shared';
+import type { NpcId, NpcService, Talk } from '@ctl/shared';
 import { h, img } from './dom';
 import { speakerPortrait } from './hero-portrait';
 import type { Ui } from './ui';
@@ -143,16 +131,15 @@ export class DialogBox {
       container.replaceChildren(h('button.btn', { onclick: () => this.advance() }, 'Tiếp'));
       return;
     }
-    const mainButton: HTMLButtonElement | null = talk.action
-      ? h('button.btn.gold', { onclick: () => this.confirm() }, CONFIRM_LABELS[talk.action])
-      : this.renderServiceButton(npc);
+    const mainButtons: HTMLButtonElement[] = talk.action
+      ? [h('button.btn.gold', { onclick: () => this.confirm() }, CONFIRM_LABELS[talk.action])]
+      : npcServices(this.character, npc).map(service => this.renderService(service));
     const leaveButton = h('button.btn', { onclick: () => this.close() }, talk.action ? 'Để sau' : 'Tạm biệt');
-    container.replaceChildren(...(mainButton ? [mainButton, leaveButton] : [leaveButton]));
-    (mainButton && !mainButton.disabled ? mainButton : leaveButton).focus();
+    container.replaceChildren(...mainButtons, leaveButton);
+    (mainButtons.find(button => !button.disabled) ?? leaveButton).focus();
   }
 
-  /** Việc riêng của từng người khi không có nhiệm vụ: rèn đồ, bán đan, mở bí cảnh. */
-  private renderServiceButton(npc: NpcId): HTMLButtonElement | null {
+  private renderService(service: NpcService): HTMLButtonElement {
     const button = (label: string, action: () => void, disabled = false) =>
       h<HTMLButtonElement>(
         'button.btn.gold',
@@ -165,19 +152,14 @@ export class DialogBox {
         },
         label,
       );
-    if (SMITHS.includes(npc)) {
-      return button('Mở lò luyện khí', () => this.ui.openPanel('forge'));
-    }
-    if (potionSellers(this.character).includes(npc)) return button('Mua đan dược', () => this.ui.openPanel('shop'));
-    const dungeon = DUNGEON_IDS.find(
-      id => DUNGEONS[id].gatekeeper === npc && progressAtLeast(this.character, DUNGEONS[id].opensAt),
-    );
-    if (!dungeon) return null;
-    const { enter } = DUNGEONS[dungeon].texts;
-    const isFree = isFreeEntry(this.character, dungeon);
+    if (service.kind === 'forge') return button('Mở lò luyện khí', () => this.ui.openPanel('forge'));
+    if (service.kind === 'shop') return button('Mua đan dược', () => this.ui.openPanel('shop'));
+    const { id } = service;
+    const { enter } = DUNGEONS[id].texts;
+    const isFree = isFreeEntry(this.character, id);
     const runsLeft = dungeonRunsLeft(this.character);
-    const label = isFree ? enter : runsLeft ? `${enter}, còn ${runsLeft} lượt` : 'Hôm nay hết lượt';
-    return button(label, () => this.ui.runAndReport('dungeon', [dungeon]), !isFree && !runsLeft);
+    const label = isFree ? enter : `${enter}, ${runsLeft ? `còn ${runsLeft} lượt` : 'hết lượt'}`;
+    return button(label, () => this.ui.runAndReport('dungeon', [id]), !isFree && !runsLeft);
   }
 
   private confirm() {

@@ -22,7 +22,7 @@ export const SEA_NPCS = {
         ],
       },
       {
-        from: 'q42+',
+        from: 'q43',
         lines: [
           'Khách bước vào mà ngọn đèn trên quầy cháy thẳng hẳn lên. Kết đan rồi phải không?',
           'Đêm qua cái đèn ngoài đảo nháy một cái. Mười mấy năm nay ta mới thấy nó chớp mắt.',
@@ -36,7 +36,7 @@ export const SEA_NPCS = {
         ],
       },
       {
-        from: 'q52+',
+        from: 'q53',
         lines: [
           'Sáng nay cả trấn ra bờ biển đứng. Không ai nói gì, chỉ đứng thôi.',
           'Rèm trong quán ta tháo hết rồi. Giặt một thể.',
@@ -63,7 +63,7 @@ export const SEA_NPCS = {
         ],
       },
       {
-        from: 'q45+',
+        from: 'q46',
         lines: [
           'Ta chèo thuyền rồi đấy nhé. Mắt nhắm, nhưng mà chèo.',
           'Muốn qua bão nữa thì bảo ta. Tay ta hết run rồi, giờ tới chân.',
@@ -87,7 +87,7 @@ export const SEA_NPCS = {
         ],
       },
       {
-        from: 'q52+',
+        from: 'q53',
         lines: [
           'Ta ngủ được một giấc. Trói ngủ, nhưng mà ngủ.',
           'Mai ta về. Ngươi đi trước thì đừng kể, để ta tự gõ cửa.',
@@ -114,7 +114,7 @@ export const SEA_NPCS = {
         ],
       },
       {
-        from: 'q52+',
+        from: 'q53',
         lines: [
           'Ông lão ngủ rồi. Ta bắt mạch thử, đều lắm. Cứ để ông ấy ngủ.',
           'Trong bụng cá có thêm trăm rưởi người nữa. Ta đi mượn thêm chiếu.',
@@ -138,7 +138,7 @@ export const SEA_NPCS = {
         ],
       },
       {
-        from: 'q52+',
+        from: 'q53',
         lines: ['Khò... Dầu... đủ... khò...', 'Ông lão ngủ, tay vẫn khum như đang che gió cho ngọn đèn.'],
       },
     ],
