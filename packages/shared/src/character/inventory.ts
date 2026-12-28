@@ -3,7 +3,15 @@ import { TIER_LEVEL } from '../content/items';
 import type { Rng } from '../core/rng';
 import { SLOTS } from '../core/types';
 import type { Character, Item, SlotId } from '../core/types';
-import { dismantleValue, enhanceCost, itemScore, MAX_ENHANCE_LEVEL, rollEnhancement, sellValue } from './items';
+import {
+  dismantleValue,
+  enhanceCost,
+  isPrecious,
+  itemScore,
+  MAX_ENHANCE_LEVEL,
+  rollEnhancement,
+  sellValue,
+} from './items';
 import { computeStats } from './stats';
 
 export const BAG_SIZE = 40;
@@ -83,8 +91,21 @@ export function enhanceItem(character: Character, uid: number, rng: Rng): { ok: 
   return outcome;
 }
 
+/** Khóa hoặc mở khóa một món, đang mặc hay trong túi đều được. */
+export function setItemLock(character: Character, uid: number, isLocked: boolean): boolean {
+  const item = findItem(character, uid);
+  if (!item) return false;
+  if (isLocked) {
+    item.locked = true;
+  } else {
+    delete item.locked;
+  }
+  return true;
+}
+
+/** Lấy hẳn một món ra khỏi túi để bán hoặc phân giải. Đồ đã khóa thì không lấy được. */
 function takeFromBag(character: Character, uid: number): Item | null {
-  const bagIndex = character.bag.findIndex(item => item.uid === uid);
+  const bagIndex = character.bag.findIndex(item => item.uid === uid && !item.locked);
   return bagIndex < 0 ? null : character.bag.splice(bagIndex, 1)[0];
 }
 
@@ -110,8 +131,8 @@ export function dismantleJunk(character: Character): { count: number; stones: nu
   let stones = 0;
   for (const item of [...character.bag]) {
     if (
-      item.quality > 1 ||
-      item.enhanceLevel > 0 ||
+      item.locked ||
+      isPrecious(item) ||
       !character.equipment[item.slot] ||
       itemScore(item) > itemScore(character.equipment[item.slot]!)
     ) {

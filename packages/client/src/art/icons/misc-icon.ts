@@ -1,7 +1,9 @@
 import { PixelCanvas } from '../drawing/pixel-canvas';
 import { cachedImage } from './image-cache';
 
-export const miscIcon = (kind: 'gold' | 'stone' | 'hp' | 'mp' | 'dash' | 'fly' | 'attack' | 'jump'): string =>
+type MiscIcon = 'gold' | 'stone' | 'hp' | 'mp' | 'dash' | 'fly' | 'attack' | 'jump' | 'locked' | 'unlocked';
+
+export const miscIcon = (kind: MiscIcon): string =>
   cachedImage(`misc-${kind}`, () => {
     const pixels = new PixelCanvas(24, 24);
     if (kind === 'gold') {
@@ -44,6 +46,19 @@ export const miscIcon = (kind: 'gold' | 'stone' | 'hp' | 'mp' | 'dash' | 'fly' |
     }
     if (kind === 'jump') {
       pixels.triangle(4, 12, 20, 12, 12, 3, '#ffffff').rect(9, 12, 7, 8, '#ffffff');
+    }
+    if (kind === 'locked' || kind === 'unlocked') {
+      // khóa đồng; mở thì quai nhấc lên một bên
+      const lift = kind === 'locked' ? 0 : 3;
+      pixels
+        .rect(7, 5 - lift, 2, 8, '#c9b48a')
+        .rect(9, 3 - lift, 6, 2, '#efe0b8')
+        .rect(15, 5 - lift, 2, 8 - lift * 2, '#a8906a')
+        .rect(5, 11, 14, 10, '#d09a3c')
+        .rect(5, 11, 14, 2, '#ffd98a')
+        .rect(17, 13, 2, 8, '#94661e')
+        .rect(11, 14, 3, 2, '#4a2c12')
+        .rect(12, 16, 1, 3, '#4a2c12');
     }
     return pixels.outline().canvas;
   });

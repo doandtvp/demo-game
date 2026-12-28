@@ -1,4 +1,4 @@
-import { buyPotion, dismantleItem, dismantleJunk, sellItem } from '../character/inventory';
+import { buyPotion, dismantleItem, dismantleJunk, sellItem, setItemLock } from '../character/inventory';
 import { ATTRIBUTE_IDS } from '../character/stats';
 import { CLASSES } from '../content/classes';
 import { MAPS } from '../content/maps/maps';
@@ -25,6 +25,7 @@ export interface Commands {
   unequip: [[slot: SlotId], boolean];
   equipBest: [[], number];
   enhance: [[uid: number], EnhanceResult];
+  lock: [[uid: number, isLocked: boolean], boolean];
   dismantle: [[uid: number], number];
   junk: [[], { count: number; stones: number }];
   sell: [[uid: number], number];
@@ -87,6 +88,7 @@ const HANDLERS: CommandHandlers = {
     requireNpcNearby(game, 'dai_nguu', 'hoa_lao');
     return enhance(game, requireItemUid(uid));
   },
+  lock: (game, [uid, isLocked]) => setItemLock(game.character, requireItemUid(uid), isLocked === true),
   dismantle: (game, [uid]) => dismantleItem(game.character, requireItemUid(uid)),
   junk: game => dismantleJunk(game.character),
   sell: (game, [uid]) => sellItem(game.character, requireItemUid(uid)),

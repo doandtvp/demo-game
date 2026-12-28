@@ -52,6 +52,8 @@ export interface Item {
   luck?: Record<number, number>;
   stonesSpent: number;
   classId?: ClassId;
+  /** Đã khóa: không bán, không phân giải được cho tới khi mở khóa. */
+  locked?: true;
 }
 
 export type Objective =

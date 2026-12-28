@@ -1,6 +1,7 @@
 import { AWAKENED_STATS, itemName, itemStats, QUALITIES, SLOT_INFO, STAT_NAMES, TIER_LEVEL } from '@ctl/shared';
 import type { Item, StatId } from '@ctl/shared';
 import { itemIcon } from '../art/icons/item-icon';
+import { miscIcon } from '../art/icons/misc-icon';
 import { h, img } from './dom';
 import type { Child } from './dom';
 
@@ -20,6 +21,7 @@ export function renderItemCell(item: Item, { isSelected, isUpgrade, onClick }: I
     img(itemIcon(item)),
     item.enhanceLevel ? h('b', {}, '+' + item.enhanceLevel) : null,
     isUpgrade ? h('i.upgrade-mark') : null,
+    item.locked ? h('i.lock-mark', {}, img(miscIcon('locked'))) : null,
   );
 }
 export const renderEmptyCell = (label = '') =>

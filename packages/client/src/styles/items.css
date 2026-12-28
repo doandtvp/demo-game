@@ -99,6 +99,16 @@
   border-image-source: var(--skin-slot-active);
 }
 
+.item-cell .lock-mark {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+}
+
+.item-cell .lock-mark img {
+  width: 17px;
+}
+
 .item-cell:not(.empty):hover {
   filter: brightness(1.25);
 }

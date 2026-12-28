@@ -100,6 +100,11 @@ export function rollEnhancement(item: Item, rng: Rng): { ok: boolean; dropped: b
 
 export const dismantleValue = (item: Item) => 1 + item.tier + item.quality * 2 + Math.floor(item.stonesSpent / 2);
 
+/** Từ phẩm này trở lên là đồ quý: không dọn chung với đồ thừa, bỏ đi thì phải hỏi lại. */
+export const PRECIOUS_QUALITY = 2;
+
+export const isPrecious = (item: Item) => item.quality >= PRECIOUS_QUALITY || item.enhanceLevel > 0;
+
 export const sellValue = (item: Item) => Math.round([12, 30, 60, 100, 150, 220][item.tier] * (1 + item.quality * 0.8));
 
 export function rollItem(rng: Rng, uid: number, slot: SlotId, tier: number, quality: number, classId: ClassId): Item {

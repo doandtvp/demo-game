@@ -4,6 +4,7 @@ import {
   dismantleValue,
   findItem,
   isBetter,
+  isPrecious,
   itemScore,
   sellValue,
   SLOT_INFO,
@@ -11,8 +12,10 @@ import {
   TIER_LEVEL,
 } from '@ctl/shared';
 import type { Item, SlotId } from '@ctl/shared';
+import { miscIcon } from '../../art/icons/misc-icon';
+import type { SoundName } from '../../audio/sound-effects';
 import { animatedHero } from '../animated-hero';
-import { h } from '../dom';
+import { h, img } from '../dom';
 import { robeTierOf, weaponTierOf } from '../hero-portrait';
 import { renderEmptyCell, renderItemCell, renderItemDetail } from '../item-view';
 import { Panel } from './panel';
@@ -20,9 +23,17 @@ import { Panel } from './panel';
 /** Số ô trống vẽ thêm cho túi khỏi trông lổn nhổn. */
 const MIN_VISIBLE_CELLS = 20;
 
+type DiscardAction = 'dismantle' | 'sell';
+
 /** Hành trang: đồ đang mặc, túi đồ và chi tiết món đang chọn. */
 export class BagPanel extends Panel {
   private selectedUid = 0;
+  /** Việc bỏ một món đồ quý đang chờ bấm lần thứ hai. */
+  private askingAbout: DiscardAction | null = null;
+
+  override onOpen() {
+    this.askingAbout = null;
+  }
 
   render() {
     const { equipment, bag } = this.character;
@@ -33,6 +44,7 @@ export class BagPanel extends Panel {
   private select(item: Item) {
     return this.onClick(() => {
       this.selectedUid = item.uid;
+      this.askingAbout = null;
     });
   }
 
@@ -90,12 +102,45 @@ export class BagPanel extends Panel {
       'div.column.side-column.item-detail',
       {},
       ...renderItemDetail(item, isWorn ? undefined : worn),
-      h('div.row.wrap', {}, ...(isWorn ? [this.renderUnequipButton(item)] : this.renderBagActions(item))),
+      h(
+        'div.row.wrap',
+        {},
+        ...(isWorn ? [this.renderUnequipButton(item)] : this.renderBagActions(item)),
+        this.renderLockButton(item),
+      ),
     );
   }
 
   private renderUnequipButton(item: Item) {
     return h('button.btn', { onclick: this.onCommand('unequip', [item.slot]) }, 'Tháo');
+  }
+
+  private renderLockButton({ uid, locked }: Item) {
+    const title = locked ? 'Mở khóa' : 'Khóa, không cho bán và phân giải';
+    return h(
+      'button.icon-btn.lock-btn' + (locked ? '.on' : ''),
+      { title, 'aria-label': title, 'aria-pressed': String(!!locked), onclick: this.onCommand('lock', [uid, !locked]) },
+      img(miscIcon(locked ? 'locked' : 'unlocked')),
+    );
+  }
+
+  /** Bán hoặc phân giải. Đồ quý thì phải bấm hai lần. */
+  private renderDiscardButton(item: Item, action: DiscardAction, label: string, sound: SoundName) {
+    const needsAsking = isPrecious(item);
+    if (needsAsking && this.askingAbout !== action) {
+      const ask = this.onClick(() => {
+        this.askingAbout = action;
+      });
+      return h('button.btn', { disabled: !!item.locked, onclick: ask }, label);
+    }
+    const discard = this.onCommand(action, [item.uid], sound, () => {
+      this.askingAbout = null;
+    });
+    return h(
+      'button.btn' + (needsAsking ? '.danger' : ''),
+      { disabled: !!item.locked, onclick: discard },
+      needsAsking ? 'Chắc chưa? Bấm lại' : label,
+    );
   }
 
   private renderBagActions(item: Item) {
@@ -106,12 +151,8 @@ export class BagPanel extends Panel {
         { disabled: !isWearable, onclick: this.onCommand('equip', [item.uid], 'item') },
         isWearable ? 'Mặc' : `Cần cấp ${TIER_LEVEL[item.tier]}`,
       ),
-      h(
-        'button.btn',
-        { onclick: this.onCommand('dismantle', [item.uid]) },
-        `Phân giải (${dismantleValue(item)} tinh thạch)`,
-      ),
-      h('button.btn', { onclick: this.onCommand('sell', [item.uid], 'coin') }, `Bán (${sellValue(item)})`),
+      this.renderDiscardButton(item, 'dismantle', `Phân giải (${dismantleValue(item)} tinh thạch)`, 'click'),
+      this.renderDiscardButton(item, 'sell', `Bán (${sellValue(item)})`, 'coin'),
     ];
   }
 }

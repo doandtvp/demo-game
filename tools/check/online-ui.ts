@@ -144,7 +144,16 @@ async function checkBag(player: OnlinePlayer) {
   await page.waitForTimeout(400);
   const itemCount = character.bag.length;
   await player.click('.item-grid .item-cell >> nth=0');
+  await player.click('.side-column .lock-btn');
+  await player.expect('khóa đồ', () => character.bag.some(item => item.locked));
+  await page.waitForTimeout(400);
+  await player.click('.side-column .lock-btn');
+  await player.expect('mở khóa', () => character.bag.every(item => !item.locked));
+  await page.waitForTimeout(400);
   await player.click('.side-column >> text=/^Bán/');
+  if (character.bag.length === itemCount) {
+    await player.click('.side-column .btn.danger'); // đồ quý thì phải bấm lần nữa
+  }
   await player.expect('bán', () => character.bag.length === itemCount - 1);
   await page.waitForTimeout(400);
   await player.click('text=Phân giải đồ thừa');
