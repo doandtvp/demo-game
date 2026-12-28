@@ -7,6 +7,7 @@ import { TRIBULATIONS } from '../content/tribulations';
 import { TILE } from '../core/physics';
 import type { NpcId, SlotId } from '../core/types';
 import { currentQuest, currentStep, progressAtLeast, visibleNpcs } from '../quests/quest-progress';
+import { isLit, isReady, useDevice } from '../world/devices';
 import type { Game } from './game';
 import { giveExp } from './rewards';
 
@@ -60,6 +61,8 @@ function isAltarOpen({ character }: Game, prop: Prop) {
 /** on: dùng được lúc này; off: chưa tới lúc; done: đã xong. */
 export function propState(player: Game, prop: Prop): 'off' | 'on' | 'done' {
   const { character } = player;
+  const device = player.world.devices.find(candidate => candidate.prop === prop);
+  if (device) return isReady(device) ? 'on' : isLit(device) ? 'done' : 'off';
   if (prop.secret) return character.foundSecrets.includes(prop.id) ? 'done' : 'on';
   if (prop.kind === 'herb') return (player.herbRegrowTimes.get(prop.id) ?? 0) > player.time ? 'done' : 'on';
   if (prop.kind === 'board') return 'on';
@@ -88,6 +91,7 @@ export function touchProps(player: Game) {
 
 function useProp(player: Game, prop: Prop) {
   const { character, rng } = player;
+  if (useDevice(player, prop)) return;
   if (prop.kind === 'board') return player.emit({ type: 'board' });
   if (prop.kind === 'altar') return player.emit({ type: 'altar' });
   if (prop.secret) return openSecret(player, prop);

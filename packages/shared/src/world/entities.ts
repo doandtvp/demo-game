@@ -1,9 +1,10 @@
 /** Những thứ sống trong một khu: quái, đạn, vùng nguy hiểm, đồ rơi. */
-import { MOBS } from '../content/mobs';
-import type { MobDef } from '../content/mobs';
+import { MOBS } from '../content/mobs/mobs';
+import type { MobAi, MobDef } from '../content/mobs/mob-types';
 import { makeBody } from '../core/physics';
 import type { Body } from '../core/physics';
-import type { Item, MobId, Rank } from '../core/types';
+import type { Item, MobId, MobState, Rank } from '../core/types';
+import type { CarriedKind } from '../game/carrying';
 import type { Game } from '../game/game';
 import type { WorldEffectName } from '../game/game-events';
 import type { MobStats } from './mob-stats';
@@ -31,7 +32,7 @@ export interface Mob {
   minX: number;
   maxX: number;
   homeY: number;
-  state: 'idle' | 'chase' | 'wind' | 'act' | 'rest' | 'dead';
+  state: MobState;
   stateTimer: number;
   aggressive: boolean;
   /** Đứng im không làm gì được. */
@@ -74,6 +75,8 @@ export interface Mob {
   attackIndex: number;
   /** Cú lao này đã trúng ai chưa. */
   hasRammed: boolean;
+  /** Máu lúc bắt đầu vận đòn, với đòn có thể bị đánh cho hỏng. */
+  hpBeforeWindUp: number;
   spawnTimer: number;
   /** Sát thương từng người đã gây, để chọn mục tiêu và chia thưởng. */
   threat: Map<Game, number>;
@@ -84,7 +87,8 @@ export interface Mob {
 /** Thủ lĩnh to gấp mấy lần đồng loại. */
 export const RANK_SIZE = [1, 1.3, 1.7] as const;
 /** Loài bay: không chịu trọng lực, không cần nền đất. */
-export const isFlying = (mob: { def: MobDef }) => mob.def.ai === 'fly' || mob.def.ai === 'bomb';
+const FLYING_KINDS = new Set<MobAi>(['fly', 'bomb', 'dust', 'moth', 'rooster']);
+export const isFlying = (mob: { def: MobDef }) => FLYING_KINDS.has(mob.def.ai);
 /** Đang lặn dưới nước: không thấy, không đánh trúng. */
 export const isSubmerged = ({ def, state }: Pick<Mob, 'def' | 'state'>) => def.ai === 'island' && state === 'act';
 /** Nặng quá không kéo nổi: thủ lĩnh và trùm. */
@@ -132,6 +136,7 @@ export function createMob(
     leapToY: 0,
     attackIndex: 0,
     hasRammed: false,
+    hpBeforeWindUp: 0,
     spawnTimer: 0,
     threat: new Map(),
     ...given,
@@ -160,7 +165,9 @@ export interface Shot {
     | 'sun'
     | 'note'
     | 'wave'
-    | 'star';
+    | 'star'
+    | 'iron'
+    | 'feather';
   x: number;
   y: number;
   vx: number;
@@ -195,6 +202,8 @@ export interface Shot {
   isBasic?: boolean;
   /** Chạy sát đất, hết đất là tắt. */
   hugsGround?: boolean;
+  /** Món đồ người chơi vừa ném đi, xem game/carrying.ts. */
+  thrown?: CarriedKind;
 }
 
 export const createShot = (
@@ -215,7 +224,8 @@ export const createShot = (
 /** Vùng nguy hiểm: báo trước một lúc rồi giáng xuống. */
 export interface Hazard {
   id: number;
-  kind: 'bolt' | 'slam' | 'sword' | 'spike' | 'blood' | 'blast' | 'fire' | 'flood';
+  kind:
+    'bolt' | 'slam' | 'sword' | 'spike' | 'blood' | 'blast' | 'fire' | 'flood' | 'powder' | 'spout' | 'tail' | 'acid';
   x: number;
   y: number;
   w: number;

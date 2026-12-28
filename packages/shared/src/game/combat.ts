@@ -6,6 +6,7 @@ import { createShot, isSubmerged } from '../world/entities';
 import type { Mob, Shot } from '../world/entities';
 import { canFit, isWithin } from '../world/terrain';
 import { inflictWound } from '../world/wounds';
+import { throwCarried } from './carrying';
 import { chargeFromStrike, chargeFromWound } from './charge';
 import type { Game } from './game';
 import { skillDamage } from './skills/skills';
@@ -25,6 +26,7 @@ const DAMAGE_SPREAD = 0.05;
 
 /** Đòn thường: ba nhịp nối nhau, nhịp cuối chậm hơn mà nặng hơn. */
 export function basicAttack(player: Game) {
+  if (player.carrying) return throwCarried(player);
   const { motion } = player;
   const { damage, range, interval, delay, targets, shot, slam, finalKnock } = player.classDef.basic;
   const target = targetMob(player);

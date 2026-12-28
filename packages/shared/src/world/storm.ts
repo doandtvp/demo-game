@@ -9,11 +9,12 @@ const BEATS_PER_ROUND = 3;
 const WARNING_SECONDS = 1.3;
 const STRIKE_WIDTH = 56;
 const HP_FRACTION = 0.12;
+const BOLT_HEIGHT = 400;
 /** Không có ai ở gần thì khỏi đánh. */
 const AUDIENCE_RANGE = 480;
 
 export function tickStorm(world: World, dt: number) {
-  const { storm, levels } = world.map;
+  const { storm, levels, hasWhale } = world.map;
   if (!storm || world.replica) return;
   const beat = Math.floor(world.time / BEAT_SECONDS);
   if (beat === Math.floor((world.time - dt) / BEAT_SECONDS)) return;
@@ -27,7 +28,8 @@ export function tickStorm(world: World, dt: number) {
         x,
         y: storm[index].y * TILE,
         w: STRIKE_WIDTH,
-        h: 400,
+        // giữa bão không có chỗ nào bay cao hơn mây
+        h: hasWhale ? storm[index].y * TILE : BOLT_HEIGHT,
         timer: WARNING_SECONDS,
         hpFraction: HP_FRACTION,
         level: levels[1],

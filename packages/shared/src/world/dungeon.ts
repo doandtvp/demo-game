@@ -2,6 +2,7 @@ import { gainExp } from '../character/character';
 import { dropTierOf, rollItem, rollQuality } from '../character/items';
 import { expToLevelUp } from '../character/progression';
 import { DUNGEONS } from '../content/dungeons';
+import type { Room } from '../content/maps/map-types';
 import { TILE } from '../core/physics';
 import type { DungeonId, Item, SlotId } from '../core/types';
 import type { Game } from '../game/game';
@@ -21,7 +22,16 @@ export interface DungeonView {
   lives: number;
   mobsLeft: number;
   outcome: 0 | 1 | 2;
+  /** Phòng phải giữ đèn: lửa còn mấy phần. */
+  flame?: number;
 }
+
+/** Con nào đứng gần đèn chừng này thì mỗi giây lấy đi bấy nhiêu phần lửa; mỗi đợt mới ông lão châm thêm một ít. */
+const LAMP_THEFT_RANGE = 44;
+const LAMP_THEFT = 0.016;
+const OIL_PER_WAVE = 0.1;
+/** Phòng phải giữ: quá bấy lâu thì đợt sau tới, dù đợt trước chưa dọn xong. */
+const WARD_WAVE_SECONDS = 22;
 
 /** Một lượt vượt ải: gắn vào một World riêng, một người hay cả tổ đội cùng chung. */
 export class Dungeon {
@@ -29,9 +39,12 @@ export class Dungeon {
   room = -1;
   wave = -1;
   timeLeft: number;
-  /** 1 thắng, 2 hết giờ. */
+  /** 1 thắng, 2 hết giờ hoặc để đèn tắt. */
   outcome: 0 | 1 | 2 = 0;
+  /** Lửa của ngọn đèn phải giữ, 1 là đầy. */
+  private flame = 1;
   private waveDelay = 1.2;
+  private waveTimer = 0;
   private exitTimer = 0;
   constructor(
     readonly id: DungeonId,
@@ -61,7 +74,12 @@ export class Dungeon {
       lives,
       mobsLeft: this.mobsLeft,
       outcome: this.outcome,
+      ...(this.wardColumn === undefined ? {} : { flame: Math.round(this.flame * 100) / 100 }),
     };
+  }
+  /** Cột của ngọn đèn đang phải giữ, bỏ trống nếu phòng này không phải giữ gì. */
+  get wardColumn(): number | undefined {
+    return this.outcome ? undefined : this.rooms[Math.max(0, this.room)].wardX;
   }
   /** Đi đông thì quái trâu hơn, nhưng chia ra mỗi người vẫn nhẹ hơn đi một mình. */
   private get hpScale() {
@@ -73,68 +91,97 @@ export class Dungeon {
   }
 
   tick(dt: number) {
-    const world = this.world;
+    const { world } = this;
     if (!world.players.length) return;
-    if (this.outcome) {
-      if (this.outcome === 2 && (this.exitTimer -= dt) <= 0) {
-        for (const player of [...world.players]) {
-          leaveDungeon(player);
-        }
+    if (this.outcome) return this.tickEnding(dt);
+    this.timeLeft -= dt;
+    if (this.timeLeft <= 0) return this.fail();
+    if (this.room < this.roomsCleared) return this.waitAtDoor();
+    const room = this.rooms[this.room];
+    if (room.goalX !== undefined) {
+      if (this.hasLandedPast(room.goalX)) {
+        this.finishRoom();
       }
       return;
     }
-    if ((this.timeLeft -= dt) <= 0) {
-      this.timeLeft = 0;
-      this.outcome = 2;
-      this.exitTimer = 4;
-      world.hazards = [];
-      this.emit({ phase: 'timeout' });
-      return;
+    if (room.wardX !== undefined && this.burnLamp(room.wardX, dt) <= 0) return this.fail();
+    this.tickWaves(room, dt);
+  }
+  /** Thua thì đợi một lát rồi đưa mọi người ra. */
+  private tickEnding(dt: number) {
+    if (this.outcome !== 2) return;
+    this.exitTimer -= dt;
+    if (this.exitTimer > 0) return;
+    for (const player of [...this.world.players]) {
+      leaveDungeon(player);
     }
-    if (this.room < this.roomsCleared) {
-      // phòng kế bắt đầu khi có người bước vào
-      const finished = this.rooms[this.roomsCleared];
-      if (
-        !finished ||
-        !world.players.some(
-          player =>
-            player.deadTimer <= 0 &&
-            player.motion.x > (finished.entryX - 3) * TILE &&
-            player.motion.x < (finished.x1 + 12) * TILE,
-        )
-      ) {
-        return;
-      }
-      this.room = this.roomsCleared;
-      this.wave = -1;
-      this.waveDelay = 1.4;
-      this.emit({ phase: 'room', index: this.room, name: finished.name });
-      return;
-    }
-    if (this.mobsLeft) return;
-    if ((this.waveDelay -= dt) > 0) return;
-    const current = this.rooms[this.room];
+  }
+  private fail() {
+    this.timeLeft = Math.max(0, this.timeLeft);
+    this.outcome = 2;
+    this.exitTimer = 4;
+    this.world.hazards = [];
+    this.emit({ phase: 'timeout' });
+  }
+  /** Phòng kế bắt đầu khi có người bước vào. */
+  private waitAtDoor() {
+    const next = this.rooms[this.roomsCleared] as Room | undefined;
+    const isInside = ({ deadTimer, motion }: Game) =>
+      deadTimer <= 0 && motion.x > (next!.entryX - 3) * TILE && motion.x < (next!.x1 + 12) * TILE;
+    if (!next || !this.world.players.some(isInside)) return;
+    this.room = this.roomsCleared;
+    this.wave = -1;
+    this.waveDelay = 1.4;
+    this.emit({ phase: 'room', index: this.room, name: next.name });
+  }
+  private hasLandedPast(column: number) {
+    return this.world.players.some(
+      ({ deadTimer, motion }) => deadTimer <= 0 && motion.onGround && motion.x > column * TILE,
+    );
+  }
+  /** Mỗi con vây quanh đèn lấy đi một ít lửa. Trả về phần lửa còn lại. */
+  private burnLamp(column: number, dt: number) {
+    const x = column * TILE + TILE / 2;
+    const thieves = this.world.mobs.filter(
+      ({ state, body }) => state !== 'dead' && Math.abs(body.x - x) < LAMP_THEFT_RANGE,
+    );
+    this.flame -= thieves.length * LAMP_THEFT * dt;
+    return this.flame;
+  }
+  private tickWaves(room: Room, dt: number) {
+    if (!this.isWaveOver(room, dt)) return;
+    this.waveDelay -= dt;
+    if (this.waveDelay > 0) return;
     this.wave++;
     this.waveDelay = 1.1;
-    if (this.wave < current.waves.length) return this.spawnWave();
+    if (this.wave >= room.waves.length) return this.finishRoom();
+    this.spawnWave(room);
+  }
+  /** Phòng phải giữ thì đợt sau không chờ dọn xong đợt trước, trừ đợt cuối. */
+  private isWaveOver({ wardX, waves }: Room, dt: number) {
+    if (!this.mobsLeft) return true;
+    if (wardX === undefined || this.wave >= waves.length - 1) return false;
+    this.waveTimer -= dt;
+    return this.waveTimer <= 0;
+  }
+  private finishRoom() {
+    const { world } = this;
     this.roomsCleared = this.room + 1;
     world.hazards = [];
     world.shots = world.shots.filter(shot => shot.owner);
-    if (this.roomsCleared >= this.rooms.length) {
-      this.outcome = 1;
-      for (const player of [...world.players]) {
-        this.payReward(player);
-      }
-    } else {
-      this.emit({ phase: 'open', index: this.roomsCleared });
+    if (this.roomsCleared < this.rooms.length) return this.emit({ phase: 'open', index: this.roomsCleared });
+    this.outcome = 1;
+    for (const player of [...world.players]) {
+      this.payReward(player);
     }
   }
-  private spawnWave() {
-    const world = this.world;
-    const room = this.rooms[this.room];
+  private spawnWave(room: Room) {
+    const { world } = this;
     if (this.wave) {
       this.emit({ phase: 'wave', index: this.wave });
+      this.flame = Math.min(1, this.flame + OIL_PER_WAVE);
     }
+    this.waveTimer = WARD_WAVE_SECONDS;
     for (const group of room.waves[this.wave]) {
       for (let i = 0; i < group.count; i++) {
         const mob = addMob(world, group.mob, room.x0, room.x1, room.y, {
@@ -142,9 +189,7 @@ export class Dungeon {
           level: this.level,
           hpScale: this.hpScale * (group.rank === 2 ? this.def.hpScale.leader : this.def.hpScale.mob),
           once: true,
-          ...(group.count > 1
-            ? { at: room.x0 + ((room.x1 - room.x0) * (i + 0.5)) / group.count + world.rng.range(-1, 1) }
-            : {}),
+          at: this.spawnColumn(room, i, group.count),
         });
         mob.leashed = false;
         if (!mob.def.boss) {
@@ -152,6 +197,12 @@ export class Dungeon {
         }
       }
     }
+  }
+  /** Cả đợt dàn đều trong phòng; phòng phải giữ thì kéo vào từ hai mép. */
+  private spawnColumn({ x0, x1, wardX }: Room, index: number, count: number) {
+    const { rng } = this.world;
+    if (wardX !== undefined) return index % 2 ? x1 - rng.range(0, 5) : x0 + rng.range(0, 5);
+    return count > 1 ? x0 + ((x1 - x0) * (index + 0.5)) / count + rng.range(-1, 1) : undefined;
   }
   /** Phần thưởng cuối, mỗi người một phần riêng, không ai phải giành. */
   private payReward(player: Game) {

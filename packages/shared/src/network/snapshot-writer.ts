@@ -2,8 +2,10 @@
 import { ACTIVE_SKILL_SLOTS } from '../content/classes/class-types';
 import { TILE } from '../core/physics';
 import type { Character } from '../core/types';
+import { CARRIED_KINDS } from '../game/carrying';
 import type { Game } from '../game/game';
 import type { GameEvent } from '../game/game-events';
+import { isLit } from '../world/devices';
 import type { Drop, Hazard, Mob, Shot } from '../world/entities';
 import {
   DROP_KINDS,
@@ -97,6 +99,9 @@ export class SnapshotWriter {
     if (game.tribulation) {
       snapshot.T = [game.tribulation.wave, round2(game.tribulation.endTimer), +game.tribulation.won];
     }
+    if (game.world.devices.length) {
+      snapshot.u = game.world.devices.map(device => [+isLit(device), round1(device.waitTimer)]);
+    }
     if (events.length) {
       snapshot.e = events.map(packEvent);
       this.dirty = true;
@@ -162,6 +167,8 @@ const packVitals = (game: Game) => [
   game.charge,
   round2(game.boostTimer),
   round2(game.formTimer),
+  game.carrying ? CARRIED_KINDS.indexOf(game.carrying) + 1 : 0,
+  round2(game.carryTimer),
 ];
 
 /** Bí cảnh chỉnh cấp và máu theo người vào nên phải gửi kèm; nơi khác máy khách tự tính được. */

@@ -1,8 +1,10 @@
 /** Đạn bay và vùng nguy hiểm. */
 import { EMPTY, PHYSICS, SOLID, TILE, tileAt } from '../core/physics';
+import { CARRIED } from '../game/carrying';
 import { chargeFromShot } from '../game/charge';
 import { hitMob, hurtPlayer, slowPlayer } from '../game/combat';
 import type { Game } from '../game/game';
+import { knockOffSword } from '../game/whale';
 import { holdMob } from './control';
 import type { Hazard, Mob, Shot } from './entities';
 import { hazardHeight } from './entities';
@@ -91,6 +93,7 @@ function hitMobsInPath(world: World, shot: Shot, owner: Game) {
 }
 
 function landShot(owner: Game, shot: Shot, mob: Mob) {
+  if (shot.thrown && !owner.world.replica && CARRIED[shot.thrown].land(owner, mob)) return;
   const hasHit = hitMob(owner, mob, shot.damageMultiplier, shot.knock ?? SHOT_KNOCK, shot.isSureCrit);
   if (!hasHit) return;
   if (shot.isBasic) {
@@ -177,6 +180,9 @@ function strikeArea(world: World, hazard: Hazard) {
       Math.abs(motion.x - x) < w / 2 + 3 && motion.y > y - height && motion.y - PHYSICS.bodyHeight < y + 2;
     if (isInside && (!source || player.isMobActive(source, true))) {
       strikePlayer(player, hazard, ALWAYS_HIT, strikeCount ? hazard.lingerPower : 1);
+      if (kind === 'bolt') {
+        knockOffSword(player);
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 /** Đặt quái vào khu và tính thời gian mọc lại. */
-import { leaderLevel, MOBS } from '../content/mobs';
-import type { MobDef } from '../content/mobs';
+import { leaderLevel, MOBS } from '../content/mobs/mobs';
+import type { MobDef } from '../content/mobs/mob-types';
 import { TILE } from '../core/physics';
 import type { MobId, Rank } from '../core/types';
 import type { Game } from '../game/game';

@@ -1,4 +1,4 @@
-import type { DungeonId, NpcId } from '../core/types';
+import type { DungeonId, MapId, NpcId } from '../core/types';
 import { MAPS } from './maps/maps';
 
 /** Nơi riêng của một người hoặc một tổ đội, đánh từng phòng. Phòng, cửa và cấp quái ghi ở bản đồ cùng tên. */
@@ -16,6 +16,8 @@ export interface DungeonDef {
   hpScale: { mob: number; leader: number };
   /** Thưởng khi phá xong, tính theo cấp của lượt. expShare là phần của một cấp. */
   reward: { expShare: number; gold(level: number): number; stones(level: number): number; items: number };
+  /** Phá xong thì ra ở đầu bản đồ này. Bỏ trống là về chỗ cũ. */
+  leadsTo?: MapId;
   texts: { enter: string; closed: string; roomOpen: string; timeUp: string; cleared: string; expelled: string };
 }
 
@@ -36,6 +38,58 @@ export const DUNGEONS: Record<DungeonId, DungeonDef> = {
       timeUp: 'Kiếm trận khép lại, đẩy ngươi ra ngoài',
       cleared: 'Rồng đã yên giấc. Bước vào cổng để ra',
       expelled: 'Trận pháp đang đẩy ngươi ra',
+    },
+  },
+  xuyen_bao: {
+    gatekeeper: 'lo_tam',
+    opensAt: 'q45+',
+    isDaily: false,
+    lives: 5,
+    timeLimitSeconds: 100,
+    hpScale: { mob: 1, leader: 1 },
+    reward: { expShare: 0.03, gold: level => 20 * level, stones: () => 4, items: 0 },
+    leadsTo: 'da_minh',
+    texts: {
+      enter: 'Ra mép bão',
+      closed: 'Lò Tám chưa chịu đẩy thuyền xuống nước',
+      roomOpen: 'Đảo ở ngay trước mặt',
+      timeUp: 'Bão quây kín lối. Lò Tám kéo ngươi về',
+      cleared: 'Qua khỏi bão rồi. Bến đảo ở ngay trước mặt',
+      expelled: 'Lò Tám đang chèo tới đón',
+    },
+  },
+  giu_den_bien: {
+    gatekeeper: 'giu_den',
+    opensAt: 'q50+',
+    isDaily: true,
+    lives: 3,
+    timeLimitSeconds: 6 * 60,
+    hpScale: { mob: 1.1, leader: 1 },
+    reward: { expShare: 0.14, gold: level => 200 + 60 * level, stones: level => 8 + Math.floor(level / 2), items: 2 },
+    texts: {
+      enter: 'Lên sân đèn',
+      closed: 'Ông lão chưa nhờ ai giữ đèn hộ',
+      roomOpen: 'Đêm yên trở lại',
+      timeUp: 'Đèn tắt rồi. Ông lão đang lần từng bậc lên châm lại',
+      cleared: 'Trọn một đêm. Xuống uống trà với ông lão',
+      expelled: 'Ông lão bảo ngươi xuống nghỉ một lát',
+    },
+  },
+  ngu_tinh: {
+    gatekeeper: 'giu_den',
+    opensAt: 'q52+',
+    isDaily: true,
+    lives: 4,
+    timeLimitSeconds: 12 * 60,
+    hpScale: { mob: 1, leader: 1 },
+    reward: { expShare: 0.1, gold: level => 160 + 40 * level, stones: level => 6 + Math.floor(level / 3), items: 1 },
+    texts: {
+      enter: 'Xuống mũi thuyền',
+      closed: 'Mặt biển còn lặng. Chưa có gì dưới đó cả',
+      roomOpen: 'Đi tiếp được rồi',
+      timeUp: 'Sóng dồn lên mũi thuyền, đánh dạt ngươi vào bờ',
+      cleared: 'Trời đang sáng. Lần này sáng thật',
+      expelled: 'Sóng đang đẩy ngươi vào bờ',
     },
   },
 };

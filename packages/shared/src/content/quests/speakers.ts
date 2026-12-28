@@ -13,3 +13,6 @@ export const hoaLao = (text: string): DialogueLine => ({ speaker: 'hoa_lao', tex
 export const toMoc = (text: string): DialogueLine => ({ speaker: 'to_moc', text });
 export const haiBa = (text: string): DialogueLine => ({ speaker: 'hai_ba', text });
 export const loTam = (text: string): DialogueLine => ({ speaker: 'lo_tam', text });
+export const caLoc = (text: string): DialogueLine => ({ speaker: 'ca_loc', text });
+export const thamSuong = (text: string): DialogueLine => ({ speaker: 'tham_suong', text });
+export const giuDen = (text: string): DialogueLine => ({ speaker: 'giu_den', text });

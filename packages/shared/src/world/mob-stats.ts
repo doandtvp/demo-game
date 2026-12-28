@@ -1,6 +1,6 @@
 /** Chỉ số của quái theo loài, cấp và bậc. */
 import { mobExp } from '../character/progression';
-import { LEADERS, MOBS } from '../content/mobs';
+import { LEADERS, MOBS } from '../content/mobs/mobs';
 import type { MobId, Rank } from '../core/types';
 
 export interface MobStats {

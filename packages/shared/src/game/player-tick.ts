@@ -9,6 +9,7 @@ import { interact, touchProps } from './interaction';
 import { castSkill } from './skills/skills';
 import { applyAimAssist } from './targeting';
 import { usePortal } from './travel';
+import { rideWhale } from './whale';
 
 export const FLY_MP_PER_SECOND = 5;
 
@@ -27,6 +28,7 @@ export function tickPlayer(player: Game, rawInput: Input, dt: number) {
   if (motion.flying) {
     spendFlightMp(player, dt);
   }
+  rideWhale(player);
   rememberSafePlace(player);
   if (motion.y > (player.map.tiles.h + 2) * TILE) {
     returnToSafePlace(player);

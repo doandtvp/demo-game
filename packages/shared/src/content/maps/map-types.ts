@@ -41,6 +41,10 @@ export interface Room {
   x1: number;
   y: number;
   entryX: number;
+  /** Phòng phải vượt qua: có người đặt chân tới cột này là xong. */
+  goalX?: number;
+  /** Phòng phải giữ: quái kéo tới ngọn đèn ở cột này, để chúng vây lâu thì đèn tắt. */
+  wardX?: number;
   waves: { mob: MobId; count: number; rank?: Rank }[][];
 }
 export interface Place {
@@ -65,7 +69,8 @@ export interface MapDef {
     | 'ruin'
     | 'crystal'
     | 'harbor'
-    | 'sea';
+    | 'sea'
+    | 'isle';
   safe?: boolean;
   /** Từ cảnh giới này mới ngự kiếm nổi ở đây. Bỏ trống là không bay được. */
   flyFromRealm?: number;
@@ -84,6 +89,10 @@ export interface MapDef {
   seaLevel?: number;
   /** Những chỗ sét hay đánh xuống, lần lượt theo nhịp; xem world/storm.ts. */
   storm?: { x: number; y: number }[];
+  /** Biển ở đây có Cá Ông: rơi xuống nước thì được hất trở lên. */
+  hasWhale?: true;
+  /** Những chỗ tối, chỉ thấy quanh mình và quanh đèn; tính theo ô. */
+  dark?: { x0: number; y0: number; x1: number; y1: number; name: string }[];
 }
 
 /** Người này ngự kiếm được trên bản đồ này không. */

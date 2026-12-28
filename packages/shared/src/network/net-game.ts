@@ -4,11 +4,13 @@ import { PHYSICS, stepMotion, TICK_SECONDS, TILE } from '../core/physics';
 import type { Motion, MoveInput } from '../core/physics';
 import { Rng } from '../core/rng';
 import type { Character, MapId } from '../core/types';
+import { CARRIED_KINDS } from '../game/carrying';
 import { Game } from '../game/game';
 import type { GameEvent } from '../game/game-events';
 import type { Input } from '../game/input';
 import { FLY_MP_PER_SECOND } from '../game/player-tick';
 import { applyAimAssist } from '../game/targeting';
+import { liftFromSea } from '../game/whale';
 import type { DungeonView } from '../world/dungeon';
 import type { Mob } from '../world/entities';
 import { tickHazards, tickShots } from '../world/projectiles';
@@ -184,6 +186,9 @@ export class NetGame extends Game {
           won: !!snapshot.T[2],
         }
       : null;
+    snapshot.u?.forEach(([isOn, wait], index) => {
+      Object.assign(this.world.devices[index], { litTimer: isOn ? Infinity : 0, waitTimer: wait });
+    });
     syncProjectiles(this, snapshot);
     if (snapshot.e) {
       this.receive(snapshot.e);
@@ -223,6 +228,7 @@ export class NetGame extends Game {
       if (!move) continue;
       stepMotion(map.tiles, motion, move, { doubleJump: character.doubleJump }, TICK_SECONDS);
       Object.assign(motion, skillMotion);
+      liftFromSea(map, motion);
       if (motion.flying) {
         motion.y = Math.max(PHYSICS.bodyHeight + 4, motion.y);
         mp -= FLY_MP_PER_SECOND * TICK_SECONDS;
@@ -267,7 +273,7 @@ export class NetGame extends Game {
     const afterSkills = 7 + ACTIVE_SKILL_SLOTS.length;
     const skillCooldowns = vitals.slice(7, afterSkills);
     const potionCooldowns = vitals.slice(afterSkills, afterSkills + 2);
-    const [attack, tribulation, travel, slow, charge, boost, form] = vitals.slice(afterSkills + 2);
+    const [attack, tribulation, travel, slow, charge, boost, form, carried, carry] = vitals.slice(afterSkills + 2);
     character.hp = hp;
     if (!pendingInputs.some(pending => pending.skillUsed >= 0)) {
       this.charge = charge;
@@ -278,6 +284,8 @@ export class NetGame extends Game {
     this.shieldTimer = shield;
     this.boostTimer = boost;
     this.formTimer = form;
+    this.carrying = carried ? CARRIED_KINDS[carried - 1] : null;
+    this.carryTimer = carry;
     this.hurtTimer = Math.max(this.hurtTimer, hurt - elapsed);
     this.combatTimer = combat;
     character.tribulationCooldown = tribulation;

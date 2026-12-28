@@ -4,6 +4,8 @@ import type { Rng } from '../core/rng';
 import { Scheduler } from '../core/scheduler';
 import type { Game } from '../game/game';
 import type { GameEvent } from '../game/game-events';
+import { createDevices, tickDevices } from './devices';
+import type { Device } from './devices';
 import type { Dungeon } from './dungeon';
 import type { Hazard, Mob, Shot } from './entities';
 import { kill } from './kill-rewards';
@@ -11,6 +13,7 @@ import { extendForLatency, tickMobs } from './mob-tick';
 import { tickHazards, tickShots } from './projectiles';
 import { addMob } from './spawning';
 import { tickStorm } from './storm';
+import { isWithin } from './terrain';
 import { forgetWoundOwner } from './wounds';
 
 /** Phần dùng chung của một khu: quái, đạn, vùng nguy hiểm. Chơi một mình thì chỉ có một người ở trong. */
@@ -19,6 +22,8 @@ export class World {
   mobs: Mob[] = [];
   shots: Shot[] = [];
   hazards: Hazard[] = [];
+  /** Đèn mồi, lò rèn, hải đăng: cả khu dùng chung. */
+  devices: Device[];
   time = 0;
   /** Bản sao ở máy khách: chỉ để hiển thị và dự đoán, không tự quyết định kết quả. */
   replica = false;
@@ -30,7 +35,9 @@ export class World {
     public map: MapDef,
     public rng: Rng,
     public shared = false,
-  ) {}
+  ) {
+    this.devices = createDevices(map);
+  }
   /** Bản sao dùng số âm để không trùng với số do máy chủ cấp. */
   nextId() {
     return this.replica ? -this.nextEntityId++ : this.nextEntityId++;
@@ -76,6 +83,7 @@ export class World {
     tickShots(this, dt);
     tickStorm(this, dt);
     tickHazards(this, dt);
+    tickDevices(this, dt);
     this.dungeon?.tick(dt);
   }
 
@@ -129,9 +137,10 @@ export class World {
   shieldLeak({ def, state, rank, face, body, rootTimer }: Mob, fromX: number) {
     const { shield } = def;
     if (!shield) return 1;
-    const isUp = shield.isFixed || ((state === 'chase' || state === 'idle') && rootTimer <= 0);
-    const isFromFront = Math.sign(fromX - body.x) === face;
-    if (!isUp || isFromFront !== (shield.side === 'front')) return 1;
+    const { side, openIn = ['wind', 'act', 'rest'] } = shield;
+    const isOpen = openIn.includes(state) || (openIn.length > 0 && rootTimer > 0);
+    const hitSide = Math.sign(fromX - body.x) === face ? 'front' : 'back';
+    if (isOpen || (side !== 'all' && side !== hitSide)) return 1;
     return rank === 2 ? shield.leaderLeak : shield.leak;
   }
   emitToHunters(mob: Mob, event: GameEvent) {
@@ -146,6 +155,15 @@ export class World {
       mob.aggressive = true;
       if (mob.state === 'idle') {
         mob.stateTimer = 0;
+      }
+      this.wakePack(mob);
+    }
+  }
+  private wakePack({ type, body, def }: Mob) {
+    if (!def.packRange) return;
+    for (const other of this.mobs) {
+      if (other.type === type && other.state !== 'dead' && isWithin(other.body, body, def.packRange, 40)) {
+        this.wake(other);
       }
     }
   }

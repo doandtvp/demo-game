@@ -21,6 +21,7 @@ import type { Dungeon, DungeonView } from '../world/dungeon';
 import type { Drop, Hazard, Mob, Shot } from '../world/entities';
 import { populate } from '../world/spawning';
 import { World } from '../world/world';
+import type { CarriedKind } from './carrying';
 import type { GameEvent } from './game-events';
 import type { Input } from './input';
 import { tickPlayer } from './player-tick';
@@ -63,6 +64,7 @@ const COUNTDOWNS = [
   'boostTimer',
   'slowTimer',
   'formTimer',
+  'carryTimer',
 ] as const;
 const isBossLike = (mob: Mob) => mob.rank === 2 || !!mob.def.boss;
 
@@ -116,6 +118,9 @@ export class Game {
   absorbedDamage = 0;
   /** Huyết Khí, Tiễn Ý… đang tích được, xem charge.ts. */
   charge = 0;
+  /** Đang cầm gì trên tay để ném và còn cầm được bấy lâu, xem carrying.ts. */
+  carrying: CarriedKind | null = null;
+  carryTimer = 0;
   /** Còn đang giao chiến: chưa hồi sức, chưa độn thổ được. */
   combatTimer = 0;
   invulnerableTimer = 0;
@@ -319,6 +324,9 @@ export class Game {
       this[timer] = reduce(this[timer]);
     }
     this.skillCooldowns = this.skillCooldowns.map(reduce);
+    if (this.carryTimer <= 0) {
+      this.carrying = null;
+    }
     this.potionCooldowns = [reduce(this.potionCooldowns[0]), reduce(this.potionCooldowns[1])];
     this.character.tribulationCooldown = reduce(this.character.tribulationCooldown);
   }
@@ -350,6 +358,7 @@ export class Game {
     this.deadTimer = 0;
     this.combatTimer = 0;
     this.formTimer = 0;
+    this.carryTimer = 0;
     this.charge = 0;
     this.enterMap(map, x, y);
     this.invulnerableTimer = vitals.safeSeconds;

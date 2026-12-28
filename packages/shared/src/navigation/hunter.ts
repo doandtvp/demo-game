@@ -3,12 +3,17 @@ import { allowsFlight } from '../content/maps/map-types';
 import { EMPTY, PHYSICS, SOLID, TICK_SECONDS, TILE, tileAt } from '../core/physics';
 import type { Game } from '../game/game';
 import type { Input } from '../game/input';
+import type { Device } from '../world/devices';
 import { isFlying } from '../world/entities';
-import type { Mob } from '../world/entities';
+import type { Hazard, Mob } from '../world/entities';
 import type { FarmActivity } from './auto-farm';
 import { AutoPilot, flightMpCost } from './autopilot';
+import { deviceToUse, throwingStance } from './device-use';
 import { isLevelFloor, navGraphFor, nodeBelow, standingNode, travelTimes } from './nav-graph';
 import { chooseSkill } from './skill-choice';
+
+/** Nước hay dịch vị ngập cả sân: chỉ leo lên cao mới tránh được. */
+const FLOOD_KINDS = new Set<Hazard['kind']>(['flood', 'acid']);
 
 /** Tìm đường tới một con quái rồi đánh nó, kể cả khi nó ở trên bục cao hay đảo bay. Treo máy và bot kiểm thử dùng chung. */
 export class Hunter {
@@ -70,7 +75,7 @@ export class Hunter {
   escapeFlood(game: Game, input: Input): Input | null {
     const { motion, map } = game;
     const flood = game.hazards.find(
-      ({ kind, done, x, w }) => kind === 'flood' && !done && Math.abs(x - motion.x) < w / 2 + TILE,
+      ({ kind, done, x, w }) => FLOOD_KINDS.has(kind) && !done && Math.abs(x - motion.x) < w / 2 + TILE,
     );
     if (!flood) return null;
     const waterline = flood.y - flood.h;
@@ -206,6 +211,9 @@ export class Hunter {
   /** Một nhịp đối phó với mục tiêu: đánh nếu đã trong tầm, chưa tới thì đi tiếp. */
   fight(game: Game, target: Mob, input: Input): Input {
     const me = game.motion;
+    const device = deviceToUse(game, target);
+    if (device) return this.useDevice(game, device, input);
+    if (game.carrying) return this.throwCarried(game, target, input);
     if (me.flying) {
       if (this.isRightAbove(game, target)) {
         this.reset();
@@ -218,6 +226,24 @@ export class Hunter {
     this.engaged = false;
     this.activity = 'traveling';
     return this.approach(game, target, input);
+  }
+  private useDevice(game: Game, { prop }: Device, input: Input): Input {
+    this.engaged = false;
+    this.missTimer = 0;
+    this.activity = 'traveling';
+    const walkInput = this.travelTo(game, prop.id, prop.x, prop.y, 16);
+    if (!walkInput) return { ...input, interact: true };
+    return { ...walkInput, drinkHp: input.drinkHp, drinkMp: input.drinkMp, jump: walkInput.jump || input.jump };
+  }
+  /** Cầm đồ trên tay thì đứng ngoài tầm với, đợi đúng lúc mới ném. */
+  private throwCarried(game: Game, target: Mob, input: Input): Input {
+    const { motion } = game;
+    const { x, canThrow } = throwingStance(game, target);
+    this.missTimer = 0;
+    this.activity = 'fighting';
+    input.targetId = target.id;
+    if (canThrow) return { ...input, attack: true };
+    return Math.abs(x - motion.x) > 24 ? { ...input, move: Math.sign(x - motion.x) } : input;
   }
   /** Đã ở ngay trên mặt sàn liền với con quái thì mới thu kiếm, không thu giữa trời. */
   private isRightAbove(game: Game, target: Mob) {

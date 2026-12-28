@@ -85,6 +85,12 @@ export function openDungeon(player: Game, id: DungeonId): string | null {
   return null;
 }
 
+/** Phá xong thì có nơi dẫn đi tiếp, không thì về chỗ người mở cửa. */
+function placeAfter({ id, outcome }: Dungeon): { map: MapId; x: number; y: number } {
+  const { leadsTo } = DUNGEONS[id];
+  return outcome === 1 && leadsTo ? { map: leadsTo, ...MAPS[leadsTo].entrance } : PRIVATE_MAPS[id]!;
+}
+
 export function leaveDungeon(player: Game) {
   const { dungeon } = player.world;
   if (!dungeon) return;
@@ -93,7 +99,7 @@ export function leaveDungeon(player: Game) {
     player.character.hp = Math.round(player.stats.hp * 0.5);
   }
   player.combatTimer = 0;
-  const { map, x, y } = PRIVATE_MAPS[dungeon.id]!;
+  const { map, x, y } = placeAfter(dungeon);
   player.enterMap(map, x, y);
   player.emit({ type: 'dungeon', map: dungeon.id, phase: 'exit' });
 }

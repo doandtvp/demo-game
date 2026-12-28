@@ -29,7 +29,18 @@ export const toaiTinh: MapDef = {
   flyFromRealm: 2,
   entrance: { x: 7, y: 42 },
   tiles: tiles,
-  portals: [{ x: 3, y: 42, to: 'vong_hai', toX: 115, toY: 28 }],
+  portals: [
+    { x: 3, y: 42, to: 'vong_hai', toX: 115, toY: 28 },
+    {
+      x: 247,
+      y: 42,
+      to: 'da_minh',
+      toX: 7,
+      toY: 94,
+      requiredQuest: 'q46',
+      lockedText: 'Phía trước là vùng bão chưa bao giờ tan. Phải có người chở tới mép bão.',
+    },
+  ],
   npcs: [],
   props: [
     { id: 'board_tt', kind: 'board', x: 12, y: 42, name: 'Bảng treo thưởng' },

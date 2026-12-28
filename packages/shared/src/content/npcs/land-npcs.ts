@@ -1,29 +1,10 @@
-/** Nhân vật trong truyện: tên, vai và câu nói thường ngày. */
-import type { ClassId, NpcId } from '../core/types';
-import { CLASSES } from './classes/classes';
-import { SECTS } from './sects';
-
-/** Câu nói thường ngày kể từ một mốc truyện. Mốc viết như trong map-types.ts: 'q18' là từ lúc mở ra, 'q18+' là từ lúc đã nhận. */
-export interface EverydayLines {
-  from: string;
-  lines: string[];
-  /** Câu riêng cho đệ tử phái này, thay cho câu chung. */
-  linesFor?: Partial<Record<ClassId, string[]>>;
-}
-export interface NpcInfo {
-  name: string;
-  title: string;
-  /** Xếp theo thứ tự truyện, mốc đầu luôn là 'q1'. */
-  everyday: EverydayLines[];
-}
-
-/** Những người mở lò luyện khí, xếp theo thứ tự gặp trong truyện. */
-export const SMITHS: NpcId[] = ['dai_nguu', 'hoa_lao', 'lo_tam'];
+/** Người ở thôn và trên tiên môn. */
+import type { NpcId } from '../../core/types';
+import type { NpcInfo } from './npc-types';
 
 const SCRAP_LINE = 'Đồ thừa cứ đem đây, ta phân giải thành tinh thạch cho.';
 
-/** Mọi người trừ sư tôn: sư tôn nằm trong bảng tông môn ở sects.ts. */
-export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
+export const LAND_NPCS = {
   moc_lao: {
     name: 'Mộc Lão',
     title: 'Trưởng thôn',
@@ -75,6 +56,13 @@ export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
         lines: [
           'Nghe nói con Linh tìm được cha rồi. Tốt quá. Nhà ấy khổ đủ rồi.',
           'Dạo này con còn mơ thấy chín tầng trời không?',
+        ],
+      },
+      {
+        from: 'q49+',
+        lines: [
+          'Đêm nhặt được con, ta tưởng ai đánh rơi cái đèn ngoài ruộng. Cúi xuống thì cái đèn nó khóc.',
+          'Trà vẫn nóng. Con đi đâu thì đi, nhớ đường về là được.',
         ],
       },
     ],
@@ -141,6 +129,13 @@ export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
         lines: [
           'Tên mẹ ta là Thẩm Sương. Ngươi gặp ai biết hát ru mà hát dở thì hỏi thử xem.',
           'Biển thì gió to, mang dư đan vào. Rơi xuống nước là đan tan hết đấy.',
+        ],
+      },
+      {
+        from: 'q48',
+        lines: [
+          'Mẹ ta... hỏi ta cao chừng nào à? Bảo bà ấy tự về mà đo.',
+          'Ta giận bà ấy mười mấy năm rồi. Giờ tự nhiên không nhớ giận vì cái gì.',
         ],
       },
     ],
@@ -323,60 +318,13 @@ export const NPCS: Record<Exclude<NpcId, 'su_ton'>, NpcInfo> = {
           'Bà ấy vẽ hải đồ rất đẹp. Còn đi thì toàn lạc.',
         ],
       },
-    ],
-  },
-  hai_ba: {
-    name: 'Hải Bà',
-    title: 'Chủ quán trọ',
-    everyday: [
       {
-        from: 'q1',
+        from: 'q48',
         lines: [
-          'Quán còn mười phòng trống. Phòng nào cũng nhìn ra biển, phòng nào cũng treo rèm dày.',
-          'Hồi Xuân Đan, Tụ Khí Đan, cá khô. Hai thứ đầu bán, thứ ba cho.',
-        ],
-      },
-      {
-        from: 'q39+',
-        lines: [
-          'Ta vẫn để cửa. Gió vào thì kệ gió.',
-          'Thằng cả nhà ta hay cười to lắm. Ngoài đảo có ai cười to thì để ý giúp ta.',
-        ],
-      },
-      {
-        from: 'q42+',
-        lines: [
-          'Khách bước vào mà ngọn đèn trên quầy cháy thẳng hẳn lên. Kết đan rồi phải không?',
-          'Đêm qua cái đèn ngoài đảo nháy một cái. Mười mấy năm nay ta mới thấy nó chớp mắt.',
+          'Bà ấy còn đếm từng hơi thở của người ta à? Ngày xưa đếm tiền thuốc thì toàn đếm sai.',
+          'Ta để dành một phần cơm. Bữa nào cũng để, cho quen tay.',
         ],
       },
     ],
   },
-  lo_tam: {
-    name: 'Lò Tám',
-    title: 'Thợ rèn mỏ neo',
-    everyday: [
-      {
-        from: 'q1',
-        lines: [
-          'Nhà ta tám anh em, ta thứ tám. Bảy ông kia đi biển, có mỗi ta sợ nước.',
-          'Kiếm với mỏ neo khác gì nhau đâu. Đều để khỏi trôi cả.',
-        ],
-      },
-      {
-        from: 'q43+',
-        lines: [
-          'Mỏ neo Phúc Lộc là ta rèn đấy. Nó mà gãy thì ta bỏ nghề.',
-          'Mai Ngao Đảo đem mài ra thì thành cái gì nhỉ? Thử không?',
-        ],
-      },
-    ],
-  },
-};
-
-/** Sư tôn mỗi tông môn là một người khác nhau, dùng chung mã su_ton. */
-export const npcInfo = (id: NpcId, classId: ClassId): NpcInfo =>
-  id === 'su_ton' ? SECTS[CLASSES[classId].sect].master : NPCS[id];
-
-/** Mọi người có thể nói chuyện, kể cả sư tôn vốn không nằm trong NPCS. */
-export const NPC_IDS = [...Object.keys(NPCS), 'su_ton'] as NpcId[];
+} satisfies Partial<Record<NpcId, NpcInfo>>;

@@ -1,16 +1,16 @@
 /** Hằng số và định dạng gói tin chung cho máy chủ và máy khách. */
 import { MAPS } from '../content/maps/maps';
-import { MOBS } from '../content/mobs';
+import { MOBS } from '../content/mobs/mobs';
 import { QUESTS } from '../content/quests/quests';
 import { makeMotion } from '../core/physics';
 import type { Motion } from '../core/physics';
-import type { Character, ClassId, MapId, MobId } from '../core/types';
+import type { Character, ClassId, MapId, MobId, MobState } from '../core/types';
 import type { EventOf, GameEvent } from '../game/game-events';
 import type { DungeonView } from '../world/dungeon';
-import type { Hazard, HoldKind, Mob, Shot } from '../world/entities';
+import type { Hazard, HoldKind, Shot } from '../world/entities';
 
 /** Đổi số này khi đổi định dạng gói tin, để máy khách cũ được báo tải lại trang. */
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 
 export const SNAPSHOT_INTERVAL_TICKS = 3;
 
@@ -20,7 +20,7 @@ export const MAP_IDS = Object.keys(MAPS) as MapId[];
 
 export const MOB_IDS = Object.keys(MOBS) as MobId[];
 
-export const MOB_STATES: Mob['state'][] = ['idle', 'chase', 'wind', 'act', 'rest', 'dead'];
+export const MOB_STATES: MobState[] = ['idle', 'chase', 'wind', 'act', 'rest', 'dead'];
 
 export const SHOT_KINDS: Shot['kind'][] = [
   'orb',
@@ -43,11 +43,26 @@ export const SHOT_KINDS: Shot['kind'][] = [
   'note',
   'wave',
   'star',
+  'iron',
+  'feather',
 ];
 
 export const HOLD_KINDS: HoldKind[] = ['ice', 'stun', 'pin', 'sleep', 'chain'];
 
-export const HAZARD_KINDS: Hazard['kind'][] = ['bolt', 'slam', 'sword', 'spike', 'blood', 'blast', 'fire', 'flood'];
+export const HAZARD_KINDS: Hazard['kind'][] = [
+  'bolt',
+  'slam',
+  'sword',
+  'spike',
+  'blood',
+  'blast',
+  'fire',
+  'flood',
+  'powder',
+  'spout',
+  'tail',
+  'acid',
+];
 
 export const DROP_KINDS = ['gold', 'stone', 'hp', 'mp', 'item'] as const;
 
@@ -134,12 +149,16 @@ export interface Snapshot {
   T?: [number, number, number] | 0;
   /** Bí cảnh. */
   D?: DungeonView;
+  /** Cơ quan của bản đồ, theo thứ tự đặt: [đang sáng, bấy nhiêu giây nữa mới dùng lại được]. */
+  u?: [number, number][];
 }
 
 /** Rút gọn sự kiện: nhiệm vụ và đồ vật có sẵn ở máy khách nên chỉ gửi mã. */
 export function packEvent(event: GameEvent): PackedEvent {
   if (event.type === 'reward') return { ...event, result: { ...event.result, quest: event.result.quest.id } };
-  if (event.type === 'prop' || event.type === 'secret') return { ...event, prop: event.prop.id };
+  if (event.type === 'prop' || event.type === 'secret' || event.type === 'device') {
+    return { ...event, prop: event.prop.id };
+  }
   if (event.type === 'damage' || event.type === 'miss' || event.type === 'effect' || event.type === 'die') {
     return { ...event, x: Math.round(event.x), y: Math.round(event.y) };
   }
@@ -151,7 +170,8 @@ type PackedEvent =
   | { type: 'reward'; result: Omit<EventOf<'reward'>['result'], 'quest'> & { quest: string } }
   | (Omit<EventOf<'prop'>, 'prop'> & { prop: string })
   | (Omit<EventOf<'secret'>, 'prop'> & { prop: string })
-  | Exclude<GameEvent, { type: 'reward' | 'prop' | 'secret' }>;
+  | (Omit<EventOf<'device'>, 'prop'> & { prop: string })
+  | Exclude<GameEvent, { type: 'reward' | 'prop' | 'secret' | 'device' }>;
 
 export function unpackEvent(raw: unknown): GameEvent {
   const event = raw as PackedEvent;
@@ -159,7 +179,7 @@ export function unpackEvent(raw: unknown): GameEvent {
     const quest = QUESTS.find(({ id }) => id === event.result.quest)!;
     return { ...event, result: { ...event.result, quest } };
   }
-  if (event.type === 'prop' || event.type === 'secret') {
+  if (event.type === 'prop' || event.type === 'secret' || event.type === 'device') {
     const prop = Object.values(MAPS)
       .flatMap(map => map.props)
       .find(({ id }) => id === event.prop)!;

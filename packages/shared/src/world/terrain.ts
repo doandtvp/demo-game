@@ -52,6 +52,21 @@ export function hasClearLine(world: World, from: { x: number; y: number }, to: {
   return true;
 }
 
+/** Hai vách gần nhất bên trái và bên phải, ở ngay trên hàng đất y. */
+export function wallsAround(world: World, x: number, y: number): [left: number, right: number] {
+  const { tiles } = world.map;
+  const row = Math.round(y / TILE) - 1;
+  let left = Math.floor(x / TILE);
+  let right = left;
+  while (left > 0 && tileAt(tiles, left - 1, row) !== SOLID) {
+    left--;
+  }
+  while (right < tiles.w - 1 && tileAt(tiles, right + 1, row) !== SOLID) {
+    right++;
+  }
+  return [left * TILE, (right + 1) * TILE];
+}
+
 /** Mặt đất ngay bên dưới một điểm. */
 export function groundYBelow(world: World, x: number, y: number): number {
   return floorYBelow(world, x, y) + 2;

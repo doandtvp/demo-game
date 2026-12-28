@@ -1,6 +1,6 @@
 /** Lệnh treo thưởng. */
 import { leaderSpawnOf, MAP_ORDER, MAPS } from '../content/maps/maps';
-import { leaderLevel, MOBS } from '../content/mobs';
+import { leaderLevel, MOBS } from '../content/mobs/mobs';
 import type { Bounty, Character, MobId } from '../core/types';
 import { mobStats } from '../world/mob-stats';
 

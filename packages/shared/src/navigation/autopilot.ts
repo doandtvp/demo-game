@@ -72,10 +72,20 @@ export function currentGuide(game: Game): Guide {
     return { ...base, text: `Tiến vào ${next.name}`, action: 'use', x: next.entryX + 4, y: next.y };
   }
   const room = dungeonRoom(map, dungeon.room);
+  if (room.goalX !== undefined) {
+    return {
+      ...base,
+      text: `${room.name}: bay qua tới bờ bên kia`,
+      action: 'use',
+      x: room.goalX + 4,
+      y: room.y,
+      tip: 'Rơi xuống nước thì đừng hoảng, có Ông đỡ',
+    };
+  }
   const mob = game.mobs.find(candidate => game.isMobActive(candidate));
   return {
     ...base,
-    text: `${room.name}: hạ hết quái${dungeon.waveCount > 1 ? `, đợt ${Math.min(dungeon.wave + 1, dungeon.waveCount)}/${dungeon.waveCount}` : ''}`,
+    text: `${room.name}: ${room.wardX === undefined ? 'hạ hết quái' : 'đừng để chúng vây quanh đèn'}${dungeon.waveCount > 1 ? `, đợt ${Math.min(dungeon.wave + 1, dungeon.waveCount)}/${dungeon.waveCount}` : ''}`,
     action: 'kill',
     mob: mob?.type ?? room.waves[0][0].mob,
     x: (room.x0 + room.x1) / 2,

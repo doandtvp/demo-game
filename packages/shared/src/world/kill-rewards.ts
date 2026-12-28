@@ -1,6 +1,6 @@
 /** Quái ngã: chia công theo sát thương và theo tổ đội. */
 import { bossRewardScale, countBossKill } from '../character/daily';
-import { mobName } from '../content/mobs';
+import { mobName } from '../content/mobs/mobs';
 import type { Game } from '../game/game';
 import { dropLoot, onKill } from '../game/rewards';
 import { winTribulation } from '../game/tribulation';
@@ -59,7 +59,7 @@ export function kill(world: World, mob: Mob) {
     const levelSum = members.reduce((sum, player) => sum + player.character.level, 0);
     for (const player of members) {
       const expShare = (share * partyExpBonus(members.length) * player.character.level) / levelSum;
-      const rewardScale = isBossLike && credited ? takeBossReward(player, mob) : 1;
+      const rewardScale = (mob.def.rewardShare ?? 1) * (isBossLike && credited ? takeBossReward(player, mob) : 1);
       onKill(player, mob, expShare * rewardScale, credited);
       if (isBossLike && credited) {
         dropLoot(player, mob, rewardScale);

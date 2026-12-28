@@ -15,6 +15,7 @@ export type WorldEffectName =
   | 'chains'
   | 'cleave'
   | 'coreSword'
+  | 'crow'
   | 'domain'
   | 'elementBurst'
   | 'field'
@@ -39,7 +40,8 @@ export type WorldEffectName =
   | 'strings'
   | 'swords'
   | 'thunder'
-  | 'tornado';
+  | 'tornado'
+  | 'whale';
 
 export type DungeonPhase =
   | { phase: 'enter'; level: number }
@@ -81,6 +83,8 @@ export type GameEvent =
   | { type: 'altar' }
   | { type: 'secret'; prop: Prop }
   | { type: 'prop'; prop: Prop; text?: string }
+  /** Có người vừa bấm một cơ quan, cả khu cùng thấy. */
+  | { type: 'device'; prop: Prop }
   | { type: 'bounty'; bounty: Bounty }
   | { type: 'map'; mapId: MapId; firstVisit: boolean }
   | { type: 'locked'; text: string }

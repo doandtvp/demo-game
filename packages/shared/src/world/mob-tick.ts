@@ -1,5 +1,5 @@
 /** Một nhịp của mọi con quái: hiệu ứng trên người, chọn con mồi, rồi giao cho cách đánh riêng. */
-import { LEADERS } from '../content/mobs';
+import { LEADERS } from '../content/mobs/mobs';
 import { TILE } from '../core/physics';
 import type { Game } from '../game/game';
 import { canSense } from '../game/stealth';
@@ -7,7 +7,7 @@ import { isFlying } from './entities';
 import type { Mob } from './entities';
 import { MOB_BEHAVIORS } from './mob-ai/behaviors';
 import { tryLeaderMove } from './mob-ai/leader-moves';
-import { fall } from './mob-ai/shared';
+import { clamp, fall, walk } from './mob-ai/shared';
 import type { MobTurn } from './mob-ai/shared';
 import { addMob } from './spawning';
 import { slideAlongWalls } from './terrain';
@@ -20,6 +20,10 @@ const LEASH_MARGIN = 90;
 const MAX_CHASE_HEIGHT = 170;
 /** Mất dấu con mồi thì mỗi giây hồi lại bấy nhiêu phần máu. */
 const CALM_REGEN = 0.12;
+
+/** Quái xúm quanh ngọn đèn phải giữ trong khoảng rộng chừng này, loài bay thì lượn ngang bóng đèn. */
+const LAMP_CROWD_WIDTH = 60;
+const LAMP_LIGHT_HEIGHT = 40;
 
 /** Những đồng hồ trên người quái, mỗi nhịp giảm một chút. */
 const MOB_TIMERS = ['spawnTimer', 'hurtTimer', 'slowTimer', 'rootTimer', 'brokenTimer', 'tauntTimer'] as const;
@@ -68,6 +72,10 @@ function tickAlive(world: World, mob: Mob, dt: number) {
     mob[timer] = Math.max(0, mob[timer] - dt);
   }
   if (tickWounds(world, mob, dt)) return;
+  const wardColumn = world.dungeon?.wardColumn;
+  if (wardColumn !== undefined && !mob.threat.size && mob.rootTimer <= 0) {
+    return marchToLamp(world, mob, wardColumn * TILE + TILE / 2, dt);
+  }
   const target = choosePrey(world, mob);
   if (!target) return;
   const hasLostTrack = !canSense(mob, target);
@@ -79,6 +87,20 @@ function tickAlive(world: World, mob: Mob, dt: number) {
   updateAggro(mob, target.deadTimer <= 0 && !hasLostTrack, distance, Math.abs(dy), dt);
   const speed = mob.def.speed * (mob.slowTimer > 0 ? 0.45 : 1) * (mob.rank ? 1.12 : 1);
   actForLatency(world, mob, { target, dx, dy, distance, speed, dt });
+}
+
+/** Chưa ai đụng tới thì cứ kéo về phía ngọn đèn, tới nơi thì xúm lại quanh nó. */
+function marchToLamp(world: World, mob: Mob, x: number, dt: number) {
+  const { body, def, homeY, seed } = mob;
+  const dx = x + (seed - 0.5) * LAMP_CROWD_WIDTH - body.x;
+  const isThere = Math.abs(dx) < 4;
+  const vx = isThere ? 0 : Math.sign(dx) * def.speed * (mob.slowTimer > 0 ? 0.45 : 0.9);
+  mob.state = isThere ? 'idle' : 'chase';
+  mob.face = (isThere ? x > body.x : dx > 0) ? 1 : -1;
+  if (!isFlying(mob)) return void walk(world, mob, vx, dt, -Infinity, Infinity);
+  const hoverY = homeY - LAMP_LIGHT_HEIGHT + Math.sin(world.time * 2.4 + seed * 9) * 6;
+  body.x += vx * dt;
+  body.y += clamp(hoverY - body.y, -60 * dt, 60 * dt);
 }
 
 /** Đang bị trói chân hoặc vừa mất dấu con mồi: đứng yên, đòn đang vận cũng hỏng. */

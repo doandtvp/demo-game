@@ -3,7 +3,7 @@ import { gainExp } from '../character/character';
 import { POTION_CAP } from '../character/inventory';
 import { rollItem } from '../character/items';
 import { expToLevelUp } from '../character/progression';
-import { npcInfo } from '../content/npcs';
+import { npcInfo } from '../content/npcs/npcs';
 import type { Rng } from '../core/rng';
 import type { Character, DialogueLine, Item, NpcId, Quest } from '../core/types';
 import { advanceQuest, currentQuest, currentStep, fillNames, progressAtLeast } from './quest-progress';

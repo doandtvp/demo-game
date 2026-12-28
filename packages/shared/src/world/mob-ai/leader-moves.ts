@@ -1,6 +1,6 @@
 /** Chiêu riêng của thủ lĩnh, chen vào giữa cách đánh thường của loài. */
-import { LEADERS } from '../../content/mobs';
-import type { LeaderDef, LeaderMove } from '../../content/mobs';
+import { LEADERS } from '../../content/mobs/mobs';
+import type { LeaderDef, LeaderMove } from '../../content/mobs/mobs';
 import { TILE } from '../../core/physics';
 import type { Game } from '../../game/game';
 import { isFlying } from '../entities';

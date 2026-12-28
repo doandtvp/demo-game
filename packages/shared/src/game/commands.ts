@@ -12,7 +12,7 @@ import { SKILL_SLOT_COUNT } from '../content/classes/class-types';
 import { CLASSES } from '../content/classes/classes';
 import { DUNGEON_IDS, DUNGEONS } from '../content/dungeons';
 import { MAPS } from '../content/maps/maps';
-import { NPC_IDS, SMITHS } from '../content/npcs';
+import { NPC_IDS, SMITHS } from '../content/npcs/npcs';
 import { TILE } from '../core/physics';
 import { SLOTS } from '../core/types';
 import type { AttributeId, DungeonId, MapId, NpcId, SlotId } from '../core/types';

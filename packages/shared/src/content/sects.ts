@@ -1,6 +1,6 @@
 /** Tông môn và sư tôn. Nhiều phái có thể chung một tông môn. */
 import type { SectId } from '../core/types';
-import type { NpcInfo } from './npcs';
+import type { NpcInfo } from './npcs/npc-types';
 
 export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
   thien_kiem: {

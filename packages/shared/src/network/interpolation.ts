@@ -1,5 +1,5 @@
 /** Quái và người chơi khác: nội suy giữa hai ảnh chụp cho chuyển động mượt. */
-import { leaderLevel, MOBS } from '../content/mobs';
+import { leaderLevel, MOBS } from '../content/mobs/mobs';
 import { TICK_SECONDS, TILE } from '../core/physics';
 import type { Rank } from '../core/types';
 import { createMob } from '../world/entities';

@@ -157,7 +157,7 @@ export function placeHazard(
   world: World,
   mob: Mob,
   area: Pick<Hazard, 'kind' | 'x' | 'y' | 'w' | 'h'> & { delay: number; power: number } & Partial<
-      Pick<Hazard, 'linger' | 'lingerPower'>
+      Pick<Hazard, 'linger' | 'lingerPower' | 'slowTime'>
     >,
 ) {
   const { delay, power, ...place } = area;
