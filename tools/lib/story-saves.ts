@@ -1,9 +1,8 @@
-import { CLASS_IDS, QUESTS } from '@ctl/shared';
+import { CLASS_IDS, CLASSES, QUESTS } from '@ctl/shared';
 import type { Character, ClassId } from '@ctl/shared';
 import { StoryBot } from '../../packages/shared/test/helpers/story-bot';
 import { readOutput, writeOutput } from './output';
 
-const FILE_NAME = 'story-saves.json';
 const NAMES: Record<ClassId, string> = {
   kiem: 'Lý Vân',
   phap: 'Hàn Nguyệt',
@@ -12,7 +11,8 @@ const NAMES: Record<ClassId, string> = {
 };
 type StorySaves = Record<string, Character>;
 
-function recordSaves(classId: ClassId, saves: StorySaves) {
+function recordSaves(classId: ClassId): StorySaves {
+  const saves: StorySaves = {};
   const bot = new StoryBot(classId, 1);
   const snapshot = () => structuredClone({ ...bot.game.character, name: NAMES[classId] });
   bot.run(3 * 3600, () => {
@@ -23,27 +23,29 @@ function recordSaves(classId: ClassId, saves: StorySaves) {
     return false;
   });
   saves[`${classId}-end`] = snapshot();
+  return saves;
 }
 
 /**
  * Bản lưu trước và sau khi nhận từng nhiệm vụ, để mở nhanh giữa mạch truyện.
  * Khóa có dạng kiem-q12 (chưa nhận), kiem-q12+ (đã nhận), kiem-end (xong truyện).
- * Lần đầu mất gần nửa phút vì bot phải chơi hết truyện; sau đó đọc lại từ thư mục output.
- * Đổi cốt truyện hay cấu trúc nhân vật thì xóa output/story-saves.json để tạo lại.
+ * Mỗi phái một tệp, lần đầu mất chừng mười giây vì bot phải chơi hết truyện; sau đó đọc lại từ thư mục output.
+ * Đổi cốt truyện hay cấu trúc nhân vật thì xóa output/story-saves để tạo lại.
  */
-function loadStorySaves(): StorySaves {
-  const saved = readOutput(FILE_NAME);
+function loadStorySaves(classId: ClassId): StorySaves {
+  const fileName = `story-saves/${classId}.json`;
+  const saved = readOutput(fileName);
   if (saved) return JSON.parse(saved) as StorySaves;
-  console.log('Tạo bản lưu theo từng nhiệm vụ, chỉ làm một lần…');
-  const saves: StorySaves = {};
-  for (const classId of CLASS_IDS) {
-    recordSaves(classId, saves);
-  }
-  writeOutput(FILE_NAME, JSON.stringify(saves));
+  console.log(`Tạo bản lưu theo từng nhiệm vụ của ${CLASSES[classId].name}, chỉ làm một lần…`);
+  const saves = recordSaves(classId);
+  writeOutput(fileName, JSON.stringify(saves));
   return saves;
 }
 export function findStorySave(name: string): Character {
-  const saves = loadStorySaves();
-  if (!saves[name]) throw new Error(`Không có bản lưu "${name}". Có: ${Object.keys(saves).join(', ')}`);
+  const classId = CLASS_IDS.find(id => name.startsWith(`${id}-`));
+  const saves = classId ? loadStorySaves(classId) : {};
+  if (!saves[name]) {
+    throw new Error(`Không có bản lưu "${name}". Có: ${(classId ? Object.keys(saves) : CLASS_IDS).join(', ')}`);
+  }
   return saves[name];
 }
