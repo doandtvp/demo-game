@@ -151,7 +151,7 @@ async function checkBag(player: OnlinePlayer) {
   await player.expect('mở khóa', () => character.bag.every(item => !item.locked));
   await page.waitForTimeout(400);
   await player.click('.side-column >> text=/^Bán/');
-  if (character.bag.length === itemCount) {
+  if (await page.locator('.side-column .btn.danger').count()) {
     await player.click('.side-column .btn.danger'); // đồ quý thì phải bấm lần nữa
   }
   await player.expect('bán', () => character.bag.length === itemCount - 1);
