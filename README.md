@@ -1,6 +1,6 @@
 # Cửu Thiên Lộ
 
-Game nhập vai màn hình ngang chủ đề tu tiên, chạy trên trình duyệt. Hiện có cấp 1 đến 20, 36 nhiệm vụ chính tuyến trong 6 chương, 8 vùng đất, bí cảnh cho 1 đến 6 người và 6 thủ lĩnh. Chơi một mình hoặc chơi mạng: tài khoản, thấy nhau trong khu, trò chuyện, tổ đội 6 người. Mỗi tài khoản có 6 nhân vật; chơi một mình cũng có 6 ô lưu trên trình duyệt.
+Game nhập vai màn hình ngang chủ đề tu tiên, chạy trên trình duyệt. Hiện có 4 phái, cấp 1 đến 20, 36 nhiệm vụ chính tuyến trong 6 chương, 8 vùng đất, bí cảnh cho 1 đến 6 người và 6 thủ lĩnh. Chơi một mình hoặc chơi mạng: tài khoản, thấy nhau trong khu, trò chuyện, tổ đội 6 người. Mỗi tài khoản có 6 nhân vật; chơi một mình cũng có 6 ô lưu trên trình duyệt.
 
 ## Chạy thử
 
@@ -29,6 +29,19 @@ Lệnh này bật cả trang web (cổng 5173) lẫn máy chủ game (cổng 256
 | P            | Đạo hữu: tổ đội, người ở gần, chuyển khu (chơi mạng) |
 
 Sửa code trong `packages/server` hoặc `packages/shared` thì phải tắt và chạy lại `npm run dev`, vì máy chủ không tự nạp lại.
+
+## Bốn phái
+
+| Phái    | Tông môn        | Vũ khí    | Lối chơi                                                                                                          |
+| ------- | --------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| Kiếm Tu | Thiên Kiếm Tông | Kiếm      | Cận chiến, bền, đánh nhanh                                                                                        |
+| Pháp Tu | Vạn Pháp Cốc    | Trượng    | Tầm xa, đánh vùng rộng, đóng băng                                                                                 |
+| Thể Tu  | Hồng Hoang Môn  | Đại rìu   | Cận chiến, máu dày, gom và làm choáng quái. Mỗi lần trúng đòn tích một điểm Huyết Khí, đủ 5 thì chiêu kế mạnh hẳn |
+| Cung Tu | Hồng Hoang Môn  | Linh cung | Bắn rất xa, chí mạng cao, máu mỏng. Càng xa càng đau; đòn thường trúng từ xa tích Tiễn Ý, chiêu kế dùng hết       |
+
+Chấm nhỏ dưới chân nhân vật là số điểm đang tích. Nhân vật đã tạo thì không đổi phái được.
+
+Cộng nhầm điểm thì tẩy được ở bảng Nhân vật (tiềm năng) và bảng Kỹ năng, giá 100 vàng mỗi cấp. Ở Thanh Vân và Hội Tiên Phong, bảng Hành trang có thêm kho 40 ô; đồ trong kho không bị dọn hay bán.
 
 ## Bí cảnh và thủ lĩnh
 

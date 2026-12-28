@@ -89,23 +89,23 @@ Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhi�
 | --------------- | ------------- | --------- | ---------- | -------------------------------- | ----------------------------- |
 | Thiên Kiếm Tông | **Kiếm Tu** ★ | Kiếm      | Ngoại, cận | Bền, né, phản đòn                | Kiếm khí, hộ thể kiếm trận    |
 | Thiên Kiếm Tông | Cầm Tu        | Cổ cầm    | Nội, xa    | Hồi máu, tăng ích                | Hồi Xuân Khúc, Sát Âm         |
-| Hồng Hoang Môn  | Thể Tu        | Đại rìu   | Ngoại, cận | HP cao, choáng, giữ quái         | Chấn Địa, Toàn Phong Phủ      |
-| Hồng Hoang Môn  | Cung Tu       | Linh cung | Nội, xa    | Dồn một mục tiêu, chí mạng       | Truy Hồn Tiễn, Xạ Nhật        |
+| Hồng Hoang Môn  | **Thể Tu** ★  | Đại rìu   | Ngoại, cận | HP cao, choáng, giữ quái         | Chấn Địa, Toàn Phong Phủ      |
+| Hồng Hoang Môn  | **Cung Tu** ★ | Linh cung | Nội, xa    | Dồn một mục tiêu, chí mạng       | Truy Hồn Tiễn, Xạ Nhật        |
 | Vạn Pháp Cốc    | Ảnh Tu        | Liềm xích | Ngoại, cận | Cơ động, đánh sau lưng, kết liễu | Câu Hồn, Độn Ảnh              |
 | Vạn Pháp Cốc    | **Pháp Tu** ★ | Trượng    | Nội, xa    | Diện rộng, khống chế             | Hỏa cầu, băng phược, lôi trận |
 
-★ là hai đạo tu đã làm: khác nhau nhiều nhất, nên thử được cả hai kiểu chơi. Bốn đạo tu kia và Hồng Hoang Môn chưa có trong game; bộ chiêu đầy đủ ở mục 3 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md).
+★ là bốn đạo tu đã làm. Cầm Tu và Ảnh Tu chưa có trong game; bộ chiêu đầy đủ ở mục 3 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md).
 
-| Mở ở cấp      | Kiếm Tu             | Pháp Tu              |
-| ------------- | ------------------- | -------------------- |
-| 2             | Kiếm Khí Trảm       | Hỏa Cầu Thuật        |
-| 5             | Hộ Thể Kiếm Trận    | Băng Phược           |
-| 8             | Vạn Kiếm Quy Tông   | Thiên Lôi Trận       |
-| 10 (tâm pháp) | Kiếm Tâm Thông Minh | Tụ Linh Quyết        |
-| 12            | Truy Ảnh Kiếm Bộ    | Long Quyển Phong     |
-| 14 (tâm pháp) | Kim Cang Kiếm Cốt   | Nguyên Thần Ngưng Tụ |
-| 15            | Ngự Kiếm Thuật      | Thuấn Di             |
-| 18            | Kiếm Vực            | Thiên Hỏa Lưu Tinh   |
+| Mở ở cấp      | Kiếm Tu             | Pháp Tu              | Thể Tu              | Cung Tu          |
+| ------------- | ------------------- | -------------------- | ------------------- | ---------------- |
+| 2             | Kiếm Khí Trảm       | Hỏa Cầu Thuật        | Khai Sơn Phủ        | Truy Hồn Tiễn    |
+| 5             | Hộ Thể Kiếm Trận    | Băng Phược           | Huyền Thiết Thân    | Định Thân Tiễn   |
+| 8             | Vạn Kiếm Quy Tông   | Thiên Lôi Trận       | Chấn Địa            | Xuyên Vân Tiễn   |
+| 10 (tâm pháp) | Kiếm Tâm Thông Minh | Tụ Linh Quyết        | Huyền Cốt           | Ưng Nhãn         |
+| 12            | Truy Ảnh Kiếm Bộ    | Long Quyển Phong     | Man Ngưu Xung       | Hồi Yến Bộ       |
+| 14 (tâm pháp) | Kim Cang Kiếm Cốt   | Nguyên Thần Ngưng Tụ | Huyết Nộ            | Phong Thể        |
+| 15            | Ngự Kiếm Thuật      | Thuấn Di             | Toàn Phong Phủ      | Lạc Tinh Tiễn Vũ |
+| 18            | Kiếm Vực            | Thiên Hỏa Lưu Tinh   | Khai Thiên Nhất Phủ | Xạ Nhật          |
 
 **Linh căn:** chọn một trong ngũ hành khi tạo nhân vật (không quay ngẫu nhiên, tránh cảnh tạo lại nhân vật nhiều lần). Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim. Khắc hệ tăng 15% sát thương, tính cả lửa cháy; không có chiều bị khắc ngược. Dấu hệ hiện cạnh tên quái đang nhắm, sáng lên khi mình khắc nó. Mỗi linh căn có một nét riêng: Kim chí mạng khoảng +5%, Mộc hồi 1% máu mỗi 5 giây kể cả khi đang đánh, Thổ phòng thủ +5%, Thủy linh lực +5%, Hỏa sức đánh +3%.
 
@@ -149,14 +149,14 @@ Mốc và may mắn vừa giảm số lần ép, vừa kéo người xui lại g
 
 ### 3.5 Kinh tế
 
-| Tiền       | Trong game | Nguồn                                              | Chi                      | Giao dịch      |
-| ---------- | ---------- | -------------------------------------------------- | ------------------------ | -------------- |
-| Linh Tệ    | Có         | Quái, nhiệm vụ, treo thưởng, bán đồ                | Cường hóa, đan dược      | Không          |
-| Tinh thạch | Có         | Quái, nhiệm vụ, treo thưởng, bí cảnh, phân giải đồ | Cường hóa                | Không          |
-| Linh Thạch | Chưa       | Bí cảnh, boss, bán đồ                              | Chợ, luyện đá không khóa | Có, phí chợ 5% |
-| Tiên Ngọc  | Chưa       | Nạp, một ít từ thành tựu                           | Thời trang, tiện ích     | Không          |
+| Tiền       | Trong game | Nguồn                                              | Chi                           | Giao dịch      |
+| ---------- | ---------- | -------------------------------------------------- | ----------------------------- | -------------- |
+| Linh Tệ    | Có         | Quái, nhiệm vụ, treo thưởng, bán đồ                | Cường hóa, đan dược, tẩy điểm | Không          |
+| Tinh thạch | Có         | Quái, nhiệm vụ, treo thưởng, bí cảnh, phân giải đồ | Cường hóa                     | Không          |
+| Linh Thạch | Chưa       | Bí cảnh, boss, bán đồ                              | Chợ, luyện đá không khóa      | Có, phí chợ 5% |
+| Tiên Ngọc  | Chưa       | Nạp, một ít từ thành tựu                           | Thời trang, tiện ích          | Không          |
 
-Học kỹ năng chỉ tốn điểm kỹ năng, không tốn tiền.
+Học kỹ năng chỉ tốn điểm kỹ năng, không tốn tiền. Tẩy điểm tiềm năng hoặc điểm kỹ năng tốn 100 vàng mỗi cấp cho mỗi lần.
 
 **Giá ép từng cấp** (vàng nhân với giá của bậc: 15, 30, 45, 60, 80, 105):
 
@@ -245,7 +245,7 @@ Tài liệu Colyseus nêu mức tham khảo 1.000–2.000 kết nối cho máy c
 
 Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
-**Tiến độ tới 25/12/2026 (bản v0.4 và đợt mở rộng bản đồ sau đó)**
+**Tiến độ tới 28/12/2026**
 
 | Mốc                                 | Trạng thái              | Còn thiếu                                                                                                                 |
 | ----------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -253,7 +253,7 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 | M1. Demo một người chơi             | Làm xong                | 5 người ngoài chơi thử                                                                                                    |
 | M2. Nhiều người chơi                | Làm xong phần kỹ thuật  | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu                                        |
 | M2.5. Hình ảnh, giao diện, treo máy | Xong                    |                                                                                                                           |
-| M3. Lõi MMO                         | Đang làm, xong phần đầu | 4 đạo tu và cấp 21–30 (kế hoạch 1), rồi kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
+| M3. Lõi MMO                         | Đang làm, xong phần đầu | 2 đạo tu và cấp 21–30 (kế hoạch 1), rồi kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
 | M4, M5                              | Chưa bắt đầu            |                                                                                                                           |
 
 **Thứ tự cho phần còn lại của M3**
@@ -395,6 +395,38 @@ Giai đoạn 1 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Ch�
 
 - **Chưa giải quyết:** Trư Đại Vương và Cự Nham Tướng vẫn quá sức khi đánh một mình ở đúng cấp của chúng, như trước. Hơn 1 cấp thì ổn: Trư Đại Vương khoảng 30 giây, Cự Nham Tướng 35–91 giây, không lần nào ngã.
 - **Chưa kiểm chứng:** mọi số trên đo bằng bot; chưa thử điện thoại thật.
+
+### M3, Thể Tu và Cung Tu (28/12/2026)
+
+Giai đoạn 2 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md).
+
+- **Thể Tu:** đại rìu, nhát nào cũng trúng cả đám, nhịp thứ ba bổ đất và gây chảy máu. Trúng đòn tích Huyết Khí, đủ 5 điểm thì chiêu kế mạnh thêm 60%.
+- **Cung Tu:** linh cung, bắn càng xa càng đau (tới +30%). Đòn thường trúng từ xa tích Tiễn Ý, mỗi điểm cho chiêu kế thêm 8%, tối đa 6 điểm.
+- **Hồng Hoang Môn:** đỉnh thứ ba ở Hội Tiên Phong, có điện và sư tôn. Lời thoại đổi thành ba tông.
+- **Trùm** không bị choáng hay ghim, thay vào đó giảm thủ một lúc. Thủ lĩnh vẫn bị giữ nhưng ngắn hơn quái thường.
+- **Tiện ích:** tẩy điểm bằng vàng; kho 40 ô ở nơi an toàn; nút phân giải hỏi dọn nốt đồ Huyền kém hơn đồ đang mặc.
+- **Lỗi cũ đã sửa:** học tâm pháp xong chỉ số không tăng ngay.
+
+Số quái bot hạ mỗi phút khi treo máy 8 phút, ba lượt mỗi ô. Trong ngoặc là độ lệch so với trung bình Kiếm Tu và Pháp Tu; mức cho phép là 15%.
+
+| Bản đồ, cấp         | Kiếm Tu | Pháp Tu | Thể Tu    | Cung Tu   |
+| ------------------- | ------- | ------- | --------- | --------- |
+| Linh Điền, 3        | 63      | 62      | 62 (−1%)  | 61 (−2%)  |
+| U Minh Trúc Lâm, 7  | 50      | 38      | 45 (+2%)  | 39 (−10%) |
+| Hắc Phong Động, 10  | 43      | 43      | 41 (−4%)  | 45 (+5%)  |
+| Vân Hải Nhai, 12    | 29      | 27      | 28 (+1%)  | 31 (+11%) |
+| Huyết Phong Lâm, 15 | 45      | 37      | 38 (−6%)  | 37 (−10%) |
+| Cổ Chiến Trường, 18 | 31      | 26      | 24 (−14%) | 28 (−1%)  |
+
+| Kiểm tra                         | Thể Tu                   | Cung Tu                  |
+| -------------------------------- | ------------------------ | ------------------------ |
+| Bot chơi hết 36 nhiệm vụ, 3 lượt | 80–85 phút, ngã 0–3 lần  | 83–85 phút, ngã 3–7 lần  |
+| Hạ Hộ Pháp khi ngang cấp         | 58–70 giây               | 55–68 giây               |
+| Hạ Hồ Cơ khi ngang cấp           | 56–68 giây               | 44–70 giây               |
+| Bí cảnh cấp 15 một mình, 6 lượt  | Thắng cả 6, 181–204 giây | Thắng cả 6, 159–179 giây |
+
+- **Chưa giải quyết:** Cự Nham Tướng khi ngang cấp vẫn khó cho phái đánh xa. Đảo của nó nhỏ, đứng sát mép thì bị hất xuống mây, trong lúc leo lên nó hồi đầy máu: bot Cung Tu và Pháp Tu cùng thua 3 trên 6 lượt. Trư Đại Vương khi ngang cấp cũng vẫn quá sức. Hơn 1 cấp thì cả hai phái mới đều thắng hết, dưới một phút.
+- **Chưa kiểm chứng:** mọi số trên đo bằng bot; chưa có người chơi thử, chưa thử điện thoại thật.
 
 ### M3. Lõi MMO (cấp 1–30)
 
