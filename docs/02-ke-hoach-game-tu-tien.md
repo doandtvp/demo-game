@@ -468,6 +468,7 @@ Giai đoạn 4 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Đ�
 - **Ảnh Tu:** đôi nguyệt nha nối xích, đánh gần và nhanh, mỏng máu, thuộc Vạn Pháp Cốc. Đòn trúng tích Hồn Ấn lên quái, đánh từ sau lưng tích gấp đôi; đủ 5 thì chiêu kế là nhát kết liễu.
 - **Luôn ở sau lưng địch:** Độn Ảnh tan vào bóng để quái mất dấu, Di Hình Hoán Vị đổi chỗ ra sau lưng, Câu Hồn phóng nguyệt nha kéo quái lại gần, Tỏa Hồn Liên xích cả đám.
 - **Vũ khí đổi so với kế hoạch:** liềm xích lên hình không ổn nên thay bằng đôi nguyệt nha có xích. Chiêu thức và chỉ số giữ nguyên.
+- **Mỗi bậc vũ khí một dáng:** kiếm, rìu, cung, đàn và nguyệt nha có sáu dáng riêng, bậc càng cao càng lớn và cầu kỳ, không chỉ đổi màu. Trượng của Pháp Tu giữ hình cũ. Biểu tượng trong túi vẽ theo đúng dáng đó.
 - **Lỗi đã sửa:** đang lướt xuyên qua quái mà vẫn giữ nút đánh thì cú lướt bị quay ngược lại. Lỗi này phái nào cũng gặp.
 - **Bot chơi truyện:** trước đây bot không đánh trả khi đi tới bảng treo thưởng, có lượt Cung Tu bị quái vây ở Cổ Chiến Trường tới hết giờ. Nay bot đánh trả trên đường đi như người chơi. Luật chơi không đổi.
 
