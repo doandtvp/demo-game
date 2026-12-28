@@ -101,7 +101,7 @@ export function rollEnhancement(item: Item, rng: Rng): { ok: boolean; dropped: b
 export const dismantleValue = (item: Item) => 1 + item.tier + item.quality * 2 + Math.floor(item.stonesSpent / 2);
 
 /** Từ phẩm này trở lên là đồ quý: không dọn chung với đồ thừa, bỏ đi thì phải hỏi lại. */
-export const PRECIOUS_QUALITY = 2;
+const PRECIOUS_QUALITY = 2;
 
 export const isPrecious = (item: Item) => item.quality >= PRECIOUS_QUALITY || item.enhanceLevel > 0;
 
