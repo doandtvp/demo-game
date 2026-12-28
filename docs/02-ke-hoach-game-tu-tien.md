@@ -17,21 +17,21 @@ Tài liệu này là bức tranh chung. Việc sắp làm nằm ở [kế hoạc
 
 ## 1. Chuyển đổi chủ đề
 
-| Game mẫu         | Game tu tiên                                       | Thay đổi về lối chơi                   |
-| ---------------- | -------------------------------------------------- | -------------------------------------- |
-| Trường           | Tông môn                                           | Có điểm cống hiến và nhiệm vụ tông môn |
-| Phái theo vũ khí | Đạo tu (Kiếm Tu, Pháp Tu...)                       | Giữ cặp cận chiến / tầm xa             |
-| Cấp độ           | Cảnh giới và tầng                                  | Mỗi 10 cấp phải đột phá                |
-| Chakra           | Linh lực                                           | –                                      |
-| Sách võ công     | Công pháp, ngọc giản                               | –                                      |
-| Tốc biến         | Thân pháp, sau đó là ngự kiếm                      | Bay được từ Trúc Cơ                    |
-| Hang động        | Bí cảnh                                            | –                                      |
-| Tà Thú           | Yêu thú trấn áp                                    | –                                      |
-| Hóa thân         | Pháp tướng                                         | Để sau, dễ làm lệch cân bằng           |
-| Đá cường hóa     | Linh tinh (sẽ đổi tên thành tinh thạch), luyện khí | Có mốc an toàn và may mắn cộng dồn     |
-| Gia tộc          | Bang hội (động thiên)                              | –                                      |
-| Điểm hiếu chiến  | Nghiệp lực                                         | Nghiệp cao thì thiên kiếp khó hơn      |
-| Yên / Xu / Lượng | Linh Tệ / Linh Thạch / Tiên Ngọc                   | Khóa / giao dịch / nạp                 |
+| Game mẫu         | Game tu tiên                     | Thay đổi về lối chơi                   |
+| ---------------- | -------------------------------- | -------------------------------------- |
+| Trường           | Tông môn                         | Có điểm cống hiến và nhiệm vụ tông môn |
+| Phái theo vũ khí | Đạo tu (Kiếm Tu, Pháp Tu...)     | Giữ cặp cận chiến / tầm xa             |
+| Cấp độ           | Cảnh giới và tầng                | Mỗi 10 cấp phải đột phá                |
+| Chakra           | Linh lực                         | –                                      |
+| Sách võ công     | Công pháp, ngọc giản             | –                                      |
+| Tốc biến         | Thân pháp, sau đó là ngự kiếm    | Bay được từ Trúc Cơ                    |
+| Hang động        | Bí cảnh                          | –                                      |
+| Tà Thú           | Yêu thú trấn áp                  | –                                      |
+| Hóa thân         | Pháp tướng                       | Để sau, dễ làm lệch cân bằng           |
+| Đá cường hóa     | Tinh thạch, luyện khí            | Có mốc an toàn và may mắn cộng dồn     |
+| Gia tộc          | Bang hội (động thiên)            | –                                      |
+| Điểm hiếu chiến  | Nghiệp lực                       | Nghiệp cao thì thiên kiếp khó hơn      |
+| Yên / Xu / Lượng | Linh Tệ / Linh Thạch / Tiên Ngọc | Khóa / giao dịch / nạp                 |
 
 ---
 
@@ -81,7 +81,7 @@ Hiện nay cấp cao nhất là 20.
 | Phút cho cấp đó | 2,4 | 4,2 | 12,9 | 21,0 | 34,3 | 55,8 | 91,0 |
 | Tổng giờ chơi   | 0,2 | 0,4 | 1,8  | 4,6  | 9,3  | 16,8 | 29,1 |
 
-Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhiệm vụ, di chuyển và độ kiếp. Bot chơi hết 36 nhiệm vụ, tới cấp 20, trong 82–103 phút, gần với 1,8 giờ của bảng. Trong code, số quái cần hạ vẫn tăng 19% mỗi cấp cả sau cấp 20; giai đoạn 1 của kế hoạch 1 sẽ sửa thành 5%.
+Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhiệm vụ, di chuyển và độ kiếp. Bot chơi hết 36 nhiệm vụ, tới cấp 20, trong 68–83 phút; người thật sẽ lâu hơn vì còn đọc lời thoại và tìm đường. Trong code, số quái cần hạ tăng 19% mỗi cấp tới cấp 20, sau đó 5%.
 
 ### 3.2 Tông môn và đạo tu
 
@@ -107,7 +107,7 @@ Con số này chỉ tính thời gian đánh quái liên tục, chưa gồm nhi�
 | 15            | Ngự Kiếm Thuật      | Thuấn Di             |
 | 18            | Kiếm Vực            | Thiên Hỏa Lưu Tinh   |
 
-**Linh căn:** chọn một trong ngũ hành khi tạo nhân vật (không quay ngẫu nhiên, tránh cảnh tạo lại nhân vật nhiều lần). Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim. Khắc hệ tăng 15% sát thương. Kế hoạch 1 thêm biểu tượng hệ cạnh tên quái và một nét riêng cho mỗi linh căn.
+**Linh căn:** chọn một trong ngũ hành khi tạo nhân vật (không quay ngẫu nhiên, tránh cảnh tạo lại nhân vật nhiều lần). Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim. Khắc hệ tăng 15% sát thương, tính cả lửa cháy; không có chiều bị khắc ngược. Dấu hệ hiện cạnh tên quái đang nhắm, sáng lên khi mình khắc nó. Mỗi linh căn có một nét riêng: Kim chí mạng khoảng +5%, Mộc hồi 1% máu mỗi 5 giây kể cả khi đang đánh, Thổ phòng thủ +5%, Thủy linh lực +5%, Hỏa sức đánh +3%.
 
 ### 3.3 Chỉ số và công thức
 
@@ -149,14 +149,23 @@ Mốc và may mắn vừa giảm số lần ép, vừa kéo người xui lại g
 
 ### 3.5 Kinh tế
 
-| Tiền                                    | Trong game | Nguồn                                              | Chi                      | Giao dịch      |
-| --------------------------------------- | ---------- | -------------------------------------------------- | ------------------------ | -------------- |
-| Linh Tệ                                 | Có         | Quái, nhiệm vụ, treo thưởng, bán đồ                | Cường hóa, đan dược      | Không          |
-| Linh tinh (sẽ đổi tên thành tinh thạch) | Có         | Quái, nhiệm vụ, treo thưởng, bí cảnh, phân giải đồ | Cường hóa                | Không          |
-| Linh Thạch                              | Chưa       | Bí cảnh, boss, bán đồ                              | Chợ, luyện đá không khóa | Có, phí chợ 5% |
-| Tiên Ngọc                               | Chưa       | Nạp, một ít từ thành tựu                           | Thời trang, tiện ích     | Không          |
+| Tiền       | Trong game | Nguồn                                              | Chi                      | Giao dịch      |
+| ---------- | ---------- | -------------------------------------------------- | ------------------------ | -------------- |
+| Linh Tệ    | Có         | Quái, nhiệm vụ, treo thưởng, bán đồ                | Cường hóa, đan dược      | Không          |
+| Tinh thạch | Có         | Quái, nhiệm vụ, treo thưởng, bí cảnh, phân giải đồ | Cường hóa                | Không          |
+| Linh Thạch | Chưa       | Bí cảnh, boss, bán đồ                              | Chợ, luyện đá không khóa | Có, phí chợ 5% |
+| Tiên Ngọc  | Chưa       | Nạp, một ít từ thành tựu                           | Thời trang, tiện ích     | Không          |
 
 Học kỹ năng chỉ tốn điểm kỹ năng, không tốn tiền.
+
+**Giá ép từng cấp** (vàng nhân với giá của bậc: 15, 30, 45, 60, 80, 105):
+
+| Lên cấp     | +1  | +2  | +3  | +4  | +5  | +6  | +7  | +8  | +9  | +10 | +11 | +12 |
+| ----------- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tinh thạch  | 1   | 1   | 2   | 2   | 3   | 4   | 5   | 6   | 15  | 20  | 26  | 34  |
+| Vàng (phần) | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 17  | 22  | 28  | 33  |
+
+Từ +9 giá nhảy hẳn lên. Cả tám món cấp 18 lên +12 tốn trung bình 7.400 tinh thạch và 870.000 vàng, tức khoảng 15 giờ treo máy với Kiếm Tu và 20 giờ với Pháp Tu.
 
 **Khi mở chợ (chưa làm):**
 
@@ -363,6 +372,29 @@ Nên cho 2–3 người chơi thử chương 1–6 ngay sau phần nền, để 
 | Khung hình lúc treo máy (Edge ẩn, 1280×720)                            | Trung vị 16,7 ms, 99% dưới 18 ms                                                             |
 
 - **Chưa kiểm chứng:** độ khó mới vẫn chỉ đo bằng bot; chưa thử trên điện thoại thật.
+
+### M3, phần nền cho sáu phái (28/12/2026)
+
+Giai đoạn 1 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Chưa có phái hay chương mới, chỉ dọn chỗ cho chúng và sửa lỗi cũ.
+
+- **Truyện:** Tô Linh và Lăng Vân rời thôn đúng lúc nên nhiệm vụ 24–36 chỉ đường đúng chỗ; Mộc Lão bán đan thay ở thôn. Vá bảy chỗ hở lời thoại; người quen nói câu khác theo từng chương.
+- **Đồ đạc:** khóa được từng món; bán hoặc phân giải đồ quý thì phải bấm lần nữa.
+- **Trùm và thủ lĩnh:** Hộ Pháp và Hồ Cơ đánh lâu hơn, tên đổi màu theo cấp, chỉ treo thưởng thủ lĩnh khi đã đủ cấp, thưởng giảm dần theo số lần hạ trong ngày.
+- **Ngũ hành và tiền:** xem mục 3.2 và 3.5.
+- **Trong code:** phái, vũ khí, tông môn, cảnh giới, độ kiếp, bí cảnh đều là bảng, thêm mới là thêm dòng. Sáu nhân vật mỗi tài khoản, sáu ô lưu khi chơi một mình. Hình trang phục không ai mặc hai phút thì xóa khỏi bộ nhớ.
+
+| Kiểm tra                                    | Trước                       | Nay                                                             |
+| ------------------------------------------- | --------------------------- | --------------------------------------------------------------- |
+| Bot Kiếm Tu chơi hết 36 nhiệm vụ, 3 lượt    | 83 phút, ngã 1 lần (1 lượt) | 68–72 phút, ngã 2–3 lần. Nhanh hơn vì bớt đi lại từ nhiệm vụ 24 |
+| Bot Pháp Tu, 5 lượt                         | 97 phút, ngã 9 lần (1 lượt) | 79–83 phút, ngã 3–10 lần                                        |
+| Hạ Hộ Pháp khi ngang cấp                    | 34–43 giây                  | 57–68 giây                                                      |
+| Hạ Hồ Cơ khi ngang cấp                      | 26–34 giây                  | 46–57 giây                                                      |
+| Treo máy cấp 18, mỗi giờ, Kiếm Tu / Pháp Tu | 95.000 / 72.000 vàng        | 58.000 / 43.000 vàng                                            |
+| Cả bộ +12 tính theo vàng, Kiếm Tu / Pháp Tu | 4,6 / 6 giờ                 | 15 / 20 giờ                                                     |
+| 37 bộ trang phục đi qua một khu             | Giữ cả 37 hình              | Còn 1 hình sau hai phút                                         |
+
+- **Chưa giải quyết:** Trư Đại Vương và Cự Nham Tướng vẫn quá sức khi đánh một mình ở đúng cấp của chúng, như trước. Hơn 1 cấp thì ổn: Trư Đại Vương khoảng 30 giây, Cự Nham Tướng 35–91 giây, không lần nào ngã.
+- **Chưa kiểm chứng:** mọi số trên đo bằng bot; chưa thử điện thoại thật.
 
 ### M3. Lõi MMO (cấp 1–30)
 

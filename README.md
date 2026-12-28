@@ -1,6 +1,6 @@
 # Cửu Thiên Lộ
 
-Game nhập vai màn hình ngang chủ đề tu tiên, chạy trên trình duyệt. Hiện có cấp 1 đến 20, 36 nhiệm vụ chính tuyến trong 6 chương, 8 vùng đất, bí cảnh cho 1 đến 6 người và 6 thủ lĩnh. Chơi một mình hoặc chơi mạng: tài khoản, thấy nhau trong khu, trò chuyện, tổ đội 6 người.
+Game nhập vai màn hình ngang chủ đề tu tiên, chạy trên trình duyệt. Hiện có cấp 1 đến 20, 36 nhiệm vụ chính tuyến trong 6 chương, 8 vùng đất, bí cảnh cho 1 đến 6 người và 6 thủ lĩnh. Chơi một mình hoặc chơi mạng: tài khoản, thấy nhau trong khu, trò chuyện, tổ đội 6 người. Mỗi tài khoản có 6 nhân vật; chơi một mình cũng có 6 ô lưu trên trình duyệt.
 
 ## Chạy thử
 
@@ -34,7 +34,21 @@ Sửa code trong `packages/server` hoặc `packages/shared` thì phải tắt v�
 
 Từ nhiệm vụ 27, gặp Lâm Tịch ở Hội Tiên Phong để vào Kiếm Trủng Bí Cảnh: ba phòng quái rồi tới trùm, 15 phút, ngã ba lần thì phải ra, mỗi ngày hai lượt. Tổ đội vào sau sẽ nhập vào lượt đang mở; quái mạnh theo cấp và số người.
 
-Sáu vùng đất có một thủ lĩnh đứng ở chỗ cố định, hạ rồi ba phút sau mới hiện lại. Mỗi con có vài đòn riêng, đều báo trước bằng vòng đỏ hoặc động tác vung tay.
+Sáu vùng đất có một thủ lĩnh đứng ở chỗ cố định, hạ rồi ba phút sau mới hiện lại. Mỗi con có vài đòn riêng, đều báo trước bằng vòng đỏ hoặc động tác vung tay. Màu tên cho biết có nên đánh không: đỏ là nó hơn cấp bạn, vàng là ngang sức, xanh là đã dễ.
+
+Trong một ngày, ba lần đầu hạ cùng một thủ lĩnh hoặc trùm được đủ thưởng, ba lần sau được một nửa, từ lần thứ bảy còn 20%.
+
+## Ngũ hành
+
+Lúc tạo nhân vật bạn chọn một linh căn. Đánh trúng con quái bị linh căn của mình khắc thì mạnh thêm 15%; dấu hệ cạnh tên quái đang nhắm sáng lên khi đó. Không có chiều bị khắc ngược.
+
+| Linh căn | Khắc | Nét riêng                                  |
+| -------- | ---- | ------------------------------------------ |
+| Kim      | Mộc  | Chí mạng khoảng +5%                        |
+| Mộc      | Thổ  | Mỗi 5 giây hồi 1% máu, kể cả khi đang đánh |
+| Thổ      | Thủy | Phòng thủ +5%                              |
+| Thủy     | Hỏa  | Linh lực +5%                               |
+| Hỏa      | Kim  | Sức đánh +3%                               |
 
 ## Treo máy
 
@@ -84,7 +98,7 @@ Vài công cụ hay dùng:
 | `npm run tool -- check/online-ui`             | Bấm qua mọi bảng khi chơi mạng bằng Edge ẩn, cần dựng bản web trước |
 | `npm run tool -- measure/story kiem 1`        | Thời gian, cấp, số lần ngã theo từng nhiệm vụ                       |
 | `npm run tool -- measure/leaders kiem 2`      | Độ khó của thủ lĩnh và trùm khi hơn chúng 2 cấp                     |
-| `npm run tool -- measure/farm kiem 5 van_hai` | Treo máy được bao nhiêu quái, exp, vàng mỗi giờ                     |
+| `npm run tool -- measure/farm kiem 5 van_hai` | Treo máy được bao nhiêu quái, exp, vàng mỗi giờ, bao lâu đủ bộ +12  |
 | `npm run tool -- view/map-text hac_phong`     | In bản đồ ra chữ để xem địa hình và chỗ quái đứng                   |
 
 Công cụ mở trình duyệt cần máy có Microsoft Edge. Thêm `?lag=150` vào địa chỉ trang để tự thử chơi với độ trễ 150 ms.
