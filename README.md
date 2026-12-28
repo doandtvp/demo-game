@@ -1,6 +1,6 @@
 # Cửu Thiên Lộ
 
-Game nhập vai màn hình ngang chủ đề tu tiên, chạy trên trình duyệt. Hiện có 6 phái, cấp 1 đến 20, 36 nhiệm vụ chính tuyến trong 6 chương, 8 vùng đất, bí cảnh cho 1 đến 6 người và 6 thủ lĩnh. Chơi một mình hoặc chơi mạng: tài khoản, thấy nhau trong khu, trò chuyện, tổ đội 6 người. Mỗi tài khoản có 6 nhân vật; chơi một mình cũng có 6 ô lưu trên trình duyệt.
+Game nhập vai màn hình ngang chủ đề tu tiên, chạy trên trình duyệt. Hiện có 6 phái, cấp 1 đến 30, 43 nhiệm vụ chính tuyến trong 7 chương (tới Kim Đan, cấp 21), 10 vùng đất, bí cảnh cho 1 đến 6 người và 7 thủ lĩnh. Chơi một mình hoặc chơi mạng: tài khoản, thấy nhau trong khu, trò chuyện, tổ đội 6 người. Mỗi tài khoản có 6 nhân vật; chơi một mình cũng có 6 ô lưu trên trình duyệt.
 
 ## Chạy thử
 
@@ -19,6 +19,7 @@ Lệnh này bật cả trang web (cổng 5173) lẫn máy chủ game (cổng 256
 | W hoặc Space | Nhảy, bấm hai lần khi có Khinh Công                  |
 | J            | Đánh thường                                          |
 | U I O, 7 8 9 | Sáu kỹ năng (hoặc phím 1 tới 6)                      |
+| Y hoặc 0     | Thần thông thứ bảy, học được từ Kim Đan              |
 | L            | Lướt né đòn                                          |
 | E            | Nói chuyện, tương tác                                |
 | G            | Tự chạy theo nhiệm vụ                                |
@@ -43,13 +44,13 @@ Sửa code trong `packages/server` hoặc `packages/shared` thì phải tắt v�
 
 Chấm nhỏ dưới chân nhân vật là số điểm đang tích. Nhân vật đã tạo thì không đổi phái được.
 
-Cộng nhầm điểm thì tẩy được ở bảng Nhân vật (tiềm năng) và bảng Kỹ năng, giá 100 vàng mỗi cấp. Ở Thanh Vân và Hội Tiên Phong, bảng Hành trang có thêm kho 40 ô; đồ trong kho không bị dọn hay bán.
+Cộng nhầm điểm thì tẩy được ở bảng Nhân vật (tiềm năng) và bảng Kỹ năng, giá 100 vàng mỗi cấp. Ở Thanh Vân, Hội Tiên Phong và Vọng Hải Trấn, bảng Hành trang có thêm kho 40 ô; đồ trong kho không bị dọn hay bán.
 
 ## Bí cảnh và thủ lĩnh
 
 Từ nhiệm vụ 27, gặp Lâm Tịch ở Hội Tiên Phong để vào Kiếm Trủng Bí Cảnh: ba phòng quái rồi tới trùm, 15 phút, ngã ba lần thì phải ra, mỗi ngày hai lượt. Tổ đội vào sau sẽ nhập vào lượt đang mở; quái mạnh theo cấp và số người.
 
-Sáu vùng đất có một thủ lĩnh đứng ở chỗ cố định, hạ rồi ba phút sau mới hiện lại. Mỗi con có vài đòn riêng, đều báo trước bằng vòng đỏ hoặc động tác vung tay. Màu tên cho biết có nên đánh không: đỏ là nó hơn cấp bạn, vàng là ngang sức, xanh là đã dễ.
+Bảy vùng đất có một thủ lĩnh đứng ở chỗ cố định, hạ rồi ba phút sau mới hiện lại. Mỗi con có vài đòn riêng, đều báo trước bằng vòng đỏ hoặc động tác vung tay. Màu tên cho biết có nên đánh không: đỏ là nó hơn cấp bạn, vàng là ngang sức, xanh là đã dễ.
 
 Trong một ngày, ba lần đầu hạ cùng một thủ lĩnh hoặc trùm được đủ thưởng, ba lần sau được một nửa, từ lần thứ bảy còn 20%.
 

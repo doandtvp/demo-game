@@ -72,6 +72,10 @@
   .world-map {
     width: min(100%, (100vh - 184px) * 2.05);
   }
+  /* giấy còn nhỏ mà vùng thì đông: chỉ ghi tên vùng đang chọn, chạm vào hình là biết tên */
+  .map-node:not(.on) > b {
+    display: none;
+  }
   .anvil {
     grid-template-columns: auto 1fr;
     align-items: center;

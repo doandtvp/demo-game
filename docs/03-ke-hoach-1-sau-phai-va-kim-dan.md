@@ -1,6 +1,6 @@
 # Kế hoạch 1: đủ sáu phái và chương Kim Đan
 
-**Trạng thái:** đã chốt ngày 26/12/2026, không thêm gì nữa. Giai đoạn 1 làm xong ngày 28/12/2026, đã gộp vào `master`. Giai đoạn 2 làm xong và gộp cùng ngày. Giai đoạn 3 cũng làm xong và gộp cùng ngày. Giai đoạn 4 làm xong và gộp ngày 28/12/2026. Kết quả đo nằm ở [tài liệu 02](02-ke-hoach-game-tu-tien.md), các mục "M3, phần nền cho sáu phái", "M3, Thể Tu và Cung Tu", "M3, Cầm Tu" và "M3, Ảnh Tu".
+**Trạng thái:** đã chốt ngày 26/12/2026, không thêm gì nữa. Giai đoạn 1 làm xong ngày 28/12/2026, đã gộp vào `master`. Giai đoạn 2 làm xong và gộp cùng ngày. Giai đoạn 3 cũng làm xong và gộp cùng ngày. Giai đoạn 4 làm xong và gộp ngày 28/12/2026. Giai đoạn 5 làm xong ngày 28/12/2026 trên nhánh `m3-chuong-7`, chưa gộp. Kết quả đo nằm ở [tài liệu 02](02-ke-hoach-game-tu-tien.md), các mục "M3, phần nền cho sáu phái", "M3, Thể Tu và Cung Tu", "M3, Cầm Tu" và "M3, Ảnh Tu".
 **Làm trước** [kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md) về vật phẩm, linh thú, tọa kỵ, y phục.
 
 Bức tranh chung của cả game nằm ở [tài liệu 02](02-ke-hoach-game-tu-tien.md). Nếu hai bên nói khác nhau thì theo tài liệu này.

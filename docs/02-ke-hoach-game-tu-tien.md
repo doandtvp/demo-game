@@ -326,7 +326,7 @@ Nên cho 2–3 người chơi thử chương 1–6 ngay sau phần nền, để 
 
 - **Truyện cấp 12–20:** 15 nhiệm vụ mới, ba vùng Hội Tiên Phong, Huyết Phong Lâm, Cổ Chiến Trường, kết bằng trận Huyết Nguyệt Hộ Pháp.
 - **Bí cảnh:** Kiếm Trủng, 1–6 người, ba phòng và trùm Thủ Kiếm Giao Long, hai lượt mỗi ngày.
-- **Kỹ năng:** mỗi đạo tu có 6 chiêu chủ động và 2 tâm pháp, vẽ lại toàn bộ biểu tượng.
+- **Kỹ năng:** mỗi đạo tu có 6 chiêu chủ động và 2 tâm pháp, vẽ lại toàn bộ biểu tượng. Từ Kim Đan có thêm chiêu thứ bảy (chương 7).
 - **Thủ lĩnh:** 6 con, đứng chỗ cố định, có đòn riêng, có lệnh treo thưởng riêng; thêm Thiên Công Khôi Lỗi chỉ gặp trong bí cảnh.
 - **Yêu thú:** thêm 6 loài cấp 13–18 và 2 trùm, vẽ nhiều chi tiết và động tác hơn; thủ lĩnh có hình riêng chứ không phóng to quái thường.
 - **Khi ngã:** màn hình nhắc một việc nên làm nhất (mua đan, cộng điểm, cường hóa, hoặc mẹo với con vừa hạ mình).
@@ -506,6 +506,28 @@ Số quái bot hạ mỗi phút, trung bình 3 lượt, mỗi lượt 8 phút. M
 - **Kiếm Tu và Pháp Tu không có phần tích lực (`charge`):** không bị thiệt. Tích lực giúp bốn phái kia hạ trùm nhanh hơn 4–13%, còn Kiếm Tu đứng thứ hai và Pháp Tu đứng thứ tư về tốc độ hạ trùm.
 - **Chưa giải quyết:** Trư Đại Vương khi ngang cấp vẫn quá sức với mọi phái. Về tiền, Cầm Tu nhanh hơn mục tiêu nửa giờ, Pháp Tu chậm hơn nửa giờ; để nguyên vì lệch ít.
 - **Chưa kiểm chứng:** mọi số trên đo bằng bot đánh một mình. Chưa có người chơi thử, chưa thử điện thoại thật.
+
+### M3, chương 7: Kết Đan (28/12/2026)
+
+Giai đoạn 5 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Làm trên nhánh `m3-chuong-7`.
+
+- **Hai bản đồ biển:** Vọng Hải Trấn là cảng cá an toàn, có quán trọ bán đan và lò rèn. Toái Tinh Hải nửa trái là bãi cạn đi bộ được, nửa phải là nước sâu, phải tới Kim Đan mới ngự kiếm qua. Sét đánh xuống biển theo nhịp.
+- **Bảy nhiệm vụ 37–43:** từ hải đồ của mẹ Tô Linh tới lần kết đan trên biển. Hai nhân vật mới là Hải Bà và Lò Tám.
+- **Kim Đan kiếp:** sét để lại lửa trên đất, mưa lửa chừa vài bục đá, rồi tâm ma đánh lại bằng chiêu lướt và tuyệt kỹ của chính phái mình.
+- **Thủ lĩnh Ngao Đảo:** hòn đảo có rương báu là lưng rùa. Mai không đánh thủng, chỉ đánh được đầu; nước dâng thì phải leo lên xác thuyền.
+- **Chiêu thứ bảy** cho cả sáu phái, hai bậc trang bị mới (cấp 21 và 26) có hình riêng, và chuyển cấp cường hóa sang món mới cùng ô.
+- **Lỗi cũ đã sửa:** hai cảnh kiểm tra hình (thiên kiếp, bí cảnh) đặt nhân vật xa chỗ cần đứng nên lâu nay không diễn gì. Nay lệnh không chạy thì công cụ báo lỗi.
+
+| Kiểm tra                                           | Kết quả                                                                     |
+| -------------------------------------------------- | --------------------------------------------------------------------------- |
+| Bot chơi hết 43 nhiệm vụ, sáu phái mỗi phái 1 lượt | 76–95 phút, ngã 1–8 lần, vượt cả hai lần thiên kiếp ngay lần đầu            |
+| Hạ Ngao Đảo khi hơn nó 1 cấp (cấp 21)              | 38–73 giây, trung bình từng phái 44–65 giây, không ngã. Mục tiêu 45–60 giây |
+| Hạ Ngao Đảo khi kém nó 1 cấp (cấp 19)              | 52–97 giây, không ngã                                                       |
+| Treo máy ở Toái Tinh Hải, cấp 21                   | 21–32 con mỗi phút, không ngã, tới được mọi ổ quái kể cả Ngao Đảo           |
+| Chơi mạng, bấm qua mọi bảng                        | 29 bước đều đạt                                                             |
+
+- **Lệch mục tiêu nhẹ:** Ảnh Tu hạ Ngao Đảo nhanh hơn mục tiêu 1 giây, Thể Tu chậm hơn 5 giây; để nguyên.
+- **Chưa kiểm chứng:** số ở trên đo bằng bot. Chưa có người chơi thử, chưa thử điện thoại thật.
 
 ### M3. Lõi MMO (cấp 1–30)
 
