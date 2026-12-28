@@ -1,5 +1,5 @@
 /** Ghép mọi động tác của một đạo tu thành một dải khung hình liền nhau. */
-import { CLASS_IDS } from '@ctl/shared';
+import { ACTIVE_SKILL_SLOTS, CLASS_IDS } from '@ctl/shared';
 import type { ClassId } from '@ctl/shared';
 import { sinTurn } from '../../drawing/math';
 import { runLegs } from '../pose';
@@ -25,7 +25,7 @@ export type ClipName =
   | `atk${0 | 1 | 2}`
   | `atkA${0 | 1 | 2}`
   | `atkR${0 | 1 | 2}`
-  | `cast${0 | 1 | 2 | 3 | 4 | 5}`
+  | `cast${0 | 1 | 2 | 3 | 4 | 5 | 8}`
   | 'hurt'
   | 'dead'
   | 'fly'
@@ -62,7 +62,10 @@ const castClips = (casts: Move[]) =>
         -60 + 90 * sinTurn(t * 3),
         t > 0.15 && t < 0.85 ? -900 - 160 * sinTurn(t * 6) : 0,
       ];
-      return ['cast' + index, { frameCount: isLunge ? 16 : 20, duration, pose, wind: isLunge ? lungeWind : swirlWind }];
+      return [
+        'cast' + ACTIVE_SKILL_SLOTS[index],
+        { frameCount: isLunge ? 16 : 20, duration, pose, wind: isLunge ? lungeWind : swirlWind },
+      ];
     }),
   );
 

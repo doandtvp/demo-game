@@ -30,6 +30,17 @@ const WIDE: Partial<Pose> = { frontFootX: 7.5, backFootX: -7 };
 const DEEP: Partial<Pose> = { frontFootX: 9.5, backFootX: -8.5 };
 /** Nhấc rìu khỏi chỗ vừa chém rồi đưa về vai. */
 const SHOULDERING: Partial<Pose> = { ...bothHands(0.9, -0.3, -1.3), lean: 0.08, frontFootX: 5.5, backFootX: -5.5 };
+/** Hai tay dang rộng, ngực ưỡn ra. */
+const ROARING: Partial<Pose> = {
+  upperArm: 0.2,
+  forearm: -0.7,
+  weaponAngle: -1.1,
+  backUpperArm: 2.9,
+  backForearm: 3.7,
+  frontFootX: 8,
+  backFootX: -8,
+  blink: 2,
+};
 
 /** Ba nhịp đánh thường: bổ xuống, hất ngược lên, rồi nhảy lên giáng xuống đất. */
 const ATTACKS: Move[] = [
@@ -246,6 +257,17 @@ const CASTS: Move[] = [
       [0.5, { ...bothHands(0.55, 0.35, 0.26), ...DEEP, lean: 0.62, x: 6, y: 4.4, glow: 2 }, 'snap'],
       [0.78, { ...bothHands(0.58, 0.4, 0.3), ...DEEP, lean: 0.58, x: 6, y: 4.4, glow: 1 }],
       [0.91, SHOULDERING],
+      [1, {}],
+    ]),
+  },
+  // Kim Cương Bất Hoại: thu người vận khí rồi ưỡn ngực gầm lên, rìu chĩa ra sau
+  {
+    duration: 0.82,
+    pose: poseTrack(REST, [
+      [0, { ...bothHands(1.3, 0.3, -1.3), ...WIDE, lean: 0.3, y: 3 }],
+      [0.3, { ...bothHands(1.4, 0, -1.5), ...WIDE, lean: 0.42, y: 4.8, headY: 0.8, blink: 1, glow: 2.2 }, 'out'],
+      [0.42, { ...ROARING, lean: -0.24, y: -1.4, headY: -1, glow: 3 }, 'snap'],
+      [0.8, { ...ROARING, lean: -0.18, y: 0, headY: -0.8, glow: 2 }],
       [1, {}],
     ]),
   },

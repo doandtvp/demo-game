@@ -1,5 +1,5 @@
 /** Tung một chiêu. Cách đánh của từng chiêu nằm ở file của phái đó, con số nằm ở content/classes/. */
-import { ACTIVE_SKILL_COUNT } from '../../content/classes/class-types';
+import { ACTIVE_SKILL_SLOTS } from '../../content/classes/class-types';
 import type { LeveledValue, SkillDef } from '../../content/classes/class-types';
 import type { ClassId } from '../../core/types';
 import type { Mob } from '../../world/entities';
@@ -38,7 +38,8 @@ export const valueAtLevel = ({ base, perLevel }: LeveledValue, level: number) =>
 export function castSkill(player: Game, index: number) {
   const { character, motion } = player;
   const skill: SkillDef | undefined = player.classDef.skills[index];
-  if (!skill || index >= ACTIVE_SKILL_COUNT || player.skillCooldowns[index] > 0 || player.castTimer > 0) return;
+  if (!skill || !ACTIVE_SKILL_SLOTS.includes(index)) return;
+  if (player.skillCooldowns[index] > 0 || player.castTimer > 0) return;
   if (!character.skills[index]) {
     const text =
       character.level < skill.level ? `${skill.name} mở ở cấp ${skill.level}` : `Chưa lĩnh ngộ ${skill.name}`;

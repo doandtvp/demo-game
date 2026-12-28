@@ -1,5 +1,5 @@
-import { ACTIVE_SKILL_COUNT, AutoFarm, CLASSES, currentGuide, mobName } from '@ctl/shared';
-import type { FarmOptions, SkillDef } from '@ctl/shared';
+import { ACTIVE_SKILL_SLOTS, AutoFarm, CLASSES, currentGuide, mobName } from '@ctl/shared';
+import type { FarmOptions } from '@ctl/shared';
 import { miscIcon } from '../../art/icons/misc-icon';
 import { skillIcon } from '../../art/icons/skill-icon';
 import { h, img } from '../dom';
@@ -124,7 +124,8 @@ export class FarmPanel extends Panel {
   private renderSkillChoice() {
     const { classId, skills: levels } = this.character;
     const { skills: enabled } = this.options;
-    const renderSkill = (skill: SkillDef, index: number) => {
+    const renderSkill = (index: number) => {
+      const skill = CLASSES[classId].skills[index];
       const isLearned = levels[index] > 0;
       const toggle = () => this.change({ skills: enabled.map((isOn, other) => (other === index ? !isOn : isOn)) });
       return h(
@@ -139,12 +140,7 @@ export class FarmPanel extends Panel {
         img(skillIcon(classId, index)),
       );
     };
-    return h(
-      'div.field',
-      {},
-      h('span', {}, 'Chiêu'),
-      h('div.farm-skills', {}, ...CLASSES[classId].skills.slice(0, ACTIVE_SKILL_COUNT).map(renderSkill)),
-    );
+    return h('div.field', {}, h('span', {}, 'Chiêu'), h('div.farm-skills', {}, ...ACTIVE_SKILL_SLOTS.map(renderSkill)));
   }
 
   private renderFooter() {

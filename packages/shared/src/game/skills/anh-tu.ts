@@ -5,7 +5,7 @@ import type { Mob } from '../../world/entities';
 import { hitMob, mobsAround, mobsInFront } from '../combat';
 import type { Game } from '../game';
 import { placeBehind } from '../stealth';
-import { dragTo, moveCaster, raiseGuard, repeat } from './cast-kit';
+import { assumeForm, dragTo, moveCaster, raiseGuard, repeat } from './cast-kit';
 import type { SkillBook } from './cast-kit';
 
 /** Lưỡi móc bay bấy nhiêu giây thì trúng. */
@@ -55,6 +55,7 @@ function pullSelfTo(player: Game, mob: Mob) {
 export const ANH_TU_SKILLS: SkillBook = {
   free: {
     don_anh: raiseGuard,
+    bach_quy: assumeForm,
     nguyet_nha({ player, skill, damageMultiplier }) {
       repeat(player, 5, 0.1, 0.13, () => {
         for (const mob of mobsAround(player, player.motion.x, player.motion.y, skill.range)) {

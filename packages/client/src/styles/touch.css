@@ -6,7 +6,7 @@
   bottom: 12px;
   transform: none;
   display: grid;
-  grid-template: '. drinkHp drinkMp farm' auto 'skill3 skill4 skill5 fly' auto 'skill0 skill1 skill2 dash' auto 'jump jump attack attack' auto/56px 56px 56px 56px;
+  grid-template: 'skill8 drinkHp drinkMp farm' auto 'skill3 skill4 skill5 fly' auto 'skill0 skill1 skill2 dash' auto 'jump jump attack attack' auto/56px 56px 56px 56px;
   place-items: end center;
   gap: 6px;
 }

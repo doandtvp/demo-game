@@ -24,6 +24,7 @@ export interface RemotePlayer extends PlayerInfo {
   dead: boolean;
   shielded: boolean;
   boosted: boolean;
+  transformed: boolean;
   hp: number;
   acts: { code: number; value: number }[];
 }
@@ -162,6 +163,7 @@ function placeRemotePlayers(game: NetGame, { from, to, blend }: Frame) {
       dead: has(PLAYER_FLAGS.dead),
       shielded: has(PLAYER_FLAGS.shielded),
       boosted: has(PLAYER_FLAGS.boosted),
+      transformed: has(PLAYER_FLAGS.transformed),
     } satisfies Partial<RemotePlayer>);
   }
   for (const id of game.remotePlayers.keys()) {

@@ -3,6 +3,7 @@ import type { WorldEffectName } from '@ctl/shared';
 import type { Point } from '../art/drawing/math';
 import { randomAngle } from '../scene/scene-kit';
 import { AMBER, ICE, LEAF, SKY, TEAL } from './colors';
+import { CORE_SKILL_EFFECTS } from './core-skill-effects';
 import { MUSIC_EFFECTS } from './music-effects';
 import { SHADOW_EFFECTS } from './shadow-effects';
 import type { SpellEffects } from './spell-effects';
@@ -57,6 +58,9 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
   // đàn và nguyệt nha
   ...MUSIC_EFFECTS,
   ...SHADOW_EFFECTS,
+
+  // thần thông Kim Đan
+  ...CORE_SKILL_EFFECTS,
 
   // quái, thủ lĩnh, trùm
   guard({ stage: { effects } }, x, y, direction) {

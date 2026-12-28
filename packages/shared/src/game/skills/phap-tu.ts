@@ -1,9 +1,30 @@
+import type { ElementId } from '../../core/types';
 import { holdMob } from '../../world/control';
+import type { Mob } from '../../world/entities';
 import { groundYBelow } from '../../world/terrain';
 import { inflictWound } from '../../world/wounds';
 import { fireShot, hitMob, mobsAround } from '../combat';
+import type { Game } from '../game';
+import { healByFraction } from '../support';
 import { dash, dragTo, repeat } from './cast-kit';
 import type { SkillBook } from './cast-kit';
+
+/** Mỗi hệ để lại một thứ riêng sau cú nổ. Thứ tự là vòng tương sinh: Kim, Thủy, Mộc, Hỏa, Thổ. */
+const ELEMENT_BURSTS: {
+  element: ElementId;
+  isSureCrit?: true;
+  heals?: true;
+  onHit?: (mob: Mob, player: Game) => void;
+}[] = [
+  { element: 'kim', isSureCrit: true },
+  { element: 'thuy', onHit: mob => (mob.slowTimer = Math.max(mob.slowTimer, 3)) },
+  { element: 'moc', heals: true },
+  { element: 'hoa', onHit: (mob, player) => inflictWound(mob, 'burn', player, { seconds: 5, damageMultiplier: 0.2 }) },
+  { element: 'tho', onHit: mob => holdMob(mob, 1, 'stun') },
+];
+const ELEMENT_BURST_RADIUS = 82;
+/** Cú nổ hệ Mộc trả lại bấy nhiêu phần máu. */
+const WOOD_HEALING = 0.06;
 
 export const PHAP_TU_SKILLS: SkillBook = {
   free: {
@@ -70,6 +91,25 @@ export const PHAP_TU_SKILLS: SkillBook = {
         player.world.emit({ type: 'effect', effect: 'thunder', x: boltX, y, radius: 46 });
         for (const mob of mobsAround(player, x, y, 60)) {
           hitMob(player, mob, damageMultiplier, 0);
+        }
+      });
+    },
+    /** Năm hệ nối nhau nổ, cú sau đuổi theo mục tiêu; nó ngã rồi thì nổ nốt ở chỗ cũ. */
+    ngu_hanh({ player, damageMultiplier, target }) {
+      const { world } = player;
+      repeat(player, ELEMENT_BURSTS.length, 0.25, 0.3, i => {
+        const { isSureCrit, heals, onHit } = ELEMENT_BURSTS[i];
+        const { x, y } = target.body;
+        world.emit({ type: 'effect', effect: 'elementBurst', x, y: groundYBelow(world, x, y), radius: i });
+        for (const mob of mobsAround(player, x, y, ELEMENT_BURST_RADIUS)) {
+          hitMob(player, mob, damageMultiplier, 0, isSureCrit);
+          if (mob.state !== 'dead') {
+            onHit?.(mob, player);
+          }
+        }
+        const amount = heals ? healByFraction(player, WOOD_HEALING) : 0;
+        if (amount) {
+          player.emit({ type: 'heal', amount });
         }
       });
     },

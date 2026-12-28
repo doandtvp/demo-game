@@ -119,5 +119,17 @@ export const CAM_TU: ClassDef = {
       passive: { hp: [0, 0.05], mp: [0, 0.05] },
       description: 'Lòng lặng như mặt hồ sau tiếng đàn cuối. Tăng sinh lực và linh lực.',
     },
+    {
+      id: 'phuong_minh',
+      name: 'Phượng Minh Cửu Thiên',
+      level: 21,
+      mp: 66,
+      cooldown: 34,
+      range: 240,
+      damage: 2.4,
+      damagePerLevel: 0.31,
+      heal: { base: 0.3, perLevel: 0.03 },
+      description: 'Phượng hoàng cất tiếng: cả tổ đội hồi máu lớn, người đang ngã đứng dậy, kẻ địch ở gần bị lửa quét.',
+    },
   ],
 };

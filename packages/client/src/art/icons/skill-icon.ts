@@ -3,6 +3,7 @@ import { mixColor } from '../drawing/colors';
 import { Raster } from '../drawing/raster';
 import { AXE_SKILL_ICONS } from './axe-skill-icons';
 import { BOW_SKILL_ICONS } from './bow-skill-icons';
+import { CORE_SKILL_ICONS } from './core-skill-icons';
 import { cachedImage } from './image-cache';
 import { PASSIVE_SKILL_ICONS } from './passive-skill-icons';
 import { ICON_SIZE } from './skill-icon-kit';
@@ -12,14 +13,14 @@ import { SPELL_SKILL_ICONS } from './spell-skill-icons';
 import { SWORD_SKILL_ICONS } from './sword-skill-icons';
 import { ZITHER_SKILL_ICONS } from './zither-skill-icons';
 
-/** Theo thứ tự chiêu trong bảng kỹ năng: chiêu bấm trước, tâm pháp sau. */
+/** Theo thứ tự chiêu trong bảng kỹ năng: sáu chiêu bấm, hai tâm pháp, rồi thần thông Kim Đan. */
 const SKILL_ICONS: Record<ClassId, IconPainter[]> = {
-  kiem: [...SWORD_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.kiem],
-  phap: [...SPELL_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.phap],
-  the: [...AXE_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.the],
-  cung: [...BOW_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.cung],
-  cam: [...ZITHER_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.cam],
-  anh: [...CRESCENT_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.anh],
+  kiem: [...SWORD_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.kiem, CORE_SKILL_ICONS.kiem],
+  phap: [...SPELL_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.phap, CORE_SKILL_ICONS.phap],
+  the: [...AXE_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.the, CORE_SKILL_ICONS.the],
+  cung: [...BOW_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.cung, CORE_SKILL_ICONS.cung],
+  cam: [...ZITHER_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.cam, CORE_SKILL_ICONS.cam],
+  anh: [...CRESCENT_SKILL_ICONS, ...PASSIVE_SKILL_ICONS.anh, CORE_SKILL_ICONS.anh],
 };
 
 function drawSkillIcon(classId: ClassId, index: number): HTMLCanvasElement {

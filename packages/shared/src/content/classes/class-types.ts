@@ -18,6 +18,15 @@ export interface GuardDef {
   blades?: { interval: number; radius: number };
 }
 
+/** Hóa thân: trong mấy giây đổi hẳn cách chịu đòn hoặc cách ra đòn. Mỗi phái có nhiều nhất một chiêu như vậy. */
+export interface FormDef {
+  seconds: number;
+  /** Không ngã được: máu xuống tới 1 thì dừng. Hết giờ nổ ra quanh mình, chịu mất trọn một thanh máu thì nổ mạnh thêm `bonus` phần. */
+  undying?: { radius: number; bonus: number };
+  /** Đòn nào cũng tính là đánh từ sau lưng, và cứ mấy giây lũ quỷ lại cào kẻ gần nhất. */
+  haunts?: { interval: number; radius: number };
+}
+
 /** Con số lớn dần theo cấp chiêu. */
 export interface LeveledValue {
   base: number;
@@ -41,6 +50,7 @@ export interface SkillDef {
   /** Đang đứng đất thì bật lên với vận tốc này. */
   leapSpeed?: number;
   guard?: GuardDef;
+  form?: FormDef;
   /** Hồi bấy nhiêu phần máu tối đa cho mỗi người. */
   heal?: LeveledValue;
   /** Tăng công thêm bấy nhiêu phần. */
@@ -103,7 +113,11 @@ export interface ClassDef {
 
 export const MAX_SKILL_LEVEL = 5;
 
-/** Số chiêu chủ động; các mục phía sau trong danh sách là tâm pháp bị động. */
-export const ACTIVE_SKILL_COUNT = 6;
+/** Ô 6 và 7 là tâm pháp. Thần thông Kim Đan ra đời sau nên nằm ở ô 8: bản lưu nhớ cấp chiêu theo ô, chen vào giữa là lệch hết. */
+export const CORE_SKILL_SLOT = 8;
 
-export const ACTIVE_SKILL_SLOTS = [0, 1, 2, 3, 4, 5];
+/** Ô của các chiêu chủ động, theo thứ tự mở. */
+export const ACTIVE_SKILL_SLOTS = [0, 1, 2, 3, 4, 5, CORE_SKILL_SLOT];
+
+/** Độ dài của những bảng ghi theo ô chiêu. */
+export const SKILL_SLOT_COUNT = CORE_SKILL_SLOT + 1;

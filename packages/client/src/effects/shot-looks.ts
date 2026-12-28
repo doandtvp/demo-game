@@ -42,6 +42,7 @@ export const SHOT_LOOKS: Record<Shot['kind'], ShotLook> = {
   pin: { effect: 'pinArrow', trailColor: ICE, hitColor: ICE },
   pierce: { effect: 'pierceArrow', trailColor: LEAF, hitColor: LEAF },
   sun: { effect: 'sunArrow', trailColor: 0xffb040, hitColor: 0xffd070 },
+  star: { effect: 'starArrow', trailColor: 0xa8c8ff, hitColor: 0xffe9a0 },
   note: { effect: 'musicNote', trailColor: ROSE, scale: 0.8, rotates: false, hitColor: ROSE, origin: [0.58, 0.5] },
   wave: { effect: 'soundBlade', trailColor: ROSE, hitColor: ROSE, origin: [0.82, 0.5] },
 };

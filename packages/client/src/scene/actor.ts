@@ -1,6 +1,6 @@
 /** Một người trên màn hình, là chính mình hoặc người chơi khác. */
 import type * as Phaser from 'phaser';
-import { ACTIVE_SKILL_COUNT, CLASSES } from '@ctl/shared';
+import { CLASSES } from '@ctl/shared';
 import type { ClassId } from '@ctl/shared';
 import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
 import { HERO_CLIP_RANGES, heroFrameAt } from '../art/characters/hero/hero-clips';
@@ -118,7 +118,7 @@ export class Actor {
     this.restTime = 0;
   }
   cast(skill: number) {
-    this.startAction(`cast${Math.max(0, Math.min(ACTIVE_SKILL_COUNT - 1, skill))}` as ClipName);
+    this.startAction(`cast${skill}` as ClipName);
     this.restTime = 0;
   }
   flip() {

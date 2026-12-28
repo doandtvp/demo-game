@@ -119,5 +119,16 @@ export const CUNG_TU: ClassDef = {
       passive: { eva: [0, 0.06], atk: [0, 0.03] },
       description: 'Thân nhẹ như gió lùa qua kẽ lá. Tăng né tránh và công.',
     },
+    {
+      id: 'cuu_tinh',
+      name: 'Cửu Tinh Liên Châu',
+      level: 21,
+      mp: 62,
+      cooldown: 28,
+      range: 250,
+      damage: 0.62,
+      damagePerLevel: 0.08,
+      description: 'Chín mũi tên sao nối đuôi nhau găm vào một mục tiêu, mũi cuối nặng gấp đôi.',
+    },
   ],
 };

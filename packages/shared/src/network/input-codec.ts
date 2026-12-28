@@ -1,5 +1,5 @@
 /** Đóng gói phím bấm. */
-import { ACTIVE_SKILL_COUNT } from '../content/classes/class-types';
+import { SKILL_SLOT_COUNT } from '../content/classes/class-types';
 import { noInput } from '../game/input';
 import type { Input } from '../game/input';
 
@@ -39,7 +39,7 @@ export function unpackInput(a: ArrayLike<unknown>, at = 0): Input | null {
   INPUT_FLAGS.forEach((name, bit) => {
     input[name] = !!(numbers[0] & (1 << bit));
   });
-  input.skill = Math.min(ACTIVE_SKILL_COUNT, (numbers[0] >> 8) & 15) - 1;
+  input.skill = Math.min(SKILL_SLOT_COUNT, (numbers[0] >> 8) & 15) - 1;
   input.face = Math.min(1, ((numbers[0] >> 12) & 3) - 1);
   input.move = numbers[1] / 100;
   input.moveY = numbers[2] / 100;

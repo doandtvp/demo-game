@@ -17,6 +17,24 @@ const REST: Pose = {
 
 /** Tay sau bắt ấn. */
 const SEAL_HAND: Partial<Pose> = { backUpperArm: 0.55, backForearm: -0.9 };
+/** Hai tay nắm kiếm: giơ quá đầu, và vừa chém tới đất. */
+const OVERHEAD: Partial<Pose> = {
+  upperArm: -1.7,
+  forearm: -2,
+  weaponAngle: -1.7,
+  backUpperArm: -1.4,
+  backForearm: -1.9,
+};
+const CLEAVED: Partial<Pose> = {
+  upperArm: 0.55,
+  forearm: 0.4,
+  weaponAngle: 0.42,
+  backUpperArm: 0.7,
+  backForearm: 0.35,
+  frontFootX: 9.5,
+  backFootX: -8.5,
+  blink: 2,
+};
 
 /** Ba nhịp đánh thường: lấy đà ngắn, chém gọn, thu thế mềm. */
 const ATTACKS: Move[] = [
@@ -598,6 +616,18 @@ const CASTS: Move[] = [
           glow: 1.4,
         },
       ],
+      [1, {}],
+    ]),
+  },
+  // Kiếm Đan Xuất Khiếu: giơ kiếm quá đầu cho kim đan hóa kiếm, rồi cả người chém xuống
+  {
+    duration: 1.04,
+    pose: poseTrack(REST, [
+      [0, { ...SEAL_HAND, upperArm: 1.2, forearm: 0.2, weaponAngle: -0.6, y: 1.6, blink: 1 }],
+      [0.18, { ...OVERHEAD, lean: -0.12, y: -1.6, headY: -0.8, blink: 1, glow: 1.8 }, 'out'],
+      [0.44, { ...OVERHEAD, lean: -0.28, x: -2, y: -2.2, headY: -1, blink: 1, glow: 2.8 }],
+      [0.51, { ...CLEAVED, lean: 0.62, x: 6, y: 4.4, glow: 2.4 }, 'snap'],
+      [0.82, { ...CLEAVED, lean: 0.54, x: 5, y: 4.2, glow: 1 }],
       [1, {}],
     ]),
   },

@@ -48,11 +48,7 @@ export class RemotePlayers {
       actor: new Actor(scene, scene.wardrobe, player.classId, 27),
       label: createLabel(scene, player.name, 7, STRANGER_COLOR).setDepth(44),
       sword: scene.add.image(0, 0, particleTexture('flightSword')).setDepth(26).setVisible(false),
-      bubble: scene.add
-        .image(0, 0, effectTexture('spiritShield'), 0)
-        .setDepth(28)
-        .setTint(CLASS_EFFECTS[player.classId].guard?.bubble ?? 0xffffff)
-        .setVisible(false),
+      bubble: scene.add.image(0, 0, effectTexture('spiritShield'), 0).setDepth(28).setVisible(false),
       shadow: createShadow(scene),
     };
     this.views.set(player.id, view);
@@ -76,8 +72,10 @@ export class RemotePlayers {
     const x = lerp(player.prevX, player.x, app.alpha);
     const y = lerp(player.prevY, player.y, app.alpha);
     const bodyY = y + (player.flying ? Math.sin(clock * 3 + player.id) * 1.8 : 0);
-    const { classId, dead, dashing, flying, onGround, shielded, vx, vy } = player;
+    const { classId, dead, dashing, flying, onGround, shielded, transformed, vx, vy } = player;
     const isConcealed = shielded && guardsByHiding(classId);
+    const { form, guard } = CLASS_EFFECTS[classId];
+    const aura = transformed ? form : shielded ? guard : undefined;
     actor.dress({ classId, robe: player.robeTier, weapon: player.weaponTier });
     for (const act of player.acts) {
       this.playAct(player, view, act);
@@ -85,6 +83,7 @@ export class RemotePlayers {
     player.acts.length = 0;
     actor.update(x, bodyY, player.face, { dead, dashing, hurt: false, flying, onGround, vx, vy, calm: true }, dt);
     actor.sprite.setAlpha(dead ? 0.7 : actor.isVanished(dashing) ? 0.08 : isConcealed ? HIDDEN_ALPHA : 1);
+    actor.sprite.setTint(aura?.bodyTint ?? 0xffffff);
     placeShadow(shadow, game.map.tiles, x, y, 24);
     if (isConcealed) {
       shadow.setVisible(false);
@@ -94,7 +93,8 @@ export class RemotePlayers {
       .setPosition(x, bodyY + 3)
       .setScale(player.face, 1);
     bubble
-      .setVisible(shielded && !isConcealed)
+      .setVisible(!!aura?.bubble)
+      .setTint(aura?.bubble ?? 0xffffff)
       .setPosition(x, y - 17)
       .setAlpha(0.6)
       .setFrame(loopFrame(clock, 0.075, 16), false, false);

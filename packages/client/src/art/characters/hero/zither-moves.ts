@@ -30,6 +30,7 @@ const flickAt = (reach: number, height = 0.8): Partial<Pose> => ({
 });
 const FIRM: Partial<Pose> = { frontFootX: 6, backFootX: -5.6 };
 const DEEP: Partial<Pose> = { frontFootX: 8, backFootX: -7.4, y: 3 };
+const SOARING: Partial<Pose> = { frontFootX: 2, frontFootY: -4, backFootX: -5, backFootY: -7, headY: -0.6 };
 /** Ngồi xếp bằng, đàn đặt trên gối. */
 const SEATED: Partial<Pose> = {
   ...HOLD,
@@ -202,6 +203,18 @@ const CASTS: Move[] = [
       [0.44, { ...SEATED, y: -4.6, upperArm: 1.45, forearm: 0, blink: 1, glow: 2 }],
       [0.6, { ...SEATED, y: -4.8, upperArm: 0.8, forearm: -0.1, blink: 1, glow: 2.4 }],
       [0.84, { ...SEATED, y: -3, upperArm: 0.3, forearm: -0.9, headY: -0.6, blink: 1, glow: 1.6 }],
+      [1, {}],
+    ]),
+  },
+  // Phượng Minh Cửu Thiên: bay lên quét cả bảy dây, người ngửa ra như phượng dang cánh
+  {
+    duration: 1.12,
+    pose: poseTrack(REST, [
+      [0, { ...pluckAt(0.1), ...DEEP, lean: 0.14 }],
+      [0.2, { ...flickAt(0.1, 1.5), ...SOARING, lean: -0.1, y: -4, glow: 1.8 }, 'out'],
+      [0.33, { ...flickAt(0.1, 1.7), ...SOARING, lean: -0.18, y: -6, glow: 2.6 }],
+      [0.39, { ...flickAt(1, 1.7), ...SOARING, lean: 0.14, x: 1, y: -7, glow: 3 }, 'snap'],
+      [0.76, { ...flickAt(1.1, 1.9), ...SOARING, lean: -0.06, y: -5.4, headY: -1, blink: 1, glow: 2 }],
       [1, {}],
     ]),
   },

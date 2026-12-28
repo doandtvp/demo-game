@@ -1,14 +1,15 @@
 /** Tự đánh và người chơi máy chọn chiêu nào lúc nào. */
+import { CORE_SKILL_SLOT } from '../content/classes/class-types';
 import type { SkillDef } from '../content/classes/class-types';
 import type { Game } from '../game/game';
 import { placeBehind } from '../game/stealth';
-import { alliesAround } from '../game/support';
+import { alliesAround, fallenAlliesAround } from '../game/support';
 import { isFlying, isTooHeavy } from '../world/entities';
 import type { Mob } from '../world/entities';
 import { hasFloorAt } from '../world/terrain';
 
 /** Thứ tự ưu tiên theo ô chiêu: chiêu mạnh trước. */
-const SKILL_PRIORITY = [5, 2, 4, 3, 1, 0];
+const SKILL_PRIORITY = [CORE_SKILL_SLOT, 5, 2, 4, 3, 1, 0];
 const DASH_DISTANCE = 110;
 const RETREAT_DISTANCE = 90;
 
@@ -93,6 +94,14 @@ const reapRule: CastRule = (game, target, situation, skill) =>
   isWorthBigSkill(target, situation) &&
   horizontalRule(game, target, situation, skill);
 
+/** Không ngã được mấy giây: để dành cho lúc đã sứt mẻ nhiều hoặc bị vây kín. */
+const lastStandRule: CastRule = (game, target, { gap, crowd }) =>
+  gap < 60 && target.aggressive && (crowd > 2 || game.character.hp < game.stats.hp * 0.55);
+
+/** Có người ngã thì đỡ dậy ngay, còn không thì như chiêu hồi máu. */
+const raiseRule: CastRule = (game, target, situation, skill) =>
+  fallenAlliesAround(game, game.motion, skill.range).length > 0 || healRule(game, target, situation, skill);
+
 /** Chiêu không có trong bảng thì theo luật chung của chiêu tấn công. */
 const CAST_RULES: Partial<Record<string, CastRule>> = {
   kiem_khi: horizontalRule,
@@ -100,6 +109,15 @@ const CAST_RULES: Partial<Record<string, CastRule>> = {
   van_kiem: horizontalRule,
   truy_anh: dashRule(0),
   kiem_vuc: closeRule(50),
+  kiem_dan: (game, target, situation, skill) =>
+    isWorthBigSkill(target, situation) && horizontalRule(game, target, situation, skill),
+  ngu_hanh: (game, target, situation, skill) =>
+    isWorthBigSkill(target, situation) && attackRule(game, target, situation, skill),
+  kim_cuong: lastStandRule,
+  cuu_tinh: (game, target, situation, skill) =>
+    situation.isTough && target.aggressive && attackRule(game, target, situation, skill),
+  phuong_minh: raiseRule,
+  bach_quy: closeRule(60),
   long_quyen: horizontalRule,
   thuan_di: dashRule(-20),
   khai_son: (game, target, situation, skill) => !isFlying(target) && horizontalRule(game, target, situation, skill),

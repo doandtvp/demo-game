@@ -46,7 +46,7 @@ describe('tự treo máy', () => {
     const usedSkills = new Set<number>();
     const farm = new AutoFarm(game, {
       ...DEFAULT_FARM_OPTIONS,
-      skills: [true, false, false, false, false, false],
+      skills: DEFAULT_FARM_OPTIONS.skills.map((_, index) => index === 0),
       hpThreshold: 0,
       mpThreshold: 0,
       pickUpDrops: false,
@@ -137,7 +137,7 @@ describe('tùy chọn treo máy đã lưu', () => {
       ...DEFAULT_FARM_OPTIONS,
       mpThreshold: 40,
       stayNearby: true,
-      skills: [false, true, true, true, true, true],
+      skills: DEFAULT_FARM_OPTIONS.skills.map((_, index) => index > 0),
     });
   });
   it('vẫn hiểu tùy chọn lưu theo tên cũ', () => {

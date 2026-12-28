@@ -11,6 +11,7 @@ export const KIEM_TU_CASTS: CastStyles = {
   truy_anh: { color: SKY, play: castShadowChase },
   ngu_kiem: { color: SKY, circle: 'big', play: castFlyingSwords },
   kiem_vuc: { color: 0xbfe8ff, circle: 'huge', play: castSwordDomain },
+  kiem_dan: { color: GOLD, circle: 'huge', play: castCoreSword },
 };
 
 function castSwordWave(spells: SpellEffects, { at, face, alpha }: Cast) {
@@ -145,4 +146,35 @@ function castFlyingSwords(spells: SpellEffects, { at, face, alpha }: Cast) {
 
 function castSwordDomain(spells: SpellEffects, cast: Cast) {
   drawBeam(spells, { ...cast, alpha: 0.8 * cast.alpha }, 0xcfeaff, 1.25, 1);
+}
+
+/** Kim đan rời khỏi người, lơ lửng trên đầu lớn dần tới lúc hóa kiếm. */
+function castCoreSword(spells: SpellEffects, cast: Cast) {
+  const { at, alpha } = cast;
+  const { effects } = spells.stage;
+  drawBeam(spells, { ...cast, alpha: 0.7 * alpha }, GOLD, 0.8, 0.7);
+  effects.sprite('glow', 0, -58, {
+    follow: at,
+    tint: GOLD,
+    additive: true,
+    scale: 0.2,
+    endScale: 5,
+    duration: 0.5,
+    fade: 'late',
+    alpha,
+  });
+  for (let i = 0; i < 18 * effects.amount; i++) {
+    const angle = (i / 18) * Math.PI * 2;
+    effects.sprite('spark', Math.cos(angle) * 46, -58 + Math.sin(angle) * 46, {
+      follow: at,
+      tint: 0xffe8a8,
+      additive: true,
+      vx: -Math.cos(angle) * 110,
+      vy: -Math.sin(angle) * 110,
+      duration: 0.4,
+      delay: (i % 6) * 0.03,
+      fade: 'late',
+      alpha,
+    });
+  }
 }

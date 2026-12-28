@@ -4,6 +4,7 @@ import { drawBeam, forwardAngle } from './cast-kit';
 import type { Cast, CastStyles } from './cast-kit';
 
 const SUN = 0xffc050;
+const STARLIGHT = 0xa8c8ff;
 
 export const CUNG_TU_CASTS: CastStyles = {
   truy_hon: { color: WIND, circle: 'small', play: castSeekers },
@@ -12,6 +13,7 @@ export const CUNG_TU_CASTS: CastStyles = {
   hoi_yen: { color: WIND, play: castSwallowStep },
   lac_tinh: { color: LEAF, circle: 'big', play: castStarfall },
   xa_nhat: { color: SUN, circle: 'huge', play: castSunShot },
+  cuu_tinh: { color: STARLIGHT, circle: 'big', play: castNineStars },
 };
 
 /** Dây cung bật: tia lóe ở tay cầm cung và một vòng khí dội ra. */
@@ -133,4 +135,22 @@ function castSunShot(spells: SpellEffects, cast: Cast) {
     spells.dust(x - face * 8, y, -face, 1.5);
     shake(0.35);
   });
+}
+
+/** Vòng sao dựng đứng trước mặt, mỗi mũi tên đi qua lại dội một nhịp. */
+function castNineStars(spells: SpellEffects, cast: Cast) {
+  const { at, face, alpha } = cast;
+  spells.stage.effects.play('runeCircle', face * 26, -18, {
+    follow: at,
+    tint: STARLIGHT,
+    rotation: Math.PI / 2,
+    scale: 0.5,
+    duration: 1.1,
+    fade: 'in',
+    depth: 32,
+    alpha,
+  });
+  for (let i = 0; i < 9; i++) {
+    snapString(spells, cast, i % 2 ? STARLIGHT : 0xffe9a0, 0.15 + i * 0.09, i === 8 ? 0.5 : 0.2);
+  }
 }

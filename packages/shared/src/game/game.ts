@@ -2,7 +2,7 @@ import { atBarrier } from '../character/character';
 import { expToLevelUp } from '../character/progression';
 import { computeStats } from '../character/stats';
 import type { Stats } from '../character/stats';
-import { ACTIVE_SKILL_COUNT } from '../content/classes/class-types';
+import { SKILL_SLOT_COUNT } from '../content/classes/class-types';
 import { CLASSES } from '../content/classes/classes';
 import type { ClassDef } from '../content/classes/class-types';
 import { dungeonRoom } from '../content/dungeons';
@@ -61,6 +61,7 @@ const COUNTDOWNS = [
   'shieldTimer',
   'boostTimer',
   'slowTimer',
+  'formTimer',
 ] as const;
 const isBossLike = (mob: Mob) => mob.rank === 2 || !!mob.def.boss;
 
@@ -101,13 +102,17 @@ export class Game {
   comboStep = 0;
   comboTimer = 0;
   castTimer = 0;
-  skillCooldowns: number[] = Array(ACTIVE_SKILL_COUNT).fill(0);
+  skillCooldowns: number[] = Array(SKILL_SLOT_COUNT).fill(0);
   potionCooldowns: [hp: number, mp: number] = [0, 0];
   shieldTimer = 0;
   shieldTickTimer = 0;
   /** Đang được tăng công: còn bao lâu và thêm bấy nhiêu phần. */
   boostTimer = 0;
   attackBoost = 0;
+  /** Đang hóa thân: còn bao lâu, bao lâu nữa lũ quỷ lại cào, đã chịu bao nhiêu sát thương. */
+  formTimer = 0;
+  formTickTimer = 0;
+  absorbedDamage = 0;
   /** Huyết Khí, Tiễn Ý… đang tích được, xem charge.ts. */
   charge = 0;
   /** Còn đang giao chiến: chưa hồi sức, chưa độn thổ được. */
@@ -251,6 +256,15 @@ export class Game {
     return this.shieldTimer > 0 ? this.classDef.skills[this.guardSkill]?.guard : undefined;
   }
 
+  /** Ô của chiêu hóa thân, -1 nếu phái này không có. */
+  get formSkill() {
+    return this.classDef.skills.findIndex(skill => skill.form);
+  }
+  /** Hình dạng đang hóa thân. */
+  get form() {
+    return this.formTimer > 0 ? this.classDef.skills[this.formSkill]?.form : undefined;
+  }
+
   // ---------- Bí cảnh ----------
   /** null khi không ở trong bí cảnh. Máy khách chơi mạng nhận sẵn từ máy chủ. */
   get dungeonView(): DungeonView | null {
@@ -334,6 +348,7 @@ export class Game {
     character.mp = Math.max(character.mp, stats.mp * vitals.mp);
     this.deadTimer = 0;
     this.combatTimer = 0;
+    this.formTimer = 0;
     this.charge = 0;
     this.enterMap(map, x, y);
     this.invulnerableTimer = vitals.safeSeconds;

@@ -108,5 +108,17 @@ export const PHAP_TU: ClassDef = {
       passive: { crit: [9, 0], hp: [0, 0.04] },
       description: 'Thần thức tụ lại thành hình. Tăng chí mạng và sinh lực.',
     },
+    {
+      id: 'ngu_hanh',
+      name: 'Ngũ Hành Luân Chuyển',
+      level: 21,
+      mp: 66,
+      cooldown: 28,
+      range: 200,
+      damage: 1.25,
+      damagePerLevel: 0.16,
+      description:
+        'Năm hệ lần lượt nổ trong một vùng: Kim chắc chắn chí mạng, Mộc hồi máu, Thủy làm chậm, Hỏa gây bỏng, Thổ làm choáng.',
+    },
   ],
 };

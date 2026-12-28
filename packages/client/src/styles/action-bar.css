@@ -51,6 +51,12 @@
   grid-area: auto !important;
 }
 
+/* Thần thông Kim Đan đứng cột riêng, giữa hai hàng chiêu. */
+.action-bar:not(.touch) .slot.core-slot {
+  grid-area: 1/4/3/5 !important;
+  align-self: center;
+}
+
 .hud:not(.has-two-skill-rows) .skill-slots .slot:nth-child(-n + 3) {
   display: none;
 }

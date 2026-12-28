@@ -297,7 +297,7 @@ describe('chơi qua đường truyền có độ trễ', () => {
   test.each(['cau_hon', 'di_hinh'])('Ảnh Tu ra sau lưng địch bằng %s: máy khách đoán đúng chỗ đáp', skillId => {
     const simulation = new NetworkSimulation(75, 20);
     const character = newCharacter('Ảnh', 'anh', 1);
-    Object.assign(character, { map: 'linh_dien', level: 20, skills: [5, 5, 5, 5, 5, 5, 0, 0], mp: 200 });
+    Object.assign(character, { map: 'linh_dien', level: 20, skills: [5, 5, 5, 5, 5, 5, 0, 0, 0], mp: 200 });
     const bot = simulation.addPlayer(character);
     const { game } = bot.serverSide!();
     // thủ lĩnh thì Câu Hồn mới kéo mình tới; giữ nó đứng im cho máy khách và máy chủ thấy cùng một chỗ

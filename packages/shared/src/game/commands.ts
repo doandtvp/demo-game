@@ -8,6 +8,7 @@ import {
   takeOutItem,
 } from '../character/inventory';
 import { ATTRIBUTE_IDS } from '../character/stats';
+import { SKILL_SLOT_COUNT } from '../content/classes/class-types';
 import { CLASSES } from '../content/classes/classes';
 import { DUNGEON_IDS, DUNGEONS } from '../content/dungeons';
 import { MAPS } from '../content/maps/maps';
@@ -102,7 +103,7 @@ const HANDLERS: CommandHandlers = {
   allocate: (game, [attribute, points]) =>
     allocate(game, requireOneOf(attribute, ATTRIBUTE_IDS as AttributeId[]), requireInteger(points, 1, 999)),
   autoAllocate: game => autoAllocate(game),
-  learn: (game, [skill]) => learn(game, requireInteger(skill, 0, 7)),
+  learn: (game, [skill]) => learn(game, requireInteger(skill, 0, SKILL_SLOT_COUNT - 1)),
   resetPoints: (game, [kind]) => resetPoints(game, requireOneOf(kind, ['attributes', 'skills'] as const)),
   equip: (game, [uid]) => equip(game, requireItemUid(uid)),
   unequip: (game, [slot]) => unequip(game, requireOneOf(slot, SLOTS)),

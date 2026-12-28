@@ -266,7 +266,7 @@ async function checkDungeon(player: OnlinePlayer) {
   const { character, page } = player;
   character.quest.state = 'offer';
   const visitedMaps: Character['visitedMaps'] = [...character.visitedMaps, 'hac_phong', 'van_hai', 'tien_mon'];
-  await player.edit({ level: 20, exp: 0, skillPoints: 6, skills: [3, 3, 3, 0, 1, 1, 0, 0], visitedMaps }, 36);
+  await player.edit({ level: 20, exp: 0, skillPoints: 6, skills: [3, 3, 3, 0, 1, 1, 0, 0, 0], visitedMaps }, 36);
   await player.travelTo(5);
   await player.expect('sang Hội Tiên Phong', () => player.session.room?.mapId === 'tien_mon');
   await page.waitForTimeout(1500);

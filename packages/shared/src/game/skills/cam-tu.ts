@@ -2,7 +2,7 @@ import { holdMob } from '../../world/control';
 import { groundYBelow } from '../../world/terrain';
 import { fireShot, hitMob, mobsAround } from '../combat';
 import type { Game } from '../game';
-import { alliesAround, boostAttack, healByFraction } from '../support';
+import { alliesAround, boostAttack, fallenAlliesAround, healByFraction, raiseAlly } from '../support';
 import { dash, repeat } from './cast-kit';
 import type { SkillBook } from './cast-kit';
 
@@ -11,6 +11,7 @@ const SLEEP_SECONDS = 5;
 const RIPPLE_SPACING = 44;
 const RIPPLE_RADIUS = 46;
 const SANCTUM_PULSES = 8;
+const PHOENIX_FIRE_RADIUS = 110;
 
 /** Vòng sóng âm hiện ra dưới chân rồi mới vỡ. */
 function leaveRipple(player: Game, x: number, y: number, damageMultiplier: number) {
@@ -48,6 +49,28 @@ export const CAM_TU_SKILLS: SkillBook = {
           if (amount) {
             ally.emit({ type: 'heal', amount });
           }
+        }
+      });
+    },
+    /** Đỡ người ngã dậy trước rồi mới hồi máu cho tất cả, nên người vừa dậy được cả hai. */
+    phuong_minh({ player, skill, damageMultiplier, healing }) {
+      const { world } = player;
+      player.castTimer = 0.5;
+      player.schedule(0.4, () => {
+        const { x, y } = player.motion;
+        world.emit({ type: 'effect', effect: 'phoenix', x, y, radius: PHOENIX_FIRE_RADIUS });
+        for (const fallen of fallenAlliesAround(player, { x, y }, skill.range)) {
+          raiseAlly(fallen, healing);
+        }
+        for (const ally of alliesAround(player, { x, y }, skill.range)) {
+          const amount = healByFraction(ally, healing);
+          world.emit({ type: 'effect', effect: 'bloom', x: ally.motion.x, y: ally.motion.y });
+          if (amount) {
+            ally.emit({ type: 'heal', amount });
+          }
+        }
+        for (const mob of mobsAround(player, x, y, PHOENIX_FIRE_RADIUS)) {
+          hitMob(player, mob, damageMultiplier, 0);
         }
       });
     },

@@ -1,7 +1,8 @@
 /** Tùy chọn tự đánh, lưu trong máy người chơi. */
-import { ACTIVE_SKILL_SLOTS } from '../content/classes/class-types';
+import { SKILL_SLOT_COUNT } from '../content/classes/class-types';
 
 export interface FarmOptions {
+  /** Chiêu nào được dùng, theo ô chiêu. */
   skills: boolean[];
   /** Uống đan khi còn dưới bấy nhiêu phần trăm, 0 là không uống. */
   hpThreshold: number;
@@ -18,7 +19,7 @@ export interface FarmOptions {
 }
 
 export const DEFAULT_FARM_OPTIONS: FarmOptions = {
-  skills: ACTIVE_SKILL_SLOTS.map(() => true),
+  skills: Array<boolean>(SKILL_SLOT_COUNT).fill(true),
   hpThreshold: 55,
   mpThreshold: 30,
   prey: 'all',
@@ -59,7 +60,7 @@ export function parseFarmOptions(raw: unknown): FarmOptions {
   };
   const skills = Array.isArray(saved.skills) ? saved.skills : [];
   return {
-    skills: ACTIVE_SKILL_SLOTS.map(slot => skills[slot] !== false),
+    skills: DEFAULT_FARM_OPTIONS.skills.map((_, slot) => skills[slot] !== false),
     hpThreshold: percent('hpThreshold'),
     mpThreshold: percent('mpThreshold'),
     prey: read('prey') === 'quest' ? 'quest' : 'all',

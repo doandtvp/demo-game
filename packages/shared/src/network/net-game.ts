@@ -1,4 +1,4 @@
-import { ACTIVE_SKILL_COUNT } from '../content/classes/class-types';
+import { ACTIVE_SKILL_SLOTS } from '../content/classes/class-types';
 import { MAPS } from '../content/maps/maps';
 import { PHYSICS, stepMotion, TICK_SECONDS, TILE } from '../core/physics';
 import type { Motion, MoveInput } from '../core/physics';
@@ -264,10 +264,10 @@ export class NetGame extends Game {
     const { character, pendingInputs } = this;
     const elapsed = pendingInputs.length * TICK_SECONDS;
     const [hp, , dead, invulnerable, shield, hurt, combat] = vitals;
-    const afterSkills = 7 + ACTIVE_SKILL_COUNT;
+    const afterSkills = 7 + ACTIVE_SKILL_SLOTS.length;
     const skillCooldowns = vitals.slice(7, afterSkills);
     const potionCooldowns = vitals.slice(afterSkills, afterSkills + 2);
-    const [attack, tribulation, travel, slow, charge, boost] = vitals.slice(afterSkills + 2);
+    const [attack, tribulation, travel, slow, charge, boost, form] = vitals.slice(afterSkills + 2);
     character.hp = hp;
     if (!pendingInputs.some(pending => pending.skillUsed >= 0)) {
       this.charge = charge;
@@ -277,14 +277,15 @@ export class NetGame extends Game {
     this.invulnerableTimer = Math.max(invulnerable - elapsed, this.motion.dashTimer > 0 ? this.invulnerableTimer : 0);
     this.shieldTimer = shield;
     this.boostTimer = boost;
+    this.formTimer = form;
     this.hurtTimer = Math.max(this.hurtTimer, hurt - elapsed);
     this.combatTimer = combat;
     character.tribulationCooldown = tribulation;
     this.travelCooldown = travel;
     this.slowTimer = Math.max(0, slow - elapsed);
-    skillCooldowns.forEach((cooldown, i) => {
-      if (!pendingInputs.some(pending => pending.skillUsed === i)) {
-        this.skillCooldowns[i] = Math.max(0, cooldown - elapsed);
+    ACTIVE_SKILL_SLOTS.forEach((slot, i) => {
+      if (!pendingInputs.some(pending => pending.skillUsed === slot)) {
+        this.skillCooldowns[slot] = Math.max(0, skillCooldowns[i] - elapsed);
       }
     });
     potionCooldowns.forEach((cooldown, i) => {

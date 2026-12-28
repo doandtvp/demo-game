@@ -17,11 +17,23 @@ interface Swing {
   onGround: boolean;
 }
 
+/** Hình bao quanh người trong lúc hộ thân hay hóa thân. */
+export interface Aura {
+  /** Màu quả cầu khí; bỏ trống thì không vẽ cầu. */
+  bubble?: number;
+  /** Thứ bay quanh người và tia sáng nó để lại. */
+  orbiter: EffectId;
+  spark: number;
+  /** Màu phủ lên thân người. */
+  bodyTint?: number;
+}
+
 interface ClassEffects {
   /** Màu chung của phái, dùng khi đông người quá phải vẽ gọn. */
   color: number;
-  /** Lúc hộ thân: màu quả cầu khí, thứ bay quanh người và tia sáng nó để lại. */
-  guard?: { bubble: number; orbiter: EffectId; spark: number };
+  guard?: Aura;
+  /** Phái có chiêu hóa thân (`form` trong bảng chiêu) thì có dòng này. */
+  form?: Aura;
   swing: (spells: SpellEffects, swing: Swing) => void;
 }
 
@@ -58,6 +70,7 @@ export const CLASS_EFFECTS: Record<ClassId, ClassEffects> = {
   the: {
     color: AMBER,
     guard: { bubble: 0xffc890, orbiter: 'orbitingRock', spark: AMBER },
+    form: { bubble: 0xffd860, orbiter: 'orbitingPlate', spark: GOLD, bodyTint: 0xffeab0 },
     swing(spells, { combo, origin, face, isMine, onGround }) {
       const { x, y } = origin;
       if (isMine && onGround) {
@@ -113,6 +126,7 @@ export const CLASS_EFFECTS: Record<ClassId, ClassEffects> = {
   // nhát thứ ba phóng cả hai lưỡi theo xích nên vệt chém dài ra
   anh: {
     color: SHADE,
+    form: { orbiter: 'orbitingGhost', spark: SHADE, bodyTint: 0xd0b8ff },
     swing(spells, { combo, origin, face, isMine }) {
       if (combo !== 2) return;
       spells.stage.effects.play('swordSweep', origin.x + face * 6, origin.y - 17, {

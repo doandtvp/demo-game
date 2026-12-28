@@ -1,6 +1,6 @@
 import { tauntMob, holdMob } from '../../world/control';
 import { fireShot, hitMob, mobsAround, mobsInFront } from '../combat';
-import { dash, dragTo, raiseGuard, repeat, strikeWhileDashing } from './cast-kit';
+import { assumeForm, dash, dragTo, raiseGuard, repeat, strikeWhileDashing } from './cast-kit';
 import type { SkillBook } from './cast-kit';
 
 /** Bật lên bấy nhiêu giây thì rìu chạm đất. */
@@ -55,6 +55,21 @@ export const THE_TU_SKILLS: SkillBook = {
         const { x, y, face } = player.motion;
         for (const mob of mobsAround(player, x + face * 20, y, 40)) {
           holdMob(mob, 0.9, 'stun');
+        }
+      });
+    },
+    /** Chịu đòn thay vì né: hết giờ thì dồn hết ra ngoài. */
+    kim_cuong(cast) {
+      const { player, skill, damageMultiplier } = cast;
+      const { seconds, undying } = skill.form!;
+      assumeForm(cast);
+      player.schedule(seconds, () => {
+        const { x, y } = player.motion;
+        const { radius, bonus } = undying!;
+        const endured = Math.min(1, player.absorbedDamage / player.stats.hp);
+        player.world.emit({ type: 'effect', effect: 'shatter', x, y, radius });
+        for (const mob of mobsAround(player, x, y, radius)) {
+          hitMob(player, mob, damageMultiplier * (1 + bonus * endured), 60);
         }
       });
     },

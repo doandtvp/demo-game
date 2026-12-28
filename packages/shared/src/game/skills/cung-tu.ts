@@ -37,6 +37,8 @@ function shootThrough(
   });
 }
 
+const STAR_ARROWS = 9;
+
 export const CUNG_TU_SKILLS: SkillBook = {
   free: {
     truy_hon: ({ player, skill, damageMultiplier, target }) =>
@@ -78,6 +80,23 @@ export const CUNG_TU_SKILLS: SkillBook = {
             mob.slowTimer = Math.max(mob.slowTimer, 1.2);
           }
         }
+      });
+    },
+    /** Chín mũi nối đuôi vào một con; nó ngã giữa chừng thì mấy mũi còn lại tìm con gần nhất. */
+    cuu_tinh({ player, skill, damageMultiplier, target }) {
+      player.castTimer = 0.95;
+      repeat(player, STAR_ARROWS, 0.15, 0.09, i => {
+        const isLast = i === STAR_ARROWS - 1;
+        const prey = target.state === 'dead' ? nearestMobs(player, skill.range, 1)[0] : target;
+        fireShot(player, {
+          kind: 'star',
+          speed: 440,
+          life: 0.9,
+          radius: isLast ? 12 : 8,
+          damageMultiplier: damageMultiplier * (isLast ? 2 : 1),
+          targetId: prey?.id ?? 0,
+          height: 13 + (i % 3) * 5,
+        });
       });
     },
     /** Giương cung đứng yên một nhịp rồi mới bắn. */

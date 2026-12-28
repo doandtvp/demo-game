@@ -11,6 +11,8 @@ export const AMBER = 0xffa860;
 export const LEAF = 0xa8f08a;
 export const ROSE = 0xff9fc6;
 export const SHADE = 0xb48cff;
+/** Theo vòng tương sinh như trong luật chơi: Kim, Thủy, Mộc, Hỏa, Thổ. */
+export const ELEMENT_COLORS = [GOLD, ICE, LEAF, 0xff8a40, AMBER];
 
 /** '#ffd870' → 0xffd870 */
 export const parseHexColor = (hex: string) => parseInt(hex.slice(1), 16);

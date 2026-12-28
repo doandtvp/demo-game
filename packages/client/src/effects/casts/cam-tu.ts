@@ -10,6 +10,7 @@ export const CAM_TU_CASTS: CastStyles = {
   lang_ba: { color: ROSE, play: castGlide },
   tran_hon: { color: VIOLET, circle: 'big', play: (spells, cast) => drawBeam(spells, cast, VIOLET, 0.6, 1) },
   cuu_tieu: { color: ROSE, circle: 'huge', play: castCelestialMusic },
+  phuong_minh: { color: 0xffb070, circle: 'huge', play: castPhoenixSong },
 };
 
 /** Dây đàn giật mạnh: một vòng sóng dựng đứng bật ra trước mặt. */
@@ -92,6 +93,25 @@ function castCelestialMusic(spells: SpellEffects, cast: Cast) {
       delay: Math.random() * 0.5,
       fade: 'late',
       alpha: cast.alpha,
+    });
+  }
+}
+
+/** Lửa ấm tụ quanh đàn trước khi phượng hoàng bay ra. */
+function castPhoenixSong(spells: SpellEffects, cast: Cast) {
+  const { at, alpha } = cast;
+  const { effects } = spells.stage;
+  drawBeam(spells, { ...cast, alpha: 0.6 * alpha }, 0xffb070, 1, 0.6);
+  for (let i = 0; i < 20 * effects.amount; i++) {
+    effects.sprite('glow', (Math.random() - 0.5) * 60, -2 - Math.random() * 12, {
+      follow: at,
+      tint: i % 2 ? 0xff8a60 : 0xffe0a0,
+      additive: true,
+      scale: 0.14,
+      vy: -80 - Math.random() * 50,
+      duration: 0.5,
+      delay: Math.random() * 0.3,
+      alpha,
     });
   }
 }

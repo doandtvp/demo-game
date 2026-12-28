@@ -10,7 +10,7 @@ import type { DungeonView } from '../world/dungeon';
 import type { Hazard, HoldKind, Mob, Shot } from '../world/entities';
 
 /** Đổi số này khi đổi định dạng gói tin, để máy khách cũ được báo tải lại trang. */
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 
 export const SNAPSHOT_INTERVAL_TICKS = 3;
 
@@ -42,6 +42,7 @@ export const SHOT_KINDS: Shot['kind'][] = [
   'sun',
   'note',
   'wave',
+  'star',
 ];
 
 export const HOLD_KINDS: HoldKind[] = ['ice', 'stun', 'pin', 'sleep', 'chain'];
@@ -193,6 +194,7 @@ export const PLAYER_FLAGS = {
   dead: 1 << 4,
   shielded: 1 << 5,
   boosted: 1 << 6,
+  transformed: 1 << 7,
 } as const;
 /** Bật cờ nếu điều kiện đúng. */
 export const flag = (on: boolean, bit: number) => (on ? bit : 0);

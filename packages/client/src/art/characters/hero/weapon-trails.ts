@@ -29,6 +29,7 @@ const TRAILED_CLIPS = [
   'cast0',
   'cast3',
   'cast5',
+  'cast8',
 ] as const;
 
 /** Một lưỡi vũ khí ở một thời điểm: tay cầm, hướng và mũi. */

@@ -2,6 +2,7 @@
 import { isHidden } from '@ctl/shared';
 import * as Phaser from 'phaser';
 import { CLASS_EFFECTS } from '../effects/class-effects';
+import type { Aura } from '../effects/class-effects';
 import { parseHexColor, SKY } from '../effects/colors';
 import { sparkleBoost } from '../effects/music-effects';
 import { Actor } from './actor';
@@ -23,10 +24,12 @@ export class PlayerView {
   private readonly flyingSword: SceneImage;
   private readonly shieldBubble: SceneImage;
   private readonly meditationRune: SceneImage;
-  /** Kiếm hay đá bay quanh người lúc hộ thân. */
+  /** Kiếm, đá, mảnh vàng hay lũ quỷ bay quanh người lúc hộ thân, hóa thân. */
   private readonly orbiters: SceneImage[] = [];
-  /** Vật hộ thân đã tỏa ra tới đâu, từ 0 tới 1. */
+  /** Chúng đã tỏa ra tới đâu, từ 0 tới 1. */
   private orbitSpread = 0;
+  /** Hình đang khoác; hết giờ vẫn giữ để thu về cho hết. */
+  private aura: Aura | undefined;
   private trailTimer = 0;
   constructor(private scene: WorldScene) {
     const { add } = scene;
@@ -40,15 +43,9 @@ export class PlayerView {
     }
   }
 
-  /** Vừa dựng hộ thân: khoác hình của phái mình rồi cho vật hộ thân tỏa ra lại từ đầu. */
+  /** Vừa dựng hộ thân hay hóa thân: cho mọi thứ tỏa ra lại từ đầu. */
   restartOrbit() {
     this.orbitSpread = 0;
-    const { guard } = this.classEffects;
-    if (!guard) return;
-    this.shieldBubble.setTint(guard.bubble);
-    for (const orbiter of this.orbiters) {
-      orbiter.setTexture(this.scene.effects.textureOf(guard.orbiter), 0);
-    }
   }
   private get classEffects() {
     return CLASS_EFFECTS[this.scene.gameState.character.classId];
@@ -84,7 +81,7 @@ export class PlayerView {
       this.trailTimer = this.leaveTrail(x, y, bodyY);
     }
     this.updateMeditation(x, y, wasSeated);
-    this.updateShield(x, y, dt);
+    this.updateAura(x, y, dt);
     if (this.scene.gameState.boostTimer > 0) {
       sparkleBoost(this.scene.spells, x, bodyY, dt);
     }
@@ -145,6 +142,7 @@ export class PlayerView {
       sprite.setAlpha(this.actor.isVanished(isDashing) ? 0.08 : isHidden(game) ? HIDDEN_ALPHA : 1);
     }
     const { FILL, MULTIPLY } = Phaser.TintModes;
+    const bodyTint = this.classEffects.form?.bodyTint;
     if (game.hurtTimer > 0.21) {
       sprite.setTint(0xffe0e0).setTintMode(FILL);
     } else if (game.hurtTimer > 0.08) {
@@ -153,6 +151,8 @@ export class PlayerView {
       sprite.setTint(0xd0c0e4).setTintMode(MULTIPLY);
     } else if (isHidden(game)) {
       sprite.setTint(0xc0a8ff).setTintMode(MULTIPLY);
+    } else if (bodyTint && game.formTimer > 0) {
+      sprite.setTint(bodyTint).setTintMode(MULTIPLY);
     } else {
       sprite.clearTint().setTintMode(MULTIPLY);
     }
@@ -218,16 +218,33 @@ export class PlayerView {
       .setAlpha(0.5 + Math.sin(clock * 2) * 0.15)
       .setFrame(loopFrame(clock, 0.11, 16), false, false);
   }
-  private updateShield(x: number, y: number, dt: number) {
+  /** Hóa thân che lên hộ thân; ẩn thân thì phái không khai hình nào nên không vẽ gì. */
+  private get currentAura(): { look: Aura; timeLeft: number } | null {
+    const { formTimer, shieldTimer } = this.scene.gameState;
+    const { form, guard } = this.classEffects;
+    if (form && formTimer > 0) return { look: form, timeLeft: formTimer };
+    return guard && shieldTimer > 0 ? { look: guard, timeLeft: shieldTimer } : null;
+  }
+  private wearAura(look: Aura) {
+    this.aura = look;
+    this.orbitSpread = 0;
+    this.shieldBubble.setTint(look.bubble ?? 0xffffff);
+    for (const orbiter of this.orbiters) {
+      orbiter.setTexture(this.scene.effects.textureOf(look.orbiter), 0);
+    }
+  }
+  private updateAura(x: number, y: number, dt: number) {
     const { clock } = this.scene;
-    const { shieldTimer } = this.scene.gameState;
-    const isShielded = shieldTimer > 0 && !isHidden(this.scene.gameState);
-    this.orbitSpread = isShielded ? Math.min(1, this.orbitSpread + dt * 2.4) : Math.max(0, this.orbitSpread - dt * 4);
+    const current = this.currentAura;
+    if (current && current.look !== this.aura) {
+      this.wearAura(current.look);
+    }
+    this.orbitSpread = current ? Math.min(1, this.orbitSpread + dt * 2.4) : Math.max(0, this.orbitSpread - dt * 4);
     this.shieldBubble
-      .setVisible(isShielded)
+      .setVisible(!!current?.look.bubble)
       .setPosition(x, y - 17)
       .setFrame(loopFrame(clock, 0.075, 16), false, false)
-      .setAlpha(Math.min(1, shieldTimer) * this.orbitSpread * (0.7 + Math.sin(clock * 5) * 0.12));
+      .setAlpha(Math.min(1, current?.timeLeft ?? 0) * this.orbitSpread * (0.7 + Math.sin(clock * 5) * 0.12));
     this.orbiters.forEach((orbiter, i) => {
       orbiter.setVisible(this.orbitSpread > 0.02);
       if (orbiter.visible) {
@@ -247,7 +264,7 @@ export class PlayerView {
       .setScale(isInFront ? 1 : 0.85)
       .setRotation(Math.cos(angle) * 0.3);
     if (isInFront && Math.random() < 6 * dt) {
-      const tint = this.classEffects.guard?.spark ?? SKY;
+      const tint = this.aura?.spark ?? SKY;
       this.scene.effects.sprite('spark', orbiter.x, orbiter.y + 10, { tint, additive: true, vy: 16, duration: 0.35 });
     }
   }

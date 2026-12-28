@@ -1,5 +1,5 @@
 import { randomAngle } from '../../scene/scene-kit';
-import { EMBER, VIOLET, WIND } from '../colors';
+import { ELEMENT_COLORS, EMBER, VIOLET, WIND } from '../colors';
 import type { SpellEffects } from '../spell-effects';
 import { drawBeam, forwardAngle } from './cast-kit';
 import type { Cast, CastStyles } from './cast-kit';
@@ -11,6 +11,7 @@ export const PHAP_TU_CASTS: CastStyles = {
   long_quyen: { color: WIND, circle: 'big', play: castTornado },
   thuan_di: { color: VIOLET },
   thien_hoa: { color: 0xff8a40, circle: 'huge', play: castHeavenFire },
+  ngu_hanh: { color: 0xfff0c0, circle: 'huge', play: castFiveElements },
 };
 
 function castFireball(spells: SpellEffects, { at, face }: Cast) {
@@ -88,4 +89,34 @@ function castHeavenFire(spells: SpellEffects, cast: Cast) {
       alpha: cast.alpha,
     });
   }
+}
+
+/** Năm viên linh khí hiện thành vòng quanh người, tới lượt hệ nào nổ thì viên ấy bay đi. */
+function castFiveElements(spells: SpellEffects, { at, face, alpha }: Cast) {
+  const { effects } = spells.stage;
+  ELEMENT_COLORS.forEach((tint, i) => {
+    const angle = (i / ELEMENT_COLORS.length) * Math.PI * 2 - Math.PI / 2;
+    const [x, y] = [Math.cos(angle) * 30, -26 + Math.sin(angle) * 28];
+    const wait = 0.2 + i * 0.3;
+    effects.sprite('glow', x, y, {
+      follow: at,
+      tint,
+      additive: true,
+      scale: 0.36,
+      duration: wait,
+      fade: 'late',
+      alpha,
+    });
+    effects.burst('spark', at().x + x, at().y + y, 6, 60, {
+      tint,
+      additive: true,
+      direction: forwardAngle(face),
+      spread: 1.4,
+      vx: face * 260,
+      gravity: 0,
+      duration: 0.3,
+      delay: wait,
+      alpha,
+    });
+  });
 }

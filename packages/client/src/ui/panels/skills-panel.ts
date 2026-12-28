@@ -1,5 +1,5 @@
 import {
-  ACTIVE_SKILL_COUNT,
+  ACTIVE_SKILL_SLOTS,
   canLearn,
   CLASSES,
   MAX_SKILL_LEVEL,
@@ -14,7 +14,7 @@ import { h, img } from '../dom';
 import { statLine } from '../item-view';
 import { Panel } from './panel';
 
-/** Kỹ năng: sáu chiêu, hai tâm pháp và chi tiết chiêu đang chọn. */
+/** Kỹ năng: bảy chiêu, hai tâm pháp và chi tiết chiêu đang chọn. */
 export class SkillsPanel extends Panel {
   private selected = 0;
 
@@ -38,17 +38,18 @@ export class SkillsPanel extends Panel {
 
   private renderTree() {
     const { doubleJump, canFly } = this.character;
-    const cells = this.skills.map((_, index) => this.renderSkillCell(index));
+    const passiveSlots = this.skills.flatMap(({ passive }, index) => (passive ? [index] : []));
+    const renderCells = (slots: readonly number[]) => slots.map(index => this.renderSkillCell(index));
     const art = (name: string, title: string, isKnown: boolean) => h('span' + (isKnown ? '.on' : ''), { title }, name);
     return h(
       'div.column.skill-tree',
       {},
-      h('div.skill-grid', {}, ...cells.slice(0, ACTIVE_SKILL_COUNT)),
+      h('div.skill-grid', {}, ...renderCells(ACTIVE_SKILL_SLOTS)),
       h('h3', {}, 'Tâm pháp'),
       h(
         'div.skill-grid',
         {},
-        ...cells.slice(ACTIVE_SKILL_COUNT),
+        ...renderCells(passiveSlots),
         h(
           'div.movement-arts',
           {},

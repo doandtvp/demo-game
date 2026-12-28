@@ -114,5 +114,17 @@ export const ANH_TU: ClassDef = {
       passive: { atk: [0, 0.04] },
       description: 'Sát ý giấu càng kỹ, nguyệt nha ra càng nặng. Tăng công.',
     },
+    {
+      id: 'bach_quy',
+      name: 'Bách Quỷ Dạ Hành',
+      level: 21,
+      mp: 60,
+      cooldown: 28,
+      range: 100,
+      damage: 0.42,
+      damagePerLevel: 0.055,
+      form: { seconds: 6, haunts: { interval: 0.5, radius: 100 } },
+      description: 'Trong 6 giây bóng quỷ vây quanh cào kẻ địch, đòn nào của mình cũng tính là đánh từ sau lưng.',
+    },
   ],
 };

@@ -94,6 +94,13 @@ export function raiseGuard({ player, skill }: Cast) {
   }
 }
 
+/** Bật chiêu hóa thân. */
+export function assumeForm({ player, skill }: Cast) {
+  player.formTimer = skill.form!.seconds;
+  player.formTickTimer = 0;
+  player.absorbedDamage = 0;
+}
+
 /** Kéo một con quái về phía x nếu chỗ đó đứng được; đang vận đòn thì hỏng đòn. */
 export function dragTo(player: Game, mob: Mob, x: number) {
   if (mob.def.boss || mob.rank === 2 || mob.def.ai === 'dummy' || mob.state === 'dead') return;

@@ -1,4 +1,5 @@
 /** Phía máy chủ: viết ảnh chụp trạng thái cho từng người chơi. */
+import { ACTIVE_SKILL_SLOTS } from '../content/classes/class-types';
 import { TILE } from '../core/physics';
 import type { Character } from '../core/types';
 import type { Game } from '../game/game';
@@ -152,7 +153,7 @@ const packVitals = (game: Game) => [
   round2(game.shieldTimer),
   round2(game.hurtTimer),
   round2(game.combatTimer),
-  ...game.skillCooldowns.map(round2),
+  ...ACTIVE_SKILL_SLOTS.map(slot => round2(game.skillCooldowns[slot])),
   ...game.potionCooldowns.map(round2),
   round2(game.attackCooldown),
   round2(game.character.tribulationCooldown),
@@ -160,6 +161,7 @@ const packVitals = (game: Game) => [
   round2(game.slowTimer),
   game.charge,
   round2(game.boostTimer),
+  round2(game.formTimer),
 ];
 
 /** Bí cảnh chỉnh cấp và máu theo người vào nên phải gửi kèm; nơi khác máy khách tự tính được. */
@@ -199,14 +201,15 @@ const packPlayer = (player: Game) => [
   Math.round(player.motion.vx),
   Math.round(player.motion.vy),
 ];
-const packPlayerFlags = ({ motion, deadTimer, shieldTimer, boostTimer }: Game) =>
+const packPlayerFlags = ({ motion, deadTimer, shieldTimer, boostTimer, formTimer }: Game) =>
   flag(motion.face > 0, PLAYER_FLAGS.facingRight) |
   flag(motion.onGround, PLAYER_FLAGS.onGround) |
   flag(motion.flying, PLAYER_FLAGS.flying) |
   flag(motion.dashTimer > 0, PLAYER_FLAGS.dashing) |
   flag(deadTimer > 0, PLAYER_FLAGS.dead) |
   flag(shieldTimer > 0, PLAYER_FLAGS.shielded) |
-  flag(boostTimer > 0, PLAYER_FLAGS.boosted);
+  flag(boostTimer > 0, PLAYER_FLAGS.boosted) |
+  flag(formTimer > 0, PLAYER_FLAGS.transformed);
 
 const packShot = (shot: Shot) => [
   shot.id,

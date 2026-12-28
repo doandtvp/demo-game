@@ -26,9 +26,9 @@ export function reveal(player: Game) {
 export const canSense = (mob: Mob, player: Game) =>
   !isHidden(player) || mob.rank === 2 || !!mob.def.boss || mob.def.ai === 'shadow';
 
-/** Đứng sau lưng con quái, hoặc nó không thấy mình. */
+/** Đứng sau lưng con quái, hoặc nó không thấy mình, hoặc đang có lũ quỷ che mắt nó. */
 export const isBehind = (player: Game, mob: Mob) =>
-  isHidden(player) || Math.sign(player.motion.x - mob.body.x) === -mob.face;
+  isHidden(player) || !!player.form?.haunts || Math.sign(player.motion.x - mob.body.x) === -mob.face;
 
 /** Chỗ đứng được ngay sau lưng con quái, không có thì trước mặt nó. Vướng tường hay không có đất thì trả về null. */
 export function placeBehind(player: Game, { body, face }: Mob): { x: number; y: number } | null {

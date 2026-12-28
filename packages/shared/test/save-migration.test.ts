@@ -27,7 +27,7 @@ describe('nâng cấp dữ liệu đã lưu', () => {
       attributes: saved.pot,
       attributePoints: saved.free,
       skillPoints: saved.skillPts,
-      skills: saved.skills,
+      skills: [...saved.skills, 0], // thêm ô cho thần thông Kim Đan
       hpPotions: saved.hpPot,
       mpPotions: saved.mpPot,
       visitedMaps: saved.seen,
@@ -78,7 +78,7 @@ describe('nâng cấp dữ liệu đã lưu', () => {
   it('bản 1 đời đầu thiếu trường và thiếu ô kỹ năng thì được bù đủ', () => {
     const { daily: _daily, clears: _clears, leads: _leads, ...firstSave } = oldSave();
     const character = migrateCharacter({ ...firstSave, skills: [3, 2, 1] });
-    expect(character.skills).toEqual([3, 2, 1, 0, 0, 0, 0, 0]);
+    expect(character.skills).toEqual([3, 2, 1, 0, 0, 0, 0, 0, 0]);
     expect(dungeonRunsLeft(character)).toBe(DUNGEON_RUNS_PER_DAY);
     expect(character).toMatchObject({ dungeonClears: 0, leaderKills: 0 });
   });

@@ -188,8 +188,8 @@ function showCast(scene: WorldScene, { skill }: EventOf<'cast'>) {
   const { motion, character } = scene.gameState;
   player.actor.cast(skill);
   spells.cast(character.classId, skill, scene.followPlayer, motion.face);
-  const { guard, dashTime } = CLASSES[character.classId].skills[skill];
-  if (guard) {
+  const { guard, form, dashTime } = CLASSES[character.classId].skills[skill];
+  if (guard || form) {
     player.restartOrbit();
   }
   if (dashTime && !player.actor.vanishesInDash) {

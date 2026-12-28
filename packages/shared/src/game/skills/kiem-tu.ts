@@ -6,6 +6,12 @@ import { targetMob } from '../targeting';
 import { dash, nearestMobs, raiseGuard, repeat, strikeWhileDashing } from './cast-kit';
 import type { SkillBook } from './cast-kit';
 
+const CORE_SWORD_DELAY = 0.5;
+/** Thanh kiếm rơi từ trên trời xuống mất chừng này giây, nên phải hiện ra sớm hơn cú chém. */
+const CORE_SWORD_FALL = 0.14;
+/** Nhịp rền sau nhát chém lớn chỉ còn bấy nhiêu phần sức. */
+const AFTERSHOCK_POWER = 0.4;
+
 export const KIEM_TU_SKILLS: SkillBook = {
   targeted: {},
   free: {
@@ -56,6 +62,20 @@ export const KIEM_TU_SKILLS: SkillBook = {
           forward: -10 + (i % 3) * 9,
           height: 30 + (i % 2) * 12,
         });
+      });
+    },
+    /** Giơ tay một nhịp cho kim đan hóa kiếm rồi mới giáng xuống; con trúng còn bị kiếm khí rền thêm một nhịp. */
+    kiem_dan({ player, skill, damageMultiplier }) {
+      player.castTimer = CORE_SWORD_DELAY + 0.1;
+      player.schedule(CORE_SWORD_DELAY - CORE_SWORD_FALL, () => {
+        const { x, y, face } = player.motion;
+        player.world.emit({ type: 'effect', effect: 'coreSword', x: x + face * 66, y, radius: face });
+      });
+      player.schedule(CORE_SWORD_DELAY, () => {
+        for (const mob of mobsInFront(player, skill.range, 110)) {
+          hitMob(player, mob, damageMultiplier, 0);
+          player.schedule(0.25, () => hitMob(player, mob, damageMultiplier * AFTERSHOCK_POWER, 0));
+        }
       });
     },
     /** Vòng kiếm quanh chỗ đứng: quái trong đó bị chém và chậm lại, mình đứng trong thì hồi máu. */

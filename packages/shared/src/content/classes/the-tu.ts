@@ -119,5 +119,17 @@ export const THE_TU: ClassDef = {
       passive: { atk: [0, 0.03], hp: [0, 0.03] },
       description: 'Máu nóng lên thì tay không biết mỏi. Tăng công và sinh lực.',
     },
+    {
+      id: 'kim_cuong',
+      name: 'Kim Cương Bất Hoại',
+      level: 21,
+      mp: 58,
+      cooldown: 32,
+      range: 96,
+      damage: 3.6,
+      damagePerLevel: 0.46,
+      form: { seconds: 5, undying: { radius: 96, bonus: 1 } },
+      description: 'Trong 5 giây không thể ngã. Hết giờ, mọi đòn đã chịu nổ ngược ra quanh mình.',
+    },
   ],
 };

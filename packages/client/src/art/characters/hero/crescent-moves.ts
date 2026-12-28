@@ -28,6 +28,23 @@ const FRONT_BLADE_HID: Partial<Pose> = { upperArm: 2.6, forearm: 2.7, weaponAngl
 /** Tay trước rút về ngang hông nhường chỗ cho tay sau, mũi vẫn chĩa ra trước. */
 const FRONT_BLADE_LOW: Partial<Pose> = { upperArm: 2.1, forearm: 0.9, weaponAngle: 0.3 };
 const BACK_BLADE_HID: Partial<Pose> = { backUpperArm: 2.7, backForearm: 2.8, backGrip: 0.1 };
+/** Hai lưỡi bắt chéo trước ngực, và giang hết ra hai bên. */
+const BLADES_CROSSED: Partial<Pose> = {
+  upperArm: 0.9,
+  forearm: -0.7,
+  weaponAngle: -1,
+  backUpperArm: 1.1,
+  backForearm: -0.3,
+  backGrip: -0.3,
+};
+const BLADES_SPREAD: Partial<Pose> = {
+  upperArm: -0.1,
+  forearm: -0.5,
+  weaponAngle: -0.7,
+  backUpperArm: 3.2,
+  backForearm: 3.6,
+  backGrip: 0.2,
+};
 
 /** Ba nhịp đánh thường: hất ngược bằng tay trước, chém xuống bằng tay sau, rồi hai lưỡi bắt chéo. */
 const ATTACKS: Move[] = [
@@ -575,6 +592,17 @@ const CASTS: Move[] = [
         },
       ],
       [1, { backUpperArm: REST.backUpperArm - TAU, backForearm: REST.backForearm - TAU }],
+    ]),
+  },
+  // Bách Quỷ Dạ Hành: bắt chéo hai lưỡi trước ngực rồi giang ra thả lũ quỷ
+  {
+    duration: 0.8,
+    pose: poseTrack(REST, [
+      [0, { ...WIDE, ...BLADES_CROSSED, lean: 0.3, y: 2.4, blink: 2 }],
+      [0.34, { ...WIDE, ...BLADES_CROSSED, lean: 0.44, y: 4.2, headY: 0.8, blink: 1, glow: 2.4 }, 'out'],
+      [0.45, { ...DEEP, ...BLADES_SPREAD, lean: -0.1, y: -1, headY: -0.8, blink: 2, glow: 3 }, 'snap'],
+      [0.8, { ...DEEP, ...BLADES_SPREAD, lean: 0, y: 0.6, headY: -0.6, blink: 2, glow: 1.6 }],
+      [1, {}],
     ]),
   },
 ];

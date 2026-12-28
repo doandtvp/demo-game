@@ -1,7 +1,7 @@
 /** Một nhịp của người chơi: đi lại, ngự kiếm, uống đan, hồi sức, ra đòn. */
 import { ELEMENTS } from '../content/elements';
 import { PHYSICS, SOLID, stepMotion, TILE, tileAt } from '../core/physics';
-import { basicAttack, hurtPlayer, tickGuard } from './combat';
+import { basicAttack, hurtPlayer, tickForm, tickGuard } from './combat';
 import type { Game } from './game';
 import type { Input } from './input';
 import { interact, touchProps } from './interaction';
@@ -47,6 +47,7 @@ export function tickPlayer(player: Game, rawInput: Input, dt: number) {
     }
   }
   tickGuard(player, dt);
+  tickForm(player, dt);
   regenerate(player, dt);
   touchProps(player);
   if (input.interact) {

@@ -11,6 +11,7 @@ export const ANH_TU_CASTS: CastStyles = {
   di_hinh: { color: SHADE },
   toa_hon: { color: SHADE, circle: 'small', play: castShadowChains },
   vo_thuong: { color: SHADE, circle: 'huge', play: castReaper },
+  bach_quy: { color: SHADE, circle: 'huge', play: castGhostParade },
 };
 
 function castHook(spells: SpellEffects, { at, face, alpha }: Cast) {
@@ -97,5 +98,27 @@ function castReaper(spells: SpellEffects, { at, face, alpha }: Cast) {
     fade: 'none',
     depth: 29,
     alpha,
+  });
+}
+
+/** Vũng bóng mở rộng dưới chân, lũ quỷ chui lên tản ra bốn phía. */
+function castGhostParade(spells: SpellEffects, { at, alpha }: Cast) {
+  const { effects, after, shake } = spells.stage;
+  openShade(spells, at(), { alpha, depth: 28 });
+  after(340, () => {
+    const { x, y } = at();
+    shake(0.3);
+    spells.wave(x, y - 10, 100, SHADE, 0.5);
+    for (let i = 0; i < 9; i++) {
+      const angle = -Math.PI * ((i + 0.5) / 9);
+      effects.play('orbitingGhost', x, y - 12, {
+        vx: Math.cos(angle) * 130,
+        vy: Math.sin(angle) * 90,
+        scaleX: Math.cos(angle) < 0 ? -1 : 1,
+        duration: 0.7,
+        depth: 41,
+        alpha: 0.85 * alpha,
+      });
+    }
   });
 }

@@ -15,6 +15,25 @@ const REST: Pose = {
   backFootX: -3.8,
 };
 
+/** Lơ lửng, trượng dựng trước ngực. */
+const FLOATING: Partial<Pose> = {
+  upperArm: 0.1,
+  forearm: -0.7,
+  weaponAngle: -1.52,
+  lean: -0.08,
+  headY: -0.6,
+  frontFootX: 2.4,
+  frontFootY: -3,
+  backFootX: -3,
+  backFootY: -5,
+  blink: 1,
+};
+/** Năm cú đẩy tay, mỗi hệ một cú, khớp nhịp nổ 0,3 giây. */
+const FIVE_PUSHES = Array.from({ length: 5 }, (_, i): [number, Partial<Pose>][] => [
+  [0.17 + i * 0.16, { ...FLOATING, backUpperArm: 0.1, backForearm: -0.3 + (i % 2) * 0.4, y: -5, glow: 2.8 }],
+  [0.27 + i * 0.13, { ...FLOATING, backUpperArm: 0.9, backForearm: -0.5, y: -4, glow: 1.6 }],
+]).flat();
+
 /** Ba nhịp đánh thường: lấy đà ngắn, chém gọn, thu thế mềm. */
 const ATTACKS: Move[] = [
   {
@@ -546,6 +565,16 @@ const CASTS: Move[] = [
           glow: 1,
         },
       ],
+      [1, {}],
+    ]),
+  },
+  // Ngũ Hành Luân Chuyển: nhấc người khỏi đất, tay sau đẩy ra theo từng nhịp nổ
+  {
+    duration: 1.5,
+    pose: poseTrack(REST, [
+      [0, { upperArm: 0.4, forearm: -0.4, weaponAngle: -1.5, y: 2, blink: 1 }],
+      [0.12, { ...FLOATING, backUpperArm: 2.6, backForearm: 2.2, y: -4, glow: 1.8 }, 'out'],
+      ...FIVE_PUSHES,
       [1, {}],
     ]),
   },

@@ -18,6 +18,6 @@ export interface Move {
 export interface ClassMoves extends Stance {
   /** Ba nhịp đánh thường. */
   attacks: Move[];
-  /** Mỗi chiêu một thế, theo thứ tự chiêu. */
+  /** Mỗi chiêu bấm một thế, theo thứ tự ACTIVE_SKILL_SLOTS. */
   casts: Move[];
 }

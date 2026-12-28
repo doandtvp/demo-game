@@ -24,6 +24,16 @@ import {
   spiritArrowEffect,
   sunArrowEffect,
 } from './bow-effects';
+import {
+  coreSwordEffect,
+  elementBurstEffect,
+  ghostClawEffect,
+  orbitingGhostEffect,
+  orbitingPlateEffect,
+  phoenixEffect,
+  shatterEffect,
+  starArrowEffect,
+} from './core-skill-effects';
 import type { EffectAnimation } from './effect-animation';
 import { explosionEffect, fireballEffect, groundFireEffect, meteorEffect, meteorImpactEffect } from './fire-effects';
 import {
@@ -157,6 +167,14 @@ const LATE_BUILDERS = {
   shadowChains: shadowChainsEffect,
   chainBind: chainBindEffect,
   reaper: reaperEffect,
+  coreSword: coreSwordEffect,
+  elementBurst: elementBurstEffect,
+  shatter: shatterEffect,
+  starArrow: starArrowEffect,
+  phoenix: phoenixEffect,
+  ghostClaw: ghostClawEffect,
+  orbitingPlate: orbitingPlateEffect,
+  orbitingGhost: orbitingGhostEffect,
 };
 
 export type EffectId = keyof typeof CORE_BUILDERS | keyof typeof LATE_BUILDERS;

@@ -35,6 +35,16 @@ const loose = (angle: number): Partial<Pose> => ({
 const STANCE: Partial<Pose> = { frontFootX: 6.5, backFootX: -6 };
 const LOW: Partial<Pose> = { frontFootX: 8, backFootX: -7.5, y: 3.6 };
 
+/** Chín phát của Cửu Tinh, khớp nhịp 0,09 giây trong luật chơi; phát cuối giật mạnh nhất. */
+const NINE_LOOSES = Array.from({ length: 9 }, (_, i): [number, Partial<Pose>][] => {
+  const angle = 0.08 - i * 0.02;
+  const isLast = i === 8;
+  return [
+    [0.12 + i * 0.09, { ...aim(angle, 0.95), ...LOW, lean: -0.14, x: -1, y: 3, glow: 2 }],
+    [0.16 + i * 0.09, { ...loose(angle), ...LOW, lean: isLast ? 0.2 : -0.04, x: isLast ? 2 : 0, y: 2.6, glow: 2.6 }],
+  ];
+}).flat();
+
 /** Ba nhịp đánh thường, buông dây lúc 0,12 giây; phát thứ ba kéo căng và giật mạnh hơn. */
 const ATTACKS: Move[] = [
   {
@@ -180,6 +190,11 @@ const CASTS: Move[] = [
       [0.84, { ...loose(0.04), ...LOW, y: 4, lean: 0.18, x: 3 }],
       [1, {}],
     ]),
+  },
+  // Cửu Tinh Liên Châu: chín lần buông dây liền nhau, tay kéo không kịp hạ xuống
+  {
+    duration: 1,
+    pose: poseTrack(REST, [[0, { ...aim(0.1, 0.8), ...LOW, lean: -0.1, glow: 1.4 }], ...NINE_LOOSES, [1, {}]]),
   },
 ];
 

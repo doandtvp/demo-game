@@ -32,8 +32,8 @@ export function chargeFromStrike(player: Game, struck: Mob[]) {
 /** Dồn hết vào một chiêu. Loại phải đầy mà chưa đầy thì giữ lại, không tiêu. */
 export function spendCharge(player: Game, skill: SkillDef): { multiplier: number; echo?: ChargeDef['echo'] } {
   const { charge } = player.classDef;
-  // chiêu không gây sát thương thì chỉ có hồi âm mới có ích
-  const isUseful = charge && (skill.damage || charge.echo);
+  // chiêu không gây sát thương thì chỉ có hồi âm mới có ích; gọi quỷ thì để dành cho những đòn đánh sau đó
+  const isUseful = charge && ((skill.damage && !skill.form?.haunts) || charge.echo);
   if (!isUseful || (charge.needsFull && player.charge < charge.max)) return { multiplier: 1 };
   const multiplier = 1 + charge.bonus * player.charge;
   player.charge = 0;

@@ -1,7 +1,7 @@
 import { ACTIVE_SKILL_SLOTS, noInput } from '@ctl/shared';
 import type { Input } from '@ctl/shared';
 
-type SkillKey = `skill${0 | 1 | 2 | 3 | 4 | 5}`;
+type SkillKey = `skill${0 | 1 | 2 | 3 | 4 | 5 | 8}`;
 /** Phím điều khiển nhân vật. */
 export type ControlKey =
   | 'left'
@@ -55,6 +55,8 @@ const KEY_BINDINGS: Record<string, Key> = {
   Digit7: 'skill3',
   Digit8: 'skill4',
   Digit9: 'skill5',
+  Digit0: 'skill8',
+  KeyY: 'skill8',
   KeyL: 'dash',
   ShiftLeft: 'dash',
   ShiftRight: 'dash',

@@ -123,7 +123,7 @@ export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: 
   if (isAmbush) {
     reveal(player);
   }
-  const guarded = world.isGuarding(mob, player.motion.x);
+  const guarded = !player.form?.haunts && world.isGuarding(mob, player.motion.x);
   if (guarded) {
     const x = mob.body.x + mob.face * 12;
     world.emit({ type: 'effect', effect: 'guard', x, y: mob.body.y - mob.body.h * 0.55, radius: mob.face });
@@ -199,6 +199,28 @@ export function tickGuard(player: Game, dt: number) {
   }
 }
 
+/** Lũ quỷ vây quanh trong lúc hóa thân, cứ một nhịp lại cào kẻ gần nhất. */
+export function tickForm(player: Game, dt: number) {
+  const haunts = player.form?.haunts;
+  if (!haunts) return;
+  player.formTickTimer -= dt;
+  if (player.formTickTimer > 0) return;
+  player.formTickTimer = haunts.interval;
+  const { motion, world } = player;
+  const [mob] = mobsAround(player, motion.x, motion.y, haunts.radius)
+    .filter(({ def }) => def.ai !== 'dummy')
+    .sort((a, b) => Math.abs(a.body.x - motion.x) - Math.abs(b.body.x - motion.x));
+  if (!mob) return;
+  world.emit({
+    type: 'effect',
+    effect: 'ghostClaw',
+    x: mob.body.x,
+    y: mob.body.y - mob.body.h / 2,
+    radius: motion.face,
+  });
+  hitMob(player, mob, skillDamage(player, player.formSkill), 0);
+}
+
 /**
  * Người chơi trúng đòn. raw: bỏ qua né và thủ (thiên kiếp, rơi vực).
  * Trả về false nếu không sao cả: đang bất tử, đã ngã, hoặc né được.
@@ -225,7 +247,12 @@ export function hurtPlayer(
     chargeFromWound(player);
   }
   amount = Math.max(1, Math.round(amount));
-  character.hp -= amount;
+  if (player.form?.undying) {
+    player.absorbedDamage += amount;
+    character.hp = Math.max(1, character.hp - amount);
+  } else {
+    character.hp -= amount;
+  }
   player.hurtTimer = 0.25;
   player.invulnerableTimer = Math.max(player.invulnerableTimer, 0.45);
   player.combatTimer = COMBAT_TIME;

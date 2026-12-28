@@ -156,7 +156,8 @@ export interface Shot {
     | 'pierce'
     | 'sun'
     | 'note'
-    | 'wave';
+    | 'wave'
+    | 'star';
   x: number;
   y: number;
   vx: number;

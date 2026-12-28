@@ -1,6 +1,8 @@
 import {
+  ACTIVE_SKILL_SLOTS,
   AutoFarm,
   CLASSES,
+  CORE_SKILL_SLOT,
   createCharacter,
   DEFAULT_FARM_OPTIONS,
   dropTierOf,
@@ -47,10 +49,10 @@ export function createFarmHero(classId: ClassId, level: number, mapId: MapId, se
   allocate(game, CLASSES[classId].mainAttribute, Math.round(character.attributePoints * 0.5));
   allocate(game, 'the', Math.round(character.attributePoints * 0.7));
   allocate(game, 'than', character.attributePoints);
-  for (const skill of [0, 1, 2, 3, 4, 5]) {
+  for (const skill of ACTIVE_SKILL_SLOTS) {
     learn(game, skill);
   }
-  for (const skill of [5, 2, 3, 0, 4, 1, 6, 7]) {
+  for (const skill of [CORE_SKILL_SLOT, 5, 2, 3, 0, 4, 1, 6, 7]) {
     while (learn(game, skill));
   }
   game.refreshStats();

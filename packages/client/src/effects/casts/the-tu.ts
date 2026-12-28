@@ -1,4 +1,4 @@
-import { AMBER } from '../colors';
+import { AMBER, GOLD } from '../colors';
 import type { SpellEffects } from '../spell-effects';
 import { drawBeam, forwardAngle } from './cast-kit';
 import type { Cast, CastStyles } from './cast-kit';
@@ -10,6 +10,7 @@ export const THE_TU_CASTS: CastStyles = {
   man_nguu: { color: AMBER, play: castBullRush },
   toan_phong: { color: AMBER, circle: 'big', play: castAxeWhirl },
   khai_thien: { color: 0xff8a40, circle: 'huge', play: castSkyCleave },
+  kim_cuong: { color: GOLD, circle: 'big', play: castDiamondBody },
 };
 
 function castGroundSplit(spells: SpellEffects, { at, face, alpha }: Cast) {
@@ -131,4 +132,21 @@ function castSkyCleave(spells: SpellEffects, cast: Cast) {
       alpha,
     });
   }
+}
+
+/** Vận khí một nhịp rồi kim quang bung ra khắp người. */
+function castDiamondBody(spells: SpellEffects, cast: Cast) {
+  const { at, alpha } = cast;
+  const { effects, after, shake } = spells.stage;
+  drawBeam(spells, { ...cast, alpha: 0.75 * alpha }, GOLD, 0.9, 0.8);
+  after(320, () => {
+    const { x, y } = at();
+    shake(0.4);
+    spells.wave(x, y - 16, 74, GOLD, 0.45);
+    spells.glow(x, y - 18, 2.4, GOLD, 0.4, alpha);
+    for (let i = 0; i < 3; i++) {
+      effects.play('shockwave', 0, -i * 12, { follow: at, tint: GOLD, scale: 0.56, delay: i * 0.08, depth: 32, alpha });
+    }
+    effects.burst('spark', x, y - 18, 18, 210, { tint: 0xfff0b0, additive: true, gravity: 120, duration: 0.5, alpha });
+  });
 }

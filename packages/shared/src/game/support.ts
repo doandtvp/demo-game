@@ -5,14 +5,25 @@ import type { Game } from './game';
 /** Người trên cao hay dưới thấp hơn mức này thì không nghe thấy. */
 const ALLY_HEIGHT = 120;
 
-/** Chính mình và những người cùng tổ đội còn đứng được, trong tầm quanh một điểm. */
-export const alliesAround = (player: Game, center: { x: number; y: number }, range: number): Game[] =>
+/** Chính mình và những người cùng tổ đội trong tầm quanh một điểm, kể cả người đang ngã. */
+const partyAround = (player: Game, center: { x: number; y: number }, range: number): Game[] =>
   player.world.players.filter(
     other =>
       (other === player || (!!player.partyId && other.partyId === player.partyId)) &&
-      other.deadTimer <= 0 &&
       isWithin(other.motion, center, range, ALLY_HEIGHT),
   );
+export const alliesAround = (player: Game, center: { x: number; y: number }, range: number): Game[] =>
+  partyAround(player, center, range).filter(other => other.deadTimer <= 0);
+export const fallenAlliesAround = (player: Game, center: { x: number; y: number }, range: number): Game[] =>
+  partyAround(player, center, range).filter(other => other.deadTimer > 0);
+
+/** Đỡ một người đang ngã đứng dậy ngay tại chỗ: không mất exp, không mất lượt trong bí cảnh. */
+export function raiseAlly(player: Game, hpFraction: number) {
+  if (player.world.replica) return;
+  player.deadTimer = 0;
+  player.character.hp = Math.round(player.stats.hp * hpFraction);
+  player.invulnerableTimer = 2;
+}
 
 /** Hồi bấy nhiêu phần máu tối đa. Trả về lượng máu thật sự hồi được. */
 export function healByFraction(player: Game, fraction: number): number {

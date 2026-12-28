@@ -102,5 +102,16 @@ export const KIEM_TU: ClassDef = {
       passive: { hp: [0, 0.04], def: [0, 0.05] },
       description: 'Rèn xương như rèn kiếm. Tăng sinh lực và phòng thủ.',
     },
+    {
+      id: 'kiem_dan',
+      name: 'Kiếm Đan Xuất Khiếu',
+      level: 21,
+      mp: 62,
+      cooldown: 28,
+      range: 140,
+      damage: 4.6,
+      damagePerLevel: 0.6,
+      description: 'Kim đan rời miệng hóa thành thanh kiếm lớn, chém dọc trước mặt. Kiếm khí còn rền thêm một nhịp.',
+    },
   ],
 };
