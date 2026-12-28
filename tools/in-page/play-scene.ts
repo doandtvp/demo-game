@@ -1,7 +1,8 @@
+import { run as enterRoom } from './enter-room';
 import { gameApp } from './game-window';
 import { hashGameCanvas, hashText } from './pixel-hash';
 import { allSceneEvents } from './scene-events';
-import type { SceneScript } from '../lib/scenes';
+import type { Scene, SceneScript } from '../lib/scenes';
 import type { VirtualTime } from '../lib/virtual-time';
 
 const FRAME_COUNT = 510;
@@ -54,11 +55,15 @@ function weakenNearestMobs() {
   nearest[2].rootTimer = 3;
   nearest[3].slowTimer = 3;
 }
-function startScript(script: SceneScript) {
+function startScript({ script, dungeon = { id: 'bi_canh' } }: Pick<Scene, 'script' | 'dungeon'>) {
   const app = gameApp();
   if (script === 'dungeon') {
-    app.runCommand('dungeon', ['bi_canh']);
-    if (!app.game!.dungeonView) throw new Error('Không vào được bí cảnh');
+    if (dungeon.room === undefined) {
+      app.runCommand('dungeon', [dungeon.id]);
+    } else {
+      enterRoom(dungeon.id, dungeon.room);
+    }
+    if (!app.game!.dungeonView) throw new Error(`Không vào được ${dungeon.id}`);
   }
   if (script === 'tribulation') {
     app.game!.character.exp = 1e9;
@@ -108,9 +113,10 @@ function act(script: SceneScript, frame: number, events: ReturnType<typeof allSc
 }
 
 /** Diễn một cảnh. Trả về dấu của hình và chữ trên giao diện sau mỗi 15 khung, kèm ảnh cuối. */
-export async function run(script: SceneScript) {
+export async function run(scene: Pick<Scene, 'script' | 'dungeon'>) {
+  const { script } = scene;
   await enterGame();
-  startScript(script);
+  startScript(scene);
   const canvas = document.querySelector<HTMLCanvasElement>('#game canvas')!;
   const events = allSceneEvents();
   const frames: string[] = [];

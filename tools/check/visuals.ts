@@ -32,7 +32,7 @@ async function printArt(browser: GameBrowser): Promise<Prints> {
 async function printScene(browser: GameBrowser, scene: Scene): Promise<Prints> {
   const save = { ...findStorySave(scene.save), ...scene.place };
   const page = await browser.open({ width: 720, height: 440, save, beforeLoad: installVirtualTime });
-  const { frames, image } = await runInPage<{ frames: string[]; image: string }>(page, 'play-scene.ts', scene.script);
+  const { frames, image } = await runInPage<{ frames: string[]; image: string }>(page, 'play-scene.ts', scene);
   await page.context().close();
   writeOutput(`scenes/${scene.name}.png`, Buffer.from(image.split(',')[1], 'base64'));
   return Object.fromEntries(frames.map((print, i) => [`cảnh ${scene.name} khung ${(i + 1) * 15}`, print]));

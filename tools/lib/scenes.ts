@@ -1,4 +1,4 @@
-import type { Character, MapId } from '@ctl/shared';
+import type { Character, DungeonId, MapId } from '@ctl/shared';
 
 /** stand: đứng yên. keys: chạy nhảy tung chiêu. fly: như trên và ngự kiếm. events: phát lần lượt mọi sự kiện. */
 export type SceneScript = 'stand' | 'keys' | 'fly' | 'farm' | 'dungeon' | 'tribulation' | 'events';
@@ -8,6 +8,8 @@ export interface Scene {
   save: string;
   place: Partial<Character>;
   script: SceneScript;
+  /** Kịch bản dungeon vào nơi này, bỏ trống là bí cảnh. room là phòng tới thẳng, bỏ trống là vào từ đầu. */
+  dungeon?: { id: DungeonId; room?: number };
 }
 const at = (map: MapId, x: number, y: number) => ({ map, x, y });
 
@@ -37,5 +39,12 @@ export const SCENES: Scene[] = [
   { name: 'toai-tinh', save: 'kiem-q43+', place: at('toai_tinh', 60, 44), script: 'farm' },
   { name: 'bien-sau', save: 'cung-q43+', place: at('toai_tinh', 124, 21), script: 'fly' },
   { name: 'hai-kiep', save: 'the-q42+', place: at('toai_tinh', 95, 40), script: 'tribulation' },
+  { name: 'da-minh', save: 'anh-q46+', place: at('da_minh', 40, 94), script: 'farm' },
+  { name: 'rung-sau', save: 'cung-q48+', place: at('da_minh', 70, 62), script: 'keys' },
+  { name: 'xuyen-bao', save: 'phap-q45+', place: {}, script: 'dungeon', dungeon: { id: 'xuyen_bao' } },
+  { name: 'giu-den', save: 'cam-q50+', place: {}, script: 'dungeon', dungeon: { id: 'giu_den_bien' } },
+  { name: 'ngu-tinh', save: 'kiem-q52+', place: {}, script: 'dungeon', dungeon: { id: 'ngu_tinh', room: 0 } },
+  { name: 'tim-ca', save: 'the-q52+', place: {}, script: 'dungeon', dungeon: { id: 'ngu_tinh', room: 1 } },
+  { name: 'ga-gay-gia', save: 'phap-q52+', place: {}, script: 'dungeon', dungeon: { id: 'ngu_tinh', room: 2 } },
   { name: 'trum-huyet-phap', save: 'phap-q36+', place: at('co_chien', 225, 30), script: 'keys' },
 ];

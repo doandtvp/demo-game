@@ -1,3 +1,4 @@
+import { currentStep, DUNGEONS } from '@ctl/shared';
 import type { ClassId } from '@ctl/shared';
 import { StoryBot } from '../../packages/shared/test/helpers/story-bot';
 import { gameApp } from './game-window';
@@ -52,8 +53,9 @@ export function run(classId: ClassId, speed: number) {
     const findButton = (label: string) => buttons.find(button => button.textContent!.startsWith(label));
     const dialog = modal.querySelector<HTMLElement>('.dialog-box');
     if (dialog) {
-      const wantsDungeon = app.guide?.npc === 'lam_tich';
-      click((wantsDungeon && findButton('Vào bí cảnh')) || dialog);
+      const step = currentStep(bot.game.character);
+      const enterButton = step?.type === 'dungeon' && findButton(DUNGEONS[step.map].texts.enter);
+      click(enterButton || dialog);
       return;
     }
     const wanted = WANTED_BUTTONS.map(findButton).find(Boolean);
