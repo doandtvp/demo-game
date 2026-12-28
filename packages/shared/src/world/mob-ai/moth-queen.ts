@@ -1,6 +1,6 @@
 /**
  * Điệp Hậu: bay cao quá tầm kiếm, rắc phấn và quạt gió xuống. Thấy đèn mồi sáng là lao vào,
- * cháy cánh rồi rơi xuống đất cho đánh một lúc.
+ * cháy cánh rồi rơi xuống đất cho đánh một lúc. Hết choáng thì vùng dậy quạt gió ngay từ dưới đất.
  */
 import { TILE } from '../../core/physics';
 import { isLit, putOut } from '../devices';
@@ -13,7 +13,7 @@ import type { MobBehavior, MobTurn } from './shared';
 
 /** Số của từng đòn trong `attackIndex`. */
 const DUST = 0;
-export const MOTH_GALE = 1;
+const MOTH_GALE = 1;
 export const MOTH_LURED = 2;
 
 const HOVER_HEIGHT = 112;
@@ -30,7 +30,7 @@ const GALE_SPEED = 185;
 /** Quạt xong thì tụt xuống ngang tầm nhảy một lúc. */
 const DIP_HEIGHT = 48;
 const DIP_SECONDS = 1.6;
-const ATTACK_GAP = 1.5;
+const ATTACK_GAP = 1.2;
 const LURE_RANGE = 660;
 const LURE_SPEED = 235;
 /** Bóng đèn treo cao hơn mặt đất bấy nhiêu. */
@@ -38,13 +38,15 @@ const LAMP_HEIGHT = 30;
 const BURN_DAMAGE = 0.04;
 /** Cháy cánh thì nằm đất bấy lâu; đèn thì bấy lâu mới thắp lại được. */
 const GROUNDED_SECONDS = 6.5;
-const LAMP_WAIT = 18;
+const LAMP_WAIT = 21;
 const FURY_HP = 0.4;
 
 export const mothQueen: MobBehavior = (world, mob, turn) => {
   if (mob.state === 'act') return flyIntoLamp(world, mob, turn.dt);
   if (mob.state === 'rest') {
-    settle(mob, mob.attackIndex === MOTH_LURED ? 0 : DIP_HEIGHT, turn.dt);
+    const isGrounded = mob.attackIndex === MOTH_LURED;
+    settle(mob, isGrounded ? 0 : DIP_HEIGHT, turn.dt);
+    if (isGrounded && mob.stateTimer <= 0) return windUp(mob, GALE_WIND_UP, MOTH_GALE);
     return finishRest(mob);
   }
   const hoverY = mob.homeY - HOVER_HEIGHT + Math.sin(world.time * 1.6) * 6;
@@ -105,9 +107,9 @@ function scatterDust(world: World, mob: Mob, { target }: MobTurn) {
       w: DUST_WIDTH,
       h: 90,
       delay: DUST_DELAY,
-      power: 0.85,
+      power: 1,
       linger: DUST_LINGER,
-      lingerPower: 0.25,
+      lingerPower: 0.35,
       slowTime: 1.4,
     });
   }

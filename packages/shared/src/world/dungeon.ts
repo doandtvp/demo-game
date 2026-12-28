@@ -99,7 +99,7 @@ export class Dungeon {
     if (this.room < this.roomsCleared) return this.waitAtDoor();
     const room = this.rooms[this.room];
     if (room.goalX !== undefined) {
-      if (this.hasLandedPast(room.goalX)) {
+      if (this.hasSomeonePassed(room.goalX)) {
         this.finishRoom();
       }
       return;
@@ -134,10 +134,8 @@ export class Dungeon {
     this.waveDelay = 1.4;
     this.emit({ phase: 'room', index: this.room, name: next.name });
   }
-  private hasLandedPast(column: number) {
-    return this.world.players.some(
-      ({ deadTimer, motion }) => deadTimer <= 0 && motion.onGround && motion.x > column * TILE,
-    );
+  private hasSomeonePassed(column: number) {
+    return this.world.players.some(({ deadTimer, motion }) => deadTimer <= 0 && motion.x > column * TILE);
   }
   /** Mỗi con vây quanh đèn lấy đi một ít lửa. Trả về phần lửa còn lại. */
   private burnLamp(column: number, dt: number) {

@@ -16,7 +16,7 @@ import type { MobBehavior, MobTurn } from './shared';
 const VOLLEY = 0;
 export const ROOSTER_DIVE = 1;
 export const ROOSTER_CROW = 2;
-export const ROOSTER_DARK = 3;
+const ROOSTER_DARK = 3;
 
 const HOVER_HEIGHT = 74;
 /** Lúc gáy đậu thấp hơn, nhảy lên là chém tới. */
@@ -24,14 +24,14 @@ const PERCH_HEIGHT = 50;
 const KEEP_DISTANCE = 105;
 const VERTICAL_SPEED = 120;
 const FALL_SPEED = 260;
-const ATTACK_GAP = 1.1;
+const ATTACK_GAP = 0.85;
 const VOLLEY_WIND_UP = 0.65;
 const FEATHER_SPEED = 190;
 const FEATHER_FAN = [-0.36, -0.18, 0, 0.18, 0.36];
 const DIVE_WIND_UP = 0.6;
 const DIVE_SPEED = 290;
 const DIVE_SECONDS = 0.8;
-const DIVE_REST = 1.5;
+const DIVE_REST = 1.3;
 const FIRST_CROW_AFTER = 7;
 const CROW_INTERVAL = 11;
 const CROW_WIND_UP = 3;

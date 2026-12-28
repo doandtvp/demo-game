@@ -45,7 +45,9 @@ const MEETING_PLACES: [from: number, to: number, giver: MapId, turnIn: MapId][] 
   [36, 36, 'co_chien', 'tien_mon'],
   [37, 37, 'tien_mon', 'tien_mon'],
   [38, 38, 'tien_mon', 'vong_hai'],
-  [39, 43, 'vong_hai', 'vong_hai'],
+  [39, 44, 'vong_hai', 'vong_hai'],
+  [45, 45, 'vong_hai', 'da_minh'],
+  [46, 52, 'da_minh', 'da_minh'],
 ];
 const placesOf = (character: Character, npc: NpcId) =>
   ALL_MAPS.filter(map => visibleNpcs(character, map).some(({ id }) => id === npc)).map(({ id }) => id);
@@ -167,6 +169,10 @@ describe('nhiệm vụ chính tuyến', () => {
         name,
       ).toBe(true);
     }
+  });
+  it('đang độ kiếp, đang qua bão hay đang đánh Ngư Tinh thì chưa ai kể như chuyện đã xong', () => {
+    const marks = Object.values(NPCS).flatMap(({ everyday }) => everyday.map(({ from }) => from));
+    expect(marks.filter(mark => ['q42+', 'q45+', 'q52+'].includes(mark))).toEqual([]);
   });
   it('gặp lại ở chương sau thì người quen nói câu khác', () => {
     const character = newCharacter();

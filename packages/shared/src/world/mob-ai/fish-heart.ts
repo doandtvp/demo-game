@@ -9,9 +9,9 @@ export const HEART_BEAT = 0;
 export const HEART_ACID = 1;
 
 const BEAT_WIND_UP = 0.7;
-const BEAT_GAP = 1.5;
+const BEAT_GAP = 1.2;
 const BEAT_SPEED = 175;
-const ACID_INTERVAL = 10;
+const ACID_INTERVAL = 9;
 const ACID_DELAY = 2;
 const ACID_LINGER = 2.6;
 const ACID_HEIGHT = 40;

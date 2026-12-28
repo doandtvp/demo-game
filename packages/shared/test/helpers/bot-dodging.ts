@@ -1,27 +1,45 @@
 import type { Game } from '../../src';
 import type { Input } from '../../src/game/input';
+import { EMPTY, SOLID, TILE, tileAt } from '../../src/core/physics';
 import { threatens } from '../../src/world/entities';
 
 type Hazard = Game['hazards'][number];
 const RUN_SPEED = 118;
 /** Bước dò chỗ trống khi tìm đường ra khỏi vùng đỏ. */
 const PROBE_STEP = 6;
+/** Dưới chân trống từng này ô là vực: né xuống đó thì bỏ dở trận đánh. */
+const CLIFF_ROWS = 6;
 
 /** Vùng đỏ sắp nổ ngay dưới chân. */
 export function hazardUnderfoot({ hazards, motion }: Game): Hazard | undefined {
   return hazards.find(hazard => !hazard.done && hazard.timer < 1 && threatens(hazard, motion));
 }
 
-/** Hướng ra khỏi vùng đỏ gần nhất, có tính cả những vùng đỏ bên cạnh. */
-export function escapeDirection({ hazards, motion }: Game, hazard: Hazard): number {
+function isCliff({ motion, map }: Game, x: number): boolean {
+  if (motion.flying) return false;
+  const column = Math.floor(x / TILE);
+  const row = Math.floor(motion.y / TILE);
+  return Array.from({ length: CLIFF_ROWS }, (_, depth) => tileAt(map.tiles, column, row + depth)).every(
+    tile => tile === EMPTY,
+  );
+}
+
+/** Hướng ra khỏi vùng đỏ gần nhất, có tính cả những vùng đỏ bên cạnh, vách đất chắn lối và mép vực. */
+export function escapeDirection(game: Game, hazard: Hazard): number {
+  const { hazards, motion, map } = game;
   const heading = Math.sign(motion.vx);
   const distanceToEdge = (hazard.x - motion.x) * heading + hazard.w / 2 + 10;
   // đang chạy mà kịp ra thì cứ chạy tiếp
-  if (Math.abs(motion.vx) > 60 && distanceToEdge / RUN_SPEED < hazard.timer) return heading;
+  const canRunOut = Math.abs(motion.vx) > 60 && distanceToEdge / RUN_SPEED < hazard.timer;
+  if (canRunOut && !isCliff(game, motion.x + heading * distanceToEdge)) return heading;
   const isDangerous = (x: number) =>
     hazards.some(other => !other.done && other.timer < 1 && threatens(other, { x, y: motion.y }));
+  const isWall = (x: number) => tileAt(map.tiles, Math.floor(x / TILE), Math.floor((motion.y - 4) / TILE)) === SOLID;
+  const isBlocked = (x: number) => isWall(x) || isCliff(game, x);
+  let openSides = [1, -1];
   for (let distance = PROBE_STEP; distance < 40 * PROBE_STEP; distance += PROBE_STEP) {
-    for (const side of [1, -1]) {
+    openSides = openSides.filter(side => !isBlocked(motion.x + side * (distance + motion.w / 2)));
+    for (const side of openSides) {
       if (!isDangerous(motion.x + side * distance)) return side;
     }
   }

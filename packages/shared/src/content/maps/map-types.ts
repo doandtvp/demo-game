@@ -41,7 +41,7 @@ export interface Room {
   x1: number;
   y: number;
   entryX: number;
-  /** Phòng phải vượt qua: có người đặt chân tới cột này là xong. */
+  /** Phòng phải bay qua: có người vượt quá cột này là xong. */
   goalX?: number;
   /** Phòng phải giữ: quái kéo tới ngọn đèn ở cột này, để chúng vây lâu thì đèn tắt. */
   wardX?: number;

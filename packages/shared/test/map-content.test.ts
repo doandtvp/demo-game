@@ -17,6 +17,7 @@ import {
   TILE,
   tileAt,
 } from '../src';
+import { findFlyPath } from '../src/navigation/fly-path';
 import type { MapId } from '../src';
 
 interface Spot {
@@ -26,7 +27,7 @@ interface Spot {
 const DOUBLE_JUMP = true;
 const SINGLE_JUMP = false;
 /** Từ cấp 12 ai cũng có Khinh Công, nên những bản đồ này tính theo nhảy hai lần. */
-const DOUBLE_JUMP_MAPS: MapId[] = ['tien_mon', 'huyet_lam', 'co_chien', 'vong_hai'];
+const DOUBLE_JUMP_MAPS: MapId[] = ['tien_mon', 'huyet_lam', 'co_chien', 'vong_hai', 'da_minh'];
 const SINGLE_JUMP_MAPS: MapId[] = ['thanh_van', 'linh_dien', 'truc_lam', 'hac_phong'];
 
 /** Đỉnh trong đồ thị đường đi ứng với một ô đứng được, null khi không đứng được. */
@@ -191,18 +192,31 @@ describe('đường đi', () => {
   it.each(DUNGEON_IDS)('%s: mỗi phòng đi được từ cửa tới cổng, quái đứng trên nền', id => {
     const { rooms, portals } = MAPS[id];
     const graph = graphOf(id, DOUBLE_JUMP);
-    const reachableByRoom = rooms!.map(room => reachableNodes(graph, nodeAt(id, { x: room.entryX, y: room.y })!));
+    // phòng phải bay qua thì đi bộ từ chỗ đáp xuống
+    const reachableByRoom = rooms!.map(({ entryX, goalX, y }) =>
+      reachableNodes(graph, nodeAt(id, { x: goalX ?? entryX, y })!),
+    );
     for (const [index, { name, x0, x1, y }] of rooms!.entries()) {
       for (let x = x0; x <= x1; x++) {
         expect(reachableByRoom[index].has(nodeAt(id, { x, y })!), `${name} cột ${x}`).toBe(true);
       }
     }
+    const reachable = [reachableFromEntrance(id, DOUBLE_JUMP), ...reachableByRoom];
     for (const portal of portals) {
       const node = nodeAt(id, portal)!;
       expect(
-        reachableByRoom.some(reachable => reachable.has(node)),
+        reachable.some(nodes => nodes.has(node)),
         `cổng ${portal.x}`,
       ).toBe(true);
+    }
+  });
+  it('phòng phải bay qua: có đường bay từ cửa tới bờ bên kia', () => {
+    for (const id of DUNGEON_IDS) {
+      const { rooms, tiles } = MAPS[id];
+      for (const { name, entryX, goalX, y } of rooms!.filter(room => room.goalX !== undefined)) {
+        const path = findFlyPath(tiles, entryX * TILE, y * TILE, goalX! * TILE, y * TILE);
+        expect(path, name).toBeTruthy();
+      }
     }
   });
   it.each(DUNGEON_IDS)('%s: dọn xong phòng nào cũng có cửa, người giữ cửa đứng ở nơi trả người chơi về', id => {

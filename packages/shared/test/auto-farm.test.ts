@@ -109,6 +109,9 @@ describe('tự treo máy', () => {
   });
 });
 
+/** Dạ Minh Đảo leo vòng năm tầng: ổ xa nhất phải chạy hơn một phút mới tới. */
+const LONGEST_TRIP_SECONDS = 100;
+
 describe('treo máy tới được mọi ổ quái', () => {
   for (const classId of CLASS_IDS) {
     it.each(WILD_MAPS)(`${CLASSES[classId].name} ở %s, cấp %i`, (mapId, level) => {
@@ -118,7 +121,7 @@ describe('treo máy tới được mọi ổ quái', () => {
         const farm = new AutoFarm(game, { ...DEFAULT_FARM_OPTIONS });
         const target = game.mobs.find(mob => mob.type === type && mob.homeY === y * TILE && mob.minX === x0 * TILE)!;
         game.world.mobs = [target];
-        for (let tick = 0; tick < 60 * 60 && target.state !== 'dead'; tick++) {
+        for (let tick = 0; tick < LONGEST_TRIP_SECONDS * 60 && target.state !== 'dead'; tick++) {
           game.tick(farm.step(game));
           game.character.hp = game.stats.hp;
           game.drainEvents();

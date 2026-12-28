@@ -200,7 +200,7 @@ export class StoryBot {
     const shop = this.nearestShop();
     // cạn đan thì về mua đã, đừng vào tay không
     if (character.hpPotions < 6 && character.gold > 500 && shop && this.canTravel()) {
-      this.command('travel', shop.map);
+      this.goShopping(shop.map);
       return;
     }
     if (!this.command('dungeon', id)) {
@@ -269,16 +269,27 @@ export class StoryBot {
     if (!shop || game.dungeonView || game.tribulation) return;
     const isAtShop = game.map.id === shop.map;
     if (isAtShop) {
-      buyPotion(character, 'hpPotions', Math.min(15 - character.hpPotions, Math.floor((character.gold * 0.6) / 25)));
-      buyPotion(character, 'mpPotions', Math.min(10 - character.mpPotions, Math.floor((character.gold * 0.3) / 20)));
+      this.fillPouch();
     }
     if (character.quest.index > 7 && game.map.id === findNpc(character, forgeNpc(character))?.map) {
       this.enhanceEverything();
     }
     const isOutOfPotions = character.hpPotions === 0 && character.gold > 260;
     if (!isAtShop && isOutOfPotions && this.canTravel() && character.quest.index > 4) {
-      this.command('travel', shop.map);
+      this.goShopping(shop.map);
     }
+  }
+  /** Tới nơi là mua luôn: có vùng cổng ra ngay cạnh chỗ đáp, để tới lượt việc vặt sau thì đã đi mất. */
+  private goShopping(map: MapId) {
+    this.command('travel', map);
+    if (this.game.map.id === map) {
+      this.fillPouch();
+    }
+  }
+  private fillPouch() {
+    const { character } = this.game;
+    buyPotion(character, 'hpPotions', Math.min(15 - character.hpPotions, Math.floor((character.gold * 0.6) / 25)));
+    buyPotion(character, 'mpPotions', Math.min(10 - character.mpPotions, Math.floor((character.gold * 0.3) / 20)));
   }
   /** Rảnh tay thì cường hóa cả bộ lên +4. */
   private enhanceEverything() {

@@ -7,16 +7,17 @@ import type { Game } from '../../game/game';
 import type { Mob } from '../entities';
 import type { World } from '../world';
 import { bossBehavior, placeHazard, rest, startAct, windUp } from './shared';
+import type { MobBehavior } from './shared';
 
 /** Số của từng đòn trong `attackIndex`. */
 export const FISH_SPRAY = 0;
 export const FISH_GAPE = 1;
-export const FISH_TAIL = 2;
+const FISH_TAIL = 2;
 export const FISH_CHOKE = 3;
 
 const SPRAY_WIND_UP = 0.6;
 const SPRAY_DELAY = 0.9;
-const SPRAY_INTERVAL = 1.6;
+const SPRAY_INTERVAL = 1.3;
 /** Há miệng từng này giây rồi mới đớp. */
 const GAPE_TIME = 3.4;
 const GAPE_WIND_UP = 0.8;
@@ -24,8 +25,8 @@ const BITE_WIDTH = 190;
 const TAIL_DELAY = 1.2;
 const TAIL_WIDTH = 190;
 /** Đuôi luôn quật xuống quanh chỗ lò rèn, để đứng mãi cạnh lò cũng không yên. */
-const TAIL_COLUMN = 14;
-const SPECIAL_INTERVAL = 6.5;
+const TAIL_COLUMN = 23;
+const SPECIAL_INTERVAL = 5.5;
 const CHOKE_SECONDS = 4.6;
 const CHOKE_DAMAGE = 0.14;
 
@@ -49,13 +50,18 @@ function shutMouth(mob: Mob, seconds: number) {
   mob.stateTimer = seconds;
 }
 
-export const fishHead = bossBehavior({
+export const fishHead: MobBehavior = (world, mob, turn) => {
+  // hàm gác lên mũi thuyền, lúc nào cũng nhìn vào bờ
+  mob.face = -1;
+  fight(world, mob, turn);
+};
+
+const fight = bossBehavior({
   arenaMargin: 0,
   roarTime: 1.6,
   firstSpecialAfter: 3,
   alwaysAwake: true,
   chase(world, mob, { dt }) {
-    mob.face = -1;
     mob.specialCooldown -= dt;
     if (mob.stateTimer > 0) return;
     if (mob.specialCooldown <= 0) return startSpecial(world, mob);

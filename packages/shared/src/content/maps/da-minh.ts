@@ -18,6 +18,8 @@ const tiles = new TileMapBuilder(140, 104)
   .fill(30, 76, 38, 77)
   .fill(74, 76, 84, 77)
   .fill(32, 60, 40, 61)
+  // gờ đá ở mép rừng sâu: mải né phấn cũng không rơi khỏi chỗ đánh Điệp Hậu
+  .fill(121, 60, 122, 61)
   .fill(84, 44, 94, 45)
   .fill(78, 28, 88, 29)
   // lối lên tầng hai, bên phải
@@ -25,11 +27,11 @@ const tiles = new TileMapBuilder(140, 104)
   // lối lên tầng ba, bên trái
   .platforms([15, 74, 6], [10, 70, 6], [16, 66, 6])
   // lối lên hang, bên phải
-  .platforms([115, 58, 7], [109, 54, 6], [116, 50, 7])
+  .platforms([115, 58, 7], [109, 54, 6], [112, 50, 7])
   // lối lên vách đá, bên trái
   .platforms([28, 42, 7], [22, 38, 6], [29, 34, 7])
   // lối lên hải đăng, bên phải
-  .platforms([100, 26, 8], [95, 22, 6], [101, 18, 7])
+  .platforms([100, 26, 8], [95, 22, 6], [98, 18, 7])
   // bục cho bướm và cơ duyên
   .platforms([64, 90, 8], [102, 90, 8], [40, 90, 7])
   .platforms([48, 74, 9], [60, 71, 8], [92, 74, 9], [104, 71, 7])
