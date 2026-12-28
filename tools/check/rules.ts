@@ -12,8 +12,8 @@ import { WILD_MAPS } from '../../packages/shared/test/helpers/wild-maps';
 import { compareWithBaseline } from '../lib/baseline';
 import { Fingerprint } from '../lib/fingerprint';
 
-/** Nhiều hơn thì máy 16 GB thiếu bộ nhớ. */
-const PARTS_AT_ONCE = 3;
+/** Mỗi phần tốn khoảng 300 MB. Nhiều hơn thì máy 16 GB bắt đầu thiếu bộ nhớ. */
+const PARTS_AT_ONCE = 6;
 
 function addGame(print: Fingerprint, { character, motion, mobs, drops }: Game) {
   const { map, level, exp, hp, mp, gold, stones, kills, deaths, quest } = character;
@@ -76,10 +76,11 @@ function printNetwork() {
   const corrections = bots.map(({ netGame }) => netGame.corrections);
   return `${print} nhiệm vụ ${quests}, sửa vị trí ${corrections}`;
 }
+/** Phần lâu nhất đứng trước, để cuối cùng không phải chờ riêng nó. */
 const PARTS: Record<string, () => string> = {
+  network: printNetwork,
   ...Object.fromEntries(CLASS_IDS.map(id => [`story-${id}-1`, () => printStory(id)])),
   ...Object.fromEntries(CLASS_IDS.map(id => [`farm-${id}`, () => printFarm(id)])),
-  network: printNetwork,
   content: printContent,
 };
 

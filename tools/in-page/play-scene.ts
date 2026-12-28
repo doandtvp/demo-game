@@ -58,10 +58,12 @@ function startScript(script: SceneScript) {
   const app = gameApp();
   if (script === 'dungeon') {
     app.runCommand('dungeon', ['bi_canh']);
+    if (!app.game!.dungeonView) throw new Error('Không vào được bí cảnh');
   }
   if (script === 'tribulation') {
     app.game!.character.exp = 1e9;
     app.runCommand('tribulation', []);
+    if (!app.game!.tribulation) throw new Error('Không độ kiếp được: nhân vật phải đứng cạnh đài');
   }
   if (script === 'farm') {
     weakenNearestMobs();
