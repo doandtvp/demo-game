@@ -2,15 +2,17 @@ import { describe, expect, test } from 'vitest';
 import {
   DUNGEON_RUNS_PER_DAY,
   dungeonRunsLeft,
+  hurtPlayer,
   leaveDungeon,
   MAPS,
   noInput,
   packInput,
   partyExpBonus,
   QUESTS,
+  SNAPSHOT_INTERVAL_TICKS,
   TILE,
 } from '@ctl/shared';
-import type { Character, MapId } from '@ctl/shared';
+import type { Character, ClassId, MapId } from '@ctl/shared';
 import type { Seat } from '../src/zone/seat';
 import { Zone } from '../src/zone/zone';
 import { NetworkSimulation, newCharacter } from './helpers/network-simulation';
@@ -246,20 +248,38 @@ describe('bí cảnh', () => {
 });
 
 describe('chơi qua đường truyền có độ trễ', () => {
-  test('trễ 150 ms có dao động: nhân vật không bị giật lại, vẫn làm được nhiệm vụ', () => {
+  test.each<{ classIds: ClassId[] }>([{ classIds: ['kiem', 'phap', 'the'] }, { classIds: ['cung'] }])(
+    'trễ 150 ms có dao động: nhân vật không bị giật lại, vẫn làm được nhiệm vụ ($classIds)',
+    ({ classIds }) => {
+      const simulation = new NetworkSimulation(75, 20);
+      const bots = classIds.map((classId, i) => simulation.addPlayer(newCharacter(`Trễ ${i}`, classId, i + 1)));
+      simulation.run(150);
+      for (const { netGame } of bots) {
+        expect(netGame.corrections).toBe(0);
+        expect(netGame.character.quest.index).toBeGreaterThanOrEqual(3);
+      }
+    },
+    60_000,
+  );
+  test('ngã rồi hồi sinh về đầu bản đồ thì không bị coi là máy khách đoán sai', () => {
     const simulation = new NetworkSimulation(75, 20);
-    const bots = [
-      simulation.addPlayer(newCharacter('Trễ', 'kiem', 1)),
-      simulation.addPlayer(newCharacter('Trễ hai', 'phap', 2)),
-      simulation.addPlayer(newCharacter('Trễ ba', 'the', 3)),
-      simulation.addPlayer(newCharacter('Trễ tư', 'cung', 4)),
-    ];
-    simulation.run(150);
-    for (const { netGame } of bots) {
-      expect(netGame.corrections).toBe(0);
-      expect(netGame.character.quest.index).toBeGreaterThanOrEqual(3);
+    const bot = simulation.addPlayer(newCharacter('Ngã', 'kiem', 1));
+    simulation.run(5);
+    // mỗi vòng ngã lệch một nhịp so với lúc máy chủ gửi ảnh chụp
+    for (let round = 0; round < SNAPSHOT_INTERVAL_TICKS; round++) {
+      const player = bot.serverSide!().game;
+      player.invulnerableTimer = 0;
+      hurtPlayer(player, 1e6, true);
+      const isDown = () => bot.netGame.deadTimer > 0;
+      expect(simulation.run(1, isDown)).toBe(true);
+      simulation.run(1); // mấy bước đã đi trước khi biết mình ngã thì bị sửa là đúng
+      bot.netGame.corrections = 0;
+      expect(simulation.run(4, () => !isDown())).toBe(true);
+      expect(bot.netGame.character.hp).toBeGreaterThan(0);
+      expect(bot.netGame.corrections).toBe(0);
+      simulation.tick();
     }
-  }, 60_000);
+  });
   test('lên Hội Tiên Phong thì nói chuyện được với sư tôn và nhận nhiệm vụ mới', () => {
     const questIndex = QUESTS.findIndex(({ steps }) =>
       steps.some(step => step.type === 'talk' && step.npc === 'su_ton'),

@@ -142,10 +142,12 @@ export class SnapshotWriter {
 }
 
 // ---------- Đóng gói từng thứ thành một dòng số; chỗ đọc là interpolation.ts, net-game.ts và projectile-sync.ts ----------
+/** Còn chút xíu nữa mới tỉnh thì vẫn là đang ngã; làm tròn về 0 là máy khách tưởng đã hồi sinh và cho bấm chiêu sớm. */
+const packDeadTimer = (seconds: number) => (seconds > 0 ? Math.max(0.01, round2(seconds)) : 0);
 const packVitals = (game: Game) => [
   round1(game.character.hp),
   round1(game.character.mp),
-  round2(game.deadTimer),
+  packDeadTimer(game.deadTimer),
   round2(game.invulnerableTimer),
   round2(game.shieldTimer),
   round2(game.hurtTimer),
