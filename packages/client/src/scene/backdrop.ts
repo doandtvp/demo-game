@@ -54,16 +54,19 @@ export class Backdrop {
     this.layers = [];
     this.clouds = [];
   }
+  private ensureScenery(key: string, draw: () => HTMLCanvasElement) {
+    return ensureTexture(this.scene, this.scene.sceneryTextures.markUsed(key), draw);
+  }
   private addSky(theme: Theme) {
     const { scene } = this;
     const sunColor = PALETTES[theme].sun;
-    const skyKey = ensureTexture(scene, 'sky_' + theme, () => drawSky(theme));
+    const skyKey = this.ensureScenery('sky_' + theme, () => drawSky(theme));
     this.sky = scene.add.image(0, 0, skyKey).setScrollFactor(0).setDepth(-100);
     scene.textures.get(skyKey).setFilter(Phaser.Textures.FilterMode.LINEAR);
     const sunKey =
       theme === 'ruin'
-        ? ensureTexture(scene, 'sun_blood', drawBloodMoon)
-        : ensureTexture(scene, 'sun_' + (sunColor ?? 'none'), () => drawSun(sunColor ?? '#000000'));
+        ? this.ensureScenery('sun_blood', drawBloodMoon)
+        : this.ensureScenery('sun_' + (sunColor ?? 'none'), () => drawSun(sunColor ?? '#000000'));
     this.sun = scene.add.image(0, 0, sunKey).setScrollFactor(0).setDepth(-99).setVisible(!!sunColor);
   }
   private addClouds() {
@@ -104,7 +107,7 @@ export class Backdrop {
   }
   private addStrip(key: string, draw: () => HTMLCanvasElement, height: number, depth: number) {
     return this.scene.add
-      .tileSprite(0, 0, 100, height, ensureTexture(this.scene, key, draw))
+      .tileSprite(0, 0, 100, height, this.ensureScenery(key, draw))
       .setOrigin(0.5, 1)
       .setScrollFactor(0)
       .setDepth(depth);

@@ -6,7 +6,7 @@ import { PALETTES } from '../art/environment/palettes';
 import { bakeTreeSway, TREE_SWAY_FRAMES } from '../art/environment/trees';
 import { parseHexColor } from '../effects/colors';
 import { isTouch } from '../input/controls';
-import { wrap } from './scene-kit';
+import { ensureTexture, wrap } from './scene-kit';
 import type { SceneImage } from './scene-kit';
 import { effectTexture } from './texture-keys';
 import type { WorldScene } from './world-scene';
@@ -73,23 +73,26 @@ export class Ground {
     this.images.push(this.scene.add.image(0, y, key).setOrigin(0).setDepth(depth));
   }
   private bake(map: MapDef) {
-    const { textures } = this.scene;
+    const { scene } = this;
     const key = groundTexture(map);
-    if (textures.exists(key + '_b')) return;
+    for (const layer of ['_b', '_f', '_s']) {
+      scene.sceneryTextures.markUsed(key + layer);
+    }
+    if (scene.textures.exists(key + '_b')) return;
     const { back, front, trees } = bakeMap(map);
-    textures.addCanvas(key + '_b', back);
-    textures.addCanvas(key + '_f', front);
+    ensureTexture(scene, key + '_b', () => back);
+    ensureTexture(scene, key + '_f', () => front);
     if (isTouch) {
-      textures.addCanvas(key + '_s', drawFloorStrip(back, front));
+      ensureTexture(scene, key + '_s', () => drawFloorStrip(back, front));
     }
     this.treesByMap.set(key, trees);
   }
   private plantTrees(map: MapDef) {
     for (const { kind, seed, x, y } of this.treesByMap.get(groundTexture(map))!) {
-      const key = `tree_${kind}_${seed}`;
+      const key = this.scene.sceneryTextures.markUsed(`tree_${kind}_${seed}`);
       if (!this.scene.textures.exists(key)) {
         const sheet = bakeTreeSway(kind, seed);
-        const texture = this.scene.textures.addCanvas(key, sheet.canvas)!;
+        const texture = this.scene.textures.get(ensureTexture(this.scene, key, () => sheet.canvas));
         for (let i = 0; i < TREE_SWAY_FRAMES; i++) {
           texture.add(i, 0, i * sheet.w, 0, sheet.w, sheet.h);
         }

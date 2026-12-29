@@ -28,6 +28,7 @@ import { mobTypesOn, MobViews } from './mob-views';
 import { PlayerView } from './player-view';
 import { RemotePlayers } from './remote-players';
 import { ensureTexture, groundBelow } from './scene-kit';
+import { SceneryTextures } from './scenery-textures';
 import { ScreenFlash } from './screen-flash';
 import { ShotViews } from './shot-views';
 import { SpeechBubbles } from './speech-bubbles';
@@ -58,6 +59,7 @@ export class WorldScene extends Phaser.Scene {
   damageNumbers!: DamageNumbers;
   expCounter!: ExpCounter;
   wardrobe!: Wardrobe;
+  readonly sceneryTextures = new SceneryTextures(this);
   camera!: CameraRig;
   flash!: ScreenFlash;
   /** Nét vẽ lại mỗi khung hình: thanh máu, dấu cảnh báo. */
@@ -221,6 +223,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.effects.clear();
     this.damageNumbers.clear();
+    this.sceneryTextures.enter(map.id);
     if (mobTypesOn(map).some(type => MOBS[type].ai === 'envoy')) {
       // lát nữa Tả Sứ đổi cảnh, vẽ sẵn để giữa trận không bị khựng
       for (const theme of ENVOY_SCENERIES) {
@@ -242,6 +245,7 @@ export class WorldScene extends Phaser.Scene {
       this.wardrobe.textureFor({ classId: character.classId, robe: 0, weapon: 0, shadow: true }, true);
     }
     this.layoutScreen();
+    this.sceneryTextures.discardFar();
   }
 
   private themeOf(map: MapDef): MapTheme {

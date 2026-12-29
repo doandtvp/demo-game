@@ -161,6 +161,14 @@ function createSheetJob(id: ArtMobId, rank: Rank): SheetJob {
 const finishedSheets = new Map<string, MobSheet>();
 const pendingSheets = new Map<string, SheetJob>();
 
+/** Khóa chung của tấm hình, ở đây và trong kho của Phaser. */
+export const mobSheetKey = (id: ArtMobId, rank: Rank) => `mob_${id}_${rank}`;
+/** Bỏ tấm hình đã vẽ hoặc đang xếp hàng. Cần lại thì vẽ lại từ đầu. */
+export function forgetMobSheet(key: string) {
+  finishedSheets.delete(key);
+  pendingSheets.delete(key);
+}
+
 function finishSheet(key: string, { job, finish }: SheetJob) {
   const sheet = finish(job.atlas!);
   pendingSheets.delete(key);
@@ -170,7 +178,7 @@ function finishSheet(key: string, { job, finish }: SheetJob) {
 
 /** Có sẵn thì trả về, chưa có thì xếp hàng nướng dần và trả về null. isUrgent: phải có ngay, chịu khựng một nhịp. */
 export function mobSheet(id: ArtMobId, rank: Rank = 0, isUrgent = true): MobSheet | null {
-  const key = id + rank;
+  const key = mobSheetKey(id, rank);
   const ready = finishedSheets.get(key);
   if (ready) return ready;
   const pending = pendingSheets.get(key) ?? createSheetJob(id, rank);

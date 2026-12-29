@@ -20,17 +20,38 @@ export const wrap = (value: number, size: number) => ((value % size) + size) % s
 export const loopFrame = (time: number, frameTime: number, frameCount: number) =>
   Math.floor(time / frameTime) % frameCount;
 
+/**
+ * Nạp một tấm vào kho. Không dùng addCanvas của Phaser: nó giữ thêm một bản sao mọi điểm ảnh phòng khi vẽ đè,
+ * mà hình ở đây vẽ xong là thôi, nên chỉ tốn gấp đôi bộ nhớ.
+ */
+function addTexture({ textures }: Phaser.Scene, key: string, canvas: HTMLCanvasElement) {
+  const { width, height } = canvas;
+  const texture = textures.create(key, canvas, width, height)!;
+  texture.add('__BASE', 0, 0, 0, width, height);
+  return texture;
+}
+/** Bỏ một tấm khỏi kho. Thu tấm vẽ về cỡ 0 để trả bộ nhớ ngay, không chờ trình duyệt dọn: Safari để dồn là sập trang. */
+export function dropTexture({ textures }: Phaser.Scene, key: string) {
+  if (!textures.exists(key)) return;
+  const canvases = textures.get(key).source.map(({ image }) => image);
+  textures.remove(key);
+  for (const canvas of canvases) {
+    if (canvas instanceof HTMLCanvasElement) {
+      canvas.width = canvas.height = 0;
+    }
+  }
+}
 /** Vẽ một lần rồi dùng lại: nạp ảnh vào kho nếu chưa có, trả về khóa. */
 export function ensureTexture(scene: Phaser.Scene, key: string, draw: () => HTMLCanvasElement) {
   if (!scene.textures.exists(key)) {
-    scene.textures.addCanvas(key, draw());
+    addTexture(scene, key, draw());
   }
   return key;
 }
 /** Nạp một tấm nhiều khung hình, mỗi khung đánh số từ 0. */
 export function ensureAtlasTexture(scene: Phaser.Scene, key: string, atlas: Atlas) {
   if (scene.textures.exists(key)) return key;
-  const texture = scene.textures.addCanvas(key, atlas.canvas)!;
+  const texture = addTexture(scene, key, atlas.canvas);
   for (let i = 0; i < atlas.frameCount; i++) {
     const origin = frameOrigin(atlas, i);
     texture.add(i, 0, origin.x, origin.y, atlas.w, atlas.h);

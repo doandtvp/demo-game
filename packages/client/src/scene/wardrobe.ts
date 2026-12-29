@@ -5,7 +5,7 @@ import { bakeHero } from '../art/characters/hero/hero-atlas';
 import type { HeroLook } from '../art/characters/hero/hero-look';
 import { bakeTrails } from '../art/characters/hero/weapon-trails';
 import type { BakeJob } from '../art/drawing/atlas';
-import { ensureAtlasTexture } from './scene-kit';
+import { dropTexture, ensureAtlasTexture } from './scene-kit';
 
 type TrailFrames = ReturnType<typeof bakeTrails>['firstFrames'];
 
@@ -56,7 +56,7 @@ export class Wardrobe {
     for (const [key, seconds] of this.unwornTimes) {
       this.unwornTimes.set(key, seconds + dt);
       if (seconds > UNWORN_SECONDS) {
-        this.scene.textures.remove(key);
+        dropTexture(this.scene, key);
         this.unwornTimes.delete(key);
       }
     }

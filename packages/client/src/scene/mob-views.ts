@@ -14,7 +14,7 @@ import type { ElementId, MapDef, Mob, MobDef, MobId, Rank } from '@ctl/shared';
 import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
 import { lerp } from '../art/drawing/math';
 import { drawElementSign } from '../art/icons/element-sign';
-import { mobSheet } from '../art/mobs/mob-sheets';
+import { mobSheet, mobSheetKey } from '../art/mobs/mob-sheets';
 import type { MobSheet } from '../art/mobs/mob-sheets';
 import type { ArtMobId } from '../art/mobs/mob-table';
 import { isInDisguise } from './illusion-views';
@@ -139,6 +139,7 @@ export class MobViews {
       for (const type of types) {
         const mayHaveRank = rank === 0 || (mayBeElite(type) && (rank === 1 || !!LEADER_TINTS[type]));
         if (mayHaveRank) {
+          this.scene.sceneryTextures.markUsed(mobSheetKey(type as ArtMobId, rank));
           mobSheet(type as ArtMobId, rank, false);
         }
       }
@@ -219,7 +220,8 @@ export class MobViews {
     if (!ownSheet && (view.sheet || !mob.rank)) return;
     const sheet = ownSheet ?? mobSheet(type, 0, false);
     if (!sheet) return;
-    const key = ensureAtlasTexture(this.scene, `mob_${type}_${ownSheet ? mob.rank : 0}`, sheet.atlas);
+    const key = this.scene.sceneryTextures.markUsed(mobSheetKey(type, ownSheet ? mob.rank : 0));
+    ensureAtlasTexture(this.scene, key, sheet.atlas);
     view.sheet = sheet;
     view.scale = ownSheet ? 1 : RANK_SIZE[mob.rank];
     view.sprite
