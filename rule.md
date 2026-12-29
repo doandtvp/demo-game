@@ -11,16 +11,16 @@
 5. Xóa ngay thứ vừa hết dùng: hàm, file, ảnh, tham số. Không để lại "phòng khi cần", đã có git giữ.
 6. Đổi luật chơi, cấu trúc hay lệnh thì sửa luôn `README.md`, `docs/` và file này.
 
-| Vừa sửa                               | Chạy thêm                                                                                                                                                                                 |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bất kỳ                                | `npm run check`                                                                                                                                                                           |
-| Luật chơi, quái, bản đồ, nhiệm vụ     | `check/rules`; đo lại bằng `measure/story`, `measure/leaders`, `measure/dungeon`                                                                                                          |
-| Treo máy, tìm đường, địa hình         | `measure/farm-nests`, `measure/farm`                                                                                                                                                      |
-| Hình vẽ                               | `check/visuals art`, rồi `view/screenshot` để nhìn tận mắt                                                                                                                                |
-| Cảnh chơi, hiệu ứng                   | `check/visuals`, `measure/frame-rate`, `measure/memory`                                                                                                                                   |
-| Giao diện, lệnh, gói tin, máy chủ     | `npm run build` rồi `check/online-ui`; `check/browser-story` chạy từng đoạn từ bản lưu cho tới hết truyện, không được báo KẸT; giao diện thì thử đủ các phái, cả điện thoại dọc lẫn ngang |
-| Màn mở đầu, lưu nhân vật, `solo-site` | `npm run build:solo` rồi `check/solo-site`                                                                                                                                                |
-| Máy chủ, tần suất gửi                 | `measure/network`, `measure/server-load`                                                                                                                                                  |
+| Vừa sửa                               | Chạy thêm                                                                                                                                                                                                              |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bất kỳ                                | `npm run check`                                                                                                                                                                                                        |
+| Luật chơi, quái, bản đồ, nhiệm vụ     | `check/rules`; đo lại bằng `measure/story`, `measure/leaders`, `measure/dungeon`                                                                                                                                       |
+| Treo máy, tìm đường, địa hình         | `measure/farm-nests`, `measure/farm`                                                                                                                                                                                   |
+| Hình vẽ                               | `check/visuals art`, rồi `view/screenshot` để nhìn tận mắt                                                                                                                                                             |
+| Cảnh chơi, hiệu ứng                   | `check/visuals`, `measure/frame-rate`, `measure/memory`                                                                                                                                                                |
+| Giao diện, lệnh, gói tin, máy chủ     | `npm run build` rồi `check/online-ui`; `check/browser-story` chạy từng đoạn từ bản lưu cho tới hết truyện, không được báo KẸT; giao diện thì thử đủ các phái; màn điện thoại, bảng, dòng báo thì `check/phone-screens` |
+| Màn mở đầu, lưu nhân vật, `solo-site` | `npm run build:solo` rồi `check/solo-site`                                                                                                                                                                             |
+| Máy chủ, tần suất gửi                 | `measure/network`, `measure/server-load`                                                                                                                                                                               |
 
 Mọi công cụ chạy bằng `npm run tool -- <tên> [tham số]`. `npm run tool` in danh sách kèm cách dùng.
 

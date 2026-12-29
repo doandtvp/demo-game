@@ -144,6 +144,7 @@ Vài công cụ hay dùng:
 | `npm run tool -- check/rules`                              | Luật chơi có đổi so với mốc đã lưu không (`check/rules save`)       |
 | `npm run tool -- check/visuals`                            | Hình có đổi so với mốc đã lưu không (`check/visuals save`)          |
 | `npm run tool -- check/online-ui`                          | Bấm qua mọi bảng khi chơi mạng bằng Edge ẩn, cần dựng bản web trước |
+| `npm run tool -- check/phone-screens`                      | Màn điện thoại 360 tới 844: không đè nhau, chạm đúng chỗ            |
 | `npm run tool -- measure/story kiem 1`                     | Thời gian, cấp, số lần ngã theo từng nhiệm vụ                       |
 | `npm run tool -- measure/leaders kiem 2`                   | Độ khó của thủ lĩnh và trùm khi hơn chúng 2 cấp                     |
 | `npm run tool -- measure/farm kiem 5 van_hai`              | Treo máy được bao nhiêu quái, exp, vàng mỗi giờ, bao lâu đủ bộ +12  |
