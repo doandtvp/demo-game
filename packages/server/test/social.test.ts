@@ -1,9 +1,16 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import { Zone } from '../src/zone/zone';
 import { sleep, waitFor } from './helpers/socket-player';
 import type { SocketPlayer } from './helpers/socket-player';
 import { useTestServer } from './helpers/test-server';
 
 const server = useTestServer();
+/** Máy khựng lại một nhịp thì nhiều gói dồn vào một lần đọc. */
+function stall(ms: number) {
+  const until = performance.now() + ms;
+  while (performance.now() < until);
+}
+const originalAddSeat = Zone.prototype.addSeat;
 const seenBy = ({ game }: SocketPlayer) => [...game.remotePlayers.values()];
 
 test('hai người thấy nhau, trò chuyện, lập tổ đội, chuyển khu', async () => {
@@ -52,4 +59,22 @@ test('hai người thấy nhau, trò chuyện, lập tổ đội, chuyển khu',
   // rời tổ đội
   expect(await friend.link.partyAction('leave')).toBe('');
   await waitFor(() => leader.link.party === null && friend.link.party === null);
+}, 40_000);
+
+test('gói đầu tiên tới cùng lúc với lời chào thì vẫn thấy người đứng sẵn trong khu', async () => {
+  const resident = await server.join('Co Nhan');
+  const addSeat = vi.spyOn(Zone.prototype, 'addSeat').mockImplementation(function (this: Zone, ...args) {
+    setImmediate(() => stall(80));
+    return originalAddSeat.apply(this, args);
+  });
+  for (const name of ['Khach Mot', 'Khach Hai', 'Khach Ba']) {
+    const visitor = await server.join(name);
+    await waitFor(
+      () => seenBy(visitor).some(player => player.name === resident.name),
+      3000,
+      name + ' thấy người trong khu',
+    );
+    await visitor.quit();
+  }
+  addSeat.mockRestore();
 }, 40_000);

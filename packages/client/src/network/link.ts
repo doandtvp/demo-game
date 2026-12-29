@@ -12,6 +12,7 @@ import type {
   PartyInfo,
   PartyInvite,
   ServerMessages,
+  Snapshot,
   StateChanges,
 } from '@ctl/shared';
 import { ApiError } from './api';
@@ -92,7 +93,17 @@ export class Link {
           }
         }),
       );
-    listen('s', snapshot => this.game?.applySnapshot(snapshot));
+    // Tên và dáng người khác chỉ gửi một lần, trong gói đầu: bỏ mất gói đó là họ vô hình mãi. Trình duyệt đưa từng gói
+    // một, còn Node có thể đọc liền lời chào và gói đầu khi chưa dựng xong thế giới, nên gói tới sớm phải giữ lại
+    const earlySnapshots: Snapshot[] = [];
+    let enteredGame: NetGame | null = null;
+    listen('s', snapshot => {
+      if (enteredGame) {
+        enteredGame.applySnapshot(snapshot);
+      } else {
+        earlySnapshots.push(snapshot);
+      }
+    });
     listen('moveZone', message => {
       this.moving = true;
       this.applyChanges(message);
@@ -135,6 +146,10 @@ export class Link {
     this.hooks.onGame(game);
     this.hooks.onParty(welcome.party);
     this.hooks.onState('on');
+    enteredGame = game;
+    for (const snapshot of earlySnapshots) {
+      game.applySnapshot(snapshot);
+    }
   }
   private setParty(party: PartyInfo | null) {
     this.party = party;
