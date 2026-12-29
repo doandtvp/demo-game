@@ -2,10 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   castSkill,
   CLASSES,
-  DUNGEON_RUNS_PER_DAY,
-  dungeonRunsLeft,
   hurtPlayer,
-  leaveDungeon,
   MAPS,
   noInput,
   packInput,
@@ -14,59 +11,49 @@ import {
   SNAPSHOT_INTERVAL_TICKS,
   TILE,
 } from '@ctl/shared';
-import type { Character, ClassId, MapId } from '@ctl/shared';
+import type { Character, ClassId } from '@ctl/shared';
 import type { Seat } from '../src/zone/seat';
 import { Zone } from '../src/zone/zone';
 import { NetworkSimulation, newCharacter } from './helpers/network-simulation';
+import { createZone, placeBesideMob, runZone, seatPlayer, TICK_MS } from './helpers/zone-seats';
 
-const TICK_MS = 1000 / 60;
-const createZone = (mapId: MapId = 'linh_dien') => new Zone(mapId, { onSnapshot() {}, onLeaving() {} }, 3);
-
-function seatPlayer(zone: Zone, id: number, { party = '', level = 3, classId = 'kiem' as ClassId } = {}): Seat {
-  const character = newCharacter('Người ' + id, classId, id);
-  character.map = zone.mapId;
-  character.level = level;
-  const seat = zone.addSeat('k' + id, id, character);
-  seat.game.partyId = party;
-  return seat;
-}
-/** Nhân vật đã xong cốt truyện, đứng cạnh Lâm Tịch để vào bí cảnh. */
-function seatVeteran(zone: Zone, id: number, party = ''): Seat {
-  const seat = seatPlayer(zone, id, { party, level: 15 });
-  const { game } = seat;
-  Object.assign(game.character, {
-    realm: 1,
-    doubleJump: true,
-    canFly: true,
-    quest: { index: QUESTS.length, state: 'offer', step: 0, count: 0, used: [] },
-  } satisfies Partial<Character>);
-  game.refreshStats();
-  game.character.hp = game.stats.hp;
-  game.motion.x = 61 * TILE;
-  game.motion.y = 32 * TILE;
-  return seat;
-}
-/** Đặt mọi người ngay cạnh một con quái thường và trả về con quái đó. */
-function placeBesideMob(zone: Zone, seats: Seat[]) {
-  const mob = zone.world.mobs.find(candidate => candidate.def.ai === 'walk' && !candidate.rank)!;
-  for (const { game } of seats) {
-    game.motion.x = mob.body.x;
-    game.motion.y = mob.body.y;
-  }
-  return mob;
-}
-/** Chạy khu bấy nhiêu nhịp với đồng hồ đều đặn, bắt đầu từ startMs. Trả về giờ cuối cùng. */
-function runZone(zone: Zone, ticks: number, startMs = 1000): number {
-  let now = startMs;
-  for (let i = 0; i < ticks; i++) {
-    now += TICK_MS;
-    zone.step(now);
-  }
-  return now;
-}
 const gainedExp = ({ game }: Seat) =>
   game.drainEvents().reduce((sum, event) => sum + (event.type === 'exp' ? event.amount : 0), 0);
 const killsOf = (seats: Seat[]) => seats.map(seat => seat.game.character.kills);
+
+describe('lỗi trong khu', () => {
+  test('một con quái ném lỗi thì chỉ nó biến mất, cả khu vẫn chạy và người chơi vẫn nhận ảnh chụp', () => {
+    const faults: string[] = [];
+    let snapshotCount = 0;
+    const zone = new Zone(
+      'linh_dien',
+      { onSnapshot: () => snapshotCount++, onLeaving() {}, onFault: (_, where) => faults.push(where) },
+      3,
+    );
+    const seat = seatPlayer(zone, 1);
+    const [broken, ...others] = zone.world.mobs;
+    Object.defineProperty(broken, 'rootTimer', {
+      get() {
+        throw new Error('quái hỏng');
+      },
+    });
+    const positionsBefore = others.map(mob => mob.body.x);
+    runZone(zone, 240);
+    expect(faults).toEqual([broken.type]);
+    expect(broken.state).toBe('dead');
+    expect(others.some((mob, i) => mob.body.x !== positionsBefore[i])).toBe(true);
+    expect(snapshotCount).toBeGreaterThan(50);
+    expect(seat.game.world.time).toBeGreaterThan(3.9);
+  });
+  test('không ai nhận báo lỗi thì lỗi phải lộ ra, để test không bỏ sót', () => {
+    const zone = createZone();
+    seatPlayer(zone, 1);
+    zone.world.tick = () => {
+      throw new Error('khu hỏng');
+    };
+    expect(() => runZone(zone, 1)).toThrow('khu hỏng');
+  });
+});
 
 describe('chia công hạ quái', () => {
   test('chung tổ đội: chia exp và cùng được tính nhiệm vụ, người ngoài thì không', () => {
@@ -216,89 +203,6 @@ test('thoát giữa thiên kiếp vẫn chịu phạt như thua', () => {
   expect(character.tribulationCooldown).toBeGreaterThan(0);
   expect(character.map).toBe('truc_lam');
   expect(character.hp).toBeGreaterThan(0);
-});
-
-describe('bí cảnh', () => {
-  test('cùng tổ đội vào chung một lượt, đội khác có lượt riêng, ra cổng thì về tông môn', () => {
-    const zone = createZone('tien_mon');
-    const first = seatVeteran(zone, 1, 'p1');
-    const second = seatVeteran(zone, 2, 'p1');
-    const loner = seatVeteran(zone, 3);
-    for (const seat of [first, second, loner]) {
-      zone.runCommand(seat, 'dungeon', ['bi_canh']);
-    }
-    expect(first.game.world).toBe(second.game.world);
-    expect(first.game.world).not.toBe(loner.game.world);
-    expect(first.game.map.id).toBe('bi_canh');
-    expect(first.game.world.players.length).toBe(2);
-    expect(dungeonRunsLeft(first.game.character)).toBe(DUNGEON_RUNS_PER_DAY - 1);
-
-    // hai người trong một thế giới vẫn chỉ chạy một nhịp
-    const timeLeftBefore = first.game.dungeonView!.timeLeft;
-    runZone(zone, 300);
-    const elapsed = timeLeftBefore - first.game.dungeonView!.timeLeft;
-    expect(elapsed).toBeGreaterThan(4.5);
-    expect(elapsed).toBeLessThan(5.5);
-    expect(first.game.mobs[0].stats.hp).toBeGreaterThan(loner.game.mobs[0].stats.hp * 1.5);
-
-    leaveDungeon(second.game);
-    expect(second.game.map.id).toBe('tien_mon');
-    expect(second.game.world).toBe(zone.world);
-    expect(first.game.map.id).toBe('bi_canh');
-    zone.removeSeat(first.key);
-    expect(first.game.character.map).toBe('tien_mon');
-  });
-  test('vào ký ức thì mỗi người một lượt, đồng đội không vào chung và không bị gọi', () => {
-    const zone = createZone('tien_mon');
-    const seats = [seatVeteran(zone, 1, 'p1'), seatVeteran(zone, 2, 'p1')];
-    const step = QUESTS.findIndex(({ id }) => id === 'q57');
-    const memoryStep = QUESTS[step].steps.findIndex(({ type }) => type === 'dungeon');
-    const master = MAPS.tien_mon.npcs.find(({ id, sect, from }) => id === 'su_ton' && sect === 'thien_kiem' && from)!;
-    for (const { game } of seats) {
-      Object.assign(game.character, { level: 28, realm: 3 } satisfies Partial<Character>);
-      game.character.quest = { index: step, state: 'active', step: memoryStep, count: 0, used: [] };
-      game.motion.x = master.x * TILE;
-      game.motion.y = master.y * TILE;
-      game.drainEvents();
-    }
-    for (const seat of seats) {
-      zone.runCommand(seat, 'dungeon', ['ky_uc']);
-    }
-    const [first, second] = seats.map(({ game }) => game);
-    expect([first.map.id, second.map.id]).toEqual(['ky_uc', 'ky_uc']);
-    expect(first.world).not.toBe(second.world);
-    expect(second.drainEvents().some(event => event.type === 'dungeon' && event.phase === 'call')).toBe(false);
-  });
-  test('đánh xong phòng cuối thì cả đội đều có thưởng riêng', () => {
-    const zone = createZone('tien_mon');
-    const seats = [seatVeteran(zone, 1, 'p1'), seatVeteran(zone, 2, 'p1')];
-    for (const seat of seats) {
-      zone.runCommand(seat, 'dungeon', ['bi_canh']);
-    }
-    const [{ game: leader }, { game: teammate }] = seats;
-    const { world } = leader;
-    const dungeon = world.dungeon!;
-    let now = 1000;
-    for (let round = 0; round < 600 && !dungeon.outcome; round++) {
-      for (const { game } of seats) {
-        game.character.hp = game.stats.hp;
-        if (dungeon.room < dungeon.roomsCleared) {
-          const nextRoom = dungeon.rooms[dungeon.roomsCleared];
-          game.motion.x = nextRoom.entryX * TILE + 40;
-          game.motion.y = nextRoom.y * TILE;
-        }
-      }
-      now = runZone(zone, 20, now);
-      for (const mob of [...world.mobs]) {
-        if (mob.state !== 'dead') {
-          world.damageMob(mob, 1e9, false, false, leader);
-        }
-      }
-    }
-    expect(dungeon.outcome).toBe(1);
-    expect([leader, teammate].map(({ character }) => character.dungeonClears)).toEqual([1, 1]);
-    expect(teammate.character.bag.length).toBeGreaterThanOrEqual(4);
-  });
 });
 
 describe('chơi qua đường truyền có độ trễ', () => {

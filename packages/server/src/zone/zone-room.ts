@@ -12,6 +12,10 @@ import { Zone } from './zone';
 const SAVE_INTERVAL_MS = 20_000;
 /** Mất mạng hoặc thoát giữa trận thì nhân vật còn đứng lại ngần này. */
 const DISCONNECT_LINGER_MS = 20_000;
+/** Ở bí cảnh hay thiên kiếp thì chờ lâu hơn: điện thoại khóa màn hình hay có cuộc gọi tới là mất mạng quá 20 giây ngay. */
+const PRIVATE_LINGER_MS = 3 * 60_000;
+/** Vừa quay lại nơi đang đứng chờ thì được yên ngần này giây để nhìn lại trận. */
+const RETURN_PROTECTION_SECONDS = 3;
 /** Vừa đặt chỗ nối lại trong khoảng này thì chưa cho rời game. */
 const RECONNECT_GRACE_MS = 5000;
 const READY_TIMEOUT_MS = 10_000;
@@ -87,6 +91,7 @@ export class ZoneRoom extends Room implements HubRoom {
     this.zone = new Zone(mapId, {
       onSnapshot: (seat, snapshot) => this.sendTo(this.connections.get(seat.characterId), 's', snapshot),
       onLeaving: seat => void this.moveToAnotherZone(this.connections.get(seat.characterId)!),
+      onFault: (error, where) => this.onUncaughtException(error as Error, where),
     });
     this.listenToClients();
     this.setFixedTimestep(() => this.stepZone(), 60);
@@ -202,7 +207,7 @@ export class ZoneRoom extends Room implements HubRoom {
     const { characterId } = session;
     connection.isReady = true;
     if (connection.seat) {
-      connection.seat.resetInputs();
+      this.resumeSeat(connection.seat);
     } else {
       connection.seat = this.zone.addSeat(session.seatKey, characterId, session.character, session.carry);
       connection.seat.game.partyId = this.hub.parties.idOf(characterId);
@@ -223,6 +228,13 @@ export class ZoneRoom extends Room implements HubRoom {
     const connection = this.connectionOf(client);
     if (!connection) return;
     this.markDisconnected(connection);
+  private resumeSeat(seat: Seat) {
+    seat.resetInputs();
+    if (seat.isAway && this.zone.isInPrivateWorld(seat)) {
+      seat.game.invulnerableTimer = Math.max(seat.game.invulnerableTimer, RETURN_PROTECTION_SECONDS);
+    }
+    seat.isAway = false;
+  }
     const game = connection.seat?.game;
     const isInTrouble = !!game && (game.combatTimer > 0 || !!game.tribulation || game.deadTimer > 0);
     if (code === CLOSE_CODES.playerQuit && !isInTrouble) {
@@ -238,6 +250,9 @@ export class ZoneRoom extends Room implements HubRoom {
   // ---------- Sảnh gọi ----------
   hpPercent({ characterId }: Session) {
     const game = this.connections.get(characterId)?.seat?.game;
+    if (connection.seat) {
+      connection.seat.isAway = true;
+    }
     return game ? Math.round((game.character.hp / game.stats.hp) * 100) : 100;
   }
   tell<K extends keyof ServerMessages>({ characterId }: Session, type: K, message: ServerMessages[K]) {
@@ -294,7 +309,12 @@ export class ZoneRoom extends Room implements HubRoom {
   // ---------- Vòng lặp ----------
   private stepZone() {
     const startedAt = performance.now();
-    this.zone.step(startedAt);
+    try {
+      this.zone.step(startedAt);
+    } catch (error) {
+      // khu hỏng tới đâu thì phần lưu và dọn người rớt mạng bên dưới vẫn phải chạy
+      this.onUncaughtException(error as Error, 'nhịp của khu');
+    }
     const stepMs = performance.now() - startedAt;
     this.busyMs += stepMs;
     this.stepCount++;
@@ -326,9 +346,10 @@ export class ZoneRoom extends Room implements HubRoom {
     }
   }
   private checkConnection(connection: Connection, now: number) {
-    const { session, disconnectedAt } = connection;
+    const { session, seat, disconnectedAt } = connection;
     if (disconnectedAt) {
-      if (now - disconnectedAt > DISCONNECT_LINGER_MS) {
+      const lingerMs = seat && this.zone.isInPrivateWorld(seat) ? PRIVATE_LINGER_MS : DISCONNECT_LINGER_MS;
+      if (now - disconnectedAt > lingerMs) {
         const isStillGone = () =>
           !connection.client &&
           connection.disconnectedAt > 0 &&

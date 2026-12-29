@@ -41,6 +41,8 @@ export class Seat {
   /** Số thứ tự phím cuối cùng đã xử lý, gửi về để máy khách biết phần còn phải đoán trước. */
   acknowledged = 0;
   malformedInputs = 0;
+  /** Đang mất mạng, chỗ vẫn giữ. */
+  isAway = false;
   private queue: QueuedInput[] = [];
   private credit = 10;
   private idleTicks = 0;

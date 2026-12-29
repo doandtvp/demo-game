@@ -11,6 +11,7 @@ import type { Dungeon } from './dungeon';
 import type { Hazard, Mob, Shot } from './entities';
 import { kill } from './kill-rewards';
 import { extendForLatency, tickMobs } from './mob-tick';
+import type { OnMobFault } from './mob-tick';
 import { tickHazards, tickShots } from './projectiles';
 import { addMob } from './spawning';
 import { tickStorm } from './storm';
@@ -70,7 +71,7 @@ export class World {
     this.scheduler.add(this.time + delay, action);
   }
 
-  tick(dt: number) {
+  tick(dt: number, onMobFault?: OnMobFault) {
     this.time += dt;
     for (const mob of this.mobs) {
       mob.prevX = mob.body.x;
@@ -80,7 +81,7 @@ export class World {
     this.scheduler.runDue(this.time);
     extendForLatency(this, firstNewId);
     if (!this.players.length) return;
-    tickMobs(this, dt);
+    tickMobs(this, dt, onMobFault);
     tickShots(this, dt);
     tickStorm(this, dt);
     tickHazards(this, dt);

@@ -28,17 +28,35 @@ const LAMP_LIGHT_HEIGHT = 40;
 /** Những đồng hồ trên người quái, mỗi nhịp giảm một chút. */
 const MOB_TIMERS = ['spawnTimer', 'hurtTimer', 'slowTimer', 'rootTimer', 'brokenTimer', 'tauntTimer'] as const;
 
-export function tickMobs(world: World, dt: number) {
+/** Báo có con quái ném lỗi. Không truyền thì lỗi ném thẳng ra ngoài, để test và công cụ thấy ngay. */
+export type OnMobFault = (error: unknown, mob: Mob) => void;
+
+export function tickMobs(world: World, dt: number, onFault?: OnMobFault) {
   for (const mob of world.mobs) {
-    if (mob.state === 'dead') {
-      tickDead(world, mob, dt);
-    } else {
-      tickAlive(world, mob, dt);
+    try {
+      tickMob(world, mob, dt);
+    } catch (error) {
+      if (!onFault) throw error;
+      retireBroken(mob);
+      onFault(error, mob);
     }
   }
   if (world.mobs.some(isGoneForGood)) {
     world.mobs = world.mobs.filter(mob => !isGoneForGood(mob));
   }
+}
+
+function tickMob(world: World, mob: Mob, dt: number) {
+  if (mob.state === 'dead') {
+    tickDead(world, mob, dt);
+  } else {
+    tickAlive(world, mob, dt);
+  }
+}
+/** Con hỏng thì cho nó biến mất rồi mọc lại sau như con đã chết, không để một mình nó giữ chân cả khu. */
+function retireBroken(mob: Mob) {
+  mob.state = 'dead';
+  mob.respawnTimer = mob.def.respawnTime;
 }
 
 const isGoneForGood = (mob: Mob) => mob.state === 'dead' && mob.noRespawn && mob.respawnTimer < 0;

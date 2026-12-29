@@ -28,6 +28,8 @@ const VIEW_DISTANCE = { x: 700, y: 500 };
 export interface ZoneHooks {
   onSnapshot(seat: Seat, snapshot: Snapshot): void;
   onLeaving(seat: Seat, destination: Destination): void;
+  /** Một phần của khu ném lỗi: ghi lại, phần còn lại vẫn chạy. Bỏ trống thì lỗi ném thẳng ra ngoài. */
+  onFault?(error: unknown, where: string): void;
 }
 
 /** Một khu của một bản đồ: thế giới chung và những người đang ở trong. Không biết gì về mạng. */
@@ -113,7 +115,9 @@ export class Zone {
     this.tick++;
     const elapsedTicks = this.elapsedTicks(now);
     for (const seat of this.seats.values()) {
-      seat.runTicks(elapsedTicks);
+      if (!this.isPaused(seat.game.world)) {
+        this.isolate('người chơi', () => seat.runTicks(elapsedTicks));
+      }
     }
     this.tickWorlds();
     if (this.tick % DUNGEON_CLEANUP_TICKS === 0) {
@@ -124,6 +128,24 @@ export class Zone {
       this.sendSnapshots();
     }
   }
+  /** Một người, một con quái hay một lượt bí cảnh hỏng không được kéo cả khu đứng theo. */
+  private isolate(where: string, action: () => void) {
+    const { onFault } = this.hooks;
+    if (!onFault) return action();
+    try {
+      action();
+    } catch (error) {
+      onFault.call(this.hooks, error, where);
+    }
+  }
+  /** Người ở đây đang ở nơi riêng: bí cảnh, sân trùm hay Độ Kiếp Đài. */
+  isInPrivateWorld({ game }: Seat) {
+    return game.world !== this.world;
+  }
+  /** Nơi riêng mà mọi người bên trong đều mất mạng thì đứng yên chờ, không để ai về tới nơi đã thua. */
+  private isPaused(world: World) {
+    return world !== this.world && world.players.every(player => this.seatByGame.get(player)?.isAway);
+  }
   private elapsedTicks(now?: number) {
     const previous = this.lastStepAt;
     this.lastStepAt = now ?? 0;
@@ -132,15 +154,17 @@ export class Zone {
   }
   /** Ngoài thế giới chung còn Độ Kiếp Đài và bí cảnh là thế giới riêng, mỗi thế giới chỉ chạy một nhịp. */
   private tickWorlds() {
-    this.world.tick(TICK_SECONDS);
-    const privateWorlds = new Set<World>();
+    const worlds = new Set([this.world]);
     for (const { game } of this.seats.values()) {
-      if (!game.leaving && game.world !== this.world) {
-        privateWorlds.add(game.world);
+      if (!game.leaving && !this.isPaused(game.world)) {
+        worlds.add(game.world);
       }
     }
-    for (const world of privateWorlds) {
-      world.tick(TICK_SECONDS);
+    const { onFault } = this.hooks;
+    for (const world of worlds) {
+      this.isolate(world.map.id, () =>
+        world.tick(TICK_SECONDS, onFault && ((error, mob) => onFault.call(this.hooks, error, mob.type))),
+      );
     }
   }
   private sendOffLeavers() {
@@ -162,7 +186,9 @@ export class Zone {
       if (!seat.game.leaving) {
         const { events } = seat;
         seat.events = [];
-        this.hooks.onSnapshot(seat, seat.snapshots.write(this.tick, seat.acknowledged, events, this.playerActs));
+        this.isolate('ảnh chụp', () =>
+          this.hooks.onSnapshot(seat, seat.snapshots.write(this.tick, seat.acknowledged, events, this.playerActs)),
+        );
       }
     }
     this.playerActs = [];

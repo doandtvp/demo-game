@@ -1,6 +1,7 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { noInput, PROTOCOL_VERSION } from '@ctl/shared';
 import { sleep, SocketPlayer, waitFor } from './helpers/socket-player';
+import type { ZoneRoom } from '../src/zone/zone-room';
 import { useTestServer } from './helpers/test-server';
 
 const server = useTestServer();
@@ -39,3 +40,16 @@ test('rớt mạng thì vào lại đúng chỗ, mở nơi khác thì nơi cũ b
   const sessions = [...server.running.hub.sessions.values()];
   expect(sessions.filter(session => session.characterId === player.characterId).length).toBe(1);
 }, 40_000);
+
+test('khu ném lỗi mỗi nhịp thì việc mỗi giây vẫn chạy: tự lưu và dọn người rớt mạng nằm ở đó', async () => {
+  const player = await server.join('Bao Ngoc');
+  const room = server.sessionOf(player)!.room as unknown as ZoneRoom;
+  const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  room.zone.step = () => {
+    throw new Error('lỗi giả lập');
+  };
+  room.averageStepMs = -1;
+  await waitFor(() => room.averageStepMs >= 0, 5000, 'việc mỗi giây');
+  expect(logError).toHaveBeenCalled();
+  logError.mockRestore();
+}, 20_000);
