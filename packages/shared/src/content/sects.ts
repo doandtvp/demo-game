@@ -74,6 +74,32 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
             ],
           },
         },
+        {
+          from: 'q54',
+          lines: [
+            'Tìm thấy trời ở dưới đáy biển. Đúng là đệ tử ta, cái gì cũng phải làm ngược.',
+            'Trong cung điện thì lắm cột. Vung kiếm nhớ nhìn hai bên.',
+          ],
+          linesFor: {
+            cam: [
+              'Có người dạy giao nhân hát điệu chèo thuyền. Người dạy chắc nhớ nhà lắm.',
+              'Dưới nước tiếng đàn đi chậm hơn. Gảy trước nửa nhịp.',
+            ],
+          },
+        },
+        {
+          from: 'q58',
+          lines: [
+            'Trận khó nhất thì ngươi thắng bằng cách ngồi xuống. Ta dạy kiếm cả đời, chưa dạy được ai điều ấy.',
+            'Kiếm nặng ở tay, nhẹ ở lòng. Giờ thì ngươi cầm xuôi rồi.',
+          ],
+          linesFor: {
+            cam: [
+              'Đàn bảy dây, một dây để nhịn. Ngươi tìm ra dây ấy rồi đấy.',
+              'Sáng nay sư huynh ta gảy đàn, hàng xóm sang ngồi nghe. Ta múa kiếm theo thì họ về.',
+            ],
+          },
+        },
       ],
     },
   },
@@ -148,6 +174,32 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
             ],
           },
         },
+        {
+          from: 'q54',
+          lines: [
+            'Một mảnh trời rơi xuống biển mà không vỡ. Ta hơi ghen với nó.',
+            'Lửa cháy dưới nước, mưa treo dưới nước. Ngươi ghi lại giúp, ta lười lặn.',
+          ],
+          linesFor: {
+            anh: [
+              'Dưới đáy biển không có nắng. Gặp cái bóng nào thì hỏi cho rõ nó là của ai.',
+              'Sáu tầng cung điện. Đừng để tầng nào nhìn thấy ngươi hai lần.',
+            ],
+          },
+        },
+        {
+          from: 'q58',
+          lines: [
+            'Sách của ta chép chín cách thắng tâm ma. Cách của ngươi không có trong đó, ta vừa viết thêm.',
+            'Bàn lại lệch chân rồi. Lần này là do nhiều sách quá.',
+          ],
+          linesFor: {
+            anh: [
+              'Cả đời đứng sau lưng người ta, hôm ấy ngươi lại ngồi đối diện với chính mình. Khá lắm.',
+              'Giữa trưa mà bóng của ngươi vừa bằng người. Sửa được rồi đấy.',
+            ],
+          },
+        },
       ],
     },
   },
@@ -190,6 +242,20 @@ export const SECTS: Record<SectId, { name: string; master: NpcInfo }> = {
           lines: [
             'Kim Đan rồi à? Vác thử tảng đá trước cửa xem. Không phải để luyện, nó chắn lối đi.',
             'Đau thì kêu. Kêu xong thì đánh tiếp. Có gì mà xấu hổ.',
+          ],
+        },
+        {
+          from: 'q54',
+          lines: [
+            'Xuống nước không nghe được tiếng chân mình thì bước mạnh vào.',
+            'Cung điện chìm ba trăm năm mà cột chưa gãy. Ta muốn vác thử một cái.',
+          ],
+        },
+        {
+          from: 'q58',
+          lines: [
+            'Đau thì biết dừng tay. Ta dạy ngươi đủ thứ, trừ câu ấy, vì ta cũng mới học được.',
+            'Nghĩ xong rồi thì đi ăn. Ta để phần cho ngươi nửa con dê.',
           ],
         },
       ],

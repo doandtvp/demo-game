@@ -1,11 +1,12 @@
 /** Yêu thú, thủ lĩnh và trùm. */
 import type { MobId, Rank } from '../../core/types';
+import { ABYSS_MOBS } from './abyss-mobs';
 import { LAND_MOBS } from './land-mobs';
 import type { MobDef } from './mob-types';
 import { SEA_MOBS } from './sea-mobs';
 
 /** hp/atk/def là hệ số nhân với đường cong theo cấp trong world/mob-stats.ts. Thứ tự là mã số trong gói tin: thêm mới thì thêm vào cuối. */
-export const MOBS: Record<MobId, MobDef> = { ...LAND_MOBS, ...SEA_MOBS };
+export const MOBS: Record<MobId, MobDef> = { ...LAND_MOBS, ...SEA_MOBS, ...ABYSS_MOBS };
 
 /** Thủ lĩnh: mỗi vùng một con, có tên riêng, chiêu riêng và phần thưởng cho từng người góp công. */
 export type LeaderMove = 'quake' | 'rain' | 'call' | 'volley';
@@ -52,6 +53,13 @@ export const LEADERS: Partial<Record<MobId, LeaderDef>> = {
   ngao_dao: { name: 'Ngao Đảo', moves: [], arrivalText: 'Ngoài rạn vừa có thêm một hòn đảo...' },
   // luật riêng nằm ở world/mob-ai/moth-queen.ts
   diep_hau: { name: 'Điệp Hậu', moves: [], arrivalText: 'Bụi sáng trong rừng sâu vừa bay ngược lên...' },
+  // luật riêng nằm ở world/mob-ai/mermaid-queen.ts
+  giao_nhan_hau: {
+    name: 'Giao Nhân Hậu',
+    moves: [],
+    arrivalText: 'Dưới tầng tư lại có tiếng ai khóc...',
+    hpScale: 3.4,
+  },
 };
 
 /** Thủ lĩnh hơn đồng loại một cấp. */

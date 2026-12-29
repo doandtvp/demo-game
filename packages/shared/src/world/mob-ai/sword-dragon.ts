@@ -17,7 +17,7 @@ import {
 const BITE = 0;
 const FROST_BREATH = 1;
 const TAIL_SWEEP = 2;
-const FALLING_SWORDS = 3;
+export const FALLING_SWORDS = 3;
 const ARENA_MARGIN = 44;
 const TURN_TIME = 0.5;
 const BREATH_HIT_INTERVAL = 0.24;

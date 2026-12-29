@@ -10,7 +10,7 @@ import type { DungeonView } from '../world/dungeon';
 import type { Hazard, HoldKind, Shot } from '../world/entities';
 
 /** Đổi số này khi đổi định dạng gói tin, để máy khách cũ được báo tải lại trang. */
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 
 export const SNAPSHOT_INTERVAL_TICKS = 3;
 
@@ -45,6 +45,10 @@ export const SHOT_KINDS: Shot['kind'][] = [
   'star',
   'iron',
   'feather',
+  'shard',
+  'bubble',
+  'pearl',
+  'flute',
 ];
 
 export const HOLD_KINDS: HoldKind[] = ['ice', 'stun', 'pin', 'sleep', 'chain'];
@@ -62,6 +66,7 @@ export const HAZARD_KINDS: Hazard['kind'][] = [
   'spout',
   'tail',
   'acid',
+  'tear',
 ];
 
 export const DROP_KINDS = ['gold', 'stone', 'hp', 'mp', 'item'] as const;

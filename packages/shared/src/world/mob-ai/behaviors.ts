@@ -10,8 +10,13 @@ import { fishHead } from './fish-head';
 import { fishHeart } from './fish-heart';
 import { charger, meleeWalker, spitter } from './ground';
 import { heartDemon } from './heart-demon';
+import { decoy, echo } from './illusions';
 import { islandTurtle } from './island-turtle';
 import { leaper } from './leaper';
+import { mermaidQueen } from './mermaid-queen';
+import { mermaidSinger } from './mermaid-singer';
+import { mirrorDemon } from './mirror-demon';
+import { moonEnvoy } from './moon-envoy';
 import { mothQueen } from './moth-queen';
 import { pincerCrab } from './pincer-crab';
 import type { MobBehavior } from './shared';
@@ -46,4 +51,10 @@ export const MOB_BEHAVIORS: Record<Exclude<MobAi, 'dummy'>, MobBehavior> = {
   fishHead,
   heart: fishHeart,
   rooster: whiteRooster,
+  sing: mermaidSinger,
+  weep: mermaidQueen,
+  mirror: mirrorDemon,
+  envoy: moonEnvoy,
+  decoy,
+  echo,
 };

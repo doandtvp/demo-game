@@ -2,7 +2,7 @@
 import { critRate, damageReduction, dodgeRate, elementMultiplier } from '../character/stats';
 import type { BasicAttack } from '../content/classes/class-types';
 import { defenseOf, wakeSleeper } from '../world/control';
-import { createShot, isSubmerged } from '../world/entities';
+import { createShot, isHeartDemon } from '../world/entities';
 import type { Mob, Shot } from '../world/entities';
 import { canFit, isWithin } from '../world/terrain';
 import { inflictWound } from '../world/wounds';
@@ -112,7 +112,7 @@ function aimTilt({ body }: Mob, x: number, y: number) {
 /** Người chơi đánh một con quái, trả về có trúng không. knock là lực đẩy lùi, chỉ quái thường mới bị đẩy. */
 export function hitMob(player: Game, mob: Mob, damageMultiplier: number, knock: number, isSureCrit = false): boolean {
   const { stats, character, world, rng } = player;
-  if (!player.isMobActive(mob) || isSubmerged(mob) || world.replica) return false;
+  if (!player.canTouch(mob) || world.replica) return false;
   player.combatTimer = COMBAT_TIME;
   if (mob.type !== 'moc_nhan' && rng.chance(dodgeRate(mob.stats.eva, stats.acc))) {
     player.emit({ type: 'miss', x: mob.body.x, y: mob.body.y - mob.body.h, byPlayer: true });
@@ -166,13 +166,13 @@ const canBePushed = (mob: Mob) =>
   !mob.rank &&
   !mob.def.boss &&
   mob.def.ai !== 'dummy' &&
-  mob.def.ai !== 'shadow';
+  !isHeartDemon(mob);
 
 export function mobsInFront(player: Game, range: number, height: number): Mob[] {
   const { motion } = player;
   return player.mobs
     .filter(mob => {
-      if (!player.isMobActive(mob)) return false;
+      if (!player.canTouch(mob)) return false;
       const dx = (mob.body.x - motion.x) * motion.face;
       const half = mob.body.w / 2;
       const top = mob.body.y - mob.body.h;
@@ -184,8 +184,7 @@ export function mobsInFront(player: Game, range: number, height: number): Mob[] 
 
 export function mobsAround(player: Game, x: number, y: number, radius: number) {
   return player.mobs.filter(
-    mob =>
-      player.isMobActive(mob) && Math.abs(mob.body.x - x) < radius + mob.body.w / 2 && Math.abs(mob.body.y - y) < 60,
+    mob => player.canTouch(mob) && Math.abs(mob.body.x - x) < radius + mob.body.w / 2 && Math.abs(mob.body.y - y) < 60,
   );
 }
 
@@ -268,6 +267,22 @@ export function hurtPlayer(
     knockOut(player);
   }
   return true;
+}
+
+/** Đánh bóng mình thì mình mất đúng bấy nhiêu phần máu, không né không đỡ được. Một đòn nhiều nhất mất bấy nhiêu. */
+const MAX_REFLECTED = 0.25;
+
+export function feelReflectedBlow(player: Game, fraction: number) {
+  if (player.deadTimer > 0) return;
+  const { character, stats, motion } = player;
+  const amount = Math.max(1, Math.round(stats.hp * Math.min(MAX_REFLECTED, fraction)));
+  character.hp -= amount;
+  player.hurtTimer = 0.25;
+  player.combatTimer = COMBAT_TIME;
+  player.emit({ type: 'damage', x: motion.x, y: motion.y - 30, amount, crit: false, byPlayer: false });
+  if (character.hp <= 0) {
+    knockOut(player);
+  }
 }
 
 /** Làm chậm chân người chơi, trừ khi đang đứng vững nhờ hộ thân. */

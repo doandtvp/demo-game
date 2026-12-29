@@ -48,10 +48,21 @@ export const daMinh: MapDef = {
   seaLevel: 93.6,
   entrance: { x: 7, y: 94 },
   tiles: tiles,
-  portals: [{ x: 3, y: 94, to: 'toai_tinh', toX: 244, toY: 42 }],
+  portals: [
+    { x: 3, y: 94, to: 'toai_tinh', toX: 244, toY: 42 },
+    {
+      x: 137,
+      y: 94,
+      to: 'tram_thien',
+      toX: 7,
+      toY: 14,
+      requiredQuest: 'q53+',
+      lockedText: 'Bậc đá dẫn thẳng xuống nước. Nước còn sâu quá, chưa thấy đáy đâu.',
+    },
+  ],
   npcs: [
     { id: 'ca_loc', x: 17, y: 94 },
-    { id: 'tham_suong', x: 58, y: 46 },
+    { id: 'tham_suong', x: 58, y: 46, until: 'q56' },
     { id: 'giu_den', x: 64, y: 16 },
   ],
   dark: [

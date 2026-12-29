@@ -3,7 +3,7 @@ import { LEADERS } from '../content/mobs/mobs';
 import { TILE } from '../core/physics';
 import type { Game } from '../game/game';
 import { canSense } from '../game/stealth';
-import { isFlying } from './entities';
+import { isFlying, isHeartDemon } from './entities';
 import type { Mob } from './entities';
 import { MOB_BEHAVIORS } from './mob-ai/behaviors';
 import { tryLeaderMove } from './mob-ai/leader-moves';
@@ -130,7 +130,7 @@ function updateAggro(mob: Mob, targetAlive: boolean, distance: number, height: n
   const nearHome =
     !!def.boss ||
     !leashed ||
-    def.ai === 'shadow' ||
+    isHeartDemon(mob) ||
     (body.x > mob.minX - LEASH_MARGIN && body.x < mob.maxX + LEASH_MARGIN);
   if (targetAlive && nearHome && distance < def.aggroRange && height < (isFlying(mob) ? 120 : 44)) {
     mob.aggressive = true;

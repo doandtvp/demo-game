@@ -20,6 +20,7 @@ const FALL_DAMAGE = 0.06;
 
 export function tickPlayer(player: Game, rawInput: Input, dt: number) {
   const { motion } = player;
+  player.stillTime = isIdle(rawInput) && motion.onGround ? player.stillTime + dt : 0;
   const input = aim(player, rawInput);
   if (input.fly) {
     toggleFly(player);
@@ -60,6 +61,9 @@ export function tickPlayer(player: Game, rawInput: Input, dt: number) {
     }
   }
 }
+
+const isIdle = ({ move, jump, down, dash, attack, skill, fly }: Input) =>
+  !move && !jump && !down && !dash && !attack && !fly && skill < 0;
 
 /** Máy khách đã chọn mục tiêu và hướng mặt sẵn thì làm đúng như vậy, còn không thì tự trợ giúp ngắm. */
 function aim(player: Game, input: Input): Input {

@@ -1,12 +1,17 @@
 /** Chọn mục tiêu và trợ giúp điều khiển khi người chơi giữ nút đánh. */
 import { EMPTY, TILE, tileAt } from '../core/physics';
+import { isAimable } from '../world/entities';
 import type { Mob } from '../world/entities';
 import { isWithin } from '../world/terrain';
 import type { Game } from './game';
 import type { Input } from './input';
 
 export function targetMob(player: Game): Mob | undefined {
-  return player.mobs.find(mob => mob.id === player.targetId && player.isMobActive(mob));
+  return player.mobs.find(mob => mob.id === player.targetId && canAimAt(player, mob));
+}
+
+function canAimAt(player: Game, mob: Mob) {
+  return player.isMobActive(mob) && isAimable(mob);
 }
 
 /** Trợ giúp điều khiển: chọn mục tiêu, tự áp sát khi giữ nút đánh ngoài tầm, giống dòng game gốc. */
@@ -50,7 +55,7 @@ function autoTarget(player: Game) {
   let best = 0;
   let bestDistance = 1e9;
   for (const mob of player.mobs) {
-    if (!player.isMobActive(mob) || !isWithin(mob.body, motion, 210, 80)) continue;
+    if (!canAimAt(player, mob) || !isWithin(mob.body, motion, 210, 80)) continue;
     const dx = mob.body.x - motion.x;
     const distance =
       Math.abs(dx) +
@@ -67,7 +72,7 @@ function autoTarget(player: Game) {
 
 function cycleTarget(player: Game) {
   const mobs = player.mobs
-    .filter(mob => player.isMobActive(mob) && isWithin(mob.body, player.motion, 250, 120))
+    .filter(mob => canAimAt(player, mob) && isWithin(mob.body, player.motion, 250, 120))
     .sort((a, b) => a.body.x - b.body.x);
   if (mobs.length) {
     player.targetId = mobs[(mobs.findIndex(mob => mob.id === player.targetId) + 1) % mobs.length].id;

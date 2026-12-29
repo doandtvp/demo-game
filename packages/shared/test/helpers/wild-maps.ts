@@ -10,4 +10,5 @@ export const WILD_MAPS: [mapId: MapId, level: number][] = [
   ['co_chien', 18],
   ['toai_tinh', 21],
   ['da_minh', 24],
+  ['tram_thien', 27],
 ];

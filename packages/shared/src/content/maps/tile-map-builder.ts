@@ -1,5 +1,5 @@
 import { EMPTY, ONE_WAY, SOLID } from '../../core/physics';
-import type { TileMap } from '../../core/physics';
+import type { Lift, TileMap } from '../../core/physics';
 
 /** Dựng địa hình bằng các khối chữ nhật, bệ và đảo nổi. */
 export class TileMapBuilder {
@@ -25,6 +25,11 @@ export class TileMapBuilder {
     for (const [x, y, width] of platforms) {
       this.rect(x, y, x + width - 1, y, ONE_WAY);
     }
+    return this;
+  }
+  /** Cột bọt khí đẩy người từ hàng `bottom` lên tới hàng `top`. */
+  lift(lift: Lift) {
+    (this.map.lifts ??= []).push(lift);
     return this;
   }
   islands(...islands: [number, number, number][]) {

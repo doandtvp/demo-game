@@ -4,7 +4,7 @@ import type { MobDef } from '../content/mobs/mob-types';
 import { TILE } from '../core/physics';
 import type { MobId, Rank } from '../core/types';
 import type { Game } from '../game/game';
-import { createMob, isFlying } from './entities';
+import { createMob, isFlying, isHeartDemon } from './entities';
 import type { Mob } from './entities';
 import { mobStats } from './mob-stats';
 import { canFit } from './terrain';
@@ -44,7 +44,8 @@ export interface AddMobOptions {
 function rollRank(world: World, def: MobDef): Rank {
   const canBeElite =
     !def.boss &&
-    def.ai !== 'shadow' &&
+    !isHeartDemon({ def }) &&
+    !def.illusion &&
     def.ai !== 'dummy' &&
     (world.shared || world.players.some(player => player.character.level >= 3));
   return canBeElite && world.rng.chance(ELITE_CHANCE) && !world.mobs.some(mob => mob.rank === 1 && mob.state !== 'dead')

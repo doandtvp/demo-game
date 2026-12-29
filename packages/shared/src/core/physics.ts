@@ -12,6 +12,8 @@ export const PHYSICS = {
   dashTime: 0.18,
   dashCooldown: 1.1,
   fly: 165,
+  /** Cột bọt khí đẩy người lên nhanh chừng này. */
+  lift: 260,
   bodyWidth: 10,
   bodyHeight: 26,
 } as const;
@@ -20,10 +22,18 @@ export const EMPTY = 0;
 export const SOLID = 1;
 export const ONE_WAY = 2;
 
+/** Cột bọt khí: ai lọt vào thì bị đẩy lên tới hàng `top`. Tính theo ô, cột x1 cũng nằm trong. */
+export interface Lift {
+  x0: number;
+  x1: number;
+  top: number;
+  bottom: number;
+}
 export interface TileMap {
   w: number;
   h: number;
   cells: Uint8Array;
+  lifts?: Lift[];
 }
 
 export function tileAt(tiles: TileMap, x: number, y: number): number {
@@ -150,7 +160,21 @@ function onOneWay(tiles: TileMap, body: Body): boolean {
   return hasOneWay;
 }
 
-export type MotionEvent = 'jump' | 'airjump' | 'land' | 'dash' | 'drop';
+const isInLift = ({ lifts }: TileMap, { x, y }: Body) =>
+  !!lifts?.some(
+    ({ x0, x1, top, bottom }) => x >= x0 * TILE && x < (x1 + 1) * TILE && y > top * TILE && y <= bottom * TILE,
+  );
+
+/** Cột bọt đẩy người lên đều đều; giữ phím xuống thì chìm qua được. */
+function riseInLift(motion: Motion): MotionEvent | null {
+  if (motion.vy <= -PHYSICS.lift) return null;
+  const isCaught = motion.vy > 0;
+  motion.vy = -PHYSICS.lift;
+  motion.airJumpsLeft = 1;
+  return isCaught ? 'lift' : null;
+}
+
+export type MotionEvent = 'jump' | 'airjump' | 'land' | 'dash' | 'drop' | 'lift';
 
 /** Một bước di chuyển của nhân vật. Trả về sự kiện để phát hình/âm thanh. */
 export function stepMotion(
@@ -214,6 +238,9 @@ export function stepMotion(
     }
   }
   motion.vy = Math.min(PHYSICS.maxFall, motion.vy + PHYSICS.gravity * dt);
+  if (!input.down && isInLift(tiles, motion)) {
+    event = riseInLift(motion) ?? event;
+  }
   const wasAir = !motion.onGround;
   const fall = motion.vy;
   moveBody(tiles, motion, dt);

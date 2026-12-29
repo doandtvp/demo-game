@@ -248,6 +248,27 @@ describe('bí cảnh', () => {
     zone.removeSeat(first.key);
     expect(first.game.character.map).toBe('tien_mon');
   });
+  test('vào ký ức thì mỗi người một lượt, đồng đội không vào chung và không bị gọi', () => {
+    const zone = createZone('tien_mon');
+    const seats = [seatVeteran(zone, 1, 'p1'), seatVeteran(zone, 2, 'p1')];
+    const step = QUESTS.findIndex(({ id }) => id === 'q57');
+    const memoryStep = QUESTS[step].steps.findIndex(({ type }) => type === 'dungeon');
+    const master = MAPS.tien_mon.npcs.find(({ id, sect, from }) => id === 'su_ton' && sect === 'thien_kiem' && from)!;
+    for (const { game } of seats) {
+      Object.assign(game.character, { level: 28, realm: 3 } satisfies Partial<Character>);
+      game.character.quest = { index: step, state: 'active', step: memoryStep, count: 0, used: [] };
+      game.motion.x = master.x * TILE;
+      game.motion.y = master.y * TILE;
+      game.drainEvents();
+    }
+    for (const seat of seats) {
+      zone.runCommand(seat, 'dungeon', ['ky_uc']);
+    }
+    const [first, second] = seats.map(({ game }) => game);
+    expect([first.map.id, second.map.id]).toEqual(['ky_uc', 'ky_uc']);
+    expect(first.world).not.toBe(second.world);
+    expect(second.drainEvents().some(event => event.type === 'dungeon' && event.phase === 'call')).toBe(false);
+  });
   test('đánh xong phòng cuối thì cả đội đều có thưởng riêng', () => {
     const zone = createZone('tien_mon');
     const seats = [seatVeteran(zone, 1, 'p1'), seatVeteran(zone, 2, 'p1')];

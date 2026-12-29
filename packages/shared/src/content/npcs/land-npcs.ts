@@ -65,6 +65,17 @@ export const LAND_NPCS = {
           'Trà vẫn nóng. Con đi đâu thì đi, nhớ đường về là được.',
         ],
       },
+      {
+        from: 'q58',
+        lines: ['Ấm trà hôm nọ hết nhẵn. Ta pha ấm khác rồi.', 'Chỗ lúa rạp năm ấy, giờ mọc cao nhất ruộng.'],
+      },
+      {
+        from: 'q61',
+        lines: [
+          'Nghe bảo trên trời còn nhiều người chưa về ăn cơm. Thế thì phải lên gọi chứ.',
+          'Đi đâu cũng được, nhớ uống trà trước đã.',
+        ],
+      },
     ],
   },
   to_linh: {
@@ -136,6 +147,27 @@ export const LAND_NPCS = {
         lines: [
           'Mẹ ta... hỏi ta cao chừng nào à? Bảo bà ấy tự về mà đo.',
           'Ta giận bà ấy mười mấy năm rồi. Giờ tự nhiên không nhớ giận vì cái gì.',
+        ],
+      },
+      {
+        from: 'q56',
+        lines: [
+          'Mẹ ta về rồi. Ta chưa mắng xong, nhưng tạm nghỉ để ăn cơm đã.',
+          'Ba người cùng sắc một ấm thuốc. Đắng kinh khủng. Ta uống hết.',
+        ],
+      },
+      {
+        from: 'q58',
+        lines: [
+          'Mẹ bảo đo lại cho chắc. Ta cao hơn bà ấy hai đốt ngón tay.',
+          'Mộc Lão gửi lên một gói trà, dặn chia cho ngươi một nửa. Ta chia rồi, nửa nhỏ.',
+        ],
+      },
+      {
+        from: 'q61',
+        lines: [
+          'Ba nghìn người à? Vậy phải nấu ba nghìn ấm. Ngươi cứ đi từ từ, ta nấu dần.',
+          'Đan dược chỉ cứu người còn muốn sống. Nghe ngươi kể thì trên ấy ai cũng muốn.',
         ],
       },
     ],
@@ -233,6 +265,34 @@ export const LAND_NPCS = {
           'Trời khép được một vết nứt, còn tám. Uống chén đã rồi tính.',
         ],
       },
+      {
+        from: 'q58',
+        lines: [
+          'Hỏa Lão đi vắng, lò do ta trông. Lửa không biết nói, đỡ bị đòi nợ.',
+          'Ta thề là chưa uống rượu của ông ấy. Mới mở nút thôi.',
+        ],
+      },
+      {
+        from: 'q59',
+        lines: [
+          'Nói nhỏ thôi. Con sò này tính khí thất thường.',
+          'Bóng của ta đâu? À, đây. Nghe sáo nhiều quá, cứ phải đếm lại cho chắc.',
+        ],
+      },
+      {
+        from: 'q60',
+        lines: [
+          'Sò mở miệng rồi mà trong ấy vẫn còn tiếng vọng. Muốn vào thử tay thì cứ bảo ta.',
+          'Ta trả thêm một vò rồi. Còn tám.',
+        ],
+      },
+      {
+        from: 'q61',
+        lines: [
+          'Ba nghìn người. Ta đếm thử, tới bốn trăm thì phải ngồi xuống.',
+          'Uống chén đã rồi tính. Đường lên trời ta đi mãi rồi, nó không chạy đi đâu cả.',
+        ],
+      },
     ],
   },
   lam_tich: {
@@ -257,6 +317,13 @@ export const LAND_NPCS = {
         from: 'q36+',
         lines: [
           'Hôm nay hai cột dài bằng nhau. Ta chép lại lần nữa cho chắc.',
+          'Bí cảnh mỗi ngày mở cho mỗi người hai lượt. Đi cùng nhau thì đỡ sợ hơn.',
+        ],
+      },
+      {
+        from: 'q59',
+        lines: [
+          'Dạo này ai cũng hỏi đường xuống biển. Ta giữ sổ trên núi, đỡ ướt.',
           'Bí cảnh mỗi ngày mở cho mỗi người hai lượt. Đi cùng nhau thì đỡ sợ hơn.',
         ],
       },
@@ -294,6 +361,20 @@ export const LAND_NPCS = {
           'Lò này cháy ba trăm năm chưa tắt. Ta mà tắt trước nó thì xấu hổ lắm.',
         ],
       },
+      {
+        from: 'q58',
+        lines: [
+          'Ba trăm năm ta mới ngâm chân một lần. Để yên cho ta ngâm.',
+          'Lửa ở đây không có khói. Ta cứ ngửi mãi, buồn cười thật.',
+        ],
+      },
+      {
+        from: 'q59',
+        lines: [
+          'Về tới nơi thì lò còn cháy, mà rượu của ta thì cạn. Thằng kia trông lò kiểu ấy đấy.',
+          'Đáy biển có cái lò không ai xây. Đẹp lắm. Ta đang tìm cớ xuống lần nữa.',
+        ],
+      },
     ],
   },
   to_moc: {
@@ -324,6 +405,10 @@ export const LAND_NPCS = {
           'Bà ấy còn đếm từng hơi thở của người ta à? Ngày xưa đếm tiền thuốc thì toàn đếm sai.',
           'Ta để dành một phần cơm. Bữa nào cũng để, cho quen tay.',
         ],
+      },
+      {
+        from: 'q56',
+        lines: ['Bà ấy chê cơm khê, rồi ăn hai bát.', 'Ba đôi đũa. Ta đếm đi đếm lại, đúng là ba đôi.'],
       },
     ],
   },

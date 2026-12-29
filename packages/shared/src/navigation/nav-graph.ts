@@ -7,7 +7,7 @@ import { EMPTY, makeMotion, PHYSICS, SOLID, stepMotion, TICK_SECONDS, TILE, tile
 import type { Motion, MoveInput, TileMap } from '../core/physics';
 import type { MapId } from '../core/types';
 
-type EdgeKind = 'walk' | 'jump' | 'jump2' | 'fall' | 'drop';
+type EdgeKind = 'walk' | 'jump' | 'jump2' | 'fall' | 'drop' | 'lift';
 interface Edge {
   to: number;
   kind: EdgeKind;
@@ -20,6 +20,13 @@ export interface NavGraph {
   doubleJump: boolean;
 }
 export type PathStep = { kind: EdgeKind | 'fly'; from: number; to: number; targetX: number; targetY: number };
+
+/** Một bước nhảy hay rơi lâu nhất bấy nhiêu nhịp; đi cột bọt khí thì cộng thêm thời gian bốc lên. */
+const MAX_AIR_TICKS = 170;
+/** Đứng trong cột bọt, cách đáy cột nhiều nhất bấy nhiêu hàng thì nhảy lên là vào. */
+const LIFT_ENTRY_ROWS = 3;
+/** Từ cột bọt bước sang được những ô cách mép cột nhiều nhất bấy nhiêu. */
+const LIFT_EXIT_REACH = 4;
 
 export const columnCenter = (column: number) => column * TILE + TILE / 2;
 
@@ -41,18 +48,20 @@ function simulateEdge(
   y: number,
   dx: number,
   kind: EdgeKind,
+  targetRow = y,
 ): { node: number; t: number } | null {
   const motion = makeMotion(columnCenter(x), y * TILE);
   motion.onGround = true;
-  const tx = columnCenter(x + dx);
+  const step = { kind, targetX: columnCenter(x + dx), targetY: targetRow * TILE };
+  const maxTicks = MAX_AIR_TICKS + ((y - targetRow) * TILE) / (PHYSICS.lift * TICK_SECONDS);
   let left = false;
-  for (let i = 0; i < 170; i++) {
-    stepMotion(tiles, motion, inputForEdge(motion, tx, kind, i === 0), { doubleJump: kind === 'jump2' }, TICK_SECONDS);
+  for (let i = 0; i < maxTicks; i++) {
+    stepMotion(tiles, motion, inputForEdge(motion, step, i === 0), { doubleJump: kind === 'jump2' }, TICK_SECONDS);
     if (motion.y > (tiles.h + 1) * TILE) return null;
     if (!motion.onGround) {
       left = true;
     } else if (left) {
-      if (Math.abs(motion.x - tx) > 6) return null; // chưa tới cột đích thì coi như cạnh không ổn định
+      if (Math.abs(motion.x - step.targetX) > 6) return null; // chưa tới cột đích thì coi như cạnh không ổn định
       const column = Math.floor(motion.x / TILE);
       const row = Math.round(motion.y / TILE);
       return isStandable(tiles, column, row) ? { node: row * tiles.w + column, t: (i + 1) * TICK_SECONDS } : null;
@@ -62,8 +71,14 @@ function simulateEdge(
 }
 
 /** Phím bấm để thực hiện một cạnh; bộ mô phỏng và người đi đường dùng chung hàm này. */
-export function inputForEdge(motion: Motion, tx: number, kind: EdgeKind | 'fly', first: boolean): MoveInput {
-  const move = Math.max(-1, Math.min(1, (tx - motion.x) / (PHYSICS.run * TICK_SECONDS)));
+export function inputForEdge(
+  motion: Motion,
+  { kind, targetX, targetY }: Pick<PathStep, 'kind' | 'targetX' | 'targetY'>,
+  first: boolean,
+): MoveInput {
+  const move = Math.max(-1, Math.min(1, (targetX - motion.x) / (PHYSICS.run * TICK_SECONDS)));
+  // bọt đẩy qua khỏi mặt sàn rồi mới bước sang, sớm hơn là đập đầu vào mép sàn
+  if (kind === 'lift') return { move: motion.y < targetY - 2 ? move : 0, jump: first, down: false };
   if (kind === 'drop') return { move: 0, jump: first, down: true };
   if (kind === 'jump') return { move, jump: first, down: false };
   if (kind === 'jump2') {
@@ -122,7 +137,39 @@ export function buildNavGraph(tiles: TileMap, doubleJump: boolean): NavGraph {
       edges.set(id, [...best.values()]);
     }
   }
+  addLiftEdges(tiles, edges);
   return { tiles: tiles, edges, doubleJump };
+}
+
+/** Từ đáy cột bọt khí lên mọi mặt sàn hai bên cột. */
+function addLiftEdges(tiles: TileMap, edges: Map<number, Edge[]>) {
+  for (const { x0, x1, top, bottom } of tiles.lifts ?? []) {
+    for (let x = x0; x <= x1; x++) {
+      const y = firstStandableRow(tiles, x, bottom);
+      if (y === null) continue;
+      for (let row = top; row < bottom; row++) {
+        for (let column = x0 - LIFT_EXIT_REACH; column <= x1 + LIFT_EXIT_REACH; column++) {
+          if (!isStandable(tiles, column, row)) continue;
+          const landing = simulateEdge(tiles, x, y, column - x, 'lift', row);
+          if (landing?.node !== row * tiles.w + column) continue;
+          edges.get(y * tiles.w + x)!.push({
+            to: landing.node,
+            kind: 'lift',
+            targetX: columnCenter(column),
+            cost: landing.t + 0.2,
+          });
+        }
+      }
+    }
+  }
+}
+
+/** Mặt sàn ngay dưới đáy cột bọt, đủ gần để nhảy một cái là vào. */
+function firstStandableRow(tiles: TileMap, x: number, bottom: number): number | null {
+  for (let row = bottom - 1; row <= bottom + LIFT_ENTRY_ROWS; row++) {
+    if (isStandable(tiles, x, row)) return row;
+  }
+  return null;
 }
 
 /** Ô mà nhân vật đang đứng, tính cả khi chỉ nửa thân còn trên mép bục. */

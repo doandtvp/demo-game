@@ -41,6 +41,8 @@ export interface Room {
   x1: number;
   y: number;
   entryX: number;
+  /** Việc phải làm ở đây, nếu không phải là dọn hết quái. */
+  task?: string;
   /** Phòng phải bay qua: có người vượt quá cột này là xong. */
   goalX?: number;
   /** Phòng phải giữ: quái kéo tới ngọn đèn ở cột này, để chúng vây lâu thì đèn tắt. */
@@ -52,25 +54,30 @@ export interface Place {
   y: number;
   name: string;
 }
+/** Kiểu cảnh: quyết định trời, nền đất, đồ trang trí và nhạc. */
+export type MapTheme =
+  | 'village'
+  | 'field'
+  | 'bamboo'
+  | 'cave'
+  | 'storm'
+  | 'clouds'
+  | 'sect'
+  | 'maple'
+  | 'ruin'
+  | 'crystal'
+  | 'harbor'
+  | 'sea'
+  | 'isle'
+  | 'abyss'
+  | 'memory';
+
 export interface MapDef {
   id: MapId;
   name: string;
   subtitle: string;
   levels: [number, number];
-  theme:
-    | 'village'
-    | 'field'
-    | 'bamboo'
-    | 'cave'
-    | 'storm'
-    | 'clouds'
-    | 'sect'
-    | 'maple'
-    | 'ruin'
-    | 'crystal'
-    | 'harbor'
-    | 'sea'
-    | 'isle';
+  theme: MapTheme;
   safe?: boolean;
   /** Từ cảnh giới này mới ngự kiếm nổi ở đây. Bỏ trống là không bay được. */
   flyFromRealm?: number;

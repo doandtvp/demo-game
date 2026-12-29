@@ -3,6 +3,7 @@ import { CLASSES } from '../content/classes/classes';
 import { PHYSICS } from '../core/physics';
 import type { ClassId } from '../core/types';
 import type { Mob } from '../world/entities';
+import { isHeartDemon } from '../world/entities';
 import { groundYBelow, hasClearLine, hasFloorAt } from '../world/terrain';
 import type { Game } from './game';
 
@@ -24,7 +25,7 @@ export function reveal(player: Game) {
 
 /** Quái thường mất dấu người đang ẩn thân; thủ lĩnh, trùm và tâm ma vẫn đánh hơi ra. */
 export const canSense = (mob: Mob, player: Game) =>
-  !isHidden(player) || mob.rank === 2 || !!mob.def.boss || mob.def.ai === 'shadow';
+  !isHidden(player) || mob.rank === 2 || !!mob.def.boss || isHeartDemon(mob);
 
 /** Đứng sau lưng con quái, hoặc nó không thấy mình, hoặc đang có lũ quỷ che mắt nó. */
 export const isBehind = (player: Game, mob: Mob) =>

@@ -2,6 +2,7 @@ import type { MapDef } from '../content/maps/map-types';
 import { TILE } from '../core/physics';
 import type { Rng } from '../core/rng';
 import { Scheduler } from '../core/scheduler';
+import { feelReflectedBlow } from '../game/combat';
 import type { Game } from '../game/game';
 import type { GameEvent } from '../game/game-events';
 import { createDevices, tickDevices } from './devices';
@@ -90,10 +91,12 @@ export class World {
   // ---------- Sát thương và phần thưởng ----------
   damageMob(mob: Mob, amount: number, crit: boolean, elemental: boolean, attacker?: Game) {
     if (mob.state === 'dead') return;
-    if (attacker) {
+    if (attacker && !mob.def.isReflection) {
       mob.threat.set(attacker, (mob.threat.get(attacker) ?? 0) + Math.min(amount, mob.hp));
     }
-    mob.hp -= amount;
+    if (!attacker || !mob.def.isReflection) {
+      mob.hp -= amount;
+    }
     mob.hurtTimer = 0.16;
     this.wake(mob);
     attacker?.emit({
@@ -106,6 +109,7 @@ export class World {
       elemental,
       mobId: mob.id,
     });
+    if (attacker && mob.def.isReflection) return feelReflectedBlow(attacker, amount / mob.stats.hp);
     if (mob.def.boss && !mob.enraged && mob.hp > 0 && mob.hp < mob.stats.hp * 0.5) {
       this.enrage(mob);
     }

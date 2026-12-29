@@ -9,6 +9,7 @@ import type { Input } from '../game/input';
 import { FLY_MP_PER_SECOND } from '../game/player-tick';
 import { nextPortal, questGuide } from '../quests/quest-guide';
 import type { Guide } from '../quests/quest-guide';
+import { isAimable } from '../world/entities';
 import { isWithin } from '../world/terrain';
 import { findFlyPath } from './fly-path';
 import { findPath, navGraphFor, nodeBelow, standingNode } from './nav-graph';
@@ -21,7 +22,14 @@ export interface Waypoint {
   portal: boolean;
   prop?: Prop;
 }
-export function nextWaypoint(game: Game, guide: Guide = currentGuide(game)): Waypoint | null {
+/** Đang đi tới một vật thì chỉ đổi sang vật khác khi nó gần hơn hẳn chừng này, kẻo đứng giữa hai vật mà quay đi quay lại. */
+const SWITCH_PROP_GAIN = 160;
+/** current: mốc đang đi tới, nếu có. */
+export function nextWaypoint(
+  game: Game,
+  guide: Guide = currentGuide(game),
+  current: Waypoint | null = null,
+): Waypoint | null {
   if (guide.portal) return { x: guide.portal.x, y: guide.portal.y, portal: true };
   if (!guide.map || guide.x === undefined) return null;
   if (guide.map !== game.map.id) {
@@ -29,7 +37,7 @@ export function nextWaypoint(game: Game, guide: Guide = currentGuide(game)): Way
     return portal ? { x: portal.x, y: portal.y, portal: true } : null;
   }
   if (guide.props?.length) {
-    const near = [...guide.props].sort((a, b) => weightedDistance(game, a) - weightedDistance(game, b))[0];
+    const near = nearestProp(game, guide.props, current?.prop);
     return { x: near.x, y: near.y, portal: false, prop: near };
   }
   if (guide.mob) {
@@ -37,7 +45,8 @@ export function nextWaypoint(game: Game, guide: Guide = currentGuide(game)): Way
       .filter(
         mob =>
           (game.dungeonView ? mob.def.ai !== 'dummy' : mob.type === guide.mob && (!guide.leader || mob.rank === 2)) &&
-          game.isMobActive(mob),
+          game.isMobActive(mob) &&
+          isAimable(mob),
       )
       .sort((a, b) => weightedDistance(game, a.body, 1) - weightedDistance(game, b.body, 1))[0];
     if (nearest) {
@@ -45,6 +54,14 @@ export function nextWaypoint(game: Game, guide: Guide = currentGuide(game)): Way
     }
   }
   return { x: guide.x, y: guide.y!, portal: false };
+}
+function nearestProp(game: Game, props: Prop[], current?: Prop): Prop {
+  const [nearest] = [...props].sort((a, b) => weightedDistance(game, a) - weightedDistance(game, b));
+  const isCurrentGood =
+    current &&
+    props.some(({ id }) => id === current.id) &&
+    weightedDistance(game, current) < weightedDistance(game, nearest) + SWITCH_PROP_GAIN;
+  return isCurrentGood ? current : nearest;
 }
 /** Chỉ dẫn hiện tại: trong bí cảnh thì theo từng phòng, ngoài ra theo mạch truyện. */
 export function currentGuide(game: Game): Guide {
@@ -82,15 +99,18 @@ export function currentGuide(game: Game): Guide {
       tip: 'Rơi xuống nước thì đừng hoảng, có Ông đỡ',
     };
   }
-  const mob = game.mobs.find(candidate => game.isMobActive(candidate));
+  const mob = game.mobs.find(candidate => game.isMobActive(candidate) && !candidate.def.illusion);
+  const { advice, lives } = DUNGEONS[map];
+  const needsAdvice = !!advice && lives - dungeon.lives >= advice.afterFalls;
+  const task = room.task ?? (room.wardX === undefined ? 'hạ hết quái' : 'đừng để chúng vây quanh đèn');
   return {
     ...base,
-    text: `${room.name}: ${room.wardX === undefined ? 'hạ hết quái' : 'đừng để chúng vây quanh đèn'}${dungeon.waveCount > 1 ? `, đợt ${Math.min(dungeon.wave + 1, dungeon.waveCount)}/${dungeon.waveCount}` : ''}`,
+    text: `${room.name}: ${task}${dungeon.waveCount > 1 ? `, đợt ${Math.min(dungeon.wave + 1, dungeon.waveCount)}/${dungeon.waveCount}` : ''}`,
     action: 'kill',
     mob: mob?.type ?? room.waves[0][0].mob,
     x: (room.x0 + room.x1) / 2,
     y: room.y,
-    tip: mob?.def.hint,
+    tip: needsAdvice ? advice.text : mob?.def.hint,
   };
 }
 const weightedDistance = (game: Game, point: { x: number; y: number }, verticalWeight = TILE) =>

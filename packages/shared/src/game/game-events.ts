@@ -1,5 +1,6 @@
 /** Mọi sự kiện mà luật chơi báo ra cho giao diện, âm thanh và máy khách. */
-import type { Prop } from '../content/maps/map-types';
+import type { MapTheme, Prop } from '../content/maps/map-types';
+import type { MotionEvent } from '../core/physics';
 import type { Bounty, DungeonId, Item, MapId, MobId, NpcId, Rank } from '../core/types';
 import type { TurnInResult } from '../quests/dialogue';
 import type { QuestNote } from '../quests/quest-progress';
@@ -15,6 +16,7 @@ export type WorldEffectName =
   | 'chains'
   | 'cleave'
   | 'coreSword'
+  | 'crackle'
   | 'crow'
   | 'domain'
   | 'elementBurst'
@@ -37,6 +39,8 @@ export type WorldEffectName =
   | 'shadowSwing'
   | 'shatter'
   | 'smoke'
+  | 'song'
+  | 'soothe'
   | 'strings'
   | 'swords'
   | 'thunder'
@@ -49,6 +53,10 @@ export type DungeonPhase =
   | { phase: 'wave' | 'open'; index: number }
   | { phase: 'timeout' | 'exit' }
   | { phase: 'call'; name: string }
+  /** Ngã mấy lần rồi: có người nói thẳng cách thắng. */
+  | { phase: 'advice'; speaker: NpcId; text: string }
+  /** Ảo ảnh đổi cảnh quanh sân; bỏ trống là trở lại như cũ. */
+  | { phase: 'scenery'; theme?: MapTheme }
   | { phase: 'clear'; time: number; exp: number; gold: number; stones: number; items: Item[] };
 
 export type GameEvent =
@@ -64,7 +72,7 @@ export type GameEvent =
     }
   | { type: 'miss'; x: number; y: number; byPlayer: boolean }
   | { type: 'heal'; amount: number; isMp?: boolean }
-  | { type: 'motion'; motion: 'jump' | 'airjump' | 'land' | 'dash' | 'drop' }
+  | { type: 'motion'; motion: MotionEvent }
   | { type: 'swing'; combo: number }
   | { type: 'cast'; skill: number }
   | { type: 'effect'; effect: WorldEffectName; x: number; y: number; radius?: number; from?: { x: number; y: number } }

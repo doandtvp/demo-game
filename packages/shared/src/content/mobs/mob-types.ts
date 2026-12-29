@@ -1,5 +1,5 @@
 /** Một loài quái được mô tả bằng những gì. */
-import type { ElementId, MobState } from '../../core/types';
+import type { ElementId, MobId, MobState } from '../../core/types';
 
 export type MobAi =
   | 'walk'
@@ -24,7 +24,13 @@ export type MobAi =
   | 'moth'
   | 'fishHead'
   | 'heart'
-  | 'rooster';
+  | 'rooster'
+  | 'sing'
+  | 'weep'
+  | 'mirror'
+  | 'envoy'
+  | 'decoy'
+  | 'echo';
 
 export interface MobDef {
   name: string;
@@ -55,4 +61,12 @@ export interface MobDef {
   rewardShare?: number;
   /** Đi thành đàn: động một con thì đồng loại trong khoảng này quay lại cả. */
   packRange?: number;
+  /** Ngã xuống thì rạn ra một lúc rồi bắn mảnh ra bốn phía, mỗi mảnh đau bằng bấy nhiêu phần đòn thường. */
+  burst?: { shards: number; delay: number; power: number };
+  /** Bóng trong gương: đánh nó mất mấy phần máu thì mình mất đúng bấy nhiêu phần. */
+  isReflection?: true;
+  /** Không có thật, hạ được cũng không có thưởng. Vật giả thì đánh vỡ, bóng cũ thì đánh xuyên qua. */
+  illusion?: 'decoy' | 'echo';
+  /** Bóng cũ mượn hình của trùm này. */
+  echoOf?: MobId;
 }

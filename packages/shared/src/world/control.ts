@@ -1,5 +1,6 @@
 /** Khống chế quái: giữ chân, làm choáng, khiêu khích. */
 import type { Game } from '../game/game';
+import { isHeartDemon } from './entities';
 import type { HoldKind, Mob } from './entities';
 
 /** Trùm không bị khống chế, thay vào đó hở thế thủ trong bấy nhiêu giây và chỉ còn bấy nhiêu phần phòng thủ. */
@@ -17,7 +18,7 @@ export function holdMob(mob: Mob, seconds: number, kind: HoldKind) {
     mob.brokenTimer = BREAK_SECONDS;
     return;
   }
-  const isStrong = mob.def.ai === 'shadow' || mob.rank === 2;
+  const isStrong = isHeartDemon(mob) || mob.rank === 2;
   mob.rootTimer = isStrong ? Math.min(STRONG_HOLD_SECONDS, seconds) : seconds;
   mob.heldBy = kind;
 }

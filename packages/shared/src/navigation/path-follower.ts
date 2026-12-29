@@ -44,16 +44,18 @@ export class PathFollower {
         return this.next(tiles, motion);
       }
       if (at !== step.from) return null;
-      return inputForEdge(motion, step.targetX, 'walk', false);
+      return inputForEdge(motion, step, false);
     }
     if (!this.started) {
       if (!motion.onGround) return { move: 0, jump: false, down: false };
       if (at !== step.from) return null;
       const startX = columnCenter(step.from % tiles.w);
-      if (Math.abs(motion.x - startX) > 0.4) return inputForEdge(motion, startX, 'walk', false);
+      if (Math.abs(motion.x - startX) > 0.4) {
+        return inputForEdge(motion, { kind: 'walk', targetX: startX, targetY: motion.y }, false);
+      }
       this.started = true;
       this.leftGround = false;
-      return inputForEdge(motion, step.targetX, step.kind, true);
+      return inputForEdge(motion, step, true);
     }
     if (!motion.onGround) {
       this.leftGround = true;
@@ -62,7 +64,7 @@ export class PathFollower {
       this.index++;
       return at === step.to ? this.next(tiles, motion) : null;
     }
-    return inputForEdge(motion, step.targetX, step.kind, false);
+    return inputForEdge(motion, step, false);
   }
 }
 

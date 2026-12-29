@@ -50,7 +50,7 @@ export function escapeDirection(game: Game, hazard: Hazard): number {
 export function shouldJumpOverShot({ shots, motion }: Game): boolean {
   const isComing = shots.some(
     shot =>
-      (shot.kind === 'gust' || shot.kind === 'moon') &&
+      (shot.kind === 'gust' || shot.kind === 'moon' || (shot.kind === 'flute' && motion.y - shot.y < 24)) &&
       Math.abs(shot.x - motion.x) < 50 &&
       Math.sign(shot.vx) === Math.sign(motion.x - shot.x),
   );

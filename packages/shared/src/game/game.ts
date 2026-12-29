@@ -5,7 +5,7 @@ import type { Stats } from '../character/stats';
 import { SKILL_SLOT_COUNT } from '../content/classes/class-types';
 import { CLASSES } from '../content/classes/classes';
 import type { ClassDef } from '../content/classes/class-types';
-import { dungeonRoom } from '../content/dungeons';
+import { dungeonRoom, DUNGEONS } from '../content/dungeons';
 import type { MapDef } from '../content/maps/map-types';
 import { allowsFlight } from '../content/maps/map-types';
 import { MAPS, PRIVATE_MAPS } from '../content/maps/maps';
@@ -18,6 +18,7 @@ import { isStandable, nodeBelow } from '../navigation/nav-graph';
 import { advanceQuest, progressAtLeast } from '../quests/quest-progress';
 import type { QuestEvent } from '../quests/quest-progress';
 import type { Dungeon, DungeonView } from '../world/dungeon';
+import { isUntouchable } from '../world/entities';
 import type { Drop, Hazard, Mob, Shot } from '../world/entities';
 import { populate } from '../world/spawning';
 import { World } from '../world/world';
@@ -128,6 +129,8 @@ export class Game {
   slowTimer = 0;
   deadTimer = 0;
   regenTimer = 0;
+  /** Đã đứng yên không làm gì được bấy nhiêu giây. */
+  stillTime = 0;
 
   // Bản đồ và đồ vật
   drops: Drop[] = [];
@@ -285,6 +288,11 @@ export class Game {
     return !questId || progressAtLeast(this.character, questId + '+');
   }
 
+  /** Đòn của người này có chạm được vào nó không. Bóng cũ và con đang lặn thì đánh xuyên qua. */
+  canTouch(mob: Mob): boolean {
+    return this.isMobActive(mob) && !isUntouchable(mob);
+  }
+
   // ---------- Vòng lặp ----------
   tick(input: Input) {
     this.step(input);
@@ -348,6 +356,10 @@ export class Game {
   private reviveInDungeon({ id, room }: Dungeon) {
     this.dungeonLives--;
     if (this.dungeonLives <= 0) return leaveDungeon(this);
+    const { lives, advice } = DUNGEONS[id];
+    if (advice && lives - this.dungeonLives === advice.afterFalls) {
+      this.emit({ type: 'dungeon', map: id, phase: 'advice', speaker: advice.speaker, text: advice.text });
+    }
     const { entryX, y } = dungeonRoom(id, room);
     this.standUp(id, entryX, y, { hp: 0.8, mp: 0.6, safeSeconds: 2.5 });
   }

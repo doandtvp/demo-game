@@ -77,6 +77,8 @@ export interface Mob {
   hasRammed: boolean;
   /** Máu lúc bắt đầu vận đòn, với đòn có thể bị đánh cho hỏng. */
   hpBeforeWindUp: number;
+  /** Trùm đánh nhiều chặng: đã qua mấy chặng. */
+  phase: number;
   spawnTimer: number;
   /** Sát thương từng người đã gây, để chọn mục tiêu và chia thưởng. */
   threat: Map<Game, number>;
@@ -90,7 +92,18 @@ export const RANK_SIZE = [1, 1.3, 1.7] as const;
 const FLYING_KINDS = new Set<MobAi>(['fly', 'bomb', 'dust', 'moth', 'rooster']);
 export const isFlying = (mob: { def: MobDef }) => FLYING_KINDS.has(mob.def.ai);
 /** Đang lặn dưới nước: không thấy, không đánh trúng. */
-export const isSubmerged = ({ def, state }: Pick<Mob, 'def' | 'state'>) => def.ai === 'island' && state === 'act';
+const isSubmerged = ({ def, state }: Pick<Mob, 'def' | 'state'>) => def.ai === 'island' && state === 'act';
+/** Số trong `attackIndex` lúc Tả Sứ đang giả làm một món đồ, và lúc hắn vừa bị lôi ra. */
+export const ENVOY_HIDDEN = 3;
+/** Trùm đang giả làm một món đồ trong cảnh: đánh trúng được, nhưng không ai chỉ ra cho. */
+export const isHiding = ({ def, state, attackIndex }: Pick<Mob, 'def' | 'state' | 'attackIndex'>) =>
+  def.ai === 'envoy' && state === 'act' && attackIndex === ENVOY_HIDDEN;
+/** Đánh xuyên qua, không trúng gì: bóng cũ và con đang lặn. */
+export const isUntouchable = (mob: Mob) => mob.def.illusion === 'echo' || isSubmerged(mob);
+/** Tự ngắm có chọn con này không. Vật giả và kẻ đang trốn thì phải tự mình nhìn ra. */
+export const isAimable = (mob: Mob) => !mob.def.illusion && !isHiding(mob);
+/** Bản sao của chính người chơi: tâm ma trong thiên kiếp và kẻ canh đầu ruộng. */
+export const isHeartDemon = ({ def }: Pick<Mob, 'def'>) => def.ai === 'shadow' || def.ai === 'mirror';
 /** Nặng quá không kéo nổi: thủ lĩnh và trùm. */
 export const isTooHeavy = (mob: Pick<Mob, 'rank' | 'def'>) => mob.rank === 2 || !!mob.def.boss;
 
@@ -137,6 +150,7 @@ export function createMob(
     attackIndex: 0,
     hasRammed: false,
     hpBeforeWindUp: 0,
+    phase: 0,
     spawnTimer: 0,
     threat: new Map(),
     ...given,
@@ -167,7 +181,11 @@ export interface Shot {
     | 'wave'
     | 'star'
     | 'iron'
-    | 'feather';
+    | 'feather'
+    | 'shard'
+    | 'bubble'
+    | 'pearl'
+    | 'flute';
   x: number;
   y: number;
   vx: number;
@@ -225,7 +243,19 @@ export const createShot = (
 export interface Hazard {
   id: number;
   kind:
-    'bolt' | 'slam' | 'sword' | 'spike' | 'blood' | 'blast' | 'fire' | 'flood' | 'powder' | 'spout' | 'tail' | 'acid';
+    | 'bolt'
+    | 'slam'
+    | 'sword'
+    | 'spike'
+    | 'blood'
+    | 'blast'
+    | 'fire'
+    | 'flood'
+    | 'powder'
+    | 'spout'
+    | 'tail'
+    | 'acid'
+    | 'tear';
   x: number;
   y: number;
   w: number;

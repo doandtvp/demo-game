@@ -42,6 +42,13 @@ export const SEA_NPCS = {
           'Rèm trong quán ta tháo hết rồi. Giặt một thể.',
         ],
       },
+      {
+        from: 'q56',
+        lines: [
+          'Khách ngủ dậy một lượt, quán hết sạch cháo. Ta nấu nồi nữa.',
+          'Ta vẫn để cửa. Giờ thì có người vào thật.',
+        ],
+      },
     ],
   },
   lo_tam: {
@@ -69,6 +76,20 @@ export const SEA_NPCS = {
           'Muốn qua bão nữa thì bảo ta. Tay ta hết run rồi, giờ tới chân.',
         ],
       },
+      {
+        from: 'q54',
+        lines: [
+          'Biển rút thêm chút nữa là ta đi bộ ra đảo được. Cả đời chỉ mong có thế.',
+          'Ngươi xuống dưới ấy thì gõ thử cái mỏ neo nào to to giúp ta. Nghe tiếng là biết thợ nào rèn.',
+        ],
+      },
+      {
+        from: 'q59',
+        lines: [
+          'Hỏa Lão đi ngang đây, cầm kiếm ta rèn lên xem rồi gật một cái. Ta đóng cửa ăn mừng nửa ngày.',
+          'Kiếm với mỏ neo khác gì nhau đâu. Đều để khỏi trôi cả.',
+        ],
+      },
     ],
   },
   ca_loc: {
@@ -91,6 +112,27 @@ export const SEA_NPCS = {
         lines: [
           'Ta ngủ được một giấc. Trói ngủ, nhưng mà ngủ.',
           'Mai ta về. Ngươi đi trước thì đừng kể, để ta tự gõ cửa.',
+        ],
+      },
+      {
+        from: 'q54',
+        lines: [
+          'Ném thử hòn nữa rồi. Vẫn không rơi. Thôi không ném nữa, lỡ trúng đầu ai.',
+          'Thuyền nằm nghiêng, cả bọn ngủ lăn hết về một bên. Quen rồi lại thấy ấm.',
+        ],
+      },
+      {
+        from: 'q56',
+        lines: [
+          'Thầy thuốc về nhà rồi, gửi ta cái tủ. Lọ nào cũng dán nhãn, giá nào ta giữ giá ấy.',
+          'Sáng nay có người phơi lưới, có người đi đòi nợ cũ. Đảo sống lại rồi.',
+        ],
+      },
+      {
+        from: 'q61',
+        lines: [
+          'Nước chưa chịu lên. Chắc dưới ấy còn người chưa nói chuyện xong.',
+          'Mai ta về thật. Lần này nói là về.',
         ],
       },
     ],
@@ -120,6 +162,27 @@ export const SEA_NPCS = {
           'Trong bụng cá có thêm trăm rưởi người nữa. Ta đi mượn thêm chiếu.',
         ],
       },
+      {
+        from: 'q55',
+        lines: [
+          'Thuốc còn thiếu đúng một vị. Đời ta lúc nào cũng thiếu đúng một vị.',
+          'Đêm qua có ông cụ nói mê, gọi tên con bò suốt. Gọi được là sắp dậy rồi.',
+        ],
+      },
+      {
+        from: 'q56',
+        lines: [
+          'Con bé vẫn lườm, nhưng lườm xong thì gắp thức ăn cho ta.',
+          'Dược Các ba nghìn ngăn, nó thuộc hết rồi. Giờ nó bắt ta học lại.',
+        ],
+      },
+      {
+        from: 'q57',
+        lines: [
+          'Giao Nhân Hậu thôi khóc rồi. Ta đứng đây mà cũng thấy nhẹ người.',
+          'Ta vẫn hát ru dở như cũ. Nhà này không ai chê nữa.',
+        ],
+      },
     ],
   },
   giu_den: {
@@ -140,6 +203,33 @@ export const SEA_NPCS = {
       {
         from: 'q53',
         lines: ['Khò... Dầu... đủ... khò...', 'Ông lão ngủ, tay vẫn khum như đang che gió cho ngọn đèn.'],
+      },
+      {
+        from: 'q55',
+        lines: [
+          'Khò... đủ cả... một trăm hai mươi... khò...',
+          'Ông lão ngủ, miệng hơi cười. Hai tay buông xuôi, không khum che gió nữa.',
+        ],
+      },
+    ],
+  },
+  thanh_chu: {
+    name: 'Người trong mảnh trời',
+    title: 'Thành chủ Huyết Nguyệt',
+    everyday: [
+      {
+        from: 'q1',
+        lines: [
+          'Bên ấy trời sáng chưa? Bên này sáng suốt, ba trăm năm chưa có đêm.',
+          'Sau lưng ta có ba nghìn người. Đông vậy mà yên lắm, ngươi không nghe thấy đâu.',
+        ],
+      },
+      {
+        from: 'q61',
+        lines: [
+          'Ngươi lại tới chơi à? Ta kéo ghế cho rồi. Không có ghế, nhưng ta kéo rồi.',
+          'Quân ta hỏi thăm món cháo cá ở Vọng Hải Trấn. Bây giờ còn ai nấu không?',
+        ],
       },
     ],
   },

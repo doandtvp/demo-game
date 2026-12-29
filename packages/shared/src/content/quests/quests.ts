@@ -7,6 +7,7 @@ import { chapter5 } from './chapter-5';
 import { chapter6 } from './chapter-6';
 import { chapter7 } from './chapter-7';
 import { chapter8 } from './chapter-8';
+import { chapter9 } from './chapter-9';
 
 export const CHAPTERS = [
   { name: 'Chương 1', title: 'Linh căn thức tỉnh', sub: 'Thanh Vân Thôn và Linh Điền' },
@@ -17,6 +18,7 @@ export const CHAPTERS = [
   { name: 'Chương 6', title: 'Huyết Nguyệt', sub: 'Thành cũ dưới trăng đỏ' },
   { name: 'Chương 7', title: 'Kết Đan', sub: 'Vọng Hải Trấn và biển sao vỡ' },
   { name: 'Chương 8', title: 'Đảo không ngủ', sub: 'Dạ Minh Đảo và ngọn đèn ba trăm năm' },
+  { name: 'Chương 9', title: 'Trời dưới đáy biển', sub: 'Trầm Thiên Cung và người bên kia cửa' },
 ];
 
 /** Trong lời thoại, {ten} là tên nhân vật, {tong} là tông môn và {su} là sư tôn của đạo tu đã chọn. */
@@ -29,6 +31,7 @@ export const QUESTS: Quest[] = [
   ...chapter6,
   ...chapter7,
   ...chapter8,
+  ...chapter9,
 ];
 
 /** Mã nhiệm vụ đánh số liền từ q1, nên mốc của chương chưa viết cũng tính được. */

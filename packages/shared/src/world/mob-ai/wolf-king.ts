@@ -34,10 +34,7 @@ export const wolfKing = bossBehavior({
     if (mob.specialCooldown <= 0) {
       mob.specialCooldown = world.rng.range(2.2, 3.4) * (enraged ? 0.72 : 1);
       if (distance <= 90 && !world.rng.chance(0.55)) return windUp(mob, enraged ? 0.6 : 0.8, HOWL);
-      windUp(mob, enraged ? 0.65 : 0.85, POUNCE);
-      mob.leapToX = clamp(target.motion.x, low, high);
-      const delay = mob.stateTimer + POUNCE_TIME;
-      return placeHazard(world, mob, { kind: 'slam', x: mob.leapToX, y: mob.homeY, w: 88, h: 40, delay, power: 1.45 });
+      return startPounce(world, mob, target.motion.x);
     }
     if (distance < 46 && Math.abs(dy) < 40) return windUp(mob, 0.42, BITE);
     walk(world, mob, distance > 30 ? mob.face * speed * (enraged ? 1.35 : 1) : 0, dt, low, high);
@@ -73,6 +70,15 @@ export const wolfKing = bossBehavior({
     }
   },
 });
+
+/** Nhún người lấy đà, chỗ sắp đáp xuống hiện vùng báo. */
+export function startPounce(world: World, mob: Mob, x: number) {
+  const { low, high } = arenaBounds(world, ARENA_MARGIN);
+  windUp(mob, mob.enraged ? 0.65 : 0.85, POUNCE);
+  mob.leapToX = clamp(x, low, high);
+  const delay = mob.stateTimer + POUNCE_TIME;
+  placeHazard(world, mob, { kind: 'slam', x: mob.leapToX, y: mob.homeY, w: 88, h: 40, delay, power: 1.45 });
+}
 
 function sendGust(world: World, mob: Mob, direction: number) {
   fireMobShot(world, mob, 'gust', 0, 0, {

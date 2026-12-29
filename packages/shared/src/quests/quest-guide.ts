@@ -10,13 +10,15 @@ import { altarOf } from '../content/tribulations';
 import type { Character, MapId, MobId, NpcId, Objective } from '../core/types';
 import { currentQuest, currentStep, fillNames, findNpc, portalLock } from './quest-progress';
 
-/** Các lò theo thứ tự gặp trong truyện. Tới vùng nào thì dùng lò gần vùng ấy, chưa tới đâu thì về thôn. */
+/** Các lò, chỗ xa nhất xếp trước. Tới vùng nào thì dùng lò gần vùng ấy, chưa tới đâu thì về thôn. */
 const FORGES: { map: MapId; npc: NpcId }[] = [
+  { map: 'tram_thien', npc: 'hoa_lao' },
   { map: 'vong_hai', npc: 'lo_tam' },
   { map: 'tien_mon', npc: 'hoa_lao' },
 ];
 export const forgeNpc = (character: Character): NpcId =>
-  FORGES.find(({ map }) => character.visitedMaps.includes(map))?.npc ?? 'dai_nguu';
+  FORGES.find(({ map, npc }) => character.visitedMaps.includes(map) && findNpc(character, npc)?.map === map)?.npc ??
+  'dai_nguu';
 
 export interface Guide {
   title: string;

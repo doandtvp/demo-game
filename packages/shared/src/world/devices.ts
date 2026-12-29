@@ -5,7 +5,7 @@ import { pickUp } from '../game/carrying';
 import type { Game } from '../game/game';
 import type { World } from './world';
 
-export type DeviceKind = Extract<PropKind, 'lure_lamp' | 'furnace' | 'beacon'>;
+export type DeviceKind = Extract<PropKind, 'lure_lamp' | 'furnace' | 'beacon' | 'shell'>;
 export interface Device {
   prop: Prop;
   kind: DeviceKind;
@@ -22,6 +22,8 @@ const FURNACE_WAIT = 1.5;
 
 interface DeviceDef {
   startsLit?: true;
+  /** Đang sáng mới bấm được, như vỏ sò có ngọc. Bỏ trống là đang tắt mới bấm được, như cây đèn. */
+  usedWhenLit?: true;
   use(device: Device, player: Game): void;
 }
 const DEVICE_DEFS: Record<DeviceKind, DeviceDef> = {
@@ -43,6 +45,13 @@ const DEVICE_DEFS: Record<DeviceKind, DeviceDef> = {
       device.litTimer = Infinity;
     },
   },
+  shell: {
+    usedWhenLit: true,
+    use(device, player) {
+      device.litTimer = 0;
+      pickUp(player, 'pearl');
+    },
+  },
 };
 const isDeviceKind = (kind: PropKind): kind is DeviceKind => Object.hasOwn(DEVICE_DEFS, kind);
 
@@ -54,7 +63,8 @@ export const createDevices = ({ props }: MapDef): Device[] =>
   );
 export const isLit = ({ litTimer }: Device) => litTimer > 0;
 /** Bấm được ngay lúc này. */
-export const isReady = (device: Device) => device.waitTimer <= 0 && !isLit(device);
+export const isReady = (device: Device) =>
+  device.waitTimer <= 0 && isLit(device) === !!DEVICE_DEFS[device.kind].usedWhenLit;
 export const findDevice = (world: World, kind: DeviceKind) => world.devices.find(device => device.kind === kind);
 
 /** Trả về vật này có phải cơ quan không. */
@@ -65,6 +75,9 @@ export function useDevice(player: Game, prop: Prop): boolean {
   DEVICE_DEFS[device.kind].use(device, player);
   player.world.emit({ type: 'device', prop });
   return true;
+}
+export function lightUp(device: Device, seconds: number) {
+  device.litTimer = seconds;
 }
 /** Tắt đèn, bấy nhiêu giây nữa mới thắp lại được. */
 export function putOut(device: Device, waitSeconds: number) {

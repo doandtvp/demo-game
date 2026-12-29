@@ -3,8 +3,9 @@ import { allowsFlight } from '../content/maps/map-types';
 import { EMPTY, PHYSICS, SOLID, TICK_SECONDS, TILE, tileAt } from '../core/physics';
 import type { Game } from '../game/game';
 import type { Input } from '../game/input';
+import { noInput } from '../game/input';
 import type { Device } from '../world/devices';
-import { isFlying } from '../world/entities';
+import { isFlying, isHiding } from '../world/entities';
 import type { Hazard, Mob } from '../world/entities';
 import type { FarmActivity } from './auto-farm';
 import { AutoPilot, flightMpCost } from './autopilot';
@@ -14,6 +15,9 @@ import { chooseSkill } from './skill-choice';
 
 /** Nước hay dịch vị ngập cả sân: chỉ leo lên cao mới tránh được. */
 const FLOOD_KINDS = new Set<Hazard['kind']>(['flood', 'acid']);
+
+/** Đứng cách món đồ khả nghi chừng này mà đánh. */
+const PROBE_GAP = 14;
 
 /** Tìm đường tới một con quái rồi đánh nó, kể cả khi nó ở trên bục cao hay đảo bay. Treo máy và bot kiểm thử dùng chung. */
 export class Hunter {
@@ -154,7 +158,7 @@ export class Hunter {
   /** Chọn con tới được nhanh nhất trong danh sách và bám nó tới khi hạ xong. */
   chooseTarget(game: Game, all: Mob[]): Mob | undefined {
     const me = game.motion;
-    const mobs = all.filter(mob => (this.ignoredUntil.get(mob.id) ?? 0) <= this.time);
+    const mobs = all.filter(mob => !mob.def.illusion && (this.ignoredUntil.get(mob.id) ?? 0) <= this.time);
     const cost = (mob: Mob) => this.travelTimeTo(game, this.nodeUnder(game, mob)) - (mob.aggressive ? 0.8 : 0);
     let target = mobs.find(mob => mob.id === this.targetId);
     const best = () => {
@@ -211,6 +215,9 @@ export class Hunter {
   /** Một nhịp đối phó với mục tiêu: đánh nếu đã trong tầm, chưa tới thì đi tiếp. */
   fight(game: Game, target: Mob, input: Input): Input {
     const me = game.motion;
+    // đánh nó là đánh mình: buông tay đứng yên
+    if (target.def.ai === 'mirror') return noInput();
+    if (isHiding(target)) return this.probe(game, target, input);
     const device = deviceToUse(game, target);
     if (device) return this.useDevice(game, device, input);
     if (game.carrying) return this.throwCarried(game, target, input);
@@ -226,6 +233,15 @@ export class Hunter {
     this.engaged = false;
     this.activity = 'traveling';
     return this.approach(game, target, input);
+  }
+  /** Kẻ đang giả làm đồ vật thì không ngắm được: tới sát bên, quay mặt vào mà đánh. */
+  private probe({ motion }: Game, { body }: Mob, input: Input): Input {
+    const dx = body.x - motion.x;
+    this.missTimer = 0;
+    this.activity = 'fighting';
+    if (Math.abs(dx) > body.w / 2 + PROBE_GAP) return { ...input, move: Math.sign(dx) };
+    const isFacing = Math.sign(dx) === motion.face;
+    return isFacing ? { ...input, attack: true } : { ...input, move: Math.sign(dx) };
   }
   private useDevice(game: Game, { prop }: Device, input: Input): Input {
     this.engaged = false;

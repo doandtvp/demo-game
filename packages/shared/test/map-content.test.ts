@@ -27,7 +27,7 @@ interface Spot {
 const DOUBLE_JUMP = true;
 const SINGLE_JUMP = false;
 /** Từ cấp 12 ai cũng có Khinh Công, nên những bản đồ này tính theo nhảy hai lần. */
-const DOUBLE_JUMP_MAPS: MapId[] = ['tien_mon', 'huyet_lam', 'co_chien', 'vong_hai', 'da_minh'];
+const DOUBLE_JUMP_MAPS: MapId[] = ['tien_mon', 'huyet_lam', 'co_chien', 'vong_hai', 'da_minh', 'tram_thien'];
 const SINGLE_JUMP_MAPS: MapId[] = ['thanh_van', 'linh_dien', 'truc_lam', 'hac_phong'];
 
 /** Đỉnh trong đồ thị đường đi ứng với một ô đứng được, null khi không đứng được. */

@@ -4,11 +4,12 @@ import { dungeonLevel, dungeonRoom, DUNGEONS } from '../content/dungeons';
 import type { Portal } from '../content/maps/map-types';
 import { MAPS, PRIVATE_MAPS } from '../content/maps/maps';
 import type { Character, DungeonId, MapId } from '../core/types';
-import { currentStep, portalLock, progressAtLeast } from '../quests/quest-progress';
+import { currentStep, portalLock } from '../quests/quest-progress';
 import { Dungeon } from '../world/dungeon';
 import type { World } from '../world/world';
 import type { Game } from './game';
 import { nearestInteractable } from './interaction';
+import { isDungeonOpen } from './npc-services';
 
 const TRAVEL_COOLDOWN = 15;
 
@@ -58,9 +59,9 @@ export function isFreeEntry(character: Character, id: DungeonId): boolean {
 /** Vào bí cảnh hoặc sân riêng của trùm. Trả về lý do nếu chưa vào được. */
 export function openDungeon(player: Game, id: DungeonId): string | null {
   const { character } = player;
-  const { opensAt, texts, lives } = DUNGEONS[id];
+  const { texts, lives } = DUNGEONS[id];
   if (player.dungeonView || player.tribulation) return 'Ngươi đang ở trong đó rồi';
-  if (!progressAtLeast(character, opensAt)) return texts.closed;
+  if (!isDungeonOpen(character, id)) return texts.closed;
   if (player.combatTimer > 0) return 'Đang giao chiến, hãy lui ra trước';
   const isFree = isFreeEntry(character, id);
   if (!isFree && dungeonRunsLeft(character) <= 0) {

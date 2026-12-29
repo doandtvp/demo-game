@@ -1,11 +1,12 @@
 /** Đồ cầm trên tay để ném: đang cầm thì đòn đánh kế tiếp là ném nó đi. */
 import { canSwallow, choke } from '../world/mob-ai/fish-head';
+import { returnTear } from '../world/mob-ai/mermaid-queen';
 import type { Mob, Shot } from '../world/entities';
 import { fireShot } from './combat';
 import type { Game } from './game';
 import { targetMob } from './targeting';
 
-export type CarriedKind = 'iron';
+export type CarriedKind = 'iron' | 'pearl';
 interface CarriedDef {
   /** Cầm được bấy lâu thì nguội, phải bỏ. */
   seconds: number;
@@ -20,6 +21,15 @@ export const CARRIED: Record<CarriedKind, CarriedDef> = {
     land(player, mob) {
       if (!canSwallow(mob)) return false;
       choke(player, mob);
+      return true;
+    },
+  },
+  pearl: {
+    seconds: 12,
+    shot: { kind: 'pearl', speed: 330, life: 1, radius: 9, damageMultiplier: 1 },
+    land(player, mob) {
+      if (mob.def.ai !== 'weep') return false;
+      returnTear(player, mob);
       return true;
     },
   },

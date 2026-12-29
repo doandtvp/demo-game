@@ -16,3 +16,4 @@ export const loTam = (text: string): DialogueLine => ({ speaker: 'lo_tam', text 
 export const caLoc = (text: string): DialogueLine => ({ speaker: 'ca_loc', text });
 export const thamSuong = (text: string): DialogueLine => ({ speaker: 'tham_suong', text });
 export const giuDen = (text: string): DialogueLine => ({ speaker: 'giu_den', text });
+export const thanhChu = (text: string): DialogueLine => ({ speaker: 'thanh_chu', text });

@@ -2,7 +2,7 @@ import { gainExp } from '../character/character';
 import { dropTierOf, rollItem, rollQuality } from '../character/items';
 import { expToLevelUp } from '../character/progression';
 import { DUNGEONS } from '../content/dungeons';
-import type { Room } from '../content/maps/map-types';
+import type { MapTheme, Room } from '../content/maps/map-types';
 import { TILE } from '../core/physics';
 import type { DungeonId, Item, SlotId } from '../core/types';
 import type { Game } from '../game/game';
@@ -24,6 +24,8 @@ export interface DungeonView {
   outcome: 0 | 1 | 2;
   /** Phòng phải giữ đèn: lửa còn mấy phần. */
   flame?: number;
+  /** Ảo ảnh đang mượn cảnh của kiểu bản đồ này. */
+  scenery?: MapTheme;
 }
 
 /** Con nào đứng gần đèn chừng này thì mỗi giây lấy đi bấy nhiêu phần lửa; mỗi đợt mới ông lão châm thêm một ít. */
@@ -41,6 +43,7 @@ export class Dungeon {
   timeLeft: number;
   /** 1 thắng, 2 hết giờ hoặc để đèn tắt. */
   outcome: 0 | 1 | 2 = 0;
+  private scenery: MapTheme | undefined;
   /** Lửa của ngọn đèn phải giữ, 1 là đầy. */
   private flame = 1;
   private waveDelay = 1.2;
@@ -75,7 +78,13 @@ export class Dungeon {
       mobsLeft: this.mobsLeft,
       outcome: this.outcome,
       ...(this.wardColumn === undefined ? {} : { flame: Math.round(this.flame * 100) / 100 }),
+      ...(this.scenery && { scenery: this.scenery }),
     };
+  }
+  /** Đổi cảnh quanh sân, chỉ đổi cái nhìn thấy: đất đứng vẫn nguyên. Bỏ trống là trở lại như cũ. */
+  changeScenery(theme?: MapTheme) {
+    this.scenery = theme;
+    this.emit({ phase: 'scenery', theme });
   }
   /** Cột của ngọn đèn đang phải giữ, bỏ trống nếu phòng này không phải giữ gì. */
   get wardColumn(): number | undefined {

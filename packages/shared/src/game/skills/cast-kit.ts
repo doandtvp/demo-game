@@ -1,7 +1,7 @@
 /** Đồ dùng chung khi viết chiêu. */
 import type { SkillDef } from '../../content/classes/class-types';
 import type { Motion } from '../../core/physics';
-import { isFlying } from '../../world/entities';
+import { isAimable, isFlying } from '../../world/entities';
 import type { Mob } from '../../world/entities';
 import { canFit, hasFloorAt, isWithin } from '../../world/terrain';
 import { mobsAround } from '../combat';
@@ -80,7 +80,9 @@ export function strikeWhileDashing(cast: Cast, onTouch: (mob: Mob, isFirstTouch:
 export function nearestMobs(player: Game, range: number, count: number): Mob[] {
   const { motion } = player;
   return player.mobs
-    .filter(mob => player.isMobActive(mob) && isWithin(mob.body, motion, range, 130) && mob.def.ai !== 'dummy')
+    .filter(
+      mob => player.canTouch(mob) && isAimable(mob) && isWithin(mob.body, motion, range, 130) && mob.def.ai !== 'dummy',
+    )
     .sort((a, b) => Math.abs(a.body.x - motion.x) - Math.abs(b.body.x - motion.x))
     .slice(0, count);
 }

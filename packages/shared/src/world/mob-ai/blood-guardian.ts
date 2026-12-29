@@ -21,7 +21,7 @@ import {
 const SLASH = 0;
 const DASH = 1;
 const CRESCENTS = 2;
-const PILLARS = 3;
+export const BLOOD_PILLARS = 3;
 const ARENA_MARGIN = 20;
 const PILLAR_SPACING = 52;
 /** Trăng khuyết: [bay ra sau mấy giây, cao cách đất bao nhiêu]. */
@@ -47,7 +47,7 @@ export const bloodGuardian = bossBehavior({
     if (mob.specialCooldown <= 0) {
       mob.specialCooldown = world.rng.range(2.4, 3.6) * (enraged ? 0.72 : 1);
       mob.moveIndex = (mob.moveIndex + 1) % 5;
-      if (mob.moveIndex === 4) return windUp(mob, 0.9, PILLARS);
+      if (mob.moveIndex === 4) return windUp(mob, 0.9, BLOOD_PILLARS);
       if (mob.moveIndex % 2 === 1) return windUp(mob, enraged ? 0.5 : 0.65, CRESCENTS);
       if (enraged && distance > 120) {
         const { x, face } = target.motion;
@@ -69,7 +69,7 @@ export const bloodGuardian = bossBehavior({
       }
       return rest(mob, 1.2);
     }
-    if (mob.attackIndex === PILLARS) {
+    if (mob.attackIndex === BLOOD_PILLARS) {
       raisePillars(world, mob, target.motion.x);
       return rest(mob, enraged ? 1.6 : 2);
     }

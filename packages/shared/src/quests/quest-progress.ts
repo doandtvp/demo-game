@@ -47,9 +47,12 @@ export function findNpc(character: Character, id: NpcId): { map: MapId; x: numbe
   return null;
 }
 
-/** Ai đang bán đan dược. Tô Linh lên tiên môn thì gửi tủ thuốc lại cho Mộc Lão, để thôn không thiếu đan. */
-export const potionSellers = (character: Character): NpcId[] =>
-  progressAtLeast(character, 'q24') ? ['to_linh', 'moc_lao', 'hai_ba', 'tham_suong'] : ['to_linh'];
+/** Ai đang bán đan dược. Thầy thuốc đi đâu cũng gửi tủ thuốc lại cho người ở đó: Tô Linh cho Mộc Lão, Thẩm Sương cho Cả Lộc. */
+export function potionSellers(character: Character): NpcId[] {
+  if (!progressAtLeast(character, 'q24')) return ['to_linh'];
+  const isIsleHealed = progressAtLeast(character, 'q56');
+  return ['to_linh', 'moc_lao', 'hai_ba', 'tham_suong', ...(isIsleHealed ? (['ca_loc'] as const) : [])];
+}
 
 export function portalLock(character: Character, portal: MapDef['portals'][number]): string | null {
   if (portal.requiredQuest && !progressAtLeast(character, portal.requiredQuest)) {

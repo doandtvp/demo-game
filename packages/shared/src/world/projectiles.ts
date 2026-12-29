@@ -54,7 +54,7 @@ const hasGroundUnder = ({ map }: World, { x, y }: Shot) =>
 function steerToTarget(world: World, shot: Shot) {
   const { owner } = shot;
   if (!owner || !shot.targetId) return;
-  const target = world.mobs.find(mob => mob.id === shot.targetId && owner.isMobActive(mob));
+  const target = world.mobs.find(mob => mob.id === shot.targetId && owner.canTouch(mob));
   if (!target) return;
   const speed = Math.hypot(shot.vx, shot.vy);
   const dx = target.body.x - shot.x;
@@ -67,7 +67,7 @@ function steerToTarget(world: World, shot: Shot) {
 function hitMobsInPath(world: World, shot: Shot, owner: Game) {
   for (const mob of world.mobs) {
     if (
-      !owner.isMobActive(mob) ||
+      !owner.canTouch(mob) ||
       shot.hitIds.includes(mob.id) ||
       Math.abs(mob.body.x - shot.x) > mob.body.w / 2 + shot.radius ||
       shot.y < mob.body.y - mob.body.h - shot.radius ||
@@ -141,7 +141,7 @@ function explode(world: World, shot: Shot) {
   if (!owner || world.replica) return;
   for (const mob of world.mobs) {
     if (
-      owner.isMobActive(mob) &&
+      owner.canTouch(mob) &&
       Math.abs(mob.body.x - shot.x) < EXPLOSION_RADIUS + mob.body.w / 2 &&
       Math.abs(mob.body.y - mob.body.h / 2 - shot.y) < 48
     ) {

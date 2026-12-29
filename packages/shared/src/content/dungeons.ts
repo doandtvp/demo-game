@@ -5,12 +5,17 @@ import { MAPS } from './maps/maps';
 export interface DungeonDef {
   /** Người mở cửa, đứng ở bản đồ mà PRIVATE_MAPS trả người chơi về. */
   gatekeeper: NpcId;
-  /** Mốc nhiệm vụ cho vào. */
+  /** Mốc nhiệm vụ cho vào, và mốc đóng lại hẳn nếu chỉ dành cho một đoạn truyện. */
   opensAt: string;
+  closesAt?: string;
+  /** Mỗi người một lượt riêng, tổ đội cũng không vào chung. */
+  isSolo?: true;
   /** Có tính vào số lượt mỗi ngày không. Bước nhiệm vụ đòi vào thì luôn miễn. */
   isDaily: boolean;
   /** Ngã đủ số lần này thì bị đưa ra ngoài. */
   lives: number;
+  /** Ngã bấy nhiêu lần mà chưa hiểu thì có người nói thẳng cách thắng. */
+  advice?: { afterFalls: number; speaker: NpcId; text: string };
   timeLimitSeconds: number;
   /** Quái ở đây trâu hơn ngoài trời bao nhiêu lần khi đi một mình. */
   hpScale: { mob: number; leader: number };
@@ -30,7 +35,12 @@ export const DUNGEONS: Record<DungeonId, DungeonDef> = {
     lives: 3,
     timeLimitSeconds: 15 * 60,
     hpScale: { mob: 1.55, leader: 1.15 },
-    reward: { expShare: 0.16, gold: level => 260 + 70 * level, stones: level => 10 + Math.floor(level / 2), items: 2 },
+    reward: {
+      expShare: 0.16,
+      gold: level => 260 + 70 * level,
+      stones: level => 10 + Math.floor(level / 2),
+      items: 2,
+    },
     texts: {
       enter: 'Vào bí cảnh',
       closed: 'Kiếm Trủng chưa mở cho người ngoài',
@@ -65,7 +75,12 @@ export const DUNGEONS: Record<DungeonId, DungeonDef> = {
     lives: 3,
     timeLimitSeconds: 6 * 60,
     hpScale: { mob: 1.1, leader: 1 },
-    reward: { expShare: 0.14, gold: level => 200 + 60 * level, stones: level => 8 + Math.floor(level / 2), items: 2 },
+    reward: {
+      expShare: 0.14,
+      gold: level => 200 + 60 * level,
+      stones: level => 8 + Math.floor(level / 2),
+      items: 2,
+    },
     texts: {
       enter: 'Lên sân đèn',
       closed: 'Ông lão chưa nhờ ai giữ đèn hộ',
@@ -82,7 +97,12 @@ export const DUNGEONS: Record<DungeonId, DungeonDef> = {
     lives: 4,
     timeLimitSeconds: 12 * 60,
     hpScale: { mob: 1, leader: 1 },
-    reward: { expShare: 0.1, gold: level => 160 + 40 * level, stones: level => 6 + Math.floor(level / 3), items: 1 },
+    reward: {
+      expShare: 0.1,
+      gold: level => 160 + 40 * level,
+      stones: level => 6 + Math.floor(level / 3),
+      items: 1,
+    },
     texts: {
       enter: 'Xuống mũi thuyền',
       closed: 'Mặt biển còn lặng. Chưa có gì dưới đó cả',
@@ -90,6 +110,52 @@ export const DUNGEONS: Record<DungeonId, DungeonDef> = {
       timeUp: 'Sóng dồn lên mũi thuyền, đánh dạt ngươi vào bờ',
       cleared: 'Trời đang sáng. Lần này sáng thật',
       expelled: 'Sóng đang đẩy ngươi vào bờ',
+    },
+  },
+  ky_uc: {
+    gatekeeper: 'su_ton',
+    opensAt: 'q57+',
+    closesAt: 'q58',
+    isSolo: true,
+    isDaily: false,
+    lives: 5,
+    advice: {
+      afterFalls: 2,
+      speaker: 'su_ton',
+      text: 'Nó là ngươi. Ngươi đánh nó thì ai đau? Buông tay ra, đứng yên, rồi ngồi xuống với nó một lát.',
+    },
+    timeLimitSeconds: 8 * 60,
+    hpScale: { mob: 1, leader: 1 },
+    reward: { expShare: 0.05, gold: level => 30 * level, stones: () => 6, items: 0 },
+    texts: {
+      enter: 'Vào ký ức trong ngọc',
+      closed: 'Ngọc còn lạnh, chưa hiện gì trong đó',
+      roomOpen: 'Đường ra giữa ruộng đã trống',
+      timeUp: 'Ký ức nhòe đi. Sư tôn gọi ngươi dậy',
+      cleared: 'Không còn ai chắn đường. Trời sắp sáng rồi, tỉnh lại thôi',
+      expelled: 'Sư tôn đang gọi ngươi dậy',
+    },
+  },
+  than_lau: {
+    gatekeeper: 'lang_van',
+    opensAt: 'q59+',
+    isDaily: true,
+    lives: 4,
+    timeLimitSeconds: 10 * 60,
+    hpScale: { mob: 1, leader: 1 },
+    reward: {
+      expShare: 0.12,
+      gold: level => 200 + 50 * level,
+      stones: level => 8 + Math.floor(level / 3),
+      items: 1,
+    },
+    texts: {
+      enter: 'Chui vào lòng Sò Thần',
+      closed: 'Sò đóng kín. Bên trong có tiếng sáo rất nhỏ',
+      roomOpen: 'Sò đã hé miệng',
+      timeUp: 'Sò khép miệng, nhả ngươi ra ngoài',
+      cleared: 'Tiếng sáo dứt hẳn. Sò đã mở miệng',
+      expelled: 'Sò đang nhả ngươi ra',
     },
   },
 };

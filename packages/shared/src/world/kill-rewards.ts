@@ -4,6 +4,7 @@ import { mobName } from '../content/mobs/mobs';
 import type { Game } from '../game/game';
 import { dropLoot, onKill } from '../game/rewards';
 import { winTribulation } from '../game/tribulation';
+import { shatter } from './burst';
 import type { Mob } from './entities';
 import { respawnTime } from './spawning';
 import { isWithin } from './terrain';
@@ -44,6 +45,8 @@ export function kill(world: World, mob: Mob) {
   mob.state = 'dead';
   mob.respawnTimer = respawnTime(world, mob);
   mob.hp = 0;
+  shatter(world, mob);
+  if (mob.def.illusion) return;
   if (mobType === 'tam_ma') {
     world.players.forEach(winTribulation);
     return;

@@ -23,7 +23,7 @@ import {
   SLOTS,
   TILE,
 } from '../../src';
-import type { ClassId, CommandName, Commands, DungeonId, MapId, NpcId } from '../../src';
+import type { ClassId, CommandName, Commands, DungeonId, MapId, NpcId, Waypoint } from '../../src';
 import { allocate, equipBest, learn } from '../../src/game/character-actions';
 import { noInput } from '../../src/game/input';
 import type { Input } from '../../src/game/input';
@@ -47,6 +47,8 @@ interface Prey {
   isAnything?: boolean;
 }
 
+/** Bot chậm nhất chơi hết sáu mươi nhiệm vụ mất chừng ba tiếng rưỡi trong game. */
+export const STORY_TIME_LIMIT = 4 * 3600;
 const TICKS_PER_SECOND = 60;
 const CHORE_INTERVAL_TICKS = 120;
 /** Không tiến thêm được gì trong ngần này giây thì coi như kẹt. */
@@ -69,6 +71,7 @@ export class StoryBot {
   /** Ép bot chỉ săn đúng một loại quái, dùng cho công cụ đo thủ lĩnh. */
   onlyTarget: { mob: string; rank: number } | null = null;
   private hunter = new Hunter();
+  private waypoint: Waypoint | null = null;
   private stuckTicks = 0;
   private lastProgress = '';
   constructor(classId: ClassId, seed: number) {
@@ -445,7 +448,7 @@ export class StoryBot {
       this.teleport(guide.map!); // mua đan xong thì độn thổ quay lại chỗ đang làm dở
       return input;
     }
-    const waypoint = nextWaypoint(game, guide);
+    const waypoint = (this.waypoint = nextWaypoint(game, guide, this.waypoint));
     if (!waypoint) return input;
     if (waypoint.prop?.kind === 'bell') return this.walkTo(input, waypoint.prop.x, waypoint.prop.y, false);
     const isFlyingLesson = character.quest.index === FLYING_QUEST_INDEX && map.id === 'van_hai';

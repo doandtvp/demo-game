@@ -18,9 +18,12 @@ export type MapId =
   | 'da_minh'
   | 'xuyen_bao'
   | 'giu_den_bien'
-  | 'ngu_tinh';
+  | 'ngu_tinh'
+  | 'tram_thien'
+  | 'ky_uc'
+  | 'than_lau';
 /** Những bản đồ riêng đánh theo phòng, xem content/dungeons.ts. */
-export type DungeonId = Extract<MapId, 'bi_canh' | 'xuyen_bao' | 'giu_den_bien' | 'ngu_tinh'>;
+export type DungeonId = Extract<MapId, 'bi_canh' | 'xuyen_bao' | 'giu_den_bien' | 'ngu_tinh' | 'ky_uc' | 'than_lau'>;
 export type NpcId =
   | 'moc_lao'
   | 'to_linh'
@@ -35,7 +38,8 @@ export type NpcId =
   | 'lo_tam'
   | 'ca_loc'
   | 'tham_suong'
-  | 'giu_den';
+  | 'giu_den'
+  | 'thanh_chu';
 export type MobId =
   | 'linh_thu'
   | 'son_tru'
@@ -64,7 +68,16 @@ export type MobId =
   | 'diep_hau'
   | 'ngu_tinh'
   | 'tim_ca'
-  | 'bach_ke';
+  | 'bach_ke'
+  | 'san_ho_ve'
+  | 'giao_nhan_nhac_su'
+  | 'giao_nhan_hau'
+  | 'tam_ma_guong'
+  | 'ta_su'
+  | 'vat_ao'
+  | 'bong_lang_vuong'
+  | 'bong_giao_long'
+  | 'bong_ho_phap';
 export type MobState = 'idle' | 'chase' | 'wind' | 'act' | 'rest' | 'dead';
 /** 0 thường, 1 tinh anh, 2 thủ lĩnh. */
 export type Rank = 0 | 1 | 2;
@@ -89,7 +102,12 @@ export type PropKind =
   | 'coral'
   | 'lure_lamp'
   | 'furnace'
-  | 'beacon';
+  | 'beacon'
+  | 'shell'
+  | 'vent'
+  | 'giant_clam'
+  | 'sky_shard'
+  | 'glowing_child';
 
 export interface Item {
   uid: number;
