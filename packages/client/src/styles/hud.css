@@ -145,10 +145,15 @@
   font-size: 12px;
 }
 
-.wealth {
+.wealth,
+.wealth > div {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.wealth {
+  gap: 13px;
   padding-left: 10px;
   margin-top: 3px;
   font-weight: 700;
@@ -160,7 +165,6 @@
 }
 
 .wealth span {
-  margin-right: 9px;
   transform-origin: left center;
 }
 

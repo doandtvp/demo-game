@@ -255,3 +255,14 @@
     bottom: 36px;
   }
 }
+
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 385px) {
+  .main-menu {
+    width: 200px;
+  }
+  .joystick {
+    left: 8px;
+    transform: scale(0.88);
+    transform-origin: left bottom;
+  }
+}

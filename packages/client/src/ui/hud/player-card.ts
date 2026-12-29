@@ -35,12 +35,9 @@ export class PlayerCard {
         h(
           'div.wealth',
           {},
-          img(miscIcon('gold')),
-          this.gold.element,
-          img(miscIcon('stone')),
-          this.stones.element,
-          img(miscIcon('attack')),
-          this.power.element,
+          h('div', {}, img(miscIcon('gold')), this.gold.element),
+          h('div', {}, img(miscIcon('stone')), this.stones.element),
+          h('div', {}, img(miscIcon('attack')), this.power.element),
         ),
       ),
     );

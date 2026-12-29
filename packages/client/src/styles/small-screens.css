@@ -342,6 +342,22 @@
     transform: scale(0.8);
     transform-origin: left top;
   }
+  /* Chỉ có chỗ tới mép bản đồ nhỏ. Nhiều vàng quá thì chiến lực rớt xuống dòng bị giấu, xem trong bảng Nhân vật. */
+  .wealth {
+    flex-wrap: wrap;
+    gap: 9px;
+    width: calc((100vw - 145px) / 0.8 - 80px);
+    height: 20px;
+    padding-left: 6px;
+    overflow: hidden;
+    font-size: 15px;
+  }
+  .wealth > div {
+    gap: 2px;
+  }
+  .wealth img {
+    width: 18px;
+  }
   .hud-right {
     transform: scale(0.74);
     transform-origin: right top;
@@ -410,6 +426,22 @@
   }
   .chapter-card h2 {
     padding-inline: 40px;
+  }
+}
+
+/* Điện thoại hẹp cỡ 360, 375: hai góc trên phải nhỏ thêm một bậc mới khỏi đè lên nhau. */
+@media (max-width: 385px) {
+  .player-card {
+    transform: scale(0.73);
+  }
+  .hud-right {
+    transform: scale(0.68);
+  }
+  .wealth {
+    width: calc((100vw - 134px) / 0.73 - 80px);
+  }
+  .tab {
+    width: 46px;
   }
 }
 
