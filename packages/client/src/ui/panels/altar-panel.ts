@@ -3,17 +3,18 @@ import { miscIcon } from '../../art/icons/misc-icon';
 import { chip, h } from '../dom';
 import { Panel } from './panel';
 
-/** Vọng Thiên Đài: dặn dò trước khi độ kiếp. */
+/** Dặn dò trước khi bước lên đài độ kiếp. */
 export class AltarPanel extends Panel {
   render() {
     const { hpPotions, mpPotions, realm } = this.character;
-    const waves = TRIBULATIONS[realm]?.waves ?? [];
+    const tribulation = TRIBULATIONS[realm];
+    if (!tribulation) return [h('p', {}, 'Trời không còn gì để hỏi ở cảnh giới này.')];
     return [
       h(
         'div.column.grow',
         {},
-        h('p', {}, 'Mây đen xoáy quanh đỉnh đài. Bước lên là không thể quay lại cho tới khi trời hỏi xong.'),
-        h('ul', {}, ...waves.map(({ advice }) => h('li', {}, advice))),
+        h('p', {}, `${tribulation.omen} Bước lên là không thể quay lại cho tới khi trời hỏi xong.`),
+        h('ul', {}, ...tribulation.waves.map(({ advice }) => h('li', {}, advice))),
         h(
           'p.muted',
           {},

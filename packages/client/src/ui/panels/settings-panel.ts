@@ -10,6 +10,7 @@ const KEY_GUIDE: [keys: string, action: string][] = [
   ['S', 'Tụt bậc (S + nhảy), khi bay là xuống'],
   ['J (giữ)', 'Đánh'],
   ['U I O, 7 8 9', 'Kỹ năng (hoặc 1 tới 6)'],
+  ['Y hoặc 0', 'Thần thông Kim Đan'],
   ['L hoặc Shift', 'Thân Pháp, lướt né đòn'],
   ['Q R', 'Đan dược'],
   ['E', 'Tương tác'],
@@ -44,7 +45,7 @@ export class SettingsPanel extends Panel {
           low => this.onClick(() => app.setLowEffects(low))(),
         ),
         ...(isTouch ? [] : this.renderKeyGuide()),
-        app.link ? this.renderQuit() : this.renderDeleteCharacter(),
+        this.renderLeave(),
       ),
     ];
   }
@@ -73,17 +74,15 @@ export class SettingsPanel extends Panel {
     ];
   }
 
-  private renderQuit() {
+  private renderLeave() {
+    const askAndDelete = () => confirm('Xóa vĩnh viễn nhân vật này?') && this.app.deleteCharacter();
     return h(
       'div.row.spread',
       {},
-      h('small.muted', {}, 'Thoát giữa trận, nhân vật còn đứng lại 20 giây.'),
+      this.app.link
+        ? h('small.muted', {}, 'Thoát giữa trận, nhân vật còn đứng lại 20 giây.')
+        : h('button.btn.danger', { onclick: askAndDelete }, 'Xóa nhân vật'),
       h('button.btn', { onclick: () => void this.app.quit() }, 'Rời game'),
     );
-  }
-
-  private renderDeleteCharacter() {
-    const askAndDelete = () => confirm('Xóa vĩnh viễn nhân vật này?') && this.app.deleteCharacter();
-    return h('div.row.spread', {}, h('span'), h('button.btn.danger', { onclick: askAndDelete }, 'Xóa nhân vật'));
   }
 }

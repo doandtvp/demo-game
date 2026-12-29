@@ -14,7 +14,7 @@ const TITLES: Record<PanelId, string> = {
   forge: 'Lò luyện khí',
   shop: 'Dược phòng',
   board: 'Bảng treo thưởng',
-  altar: 'Vọng Thiên Đài',
+  altar: 'Độ kiếp',
   settings: 'Cài đặt',
   friends: 'Đạo hữu',
   farm: 'Treo máy',

@@ -7,6 +7,7 @@ import {
   MAP_ORDER,
   MAPS,
   MOBS,
+  nearestPotionSeller,
   NPC_IDS,
   npcInfo,
   NPCS,
@@ -205,5 +206,17 @@ describe('nhiệm vụ chính tuyến', () => {
       expect(places, `q${index + 1}`).toContain('thanh_van');
       expect(places.includes('tien_mon'), `q${index + 1}`).toBe(index >= 23);
     }
+  });
+  it('hết đan thì được chỉ tới người bán ở vùng xa nhất đã tới, không bắt chạy về thôn', () => {
+    const character = newCharacter();
+    const sellerPlace = (index: number, visitedMaps: MapId[]) => {
+      character.quest = { index, state: 'offer', step: 0, count: 0, used: [] };
+      character.visitedMaps = visitedMaps;
+      return findNpc(character, nearestPotionSeller(character))?.map;
+    };
+    expect(sellerPlace(3, ['thanh_van'])).toBe('thanh_van');
+    expect(sellerPlace(30, ['thanh_van', 'tien_mon'])).toBe('tien_mon');
+    expect(sellerPlace(50, ['thanh_van', 'tien_mon', 'vong_hai'])).toBe('vong_hai');
+    expect(sellerPlace(QUESTS.length, ['thanh_van', 'tien_mon', 'vong_hai', 'da_minh'])).toBe('da_minh');
   });
 });

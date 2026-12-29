@@ -13,7 +13,7 @@ import { AccountScreens } from './account-screens';
 import { CharacterCreation } from './character-creation';
 import { renderRoster } from './roster';
 
-const VERSION = 'v0.4';
+const VERSION = 'v0.5';
 
 /** Màn mở đầu: chọn chơi mạng hay một mình, tạo và chọn nhân vật. */
 export class TitleScreen {
@@ -27,6 +27,7 @@ export class TitleScreen {
     const page = this.showPage(
       h('button.plaque.red', { onclick: () => void this.accounts.open() }, 'Chơi mạng'),
       h('button.plaque', { onclick: () => this.showSoloMenu() }, 'Chơi một mình'),
+      h('small.solo-note', {}, 'Nhân vật chơi một mình lưu riêng ở máy này'),
     );
     page.append(h('small.version', {}, VERSION));
   }

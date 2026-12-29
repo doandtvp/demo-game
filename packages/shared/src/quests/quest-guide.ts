@@ -8,7 +8,7 @@ import { LEADERS, mobName, MOBS } from '../content/mobs/mobs';
 import { npcInfo } from '../content/npcs/npcs';
 import { altarOf } from '../content/tribulations';
 import type { Character, MapId, MobId, NpcId, Objective } from '../core/types';
-import { currentQuest, currentStep, fillNames, findNpc, portalLock } from './quest-progress';
+import { currentQuest, currentStep, fillNames, findNpc, portalLock, potionSellers } from './quest-progress';
 
 /** Các lò, chỗ xa nhất xếp trước. Tới vùng nào thì dùng lò gần vùng ấy, chưa tới đâu thì về thôn. */
 const FORGES: { map: MapId; npc: NpcId }[] = [
@@ -19,6 +19,15 @@ const FORGES: { map: MapId; npc: NpcId }[] = [
 export const forgeNpc = (character: Character): NpcId =>
   FORGES.find(({ map, npc }) => character.visitedMaps.includes(map) && findNpc(character, npc)?.map === map)?.npc ??
   'dai_nguu';
+
+/** Người bán đan ở vùng xa nhất đã tới: đang ở biển thì không ai chạy về thôn mua. */
+export function nearestPotionSeller(character: Character): NpcId {
+  const farness = (seller: NpcId) => {
+    const map = findNpc(character, seller)?.map;
+    return map && character.visitedMaps.includes(map) ? MAP_ORDER.indexOf(map) : -1;
+  };
+  return potionSellers(character).reduce((best, seller) => (farness(seller) >= farness(best) ? seller : best));
+}
 
 export interface Guide {
   title: string;

@@ -13,9 +13,8 @@ import {
   forgeNpc,
   Game,
   Hunter,
-  MAP_ORDER,
+  nearestPotionSeller,
   nextWaypoint,
-  potionSellers,
   questGuide,
   QUESTS,
   Rng,
@@ -257,12 +256,9 @@ export class StoryBot {
       }
     }
   }
-  /** Chỗ bán đan ở vùng xa nhất đã tới: đang ở biển thì không ai chạy về tiên môn mua. */
   private nearestShop() {
     const { character } = this.game;
-    const shops = potionSellers(character).map(npc => findNpc(character, npc));
-    const visited = shops.filter(shop => shop && character.visitedMaps.includes(shop.map));
-    return visited.sort((a, b) => MAP_ORDER.indexOf(a!.map) - MAP_ORDER.indexOf(b!.map)).at(-1);
+    return findNpc(character, nearestPotionSeller(character));
   }
   /** Đi ngang chỗ bán thì mua đan; cạn đan mà còn tiền thì độn thổ về mua, như người chơi thật. */
   protected buyPotions() {

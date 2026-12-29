@@ -134,7 +134,9 @@ export class App {
     this.refreshGuide();
   }
 
+  /** Về màn mở đầu. */
   async quit() {
+    this.save();
     await this.link?.leave();
     location.reload();
   }
@@ -207,8 +209,6 @@ export class App {
     }
   }
 
-  refreshGuide() {
-    const { game } = this;
   private showEvent(game: Game, event: GameEvent) {
     if (event.type === 'map') {
       this.audio.mood = game.dungeonView?.scenery ?? game.map.theme;
@@ -220,6 +220,8 @@ export class App {
     this.ui.onEvent(event);
   }
 
+  refreshGuide() {
+    const { game } = this;
     if (!game) return;
     this.guide = currentGuide(game);
     this.waypoint = game.tribulation ? null : nextWaypoint(game, this.guide, this.waypoint);

@@ -54,7 +54,7 @@ export class Cards {
         'div.chips',
         {},
         expChip(exp),
-        chip(miscIcon('gold'), `+${formatNumber(gold)}`),
+        gainChip('gold', gold),
         gainChip('stone', stones),
         gainChip('hp', hpPotions),
         gainChip('mp', mpPotions),
@@ -104,14 +104,14 @@ export class Cards {
     const secretTotal = MAP_ORDER.flatMap(secretPropsOf).length;
     this.show(
       'chapter-card.ending',
-      h('small', {}, 'Hết chương 6'),
+      h('small', {}, `Hết chương ${CHAPTERS.length}`),
       h('h2', {}, 'Tiên lộ còn dài'),
       h(
         'p',
         {},
-        `Từ Thanh Vân Thôn tới dưới trăng đỏ, ${name} đi mất ${formatPlayTime(playTime)}, hạ ${formatNumber(kills)} yêu thú, ${leaderKills} thủ lĩnh và tìm thấy ${foundSecrets.length}/${secretTotal} cơ duyên.`,
+        `Từ Thanh Vân Thôn xuống tận Trầm Thiên Cung, ${name} đi mất ${formatPlayTime(playTime)}, hạ ${formatNumber(kills)} yêu thú, ${leaderKills} thủ lĩnh và tìm thấy ${foundSecrets.length}/${secretTotal} cơ duyên.`,
       ),
-      h('p', {}, 'Kiếm Trủng, các thủ lĩnh và bảng treo thưởng vẫn còn chờ.'),
+      h('p', {}, 'Các bí cảnh, thủ lĩnh và bảng treo thưởng vẫn còn chờ.'),
     );
   }
 

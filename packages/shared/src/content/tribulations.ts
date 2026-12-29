@@ -24,6 +24,8 @@ export interface TribulationDef {
   altar: string;
   requiredQuest: string;
   lockedText: string;
+  /** Cảnh quanh đài lúc sắp bước lên. */
+  omen: string;
   /** Khoảng sân sét đánh tới, tính theo ô. */
   platform: { left: number; right: number; y: number };
   waves: TribulationWave[];
@@ -35,6 +37,7 @@ export const TRIBULATIONS: readonly TribulationDef[] = [
     altar: 'altar',
     requiredQuest: 'q18+',
     lockedText: 'Đài đá lạnh ngắt. Chưa tới lúc.',
+    omen: 'Mây đen xoáy quanh đỉnh đài.',
     platform: { left: 3, right: 43, y: 21 },
     waves: [
       {
@@ -69,6 +72,7 @@ export const TRIBULATIONS: readonly TribulationDef[] = [
     altar: 'altar_tt',
     requiredQuest: 'q42+',
     lockedText: 'Sóng vỗ quanh bệ đá, đều như nhịp thở. Chưa tới lúc.',
+    omen: 'Sóng rút xa khỏi bệ đá, mây đen hạ sát mặt biển.',
     platform: { left: 3, right: 43, y: 21 },
     waves: [
       {

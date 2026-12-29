@@ -1,4 +1,4 @@
-import { canLearn } from '@ctl/shared';
+import { canLearn, nearestPotionSeller, npcInfo } from '@ctl/shared';
 import type { Character, Game, Mob } from '@ctl/shared';
 import { h } from '../dom';
 import { setText } from './live-dom';
@@ -38,7 +38,8 @@ function defeatHint(game: Game): string {
   const { character, motion } = game;
   const { quest, hpPotions, attributePoints, skills } = character;
   if (quest.index > 2 && !hpPotions) {
-    return 'Hết Hồi Xuân Đan rồi. Về chỗ Tô Linh mua thêm hãy đánh tiếp';
+    const { name } = npcInfo(nearestPotionSeller(character), character.classId);
+    return `Hết Hồi Xuân Đan rồi. Về chỗ ${name} mua thêm hãy đánh tiếp`;
   }
   if (attributePoints > 4 || skills.some((_, index) => canLearn(character, index))) {
     return 'Còn điểm chưa dùng, mở bảng Nhân vật và Kỹ năng xem lại';
