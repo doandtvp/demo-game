@@ -48,7 +48,7 @@ Cộng nhầm điểm thì tẩy được ở bảng Nhân vật (tiềm năng) 
 
 ## Bí cảnh và thủ lĩnh
 
-Từ nhiệm vụ 27, gặp Lâm Tịch ở Hội Tiên Phong để vào Kiếm Trủng Bí Cảnh: ba phòng quái rồi tới trùm, 15 phút, ngã ba lần thì phải ra. Tổ đội vào sau sẽ nhập vào lượt đang mở; quái mạnh theo cấp và số người.
+Từ nhiệm vụ 27, gặp Lâm Tịch ở Hội Tiên Phong để vào Kiếm Trủng Bí Cảnh: ba phòng quái rồi tới trùm, 15 phút, ngã ba lần thì phải ra. Tổ đội vào sau sẽ nhập vào lượt đang mở; quái theo cấp của người mở cửa, càng đông người máu càng dày. Chơi mạng mà cả nhóm cùng rớt mạng thì trận đứng chờ tối đa ba phút.
 
 Ba nơi khác mở theo truyện. Hai nơi đầu gặp ông lão giữ đèn ở Dạ Minh Đảo, nơi thứ ba gặp Lăng Vân dưới Trầm Thiên Cung:
 

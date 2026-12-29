@@ -52,7 +52,7 @@ export type DungeonPhase =
   | { phase: 'room'; index: number; name: string }
   | { phase: 'wave' | 'open'; index: number }
   | { phase: 'timeout' | 'exit' }
-  | { phase: 'call'; name: string }
+  | { phase: 'call'; name: string; level: number }
   /** Ngã mấy lần rồi: có người nói thẳng cách thắng. */
   | { phase: 'advice'; speaker: NpcId; text: string }
   /** Ảo ảnh đổi cảnh quanh sân; bỏ trống là trở lại như cũ. */

@@ -63,6 +63,8 @@ const TRIBULATION_NOTICES: Partial<Record<EventOf<'tribulation'>['phase'], Notic
 };
 
 type DungeonEvent = EventOf<'dungeon'>;
+/** Quái hơn người chơi quá ngần này cấp thì vào chỉ để ngã. */
+const SAFE_DUNGEON_LEVEL_GAP = 3;
 const DUNGEON_NOTICES: { [Phase in DungeonEvent['phase']]?: Notice<DungeonEvent & { phase: Phase }> } = {
   enter: (ui, { map, level }) =>
     ui.banners.show(MAPS[map].name, `Quái cấp ${level}. Ngã ${DUNGEONS[map].lives} lần thì phải ra`, 'realm'),
@@ -80,11 +82,16 @@ const DUNGEON_NOTICES: { [Phase in DungeonEvent['phase']]?: Notice<DungeonEvent 
     const isTimeUp = (ui.app.game!.dungeonView?.timeLeft ?? 0) < 1;
     ui.banners.show(isTimeUp ? 'Hết giờ' : 'Đèn tắt', DUNGEONS[map].texts.timeUp, 'failure');
   },
-  call: (ui, { map, name }) =>
+  call: (ui, { map, name, level }) => {
+    const { character } = ui.app.game!;
+    const gatekeeper = npcInfo(DUNGEONS[map].gatekeeper, character.classId).name;
+    const isTooHard = level > character.level + SAFE_DUNGEON_LEVEL_GAP;
     ui.toast(
-      `${name} đã mở ${MAPS[map].name}, gặp ${npcInfo(DUNGEONS[map].gatekeeper, ui.app.game!.character.classId).name} để vào cùng`,
-      'quest',
-    ),
+      `${name} đã mở ${MAPS[map].name}, quái cấp ${level}. ` +
+        (isTooHard ? 'Quá sức bạn: để bạn mở cửa thì quái theo cấp bạn' : `Gặp ${gatekeeper} để vào cùng`),
+      isTooHard ? 'warn' : 'quest',
+    );
+  },
   clear: (ui, event) => {
     ui.queueModal(() => ui.cards.showDungeonClear(event));
     setTimeout(() => ui.showNextModal(), DUNGEON_CARD_DELAY_MS);

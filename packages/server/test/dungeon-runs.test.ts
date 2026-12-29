@@ -33,6 +33,16 @@ describe('bí cảnh', () => {
     zone.removeSeat(first.key);
     expect(first.game.character.map).toBe('tien_mon');
   });
+  test('quái bí cảnh theo cấp người mở cửa, đồng đội cấp cao đứng ngoài không kéo lên', () => {
+    const zone = createZone('tien_mon');
+    const opener = seatVeteran(zone, 1, 'p1');
+    const strongFriend = seatVeteran(zone, 2, 'p1');
+    strongFriend.game.character.level = 30;
+    strongFriend.game.drainEvents();
+    zone.runCommand(opener, 'dungeon', ['bi_canh']);
+    expect(opener.game.dungeonView!.level).toBe(15);
+    expect(strongFriend.game.drainEvents()).toContainEqual(expect.objectContaining({ phase: 'call', level: 15 }));
+  });
   test('mọi người trong bí cảnh cùng mất mạng thì trận đứng chờ, một người về là chạy tiếp', () => {
     const zone = createZone('tien_mon');
     const seats = [seatVeteran(zone, 1, 'p1'), seatVeteran(zone, 2, 'p1')];
