@@ -1,6 +1,6 @@
 import { CLASS_IDS, CLASSES, QUESTS } from '@ctl/shared';
 import type { Character, ClassId } from '@ctl/shared';
-import { StoryBot } from '../../packages/shared/test/helpers/story-bot';
+import { STORY_TIME_LIMIT, StoryBot } from '../../packages/shared/test/helpers/story-bot';
 import { readOutput, writeOutput } from './output';
 
 const NAMES: Record<ClassId, string> = {
@@ -17,7 +17,7 @@ function recordSaves(classId: ClassId): StorySaves {
   const saves: StorySaves = {};
   const bot = new StoryBot(classId, 1);
   const snapshot = () => structuredClone({ ...bot.game.character, name: NAMES[classId] });
-  bot.run(3 * 3600, () => {
+  bot.run(STORY_TIME_LIMIT, () => {
     const { index, state } = bot.game.character.quest;
     const suffix = state === 'offer' || bot.isStoryDone ? '' : '+';
     const key = `${classId}-${QUESTS[index]?.id ?? 'end'}${suffix}`;
@@ -31,7 +31,7 @@ function recordSaves(classId: ClassId): StorySaves {
 /**
  * Bản lưu trước và sau khi nhận từng nhiệm vụ, để mở nhanh giữa mạch truyện.
  * Khóa có dạng kiem-q12 (chưa nhận), kiem-q12+ (đã nhận), kiem-end (xong truyện).
- * Mỗi phái một tệp, lần đầu mất chừng mười giây vì bot phải chơi hết truyện; sau đó đọc lại từ thư mục output.
+ * Mỗi phái một tệp, lần đầu mất chừng hai phút vì bot phải chơi hết truyện; sau đó đọc lại từ thư mục output.
  * Đổi cốt truyện hay cấu trúc nhân vật thì xóa output/story-saves để tạo lại.
  */
 function loadStorySaves(classId: ClassId): StorySaves {

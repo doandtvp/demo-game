@@ -24,6 +24,7 @@ export default async function measureFrameRate() {
     ['Treo máy Huyết Phong Lâm', farmAt(findStorySave('kiem-end'), 'huyet_lam', 40)],
     ['Treo máy Cổ Chiến Trường', farmAt(findStorySave('phap-end'), 'co_chien', 60)],
     ['Treo máy Dạ Minh Đảo', { ...findStorySave('phap-end'), map: 'da_minh', x: 75, y: 94 }],
+    ['Treo máy Trầm Thiên Cung', { ...findStorySave('phap-end'), map: 'tram_thien', x: 56, y: 28 }],
   ];
   for (const [name, save] of crowdedPlaces) {
     const page = await browser.openGame({ save });

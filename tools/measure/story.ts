@@ -4,7 +4,7 @@
  * Ví dụ: measure/story kiem 1
  */
 import { mobName, QUESTS } from '@ctl/shared';
-import { StoryBot } from '../../packages/shared/test/helpers/story-bot';
+import { STORY_TIME_LIMIT, StoryBot } from '../../packages/shared/test/helpers/story-bot';
 import { formatTime, parseClassId, Tally } from '../lib/format';
 
 function describeDeath({ game }: StoryBot): string {
@@ -24,7 +24,7 @@ export default function measureStory(classText = 'kiem', seedText = '1') {
   const bot = new StoryBot(parseClassId(classText), Number(seedText));
   const deaths = new Tally();
   let deathCount = 0;
-  const isFinished = bot.run(3 * 3600, () => {
+  const isFinished = bot.run(STORY_TIME_LIMIT, () => {
     if (bot.game.character.deaths > deathCount) {
       deathCount = bot.game.character.deaths;
       deaths.add(describeDeath(bot));

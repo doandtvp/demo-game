@@ -17,6 +17,12 @@ export interface OpenOptions {
 const LEARNED_HINTS = ['move', 'jump', 'atk', 'dash'];
 
 /** Trang game chạy bằng Edge ẩn, có máy chủ web riêng nên không cần bật npm run dev. */
+export const SCREENS = {
+  desktop: { width: 960, height: 540 },
+  phone: { width: 844, height: 390, isTouch: true },
+  portrait: { width: 390, height: 844, isTouch: true },
+};
+
 export class GameBrowser {
   readonly errors: string[] = [];
   private constructor(

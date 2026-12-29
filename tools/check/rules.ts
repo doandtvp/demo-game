@@ -1,5 +1,5 @@
 /**
- * Dấu vân tay của luật chơi, để chắc sửa code không làm đổi cách chơi. Khoảng một phút rưỡi.
+ * Dấu vân tay của luật chơi, để chắc sửa code không làm đổi cách chơi. Khoảng hai phút.
  * Trước khi sửa: check/rules save. Sửa xong: check/rules. Đổi luật có chủ ý thì lưu lại mốc mới.
  */
 import { spawn } from 'node:child_process';
@@ -7,7 +7,7 @@ import { AutoFarm, CLASS_IDS, CLASSES, clock, DEFAULT_FARM_OPTIONS, MAPS, MOBS, 
 import type { ClassId, Game } from '@ctl/shared';
 import { NetworkSimulation, newCharacter } from '../../packages/server/test/helpers/network-simulation';
 import { createFarmHero } from '../../packages/shared/test/helpers/farm-hero';
-import { StoryBot } from '../../packages/shared/test/helpers/story-bot';
+import { STORY_TIME_LIMIT, StoryBot } from '../../packages/shared/test/helpers/story-bot';
 import { WILD_MAPS } from '../../packages/shared/test/helpers/wild-maps';
 import { compareWithBaseline } from '../lib/baseline';
 import { Fingerprint } from '../lib/fingerprint';
@@ -34,7 +34,7 @@ function printStory(classId: ClassId) {
   const bot = new StoryBot(classId, 1);
   const print = new Fingerprint();
   let tick = 0;
-  bot.run(3 * 3600, () => {
+  bot.run(STORY_TIME_LIMIT, () => {
     if (tick++ % 60 === 0) {
       addGame(print, bot.game);
     }

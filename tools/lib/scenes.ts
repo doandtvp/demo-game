@@ -47,4 +47,8 @@ export const SCENES: Scene[] = [
   { name: 'tim-ca', save: 'the-q52+', place: {}, script: 'dungeon', dungeon: { id: 'ngu_tinh', room: 1 } },
   { name: 'ga-gay-gia', save: 'phap-q52+', place: {}, script: 'dungeon', dungeon: { id: 'ngu_tinh', room: 2 } },
   { name: 'trum-huyet-phap', save: 'phap-q36+', place: at('co_chien', 225, 30), script: 'keys' },
+  { name: 'tram-thien', save: 'anh-q54+', place: at('tram_thien', 56, 24), script: 'farm' },
+  { name: 'giao-nhan-hau', save: 'cam-q55+', place: at('tram_thien', 44, 60), script: 'keys' },
+  { name: 'trong-ngoc', save: 'the-q57+', place: {}, script: 'dungeon', dungeon: { id: 'ky_uc' } },
+  { name: 'ta-su', save: 'cung-q59+', place: {}, script: 'dungeon', dungeon: { id: 'than_lau', room: 0 } },
 ];

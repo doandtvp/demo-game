@@ -1,4 +1,4 @@
-import { CLASSES, MAPS, MOBS, NPCS, SLOTS, TIER_LEVEL } from '@ctl/shared';
+import { CLASSES, isHeartDemon, MAPS, MOBS, NPCS, SLOTS, TIER_LEVEL } from '@ctl/shared';
 import type { ClassId, MobId } from '@ctl/shared';
 import { bakeHero } from '../../packages/client/src/art/characters/hero/hero-atlas';
 import { bakeTrails } from '../../packages/client/src/art/characters/hero/weapon-trails';
@@ -13,13 +13,16 @@ import { drawMist, drawSky } from '../../packages/client/src/art/environment/sky
 import { itemIcon } from '../../packages/client/src/art/icons/item-icon';
 import { skillIcon } from '../../packages/client/src/art/icons/skill-icon';
 import { mobSheet } from '../../packages/client/src/art/mobs/mob-sheets';
+import type { ArtMobId } from '../../packages/client/src/art/mobs/mob-table';
 import { hashCanvas, hashText } from './pixel-hash';
 
 type Prints = Record<string, string>;
 const TIERS = TIER_LEVEL.map((_, tier) => tier);
 const SKILLS = [0, 1, 2, 3, 4, 5, 6, 7];
-/** Tâm ma vẽ bằng hình của chính người chơi nên không có hình riêng. */
-const DRAWN_MOBS = (Object.keys(MOBS) as MobId[]).filter(id => id !== 'tam_ma');
+/** Tâm ma vẽ bằng hình người chơi, bóng trùm cũ mượn hình trùm, đồ giả là đồ vật: không có hình riêng. */
+const DRAWN_MOBS = (Object.keys(MOBS) as MobId[]).filter(
+  (id): id is ArtMobId => !isHeartDemon({ def: MOBS[id] }) && !MOBS[id].illusion,
+);
 
 const hashImage = (image: HTMLCanvasElement | string) =>
   typeof image === 'string' ? hashText(image) : hashCanvas(image);

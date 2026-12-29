@@ -7,16 +7,11 @@
  */
 import { writeFileSync } from 'node:fs';
 import type { MapId } from '@ctl/shared';
-import { GameBrowser, runInPage } from '../lib/game-browser';
+import { GameBrowser, runInPage, SCREENS } from '../lib/game-browser';
 import { outputPath } from '../lib/output';
 import { findStorySave } from '../lib/story-saves';
 
 const COLUMNS = 3;
-const SCREENS = {
-  desktop: { width: 960, height: 540 },
-  phone: { width: 844, height: 390, isTouch: true },
-  portrait: { width: 390, height: 844, isTouch: true },
-};
 interface Shot {
   move: string;
   image: string;
