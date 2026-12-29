@@ -20,6 +20,7 @@ import type { QuestEvent } from '../quests/quest-progress';
 import type { Dungeon, DungeonView } from '../world/dungeon';
 import { isUntouchable } from '../world/entities';
 import type { Drop, Hazard, Mob, Shot } from '../world/entities';
+import type { OnMobFault } from '../world/mob-tick';
 import { populate } from '../world/spawning';
 import { World } from '../world/world';
 import type { CarriedKind } from './carrying';
@@ -139,6 +140,8 @@ export class Game {
   portalLockTimer = 0;
   travelCooldown = 0;
   tribulation: Tribulation | null = null;
+  /** Ai muốn game chạy tiếp khi một con quái bị lỗi thì nghe ở đây. */
+  onMobFault?: OnMobFault;
   /** Số lần còn được ngã trong bí cảnh. */
   dungeonLives = 0;
   /** Chơi một mình: thủ lĩnh và trùm vừa hạ thì ra vào bản đồ cũng không hiện lại sớm hơn. */
@@ -297,7 +300,7 @@ export class Game {
   tick(input: Input) {
     this.step(input);
     if (!this.host || this.world !== this.host.world) {
-      this.world.tick(TICK_SECONDS);
+      this.world.tick(TICK_SECONDS, this.onMobFault);
     }
   }
   /** Phần của riêng người chơi trong một nhịp. Khu dùng chung do máy chủ chạy riêng. */

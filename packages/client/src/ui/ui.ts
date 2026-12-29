@@ -98,10 +98,12 @@ export class Ui {
     this.app.refreshGuide();
     cancelAnimationFrame(this.frameRequest);
     const updateEveryFrame = () => {
-      if (this.app.game) {
-        this.hud.update(this.app.game);
-        this.social.update(this.app.game);
-      }
+      this.app.faults.run(() => {
+        if (this.app.game) {
+          this.hud.update(this.app.game);
+          this.social.update(this.app.game);
+        }
+      });
       this.frameRequest = requestAnimationFrame(updateEveryFrame);
     };
     updateEveryFrame();

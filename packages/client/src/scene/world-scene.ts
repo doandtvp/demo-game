@@ -259,8 +259,12 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------- Mỗi khung hình ----------
   update(_time: number, ms: number) {
+    const { app } = this;
+    app.faults.run(() => app.update(ms));
+    app.faults.run(() => this.draw(ms));
+  }
+  private draw(ms: number) {
     const dt = Math.min(0.05, ms / 1000);
-    this.app.update(ms);
     this.clock += dt;
     this.wardrobe.bakeSome(BAKE_BUDGET_MS.wardrobe);
     bakeSomeMobSheets(BAKE_BUDGET_MS.mobs);

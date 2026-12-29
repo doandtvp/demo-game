@@ -9,6 +9,7 @@ import type { Ui } from '../ui/ui';
 import { AutoMove } from './auto-move';
 import { playEventSound } from './event-sounds';
 import { Farming } from './farming';
+import { FaultGuard } from './fault-guard';
 import { soloSaves } from './solo-saves';
 import type { SoloSave } from './solo-saves';
 import { storage } from './storage';
@@ -42,6 +43,7 @@ export class App {
   readonly api = new Api(SERVER_URL);
   readonly autoMove = new AutoMove(this);
   readonly farming = new Farming(this);
+  readonly faults = new FaultGuard();
   ui!: Ui;
   scene!: WorldScene;
   /** Có giá trị khi chơi mạng. */
@@ -81,6 +83,7 @@ export class App {
   // ---------- Vào và rời game ----------
   start({ slot, character }: SoloSave) {
     this.game = new Game(character);
+    this.game.onMobFault = this.faults.report;
     this.saveSlot = slot;
     this.autoMove.stop();
     this.farming.farm = null;
@@ -195,14 +198,8 @@ export class App {
     const events = game.drainEvents();
     this.farming.farm?.recordGains(events);
     for (const event of events) {
-      if (event.type === 'map') {
-        this.audio.mood = game.dungeonView?.scenery ?? game.map.theme;
-      }
-      if (!this.farming.isInBackground) {
-        this.scene.onEvent(event);
-        playEventSound(this.audio, event, game);
-      }
-      this.ui.onEvent(event);
+      // hình hay tiếng của một sự kiện hỏng thì các sự kiện sau vẫn phải tới nơi, nhất là thẻ thưởng
+      this.faults.run(() => this.showEvent(game, event));
     }
     if (events.some(event => PROGRESS_EVENTS.includes(event.type))) {
       this.refreshGuide();
@@ -212,6 +209,17 @@ export class App {
 
   refreshGuide() {
     const { game } = this;
+  private showEvent(game: Game, event: GameEvent) {
+    if (event.type === 'map') {
+      this.audio.mood = game.dungeonView?.scenery ?? game.map.theme;
+    }
+    if (!this.farming.isInBackground) {
+      this.scene.onEvent(event);
+      playEventSound(this.audio, event, game);
+    }
+    this.ui.onEvent(event);
+  }
+
     if (!game) return;
     this.guide = currentGuide(game);
     this.waypoint = game.tribulation ? null : nextWaypoint(game, this.guide, this.waypoint);
