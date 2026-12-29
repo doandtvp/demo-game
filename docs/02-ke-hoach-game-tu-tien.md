@@ -256,14 +256,14 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 | M3. Lõi MMO                         | Đang làm. Kế hoạch 1 làm xong cả 7 giai đoạn, chương 8 và 9 chưa có người chơi thử | Kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16  |
 | M4, M5                              | Chưa bắt đầu                                                                       |                                                                                    |
 
-**Chơi được tới đâu:** đủ 6 phái, 60 nhiệm vụ trong 9 chương, cấp 1–30, 12 bản đồ (9 vùng hoang, 3 nơi an toàn), 9 thủ lĩnh, 2 lần thiên kiếp, 4 nơi vượt ải hằng ngày. Chương 9 nằm trên nhánh `m3-chuong-9`, chưa gộp vào `master`.
+**Chơi được tới đâu:** đủ 6 phái, 60 nhiệm vụ trong 9 chương, cấp 1–30, 12 bản đồ (9 vùng hoang, 3 nơi an toàn), 9 thủ lĩnh, 2 lần thiên kiếp, 4 nơi vượt ải hằng ngày.
 
 **Việc còn cần làm trong kế hoạch 1**
 
-| Việc                                 | Gồm những gì                               | Tình trạng           |
-| ------------------------------------ | ------------------------------------------ | -------------------- |
-| Chương 8 (cấp 22–26, nhiệm vụ 44–52) | Chơi thử và góp ý                          | Đã gộp, chờ chơi thử |
-| Chương 9 (cấp 26–30, nhiệm vụ 53–60) | Duyệt, gộp vào `master`, chơi thử và góp ý | Làm xong, chờ duyệt  |
+| Việc                                 | Gồm những gì      | Tình trạng           |
+| ------------------------------------ | ----------------- | -------------------- |
+| Chương 8 (cấp 22–26, nhiệm vụ 44–52) | Chơi thử và góp ý | Đã gộp, chờ chơi thử |
+| Chương 9 (cấp 26–30, nhiệm vụ 53–60) | Chơi thử và góp ý | Đã gộp, chờ chơi thử |
 
 **Việc cần người thật, máy không làm thay được**
 
@@ -275,7 +275,7 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 Hai bước đầu đã chốt ngày 26/12/2026, các bước sau là đề xuất.
 
-1. [Kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md): còn phần duyệt và chơi thử như bảng trên.
+1. [Kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md): chỉ còn phần chơi thử như bảng trên.
 2. [Kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md), sáu giai đoạn: nền và tẩy luyện, đan và linh văn, linh thú, tọa kỵ, y phục, cân lại.
 3. Nhiệm vụ tông môn hằng ngày và bế quan, để ngày nào vào cũng có việc.
 4. Tách đồ và tiền ra bảng riêng có sổ giao dịch, rồi mới mở chợ, boss thế giới và PK.
@@ -574,7 +574,7 @@ Giai đoạn 6 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Đ�
 
 ### M3, chương 9: Trời dưới đáy biển (29/12/2026)
 
-Giai đoạn 7, giai đoạn cuối của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Nằm trên nhánh `m3-chuong-9`, chưa gộp vào `master`, chưa có người chơi thử.
+Giai đoạn 7, giai đoạn cuối của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Đã gộp vào `master`, chưa có người chơi thử.
 
 - **Trầm Thiên Cung:** một mảnh trời rơi xuống đáy biển, sáu tầng đi từ trên xuống. Năm cột bọt khí đẩy người chơi lên lại; tự chạy và treo máy đều biết dùng nên không phải thay bằng bục đá.
 - **Tám nhiệm vụ 53–60**, nhân vật mới là Thành chủ. Đoàn thuyền ba trăm năm nằm ở đáy, nhà họ Tô đoàn tụ, Mộc Lão được về thăm.
