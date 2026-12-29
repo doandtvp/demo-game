@@ -200,7 +200,7 @@
     top: calc(190px + var(--party-size, 0) * 34px);
   }
   .interact-btn {
-    bottom: 290px;
+    bottom: 258px;
   }
   .hint {
     bottom: 340px;
@@ -214,6 +214,15 @@
   }
   .banner {
     top: 31%;
+    width: max-content;
+    max-width: 94vw;
+    padding: 10px 40px 16px;
+  }
+  .hud:has(.dungeon-bar.on) ~ .banner {
+    top: 304px;
+  }
+  .hud:has(.dungeon-bar.on) ~ .toasts {
+    top: 428px;
   }
   .farm-chip,
   .boss-bar.on ~ .farm-chip {

@@ -18,7 +18,15 @@ export class Toasts {
   private recentGains = new Map<string, Gain>();
   private removalTimers = new WeakMap<HTMLElement, number>();
 
+  /** Câu nhắc y hệt còn đang hiện thì giữ nó lâu thêm, không xếp thêm một dòng nữa. Món đồ thì có hình kèm, nhặt mấy món vẫn báo đủ. */
   show(text: string, kind = '', icon?: string) {
+    const twin = [...this.element.querySelectorAll<HTMLElement>('.toast:not(.leaving)')].find(
+      ({ textContent }) => textContent === text,
+    );
+    if (twin && !icon) {
+      this.scheduleRemoval(twin);
+      return twin;
+    }
     const toast = h('div.toast' + (kind ? '.' + kind : ''), {}, icon ? img(icon) : null, h('span', {}, text));
     this.element.append(toast);
     while (this.element.children.length > MAX_TOASTS) {

@@ -6,6 +6,8 @@ import type { WorldScene } from './world-scene';
 const LOOK_UP = { range: 260, spaceBelow: 46 };
 /** Tâm khung hình bình thường cao hơn chân người chơi bấy nhiêu. */
 const EYE_HEIGHT = 34;
+/** Màn hình dọc: đứng sát đáy bản đồ mà không nâng đất lên chừng này thì hàng nút trên cùng che mất chân và bóng. */
+const BUTTONS_SHARE = 0.23;
 
 /** Máy quay: đuổi theo người chơi, nhìn trước theo hướng chạy, rung và giật khi có va chạm. */
 export class CameraRig {
@@ -85,7 +87,7 @@ export class CameraRig {
     const { viewWidth, viewHeight } = this.scene;
     const { tiles } = this.scene.gameState.map;
     const mapWidth = tiles.w * TILE;
-    const buttonsHeight = isTouch && viewHeight > viewWidth ? viewHeight * 0.17 : 0;
+    const buttonsHeight = isTouch && viewHeight > viewWidth ? viewHeight * BUTTONS_SHARE : 0;
     const mapHeight = tiles.h * TILE + buttonsHeight;
     const halfWidth = viewWidth / 2;
     const halfHeight = viewHeight / 2;

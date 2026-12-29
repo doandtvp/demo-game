@@ -68,8 +68,8 @@ function questProgress(guide: Guide, character: Character) {
 /** Dòng nhắc lệnh treo thưởng đang nhận. */
 export class BountyLine {
   readonly element = h('div.bounty-line');
-  update({ character: { bounty }, tribulation }: Game) {
-    this.element.classList.toggle('on', !!bounty && !tribulation);
+  update({ character: { bounty }, tribulation, dungeonView }: Game) {
+    this.element.classList.toggle('on', !!bounty && !tribulation && !dungeonView);
     if (bounty) {
       setText(
         this.element,
