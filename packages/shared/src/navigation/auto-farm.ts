@@ -1,4 +1,4 @@
-import { BAG_SIZE, isBetter, junkItems } from '../character/inventory';
+import { BAG_SIZE, isBagFull, isBetter, junkItems } from '../character/inventory';
 import { TICK_SECONDS, TILE } from '../core/physics';
 import type { MapId } from '../core/types';
 import type { Game } from '../game/game';
@@ -294,7 +294,7 @@ export class AutoFarm extends Hunter {
   }
   /** Món đang đi nhặt dở, không thì món tới được nhanh nhất ở gần. */
   private chooseDrop(game: Game): Drop | undefined {
-    const bagFull = game.character.bag.length >= BAG_SIZE;
+    const bagFull = isBagFull(game.character);
     const candidates = game.drops.filter(
       drop =>
         drop.age >= 0.4 && !(drop.kind === 'item' && bagFull) && (this.ignoredUntil.get(-drop.id) ?? 0) <= this.time,

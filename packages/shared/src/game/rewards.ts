@@ -1,11 +1,11 @@
 /** Phần thưởng khi hạ quái: exp, tiến độ, đồ rơi và việc nhặt đồ. */
 import { gainExp } from '../character/character';
-import { BAG_SIZE, POTION_CAP } from '../character/inventory';
+import { isBagFull, POTION_CAP } from '../character/inventory';
 import { dropTierOf, rollItem, rollQuality } from '../character/items';
 import { expScale } from '../character/progression';
 import { makeBody, moveBody } from '../core/physics';
 import { SLOTS } from '../core/types';
-import type { Item } from '../core/types';
+import type { Character, Item } from '../core/types';
 import type { Drop, Mob } from '../world/entities';
 import { isWithin } from '../world/terrain';
 import type { Game } from './game';
@@ -97,7 +97,15 @@ function lootTier(mob: Mob) {
 /** Đồ rơi ra phải nằm đất một lát rồi mới bị hút về phía người chơi. */
 const PICKUP_DELAY = 0.45;
 const PICKUP_RANGE = 60;
+/** Báo túi đầy từ xa hơn tầm hút một chút, để thấy trước khi đi qua mất. */
+const LEFT_LOOT_RANGE = 120;
 const DROP_LIFETIME = 60;
+
+const hasRoomFor = (character: Character, { kind }: Drop) => kind !== 'item' || !isBagFull(character);
+
+/** Có món đồ ngay trong tầm hút mà túi hết chỗ, để lâu nó sẽ biến mất. */
+export const isLeavingLoot = ({ character, drops, motion }: Game) =>
+  drops.some(drop => !hasRoomFor(character, drop) && isWithin(drop.body, motion, LEFT_LOOT_RANGE, LEFT_LOOT_RANGE));
 
 export function tickDrops(player: Game, dt: number) {
   const { motion, character } = player;
@@ -108,7 +116,7 @@ export function tickDrops(player: Game, dt: number) {
       drop.age > PICKUP_DELAY &&
       player.deadTimer <= 0 &&
       isWithin(drop.body, motion, PICKUP_RANGE, PICKUP_RANGE) &&
-      (drop.kind !== 'item' || character.bag.length < BAG_SIZE);
+      hasRoomFor(character, drop);
     if (canPickUp) {
       if (pullToward(drop, motion.x, motion.y - 12, dt)) {
         collect(player, drop);

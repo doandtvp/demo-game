@@ -3,6 +3,7 @@ import {
   canWear,
   dismantleValue,
   findItem,
+  isBagFull,
   isBetter,
   isPrecious,
   itemScore,
@@ -16,7 +17,8 @@ import type { Item, SlotId } from '@ctl/shared';
 import { miscIcon } from '../../art/icons/misc-icon';
 import type { SoundName } from '../../audio/sound-effects';
 import { animatedHero } from '../animated-hero';
-import { h, img } from '../dom';
+import { formatNumber, h, img } from '../dom';
+import type { Child } from '../dom';
 import { robeTierOf, weaponTierOf } from '../hero-portrait';
 import { renderEmptyCell, renderItemCell, renderItemDetail } from '../item-view';
 import { segmentedButtons } from './form-controls';
@@ -85,6 +87,7 @@ export class BagPanel extends Panel {
       'div.column.grow',
       {},
       this.renderPlaceSwitch(),
+      isBagFull(character) && h('small.bad', {}, 'Đã đầy, không nhặt thêm được'),
       h(
         'div.item-grid',
         {},
@@ -125,7 +128,7 @@ export class BagPanel extends Panel {
     if (isWorn) {
       actions = [this.renderUnequipButton(item)];
     } else if (isStored) {
-      actions = [this.renderMoveButton(item, 'takeOut', 'Lấy ra', this.character.bag.length >= BAG_SIZE)];
+      actions = [this.renderMoveButton(item, 'takeOut', 'Lấy ra', isBagFull(this.character) && 'Túi đầy')];
     }
     return h(
       'div.column.side-column.item-detail',
@@ -136,7 +139,12 @@ export class BagPanel extends Panel {
   }
 
   private renderUnequipButton(item: Item) {
-    return h('button.btn', { onclick: this.onCommand('unequip', [item.slot]) }, 'Tháo');
+    const isFull = isBagFull(this.character);
+    return h(
+      'button.btn',
+      { disabled: isFull, onclick: this.onCommand('unequip', [item.slot]) },
+      isFull ? 'Túi đầy' : 'Tháo',
+    );
   }
 
   private renderLockButton({ uid, locked }: Item) {
@@ -149,16 +157,17 @@ export class BagPanel extends Panel {
   }
 
   /** Bán hoặc phân giải. Đồ quý thì phải bấm hai lần. */
-  private renderDiscardButton(item: Item, action: DiscardAction, label: string, sound: SoundName) {
+  private renderDiscardButton(item: Item, action: DiscardAction, content: Child[], sound: SoundName) {
     const discard = this.onCommand(action, [item.uid], sound);
     if (isPrecious(item)) {
-      return this.renderAskingButton(`${action} ${item.uid}`, [label], discard, item.locked);
+      return this.renderAskingButton(`${action} ${item.uid}`, content, discard, item.locked);
     }
-    return h('button.btn', { disabled: !!item.locked, onclick: discard }, label);
+    return h('button.btn', { disabled: !!item.locked, onclick: discard }, ...content);
   }
 
-  private renderMoveButton({ uid }: Item, action: 'store' | 'takeOut', label: string, isFull: boolean) {
-    return h('button.btn', { disabled: isFull, onclick: this.onCommand(action, [uid], 'item') }, label);
+  /** refusal: lý do không chuyển được, hiện thay cho tên nút. */
+  private renderMoveButton({ uid }: Item, action: 'store' | 'takeOut', label: string, refusal: string | false) {
+    return h('button.btn', { disabled: !!refusal, onclick: this.onCommand(action, [uid], 'item') }, refusal || label);
   }
 
   private renderBagActions(item: Item) {
@@ -169,10 +178,15 @@ export class BagPanel extends Panel {
         { disabled: !isWearable, onclick: this.onCommand('equip', [item.uid], 'item') },
         isWearable ? 'Mặc' : `Cần cấp ${TIER_LEVEL[item.tier]}`,
       ),
-      this.renderDiscardButton(item, 'dismantle', `Phân giải (${dismantleValue(item)} tinh thạch)`, 'click'),
-      this.renderDiscardButton(item, 'sell', `Bán (${sellValue(item)})`, 'coin'),
+      this.renderDiscardButton(
+        item,
+        'dismantle',
+        ['Phân giải', img(miscIcon('stone')), String(dismantleValue(item))],
+        'click',
+      ),
+      this.renderDiscardButton(item, 'sell', ['Bán', img(miscIcon('gold')), formatNumber(sellValue(item))], 'coin'),
       this.game.map.safe &&
-        this.renderMoveButton(item, 'store', 'Cất kho', this.character.storage.length >= STORAGE_SIZE),
+        this.renderMoveButton(item, 'store', 'Cất kho', this.character.storage.length >= STORAGE_SIZE && 'Kho đầy'),
     ];
   }
 }

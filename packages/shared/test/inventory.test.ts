@@ -5,7 +5,9 @@ import {
   dismantleJunk,
   equipItem,
   Game,
+  isLeavingLoot,
   isPrecious,
+  makeBody,
   Rng,
   rollItem,
   runCommand,
@@ -13,8 +15,9 @@ import {
   STORAGE_SIZE,
 } from '../src';
 import type { Item } from '../src';
-import { newCharacter, startVeteranAt } from './helpers/test-games';
+import { newCharacter, startVeteranAt, wait } from './helpers/test-games';
 
+const startInTown = () => startVeteranAt('tien_mon', 40, 30);
 const giveItem = (game: Game, quality: number, changes: Partial<Item> = {}) => {
   const { character } = game;
   const item = { ...rollItem(new Rng(1), character.nextUid++, 'mu', 0, quality, 'kiem'), ...changes };
@@ -81,9 +84,28 @@ describe('dọn đồ Huyền', () => {
   });
 });
 
-describe('kho đồ', () => {
-  const startInTown = () => startVeteranAt('tien_mon', 40, 30);
+describe('túi đầy', () => {
+  it('đồ rơi nằm lại dưới đất và được báo; dọn ra một ô thì nhặt được', () => {
+    const game = startInTown();
+    const { bag } = game.character;
+    const item = giveItem(game, 1);
+    bag.pop();
+    while (bag.length < BAG_SIZE) {
+      giveItem(game, 0);
+    }
+    expect(isLeavingLoot(game)).toBe(false);
+    game.drops.push({ id: 1, kind: 'item', amount: 1, item, age: 0, body: makeBody(game.motion.x, game.motion.y) });
+    wait(game, 2);
+    expect(bag).not.toContain(item);
+    expect(isLeavingLoot(game)).toBe(true);
+    bag.pop();
+    wait(game, 1);
+    expect(bag).toContain(item);
+    expect(isLeavingLoot(game)).toBe(false);
+  });
+});
 
+describe('kho đồ', () => {
   it('cất vào kho rồi lấy ra vẫn nguyên món đó', () => {
     const game = startInTown();
     const { bag, storage } = game.character;

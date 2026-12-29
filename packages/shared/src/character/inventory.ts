@@ -18,6 +18,8 @@ import { clampVitals } from './stats';
 
 export const BAG_SIZE = 40;
 export const STORAGE_SIZE = 40;
+/** Thưởng nhiệm vụ vẫn vào túi đã đầy, nên có lúc trong túi nhiều hơn số ô. */
+export const isBagFull = ({ bag }: Pick<Character, 'bag'>) => bag.length >= BAG_SIZE;
 
 export const POTION_PRICE = { hpPotions: 25, mpPotions: 20 };
 
@@ -43,7 +45,7 @@ export function equipItem(character: Character, uid: number): boolean {
 
 export function unequipItem(character: Character, slot: SlotId): boolean {
   const item = character.equipment[slot];
-  if (!item || character.bag.length >= BAG_SIZE) return false;
+  if (!item || isBagFull(character)) return false;
   delete character.equipment[slot];
   character.bag.push(item);
   clampVitals(character);

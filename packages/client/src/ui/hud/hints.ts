@@ -1,3 +1,4 @@
+import { isLeavingLoot } from '@ctl/shared';
 import type { Game } from '@ctl/shared';
 import { storage } from '../../app/storage';
 import { isTouch } from '../../input/controls';
@@ -61,6 +62,12 @@ const HINTS: Hint[] = [
     isNeeded: game => isDoingQuest(game, 18) && game.map.id === 'van_hai' && !game.motion.flying,
     text: 'Bấm F để ngự kiếm, W và S để lên xuống',
     touchText: 'Bấm nút kiếm bay để ngự kiếm',
+  },
+  {
+    id: 'bag-full',
+    isNeeded: isLeavingLoot,
+    text: 'Túi đầy, không nhặt được đồ. Bấm B rồi phân giải bớt',
+    touchText: 'Túi đầy, không nhặt được đồ. Mở túi phân giải bớt',
   },
 ];
 
