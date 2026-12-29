@@ -223,6 +223,12 @@
   text-shadow: var(--text-outline);
 }
 
+.solo-note {
+  max-width: 320px;
+  color: #fff1cf;
+  text-shadow: var(--text-outline);
+}
+
 .waiting {
   font-size: 20px;
   font-weight: 700;
@@ -402,7 +408,7 @@
 
 .class-skills {
   display: grid;
-  grid-template-columns: repeat(8, 44px);
+  grid-template-columns: repeat(9, 44px);
   gap: 9px;
   padding: 3px;
 }

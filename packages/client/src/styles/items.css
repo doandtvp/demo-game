@@ -143,12 +143,35 @@
   --gold: #ffd45e;
   --good: #8cf0a0;
   --bad: #ff9a80;
-  align-self: flex-start;
   padding: 16px;
   gap: 4px;
   color: var(--text);
   border: 1px solid #0000;
   border-image: var(--skin-slot) 12 fill/12px;
+}
+
+/* Cuộn tới món cuối túi rồi chọn thì chi tiết và nút bấm vẫn ở trước mắt. */
+.item-detail,
+.forge-detail {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  flex-shrink: 0;
+  max-height: calc(100dvh - 106px);
+  overflow: auto;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.item-detail > .row {
+  position: sticky;
+  bottom: -16px;
+  background: #33211a;
+}
+
+.forge-detail > .btn {
+  position: sticky;
+  bottom: 0;
 }
 
 .item-heading {

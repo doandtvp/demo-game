@@ -3,6 +3,7 @@
 .attribute-row,
 .bounty-row,
 .person-row,
+.shop-row,
 .zone-row {
   display: flex;
   gap: 10px;
@@ -13,7 +14,8 @@
 
 .attribute-row > div,
 .bounty-row > div,
-.person-row > div {
+.person-row > div,
+.shop-row > div {
   flex: 1;
   display: grid;
   min-width: 0;
@@ -21,8 +23,15 @@
 }
 
 .attribute-row b,
-.bounty-row b {
+.bounty-row b,
+.shop-row b {
   font-size: 19px;
+}
+
+.shop-row > img {
+  width: 52px;
+  height: 52px;
+  image-rendering: pixelated;
 }
 
 .attribute-row em {
@@ -354,6 +363,10 @@
   top: 25%;
 }
 
+.map-node.name-right > b {
+  left: 66%;
+}
+
 .quest-pin {
   width: 26px;
   height: 30px;
@@ -542,7 +555,12 @@
   padding-top: 2px;
 }
 
+/* Bảng cao hơn màn hình thì nút bắt đầu vẫn nằm trong tầm mắt. */
 .farm-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--skin-paper);
   display: flex;
   gap: 12px;
   align-items: center;

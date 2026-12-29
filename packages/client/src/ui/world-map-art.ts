@@ -19,11 +19,12 @@ export const MAP_POSITIONS: Partial<Record<MapId, [x: number, y: number]>> = {
   da_minh: [22, 57],
   tram_thien: [24, 86],
 };
-/** Mấy hòn đảo nằm sát nhau: ghim đứng ngay trên đảo để khỏi lấn sang đảo phía trên, tên có khi phải ghi ở trên. */
-export const CROWDED_ISLES: Partial<Record<MapId, 'name-above' | 'name-below'>> = {
+/** Mấy nơi nằm sát nhau ven biển: ghim đứng ngay trên đảo để khỏi lấn sang đảo phía trên, tên thì né nhau. */
+export const CROWDED_ISLES: Partial<Record<MapId, 'name-above' | 'name-right'>> = {
   toai_tinh: 'name-above',
   da_minh: 'name-above',
   tram_thien: 'name-above',
+  vong_hai: 'name-right',
 };
 const INK_BROWN = '#4a3018';
 const WASH = '#b9a06c';

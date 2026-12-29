@@ -72,25 +72,18 @@
   .world-map {
     width: min(100%, (100vh - 184px) * 2.05);
   }
-  /* giấy còn nhỏ mà vùng thì đông: chỉ ghi tên vùng đang chọn, chạm vào hình là biết tên */
-  .map-node:not(.on) > b {
-    display: none;
-  }
-  .anvil {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    padding: 8px 12px;
-  }
-  .anvil img {
-    width: 52px;
-  }
-  .forge-message {
-    min-height: 0;
-    font-size: 15px;
-  }
+
   .defeat-screen {
     font-size: 28px;
     padding-top: 90px;
+  }
+  .item-detail {
+    padding: 10px 14px;
+    gap: 1px;
+  }
+  .item-detail > .row {
+    bottom: -10px;
+    margin-top: 4px;
   }
   .hero-stand {
     height: 118px;
@@ -101,7 +94,7 @@
   }
   .creation-form {
     width: min(780px, 100%);
-    grid-template-columns: 324px 1fr;
+    grid-template-columns: 324px minmax(0, 1fr);
     gap: 8px 16px;
     padding: 10px 6px 0;
     margin-top: 22px;
@@ -147,11 +140,22 @@
     padding-top: 0;
   }
   .class-skills {
-    grid-template-columns: repeat(8, 38px);
-    gap: 8px;
+    grid-template-columns: repeat(9, 36px);
+    gap: 7px;
+  }
+  .farm-skills {
+    grid-template-columns: repeat(7, 44px);
+    gap: 2px;
+  }
+  .farm-skills .item-cell {
+    width: 44px;
+    height: 44px;
+  }
+  .farm-skills .item-cell img {
+    width: 36px;
   }
   .class-skills img {
-    width: 38px;
+    width: 36px;
   }
   .panel-body {
     padding: 14px 6px 4px;
@@ -231,7 +235,7 @@
     height: 145px;
   }
   .class-skills {
-    grid-template-columns: repeat(4, 44px);
+    grid-template-columns: repeat(5, 44px);
     gap: 9px 14px;
   }
   .class-skills img {
@@ -288,12 +292,51 @@
   .panel-stats .column:first-child {
     width: 100%;
   }
+  .equipment-column {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .equipment-column > .btn {
+    grid-column: 1/-1;
+  }
   .equipment-slots {
     grid-template-columns: repeat(4, 54px);
-    justify-content: center;
   }
-  .equipment-column {
-    position: relative;
+  .hero-stand:not(.wide) {
+    height: 111px;
+  }
+  .hero-stand:not(.wide) .animated-hero {
+    width: 120px;
+    height: 116px;
+  }
+  /* túi dài hơn màn hình: chọn món nào thì chi tiết và nút bấm của món đó phải hiện ngay */
+  .item-detail {
+    top: auto;
+    bottom: 0;
+    z-index: 2;
+    max-height: 52dvh;
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+  .item-detail > :not(.stat-line) {
+    grid-column: 1/-1;
+  }
+  .forge-detail {
+    order: -1;
+    top: -16px;
+    z-index: 2;
+    margin-top: -16px;
+    padding-block: 16px 8px;
+    background: var(--skin-paper);
+  }
+  .shop-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .shop-row > div {
+    flex-basis: calc(100% - 70px);
   }
   .player-card {
     transform: scale(0.8);
@@ -330,12 +373,20 @@
   .map-footer {
     flex-wrap: wrap;
   }
-  .map-node > b {
-    font-size: 14px;
-    padding: 0 3px;
+  .map-footer > div {
+    flex-basis: 100%;
+  }
+  .map-footer {
+    justify-content: space-between;
   }
   .map-node.on > b {
-    padding: 0 9px;
+    font-size: 15px;
+    padding: 0 12px 1px;
+  }
+  /* mấy đảo sát mép trái: tên ghi từ mép giấy vào, không thì bị cắt mất nửa đầu */
+  .map-node.on.name-above > b {
+    left: 10px;
+    translate: 0;
   }
   .player-pin img {
     width: 48px;
@@ -359,6 +410,25 @@
   }
   .chapter-card h2 {
     padding-inline: 40px;
+  }
+}
+
+/* Giấy còn nhỏ mà vùng thì đông: chỉ ghi tên vùng đang chọn, chạm vào hình là biết tên. */
+@media (max-height: 560px), (max-width: 760px) {
+  .map-node:not(.on) > b {
+    display: none;
+  }
+  .anvil {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    padding: 8px 12px;
+  }
+  .anvil img {
+    width: 52px;
+  }
+  .forge-message {
+    min-height: 0;
+    font-size: 15px;
   }
 }
 

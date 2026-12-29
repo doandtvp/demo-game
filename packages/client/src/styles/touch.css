@@ -54,6 +54,18 @@
   height: 56px;
 }
 
+@media (pointer: coarse) {
+  .item-detail .icon-btn,
+  .delete-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .item-detail .icon-btn img,
+  .delete-btn img {
+    margin: auto;
+  }
+}
+
 @media not (pointer: coarse) {
   .hud.has-two-skill-rows .interact-btn {
     bottom: 146px;
