@@ -1,5 +1,14 @@
 import { TILE } from '@ctl/shared';
-import type { ChatMessage, Game, PartyAction, PartyInfo, PartyInvite, RemotePlayer, ZoneSummary } from '@ctl/shared';
+import type {
+  ChatMessage,
+  Game,
+  OnlinePlayer,
+  PartyAction,
+  PartyInfo,
+  PartyInvite,
+  RemotePlayer,
+  ZoneSummary,
+} from '@ctl/shared';
 import type { LinkState } from '../../network/link';
 import type { Ui } from '../ui';
 import { ChatBox } from './chat-box';
@@ -15,6 +24,8 @@ export class Social {
   private connectionNotice = new ConnectionNotice();
   party: PartyInfo | null = null;
   zones: ZoneSummary[] = [];
+  /** Những người khác đang trong game, tính tới lúc mở bảng. */
+  online: OnlinePlayer[] = [];
 
   constructor(private ui: Ui) {
     this.chat = new ChatBox(ui.app, () => !!this.party);
@@ -86,13 +97,16 @@ export class Social {
       this.ui.closePanel();
     }
   }
-  /** Mở bảng Đạo hữu ngay, danh sách khu tới sau thì vẽ lại. */
+  /** Mở bảng Đạo hữu ngay, danh sách khu và người đang chơi tới sau thì vẽ lại. */
   async openPanel() {
     this.ui.openPanel('friends');
-    const zones = await this.link?.listZones().catch(() => null);
-    if (zones) {
-      this.zones = zones;
+    const { link } = this;
+    if (!link) return;
+    try {
+      [this.zones, this.online] = await Promise.all([link.listZones(), link.listOnline()]);
       this.refreshPanel();
+    } catch {
+      /* đang chuyển khu hay rớt mạng: giữ danh sách cũ, lần mở sau hỏi lại */
     }
   }
   private refreshPanel() {

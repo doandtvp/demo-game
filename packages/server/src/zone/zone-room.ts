@@ -132,6 +132,11 @@ export class ZoneRoom extends Room implements HubRoom {
       return this.hub.parties.handleAction(connection.session, message[0], message[1]);
     });
     this.onMessage('zones', client => (this.connectionOf(client) ? this.hub.zones.list(this.mapId) : []));
+    this.onMessage('online', client => {
+      const connection = this.connectionOf(client);
+      if (!connection || this.isCommandFlood(connection)) return [];
+      return this.hub.othersOnline(connection.session.characterId);
+    });
     this.onMessage('switchZone', (client, zoneNumber: unknown) => this.switchZone(client, zoneNumber));
   }
   private connectionOf(client: Client): Connection | undefined {
@@ -223,11 +228,6 @@ export class ZoneRoom extends Room implements HubRoom {
       party: this.hub.parties.infoOf(characterId),
     };
   }
-  /** Thoát giữa trận thì nhân vật vẫn đứng đó một lúc; rớt mạng thì chờ nối lại. */
-  onLeave(client: Client, code: number) {
-    const connection = this.connectionOf(client);
-    if (!connection) return;
-    this.markDisconnected(connection);
   private resumeSeat(seat: Seat) {
     seat.resetInputs();
     if (seat.isAway && this.zone.isInPrivateWorld(seat)) {
@@ -235,6 +235,11 @@ export class ZoneRoom extends Room implements HubRoom {
     }
     seat.isAway = false;
   }
+  /** Thoát giữa trận thì nhân vật vẫn đứng đó một lúc; rớt mạng thì chờ nối lại. */
+  onLeave(client: Client, code: number) {
+    const connection = this.connectionOf(client);
+    if (!connection) return;
+    this.markDisconnected(connection);
     const game = connection.seat?.game;
     const isInTrouble = !!game && (game.combatTimer > 0 || !!game.tribulation || game.deadTimer > 0);
     if (code === CLOSE_CODES.playerQuit && !isInTrouble) {
@@ -245,14 +250,14 @@ export class ZoneRoom extends Room implements HubRoom {
     connection.client = null;
     connection.isReady = false;
     connection.disconnectedAt = Date.now();
+    if (connection.seat) {
+      connection.seat.isAway = true;
+    }
   }
 
   // ---------- Sảnh gọi ----------
   hpPercent({ characterId }: Session) {
     const game = this.connections.get(characterId)?.seat?.game;
-    if (connection.seat) {
-      connection.seat.isAway = true;
-    }
     return game ? Math.round((game.character.hp / game.stats.hp) * 100) : 100;
   }
   tell<K extends keyof ServerMessages>({ characterId }: Session, type: K, message: ServerMessages[K]) {

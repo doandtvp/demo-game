@@ -3,7 +3,7 @@ import type { MapId, PartyMember } from '@ctl/shared';
 import { h } from '../dom';
 
 /** Nơi một đồng đội đang đứng, dùng ở HUD và bảng Đạo hữu. */
-export function describePlace({ mapId, zoneNumber }: PartyMember) {
+export function describePlace({ mapId, zoneNumber }: Pick<PartyMember, 'mapId' | 'zoneNumber'>) {
   if (!mapId) return null;
   return MAPS[mapId].name + (zoneNumber ? `, khu ${zoneNumber}` : '');
 }

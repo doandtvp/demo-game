@@ -52,6 +52,10 @@ export interface PartyMember {
   zoneNumber: number;
   hpPercent: number;
 }
+/** Một người đang trong game, ở bất cứ đâu. */
+export interface OnlinePlayer extends Omit<PartyMember, 'hpPercent'> {
+  hasParty: boolean;
+}
 export interface PartyInfo {
   id: string;
   leader: number;
@@ -110,5 +114,6 @@ export interface ClientRequests {
   chat: [[channel: ChatChannel, text: string], string];
   party: [[action: PartyAction, characterId: number], string];
   zones: [null, ZoneSummary[]];
+  online: [null, OnlinePlayer[]];
   switchZone: [number, string];
 }

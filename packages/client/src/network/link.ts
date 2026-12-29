@@ -240,6 +240,9 @@ export class Link {
   listZones() {
     return this.request('zones', null);
   }
+  listOnline() {
+    return this.request('online', null);
+  }
   switchZone(zoneNumber: number) {
     return this.request('switchZone', zoneNumber);
   }

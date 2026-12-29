@@ -8,6 +8,7 @@ import { describePlace } from '../social/party-list';
 import { Panel } from './panel';
 
 const MAX_LISTED_NEIGHBORS = 12;
+const MAX_LISTED_ONLINE = 20;
 
 interface Person {
   name: string;
@@ -15,7 +16,7 @@ interface Person {
   level: number;
 }
 
-/** Đạo hữu: tổ đội, người ở gần và danh sách khu. */
+/** Đạo hữu: tổ đội, người ở gần, người đang chơi ở nơi khác và danh sách khu. */
 export class FriendsPanel extends Panel {
   private renderedNeighbors = '';
 
@@ -31,7 +32,7 @@ export class FriendsPanel extends Panel {
     const { link } = this.app;
     if (!link) return [];
     return [
-      h('div.column.grow', {}, ...this.renderParty(link), ...this.renderNeighbors()),
+      h('div.column.grow', {}, ...this.renderParty(link), ...this.renderNeighbors(), ...this.renderOnline(link)),
       h('div.column.side-column', {}, ...this.renderZones(link)),
     ];
   }
@@ -89,15 +90,41 @@ export class FriendsPanel extends Panel {
   }
 
   private renderNeighbor(player: RemotePlayer) {
-    const partySize = this.social.party?.members.length ?? 1;
-    const canInvite = !player.partyId && this.isLeader && partySize < MAX_PARTY_SIZE;
-    const invite = () => void this.social.partyAction('invite', player.characterId);
     return h(
       'div.person-row',
       {},
       ...renderPerson(player, player.partyId ? 'Đã có đội' : 'Chưa có đội', player.robeTier, player.weaponTier),
-      canInvite && h('button.btn.gold', { onclick: invite }, 'Mời vào đội'),
+      this.renderInvite(player.characterId, !!player.partyId),
     );
+  }
+
+  private renderInvite(characterId: number, hasParty: boolean) {
+    const partySize = this.social.party?.members.length ?? 1;
+    const canInvite = !hasParty && this.isLeader && partySize < MAX_PARTY_SIZE;
+    const invite = () => void this.social.partyAction('invite', characterId);
+    return canInvite && h('button.btn.gold', { onclick: invite }, 'Mời vào đội');
+  }
+
+  /** Người đang chơi mà không đứng gần, cũng không cùng đội: hai mục trên đã có họ thì thôi. */
+  private renderOnline({ game }: Link) {
+    const listed = new Set(this.social.party?.members.map(member => member.id));
+    for (const { characterId } of game?.remotePlayers.values() ?? []) {
+      listed.add(characterId);
+    }
+    const others = this.social.online.filter(player => !listed.has(player.id));
+    if (!others.length) return [];
+    return [
+      h('h3', {}, `Đang chơi ở nơi khác (${others.length})`),
+      ...others.slice(0, MAX_LISTED_ONLINE).map(player => {
+        const status = [describePlace(player), player.hasParty && 'đã có đội'].filter(Boolean).join(', ');
+        return h(
+          'div.person-row',
+          {},
+          ...renderPerson(player, status, 0, 0),
+          this.renderInvite(player.id, player.hasParty),
+        );
+      }),
+    ];
   }
 
   private renderZones({ zoneNumber: currentZone }: Link) {

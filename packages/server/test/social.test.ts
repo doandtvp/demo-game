@@ -42,6 +42,11 @@ test('hai người thấy nhau, trò chuyện, lập tổ đội, chuyển khu',
   await waitFor(() => leader.chats.some(chat => chat.channel === 'nhom'));
   await sleep(300);
 
+  // danh sách người đang chơi: không kể mình, biết ai đã có đội
+  expect(await friend.link.listOnline()).toEqual([
+    expect.objectContaining({ id: leader.characterId, name: 'An Nhien', mapId: 'thanh_van', hasParty: true }),
+  ]);
+
   // chuyển khu
   expect(await leader.link.switchZone(2)).toBe('');
   await waitFor(() => leader.link.zoneNumber === 2 && !leader.link.moving);
@@ -59,6 +64,20 @@ test('hai người thấy nhau, trò chuyện, lập tổ đội, chuyển khu',
   // rời tổ đội
   expect(await friend.link.partyAction('leave')).toBe('');
   await waitFor(() => leader.link.party === null && friend.link.party === null);
+}, 40_000);
+
+test('mời vào đội được người đứng ở khu khác', async () => {
+  const host = await server.join('Chu Doi');
+  const guest = await server.join('Khach Xa');
+  expect(await guest.link.switchZone(2)).toBe('');
+  await waitFor(() => guest.link.zoneNumber === 2 && !guest.link.moving);
+  await waitFor(() => seenBy(host).every(player => player.name !== 'Khach Xa'));
+  const found = (await host.link.listOnline()).find(player => player.name === 'Khach Xa')!;
+  expect(found).toMatchObject({ id: guest.characterId, zoneNumber: 2, hasParty: false });
+  expect(await host.link.partyAction('invite', found.id)).toBe('Đã mời Khach Xa');
+  await waitFor(() => guest.invites.length);
+  expect(await guest.link.partyAction('accept', host.characterId)).toBe('Đã vào tổ đội');
+  await waitFor(() => host.link.party?.members.length === 2);
 }, 40_000);
 
 test('gói đầu tiên tới cùng lúc với lời chào thì vẫn thấy người đứng sẵn trong khu', async () => {

@@ -1,4 +1,5 @@
 import { PRIVATE_MAPS } from '@ctl/shared';
+import type { OnlinePlayer } from '@ctl/shared';
 import type { CharacterStore } from '../characters/character-store';
 import { UserError } from '../user-error';
 import { CharacterSaver } from './character-saver';
@@ -12,6 +13,8 @@ import type { SeatReservations } from './zone-directory';
 
 /** Đặt chỗ rồi mà quá ngần này không nối vào khu thì coi như bỏ. */
 const TICKET_LIFETIME_MS = 20_000;
+/** Đông hơn nữa thì danh sách cũng không ai đọc hết, mà gói tin thì to. */
+const MAX_LISTED_PLAYERS = 60;
 
 /** Sảnh chung của cả máy chủ: ai đang trong game, đứng ở khu nào, thuộc tổ đội nào. */
 export class Hub {
@@ -34,6 +37,19 @@ export class Hub {
 
   get online() {
     return this.sessions.size;
+  }
+  /** Những người khác đang trong game, để mời vào đội mà không phải tìm tới tận khu họ đứng. */
+  othersOnline(characterId: number): OnlinePlayer[] {
+    const others = [...this.sessions.values()].filter(session => session.characterId !== characterId);
+    return others.slice(0, MAX_LISTED_PLAYERS).map(({ characterId: id, character, room }) => ({
+      id,
+      name: character.name,
+      classId: character.classId,
+      level: character.level,
+      mapId: character.map,
+      zoneNumber: room?.zoneNumber ?? 0,
+      hasParty: !!this.parties.idOf(id),
+    }));
   }
   private teammateRoomIds({ characterId }: Session): Set<string> {
     const teammates = this.parties.memberIdsOf(characterId).filter(id => id !== characterId);

@@ -8,6 +8,7 @@ import type { Character, Item, NpcId, Prop } from '@ctl/shared';
 import { startServer } from '../../packages/server/src/server';
 import type { RunningServer } from '../../packages/server/src/server';
 import type { Seat } from '../../packages/server/src/zone/seat';
+import { SocketPlayer } from '../../packages/server/test/helpers/socket-player';
 import { GameBrowser, saveScreenshot } from '../lib/game-browser';
 
 const PORT = 27800;
@@ -308,6 +309,20 @@ async function checkDungeon(player: OnlinePlayer) {
   await player.expect('rời bí cảnh', () => !player.game.dungeonView && character.map === 'tien_mon');
   await page.waitForTimeout(900);
 }
+/** Một người khác vào game ở tận thôn: phải thấy họ trong bảng Đạo hữu và mời được vào đội. */
+async function checkFriends(player: OnlinePlayer) {
+  const friend = await new SocketPlayer(`http://localhost:${PORT}`, 'Ban Xa').signUp('cam');
+  await friend.enter();
+  await player.press('p');
+  await player.page.waitForSelector('text=Đang chơi ở nơi khác');
+  await saveScreenshot(player.page, 'online-ui/đạo-hữu');
+  await player.click('.person-row:has-text("Ban Xa") .btn');
+  await player.expect('mời người ở bản đồ khác', () => friend.invites.length);
+  await friend.link.partyAction('accept', friend.invites[0].id);
+  await player.expect('thành một đội', () => friend.link.party?.members.length === 2);
+  await player.press('Escape');
+  await friend.quit();
+}
 async function checkQuit(player: OnlinePlayer) {
   await player.press('Escape');
   await player.click('text=Rời game');
@@ -332,6 +347,7 @@ export default async function checkOnlineUi(lagMs = '150') {
   await player.runStep('treo máy', checkAutoFarm);
   await player.runStep('thiên kiếp', checkTribulation);
   await player.runStep('bí cảnh', checkDungeon);
+  await player.runStep('đạo hữu', checkFriends);
   await player.runStep('rời game', checkQuit);
   console.log(`đạt ${player.passed.length}: ${player.passed.join(', ')}`);
   console.log(`hỏng ${player.failed.length}: ${player.failed.join(' | ')}`);
