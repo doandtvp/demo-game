@@ -1,4 +1,4 @@
-import { TILE } from '@ctl/shared';
+import { isHiding, TILE } from '@ctl/shared';
 import type { Game, MapDef, MapId } from '@ctl/shared';
 import type { App } from '../../app/app';
 import { h } from '../dom';
@@ -67,7 +67,8 @@ export class Minimap {
     for (const mob of game.mobs) {
       if (!game.isMobActive(mob) || mob.type === 'moc_nhan') continue;
       const { x, y } = mob.body;
-      if (mob.rank === 2 || mob.def.boss) {
+      // Tả Sứ đang giả làm đồ vật thì chấm của hắn phải y như đồ giả
+      if (!isHiding(mob) && (mob.rank === 2 || mob.def.boss)) {
         this.drawDot(x, y, '#ff5a30', 6);
       } else if (mob.rank === 1) {
         this.drawDot(x, y, '#ffb84d', 4);

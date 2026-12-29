@@ -1,6 +1,8 @@
 import { hexWithAlpha } from '../drawing/colors';
+import { paintAbyssGround } from './abyss';
 import { paintIsleGround } from './isle';
 import type { MapCanvas } from './map-canvas';
+import { paintPaddy } from './memory-field';
 import type { LandTheme } from './palettes';
 
 /** Một ô đất đang tô: x, y theo ô, left và top theo điểm ảnh, depth là số ô đất phía trên. */
@@ -26,6 +28,8 @@ const TEXTURES: Record<LandTheme, (canvas: MapCanvas, tile: GroundTile) => void>
   harbor: paintBeachSand,
   sea: paintStarRock,
   isle: paintIsleGround,
+  abyss: paintAbyssGround,
+  memory: paintPaddy,
 };
 
 /** Càng xuống sâu vân càng mờ. */

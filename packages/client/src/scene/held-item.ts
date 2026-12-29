@@ -1,4 +1,4 @@
-/** Thỏi sắt nung người chơi đang cầm: lửa bốc trên tay, thanh nhỏ trên đầu cho biết còn nóng được bao lâu. */
+/** Đồ người chơi đang cầm để ném: thỏi sắt nung, viên ngọc lệ. Thanh nhỏ trên đầu cho biết còn giữ được bao lâu. */
 import { CARRIED } from '@ctl/shared';
 import type { CarriedKind } from '@ctl/shared';
 import type { EffectId } from '../art/effects/effect-library';
@@ -6,10 +6,10 @@ import { loopFrame } from './scene-kit';
 import type { SceneImage } from './scene-kit';
 import type { WorldScene } from './world-scene';
 
-const HELD_EFFECTS: Record<CarriedKind, EffectId> = { iron: 'ironShot' };
+const HELD_EFFECTS: Record<CarriedKind, EffectId> = { iron: 'ironShot', pearl: 'pearlShot' };
 const TIMER_WIDTH = 24;
-const TIMER_COLOR = 0xffa040;
-/** Còn ít hơn chừng này giây thì thanh nhấp nháy: ném ngay kẻo nguội. */
+const TIMER_COLORS: Record<CarriedKind, number> = { iron: 0xffa040, pearl: 0x7fdcff };
+/** Còn ít hơn chừng này giây thì thanh nhấp nháy: ném ngay kẻo mất. */
 const COOLING_SECONDS = 3;
 
 export class HeldItem {
@@ -33,7 +33,7 @@ export class HeldItem {
     overlay
       .fillStyle(0x17131f, 0.9)
       .fillRect(x - TIMER_WIDTH / 2 - 1, y - 45, TIMER_WIDTH + 2, 5)
-      .fillStyle(isCooling ? 0xfff0c0 : TIMER_COLOR)
+      .fillStyle(isCooling ? 0xfff0c0 : TIMER_COLORS[carrying])
       .fillRect(x - TIMER_WIDTH / 2, y - 44, TIMER_WIDTH * ratio, 3);
   }
 }

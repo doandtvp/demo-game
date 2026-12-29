@@ -19,9 +19,24 @@ const ROAR_TINTS: Partial<Record<MobId, number>> = {
   ngu_tinh: 0x8fe8d0,
   tim_ca: 0xff8a90,
   bach_ke: 0xf0fff4,
+  giao_nhan_hau: 0x9fe8ff,
+  ta_su: 0xff6a98,
 };
-/** Vật vừa dùng xong thì tia lửa bắn ra ở độ cao này. */
-const DEVICE_LIGHT_HEIGHTS: Partial<Record<PropKind, number>> = { lure_lamp: 30, furnace: 14, beacon: 50 };
+/** Vật vừa dùng xong thì sáng lên ở độ cao này, to bằng này, màu này. */
+interface DeviceLight {
+  height: number;
+  glow: number;
+  waveRadius: number;
+  tint: number;
+  waveTint: number;
+}
+const FIRELIGHT: DeviceLight = { height: 16, glow: 2.6, waveRadius: 36, tint: 0xffc060, waveTint: 0xffe0a0 };
+const DEVICE_LIGHTS: Partial<Record<PropKind, DeviceLight>> = {
+  lure_lamp: { ...FIRELIGHT, height: 30 },
+  furnace: { ...FIRELIGHT, height: 14 },
+  beacon: { ...FIRELIGHT, height: 50, glow: 5, waveRadius: 90 },
+  shell: { ...FIRELIGHT, height: 12, tint: 0x9fe8ff, waveTint: 0xd8fcff },
+};
 
 const EVENT_EFFECTS: EventEffects = {
   damage: (scene, event) => (event.byPlayer ? showHit(scene, event) : showPlayerHurt(scene, event)),
@@ -54,10 +69,11 @@ const EVENT_EFFECTS: EventEffects = {
   },
   device({ effects, spells }, { prop }) {
     const x = tileCenterX(prop.x);
-    const y = prop.y * TILE - (DEVICE_LIGHT_HEIGHTS[prop.kind] ?? 16);
-    spells.glow(x, y, prop.kind === 'beacon' ? 5 : 2.6, 0xffc060, 0.6);
-    spells.wave(x, y, prop.kind === 'beacon' ? 90 : 36, 0xffe0a0, 0.5);
-    effects.burst('spark', x, y, 16, 120, { tint: 0xffc060, additive: true, duration: 0.6, gravity: 160 });
+    const { height, glow, waveRadius, tint, waveTint } = DEVICE_LIGHTS[prop.kind] ?? FIRELIGHT;
+    const y = prop.y * TILE - height;
+    spells.glow(x, y, glow, tint, 0.6);
+    spells.wave(x, y, waveRadius, waveTint, 0.5);
+    effects.burst('spark', x, y, 16, 120, { tint, additive: true, duration: 0.6, gravity: 160 });
   },
   boss: showBossCry,
   spawnLeader({ camera, flash }) {
@@ -182,6 +198,10 @@ function showMotion(scene: WorldScene, { motion }: EventOf<'motion'>) {
       player.actor.squash(1.5);
       spells.dust(x, y, 0, 0.9);
       break;
+    case 'lift':
+      player.actor.squash(1);
+      effects.burst('dot', x, y - 6, 9, 70, { tint: 0xc8fcff, lift: 70, gravity: -60, duration: 0.7, scale: 0.6 });
+      break;
     case 'land':
       player.actor.squash(-2.2);
       for (const side of [-1, 1]) {
@@ -303,6 +323,10 @@ function showDungeonPhase(scene: WorldScene, { phase }: EventOf<'dungeon'>) {
       break;
     case 'wave':
       scene.camera.shake(0.2);
+      break;
+    case 'scenery':
+      scene.flash.play(1, 0xffe8f4);
+      scene.camera.shake(0.4);
       break;
     case 'clear':
       scene.flash.play(0.7, 0xfff4d0);

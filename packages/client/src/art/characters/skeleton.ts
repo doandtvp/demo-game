@@ -23,6 +23,8 @@ export interface BodyLook {
   /** Mắt có đốm sáng, má hồng và môi. Tắt cho quái dạng người. */
   glint: boolean;
   weapon?: { kind: WeaponKind; tier: number; blade: Ramp; glow: number };
+  /** Không vẽ chân và vạt áo, để tự vẽ nửa dưới trong `behind`: đuôi cá. */
+  legless?: boolean;
   /** Không vẽ tóc, để tự vẽ đầu trong `face`. */
   bald?: boolean;
   /** Tóc xõa dày thêm bao nhiêu. */

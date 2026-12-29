@@ -4,6 +4,8 @@ import { bachKe } from './bach-ke';
 import { daQuangDiep } from './da-quang-diep';
 import { diepHau } from './diep-hau';
 import { giaoLong } from './giao-long';
+import { giaoNhanHau } from './giao-nhan-hau';
+import { giaoNhanNhacSu } from './giao-nhan-nhac-su';
 import { hacBien } from './hac-bien';
 import { hacLang } from './hac-lang';
 import { hongHo } from './hong-ho';
@@ -19,7 +21,9 @@ import { mocNhan } from './moc-nhan';
 import { ngaoDao } from './ngao-dao';
 import { nguTinh } from './ngu-tinh';
 import { quyDang } from './quy-dang';
+import { sanHoVe } from './san-ho-ve';
 import { sonTru } from './son-tru';
+import { taSu } from './ta-su';
 import { thachLinh } from './thach-linh';
 import { thanhXa } from './thanh-xa';
 import { thuyThuMongDu } from './thuy-thu-mong-du';
@@ -28,8 +32,8 @@ import { toaiGiapGiai } from './toai-giap-giai';
 import { trucYeu } from './truc-yeu';
 import { vanHac } from './van-hac';
 
-/** Tâm Ma vẽ bằng hình nhân vật nên không có ở đây. */
-export type ArtMobId = Exclude<MobId, 'tam_ma'>;
+/** Hai tâm ma vẽ bằng hình nhân vật, bóng trùm cũ mượn hình trùm cũ, vật ảo là đồ vật nên không có ở đây. */
+export type ArtMobId = Exclude<MobId, 'tam_ma' | 'tam_ma_guong' | 'vat_ao' | `bong_${string}`>;
 
 /** Thêm loài mới: viết một file cạnh đây, tên theo mã quái, rồi ghi vào bảng này. */
 export const MOB_ART: Record<ArtMobId, MobArt> = {
@@ -60,4 +64,8 @@ export const MOB_ART: Record<ArtMobId, MobArt> = {
   ngu_tinh: nguTinh,
   tim_ca: timCa,
   bach_ke: bachKe,
+  san_ho_ve: sanHoVe,
+  giao_nhan_nhac_su: giaoNhanNhacSu,
+  giao_nhan_hau: giaoNhanHau,
+  ta_su: taSu,
 };

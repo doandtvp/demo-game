@@ -1,4 +1,14 @@
-import { dungeonRoom, DUNGEONS, elementMultiplier, isDungeonId, levelThreat, mobName, TRIBULATIONS } from '@ctl/shared';
+import {
+  dungeonRoom,
+  DUNGEONS,
+  elementMultiplier,
+  isDungeonId,
+  isHeartDemon,
+  isHiding,
+  levelThreat,
+  mobName,
+  TRIBULATIONS,
+} from '@ctl/shared';
 import type { Game, Mob } from '@ctl/shared';
 import { formatNumber, h } from '../dom';
 import { elementIcon } from '../ui-icons';
@@ -24,7 +34,7 @@ export class BossBar {
     if (!boss) return;
     const isRaging = !!boss.def.boss && boss.enraged;
     setText(this.name, mobName(boss.type, boss.rank) + (isRaging ? ', cuồng nộ' : ''));
-    this.element.dataset.threat = boss.type === 'tam_ma' ? 'even' : levelThreat(game.character.level, boss.level);
+    this.element.dataset.threat = isHeartDemon(boss) ? 'even' : levelThreat(game.character.level, boss.level);
     const { element } = boss.def;
     setImage(this.sign, elementIcon(element));
     this.sign.classList.toggle('lit', elementMultiplier(game.character.spiritRoot, element) > 1);
@@ -37,9 +47,16 @@ export class BossBar {
 /** Trùm được ưu tiên hơn thủ lĩnh, cùng loại thì lấy con gần hơn. */
 function findCurrentBoss(game: Game) {
   const distanceTo = (mob: Mob) => Math.abs(mob.body.x - game.motion.x);
-  const isBossLike = (mob: Mob) => mob.def.boss || mob.rank === 2 || mob.type === 'tam_ma';
+  const isBossLike = (mob: Mob) => mob.def.boss || mob.rank === 2 || isHeartDemon(mob);
   return game.mobs
-    .filter(mob => isBossLike(mob) && game.isMobActive(mob) && mob.aggressive && distanceTo(mob) < BOSS_BAR_RANGE)
+    .filter(
+      mob =>
+        isBossLike(mob) &&
+        !isHiding(mob) &&
+        game.isMobActive(mob) &&
+        mob.aggressive &&
+        distanceTo(mob) < BOSS_BAR_RANGE,
+    )
     .sort((a, b) => +!!b.def.boss - +!!a.def.boss || distanceTo(a) - distanceTo(b))[0];
 }
 

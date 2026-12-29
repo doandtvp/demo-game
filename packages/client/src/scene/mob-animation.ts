@@ -1,4 +1,6 @@
 import {
+  ENVOY_HIDDEN,
+  ENVOY_NOTES,
   FISH_CHOKE,
   FISH_GAPE,
   FISH_SPRAY,
@@ -8,10 +10,15 @@ import {
   ISLAND_DIVE,
   ISLAND_EMERGE,
   isFlying,
+  MIRROR_CALM,
+  MOBS,
   MOTH_LURED,
   PHYSICS,
+  QUEEN_SOOTHED,
+  QUEEN_WEEP,
   ROOSTER_CROW,
   ROOSTER_DIVE,
+  SINGER_SONG,
 } from '@ctl/shared';
 import type { ClassId, Mob, MobAi } from '@ctl/shared';
 import { heroFrameAt } from '../art/characters/hero/hero-clips';
@@ -53,6 +60,9 @@ const STUCK_CLIPS: Partial<Record<MobAi, MobClip>> = { pincer: 'act', lunge: 'ta
 export const hasJustLanded = (animation: MobAnimation, mob: Mob) =>
   animation.state === 'act' && mob.state !== 'act' && LUNGING_AIS.includes(mob.def.ai);
 
+/** Bóng của trùm cũ diễn đúng điệu bộ của con trùm nó giả. */
+export const fightingStyle = ({ def }: Mob): MobAi => (def.echoOf ? MOBS[def.echoOf].ai : def.ai);
+
 export function playMobClip(animation: MobAnimation, clip: MobClip) {
   animation.action = clip;
   animation.actionTime = 0;
@@ -84,11 +94,16 @@ const HOWLING_ATTACKS: Partial<Record<MobAi, number>> = {
   fishHead: FISH_GAPE,
   heart: HEART_ACID,
   rooster: ROOSTER_CROW,
+  sing: SINGER_SONG,
+  weep: QUEEN_WEEP,
+  envoy: ENVOY_NOTES,
 };
 /** Đoạn báo trước đòn đánh. Trùm có nhiều đòn nên mỗi đòn một điệu bộ. */
-function windUpClip({ def, attackIndex }: Mob): MobClip {
-  if (def.ai === 'dragon') return attackIndex % 2 ? 'howl' : attackIndex === 2 ? 'tail' : 'wind';
-  return HOWLING_ATTACKS[def.ai] === attackIndex ? 'howl' : 'wind';
+function windUpClip(mob: Mob): MobClip {
+  const { attackIndex } = mob;
+  const style = fightingStyle(mob);
+  if (style === 'dragon') return attackIndex % 2 ? 'howl' : attackIndex === 2 ? 'tail' : 'wind';
+  return HOWLING_ATTACKS[style] === attackIndex ? 'howl' : 'wind';
 }
 
 /** Mấy loài không nghỉ sau đòn này mà quay lại rình ngay: lấy đà xong vẫn phải diễn nốt cú đánh. */
@@ -101,11 +116,13 @@ const QUICK_ATTACKS: Partial<Record<MobAi, number>> = {
 const strikesWithoutRest = ({ def, state, attackIndex }: Mob, previous: Mob['state']) =>
   previous === 'wind' && state === 'chase' && QUICK_ATTACKS[def.ai] === attackIndex;
 
-/** Lúc quái nằm bẹp chịu đòn suốt quãng nghỉ: cháy cánh, nghẹn sắt nung, ngã sau cú bổ nhào. */
+/** Lúc quái nằm bẹp chịu đòn suốt quãng nghỉ: cháy cánh, nghẹn sắt nung, ngã sau cú bổ nhào, vừa bị vạch mặt. */
 const DOWNED_ATTACKS: Partial<Record<MobAi, number | 'any'>> = {
   moth: MOTH_LURED,
   fishHead: FISH_CHOKE,
   rooster: 'any',
+  weep: QUEEN_SOOTHED,
+  envoy: ENVOY_HIDDEN,
 };
 function isDowned({ def, state, attackIndex }: Mob) {
   const attack = DOWNED_ATTACKS[def.ai];
@@ -229,6 +246,9 @@ export function nextMobFrame(animation: MobAnimation, mob: Mob, clips: MobSheet[
   return clips.idle.firstFrame + Math.floor((animation.idleCycle % 1) * clips.idle.frameCount);
 }
 
+/** Kẻ trong ký ức đã thôi đánh, đang ngồi đối diện với mình. */
+export const isAtPeace = ({ def, attackIndex }: Mob) => def.ai === 'mirror' && attackIndex === MIRROR_CALM;
+
 /** Tâm ma mượn hình của chính người chơi nên dùng các đoạn của nhân vật. */
 export function nextHeartDemonFrame(
   animation: MobAnimation,
@@ -245,6 +265,7 @@ export function nextHeartDemonFrame(
   const speed = Math.abs(mob.body.vx);
   animation.walkCycle += (dt * speed) / PHYSICS.run;
   const isUltimate = mob.attackIndex === HEART_DEMON_ULTIMATE;
+  if (mob.state === 'rest' && isAtPeace(mob)) return heroFrameAt(classId, 'sit', animation.stateTime);
   if (mob.state === 'act') return heroFrameAt(classId, 'dash', animation.stateTime);
   if (mob.state === 'wind' && isUltimate) return heroFrameAt(classId, 'cast5', animation.stateTime);
   if (mob.state === 'wind') return heroFrameAt(classId, 'atk2', Math.min(0.12, animation.stateTime * 0.4));

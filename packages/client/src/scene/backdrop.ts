@@ -25,8 +25,9 @@ const MIST_LAYERS = 2;
 const CLOUD_COUNT = 6;
 const CLOUD_SHAPES = 3;
 
-/** Nơi kín hoặc âm u: không có mây và chim. */
-export const isGloomy = (theme: Theme) => ['cave', 'storm', 'crystal', 'ruin'].includes(theme);
+/** Nơi kín, dưới nước hoặc đêm khuya: không có mây và chim. */
+const GLOOMY_THEMES: Theme[] = ['cave', 'storm', 'crystal', 'ruin', 'abyss', 'memory'];
+export const isGloomy = (theme: Theme) => GLOOMY_THEMES.includes(theme);
 
 export class Backdrop {
   private sky: SceneImage | null = null;

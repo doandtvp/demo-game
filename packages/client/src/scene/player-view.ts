@@ -1,5 +1,5 @@
 /** Hình của chính người chơi, kèm phi kiếm, hộ thể, vòng tọa thiền và bụi dưới chân. */
-import { isHidden } from '@ctl/shared';
+import { isHidden, isSittingInPeace } from '@ctl/shared';
 import * as Phaser from 'phaser';
 import { CLASS_EFFECTS } from '../effects/class-effects';
 import type { Aura } from '../effects/class-effects';
@@ -128,6 +128,7 @@ export class PlayerView {
         vx: motion.vx,
         vy: motion.vy,
         calm: game.combatTimer <= 0 && !this.scene.app.ui.isBlocking,
+        seated: isSittingInPeace(game),
       },
       dt,
     );

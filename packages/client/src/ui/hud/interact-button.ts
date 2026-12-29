@@ -22,6 +22,11 @@ const PROP_ACTIONS: Record<Prop['kind'], string> = {
   lure_lamp: 'Thắp đèn mồi',
   furnace: 'Lấy sắt nung',
   beacon: 'Thắp lại đèn',
+  shell: 'Nhặt lệ ngọc',
+  vent: '',
+  giant_clam: '',
+  sky_shard: 'Áp tay vào mảnh trời',
+  glowing_child: '',
 };
 
 function portalAction({ name, to }: Portal) {

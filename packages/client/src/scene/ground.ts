@@ -18,10 +18,10 @@ const GRASS_THRESHOLD = 0.42;
 const GRASS_SWAY_FRAMES = 12;
 const GRASS_BENT_LEFT = 12;
 const GRASS_BENT_RIGHT = 13;
-const BARE_THEMES: MapDef['theme'][] = ['cave', 'storm', 'crystal', 'sect', 'harbor', 'sea'];
+const BARE_THEMES: MapDef['theme'][] = ['cave', 'storm', 'crystal', 'sect', 'harbor', 'sea', 'abyss'];
 /** Điện thoại: phần đất nối thêm bên dưới, che chỗ các nút bấm. */
 const FLOOR_STRIP_HEIGHT = 64;
-const FLOOR_STRIP_COUNT = 3;
+const FLOOR_STRIP_COUNT = 4;
 
 interface Grass {
   image: SceneImage;
@@ -38,16 +38,18 @@ export class Ground {
   private treesByMap = new Map<string, TreePlacement[]>();
   constructor(private scene: WorldScene) {}
 
+  /** Cảnh đổi mà đất giữ nguyên thì `map` là bản đồ cũ với `theme` khác. */
   build(map: MapDef) {
     this.destroy();
+    const key = groundTexture(map);
     this.bake(map);
     if (isTouch) {
       for (let i = 0; i < FLOOR_STRIP_COUNT; i++) {
-        this.addLayer(`map_${map.id}_s`, 0, map.tiles.h * TILE + i * FLOOR_STRIP_HEIGHT);
+        this.addLayer(key + '_s', 0, map.tiles.h * TILE + i * FLOOR_STRIP_HEIGHT);
       }
     }
-    this.addLayer(`map_${map.id}_b`, 0);
-    this.addLayer(`map_${map.id}_f`, 4);
+    this.addLayer(key + '_b', 0);
+    this.addLayer(key + '_f', 4);
     this.plantTrees(map);
     this.plantGrass(map);
   }
@@ -72,17 +74,18 @@ export class Ground {
   }
   private bake(map: MapDef) {
     const { textures } = this.scene;
-    if (textures.exists(`map_${map.id}_b`)) return;
+    const key = groundTexture(map);
+    if (textures.exists(key + '_b')) return;
     const { back, front, trees } = bakeMap(map);
-    textures.addCanvas(`map_${map.id}_b`, back);
-    textures.addCanvas(`map_${map.id}_f`, front);
+    textures.addCanvas(key + '_b', back);
+    textures.addCanvas(key + '_f', front);
     if (isTouch) {
-      textures.addCanvas(`map_${map.id}_s`, drawFloorStrip(back, front));
+      textures.addCanvas(key + '_s', drawFloorStrip(back, front));
     }
-    this.treesByMap.set(map.id, trees);
+    this.treesByMap.set(key, trees);
   }
   private plantTrees(map: MapDef) {
-    for (const { kind, seed, x, y } of this.treesByMap.get(map.id)!) {
+    for (const { kind, seed, x, y } of this.treesByMap.get(groundTexture(map))!) {
       const key = `tree_${kind}_${seed}`;
       if (!this.scene.textures.exists(key)) {
         const sheet = bakeTreeSway(kind, seed);
@@ -149,6 +152,8 @@ export class Ground {
     tuft.image.setFrame(frame, false, false);
   }
 }
+
+const groundTexture = ({ id, theme }: MapDef) => `map_${id}_${theme}`;
 
 /** Hàng đất đầu tiên có khoảng trống bên trên, tính từ trên xuống. */
 function surfaceRow(tiles: TileMap, column: number): number | null {

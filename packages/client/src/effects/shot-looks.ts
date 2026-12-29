@@ -47,4 +47,9 @@ export const SHOT_LOOKS: Record<Shot['kind'], ShotLook> = {
   wave: { effect: 'soundBlade', trailColor: ROSE, hitColor: ROSE, origin: [0.82, 0.5] },
   iron: { effect: 'ironShot', trailColor: 0xff8a38, hitColor: 0xffc070, origin: [0.7, 0.5] },
   feather: { effect: 'featherShot', trailColor: 0xb8f0e4, hitColor: 0xe8fff8, origin: [0.68, 0.5] },
+  bubble: { effect: 'bubbleShot', trailColor: 0x8ce8f0, rotates: false, hitColor: 0xd4fcff, origin: [0.66, 0.5] },
+  // nốt thấp và nốt cao phải phân biệt được bằng mắt nên hình không cao quá vùng trúng
+  flute: { effect: 'fluteNote', trailColor: BLOOD, scale: 0.8, rotates: false, hitColor: BLOOD, origin: [0.7, 0.5] },
+  pearl: { effect: 'pearlShot', trailColor: 0xa8f4ff, hitColor: 0xd8fcff },
+  shard: { effect: 'coralShard', trailColor: 0xff8a70, scale: 0.8, hitColor: 0xffb090 },
 };

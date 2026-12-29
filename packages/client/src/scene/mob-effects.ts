@@ -1,7 +1,7 @@
 /** Hạt và vệt sáng bám theo thân quái: cháy, chảy máu, vỡ thế thủ, nổi giận, khí của thủ lĩnh, và nét riêng của từng loại. */
 import type { Mob, MobAi } from '@ctl/shared';
 import { GOLD } from '../effects/colors';
-import { isDisguised } from './mob-animation';
+import { fightingStyle, isDisguised } from './mob-animation';
 import { leaderTint } from './mob-views';
 import type { MobView } from './mob-views';
 import { leaveGhost, loopFrame } from './scene-kit';
@@ -76,7 +76,7 @@ export function leakDemonAura({ effects }: WorldScene, { x, y }: MobView, dt: nu
 }
 
 export function playMobEffects(scene: WorldScene, mob: Mob, view: MobView, dt: number) {
-  const { ai } = mob.def;
+  const ai = fightingStyle(mob);
   if (ai === 'dragon') {
     breatheIce(scene, mob, view, dt);
   }

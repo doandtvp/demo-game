@@ -196,7 +196,7 @@ export class App {
     this.farming.farm?.recordGains(events);
     for (const event of events) {
       if (event.type === 'map') {
-        this.audio.mood = game.map.theme;
+        this.audio.mood = game.dungeonView?.scenery ?? game.map.theme;
       }
       if (!this.farming.isInBackground) {
         this.scene.onEvent(event);
@@ -214,7 +214,7 @@ export class App {
     const { game } = this;
     if (!game) return;
     this.guide = currentGuide(game);
-    this.waypoint = game.tribulation ? null : nextWaypoint(game, this.guide);
+    this.waypoint = game.tribulation ? null : nextWaypoint(game, this.guide, this.waypoint);
   }
 
   // ---------- Vòng lặp ----------

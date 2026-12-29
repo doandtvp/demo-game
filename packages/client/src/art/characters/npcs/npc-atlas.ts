@@ -17,6 +17,7 @@ import { suTonHongHoang } from './su-ton-hong-hoang';
 import { suTonKiem } from './su-ton-kiem';
 import { suTonPhap } from './su-ton-phap';
 import { thamSuong } from './tham-suong';
+import { thanhChu } from './thanh-chu';
 import { toLinh } from './to-linh';
 import { toMoc } from './to-moc';
 import { trucOng } from './truc-ong';
@@ -41,6 +42,7 @@ const NPC_ART: Record<Exclude<NpcId, 'su_ton'> | `su_ton_${SectId}`, NpcArt> = {
   ca_loc: caLoc,
   tham_suong: thamSuong,
   giu_den: giuDen,
+  thanh_chu: thanhChu,
 };
 
 const atlases = new Map<string, Atlas>();

@@ -72,7 +72,7 @@ class BodyPainter {
     this.drawSleeve(joints.backShoulder, joints.backElbow, joints.backHand, darkRobe);
     if (pose.sit) {
       this.drawCrossedLegs();
-    } else {
+    } else if (!look.legless) {
       this.drawRobeTail();
       this.drawBackLeg();
       this.drawFrontLeg();

@@ -21,6 +21,7 @@ const HAZARD_COLORS: Record<Hazard['kind'], number> = {
   spout: 0x7fd4ff,
   tail: 0x8ff0d8,
   acid: 0xd0f060,
+  tear: 0xa8ecff,
 };
 /** Nước hay dịch vị dâng thì vẽ cả mặt sóng, không vẽ vòng trận. */
 const RISING_LIQUIDS: Partial<Record<Hazard['kind'], { body: number; light: number; foam: number }>> = {
@@ -40,6 +41,7 @@ const BEAM_HEIGHTS: Partial<Record<Hazard['kind'], number>> = {
   blood: 150,
   fire: 240,
   spout: 220,
+  tear: 130,
 };
 
 interface HazardView {

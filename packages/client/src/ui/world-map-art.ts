@@ -14,14 +14,16 @@ export const MAP_POSITIONS: Partial<Record<MapId, [x: number, y: number]>> = {
   tien_mon: [262, 34],
   huyet_lam: [184, 50],
   co_chien: [104, 36],
-  vong_hai: [64, 48],
+  vong_hai: [80, 47],
   toai_tinh: [24, 24],
   da_minh: [22, 57],
+  tram_thien: [24, 86],
 };
 /** Mấy hòn đảo nằm sát nhau: ghim đứng ngay trên đảo để khỏi lấn sang đảo phía trên, tên có khi phải ghi ở trên. */
 export const CROWDED_ISLES: Partial<Record<MapId, 'name-above' | 'name-below'>> = {
   toai_tinh: 'name-above',
-  da_minh: 'name-below',
+  da_minh: 'name-above',
+  tram_thien: 'name-above',
 };
 const INK_BROWN = '#4a3018';
 const WASH = '#b9a06c';
@@ -56,6 +58,7 @@ function drawWorldMap(visited: readonly MapId[]) {
   drawHarbor(brush);
   drawStarIslets(brush);
   drawLighthouseIsle(brush);
+  drawSunkenPalace(brush);
   drawClouds(brush);
   drawFog(brush, visited);
   drawCompass(brush);
@@ -92,8 +95,8 @@ function drawFarMountains(brush: Brush) {
 }
 
 /** Biển ở góc trái trên: bờ ngoằn ngoèo, sóng vẽ bằng nét mực ngắn. */
-const coastAt = (y: number) => 54 + Math.sin(y * 0.11) * 5 + Math.sin(y * 0.29) * 2 - Math.max(0, y - 66) * 2.6;
-const SEA_BOTTOM = 86;
+const coastAt = (y: number) => 54 + Math.sin(y * 0.11) * 5 + Math.sin(y * 0.29) * 2 - Math.max(0, y - 77) * 2.6;
+const SEA_BOTTOM = 97;
 function drawSea({ pixels }: Brush) {
   for (let y = 0; y < SEA_BOTTOM; y++) {
     const coast = coastAt(y);
@@ -337,6 +340,20 @@ function drawLighthouseIsle({ pixels }: Brush) {
   ]) {
     pixels.rect(x, y - 1, 1, 3, '#e8f4ec').rect(x - 1, y - 2, 3, 1, '#b088e0');
   }
+}
+
+/** Trầm Thiên Cung: xoáy nước, dưới đáy xoáy thấy mái cung và ánh đèn. */
+function drawSunkenPalace({ pixels }: Brush) {
+  pixels
+    .ellipse(20, 87, 12, 6, '#5f8790')
+    .ellipse(20, 87, 10, 4, '#35586c')
+    .ellipse(20, 88, 7, 3, '#1f3a50')
+    .triangle(12, 89, 28, 89, 20, 80, INK_BROWN)
+    .triangle(14, 88, 26, 88, 20, 81, '#5cb8b0')
+    .rect(16, 89, 9, 3, '#efe2c0')
+    .rect(19, 89, 3, 3, '#ffd45a')
+    .rect(9, 84, 4, 1, '#e8f4ec')
+    .rect(26, 91, 4, 1, '#e8f4ec');
 }
 
 function drawClouds(brush: Brush) {

@@ -77,35 +77,30 @@ export function drawCloud(seed: number): HTMLCanvasElement {
   return pixels.canvas;
 }
 
+const MIST_COLORS: Partial<Record<Theme, string>> = {
+  cave: '#4a3f78',
+  crystal: '#2a8090',
+  ruin: '#8a3a48',
+  maple: '#ffb088',
+  storm: '#7a6090',
+  bamboo: '#cfe8c8',
+  sea: '#e8c4b8',
+  isle: '#8a9ad0',
+  abyss: '#4aa8c8',
+  memory: '#8a98c8',
+};
 export function drawMist(t: Theme): HTMLCanvasElement {
   const pixels = new PixelCanvas(512, 90);
   const random = seededRandom(5);
-  const c =
-    t === 'cave'
-      ? '#4a3f78'
-      : t === 'crystal'
-        ? '#2a8090'
-        : t === 'ruin'
-          ? '#8a3a48'
-          : t === 'maple'
-            ? '#ffb088'
-            : t === 'storm'
-              ? '#7a6090'
-              : t === 'bamboo'
-                ? '#cfe8c8'
-                : t === 'sea'
-                  ? '#e8c4b8'
-                  : t === 'isle'
-                    ? '#8a9ad0'
-                    : '#ffffff';
+  const color = MIST_COLORS[t] ?? '#ffffff';
   for (let k = 0; k < 34; k++) {
     const x = random() * 512;
     const y = 25 + random() * 45;
     const w = 50 + random() * 110;
     for (const o of [-512, 0, 512]) {
       const gradient = pixels.context.createRadialGradient(x + o, y, 0, x + o, y, w);
-      gradient.addColorStop(0, hexWithAlpha(c, 0.13));
-      gradient.addColorStop(1, hexWithAlpha(c, 0));
+      gradient.addColorStop(0, hexWithAlpha(color, 0.13));
+      gradient.addColorStop(1, hexWithAlpha(color, 0));
       pixels.context.save();
       pixels.context.setTransform(1, 0, 0, 0.32, 0, y * 0.68);
       pixels.context.fillStyle = gradient;

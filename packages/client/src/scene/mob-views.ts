@@ -1,16 +1,28 @@
 /** Hình của quái: thân, bóng, tên, thanh máu và dấu hiệu sắp ra đòn. */
-import * as Phaser from 'phaser';
-import { elementMultiplier, ELEMENTS, isFlying, LEADER_MOVE, levelThreat, mobName, MOBS, RANK_SIZE } from '@ctl/shared';
-import type { ElementId, MapDef, Mob, MobId, Rank } from '@ctl/shared';
+import {
+  elementMultiplier,
+  ELEMENTS,
+  isFlying,
+  isHeartDemon,
+  LEADER_MOVE,
+  levelThreat,
+  mobName,
+  MOBS,
+  RANK_SIZE,
+} from '@ctl/shared';
+import type { ElementId, MapDef, Mob, MobDef, MobId, Rank } from '@ctl/shared';
 import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
 import { lerp } from '../art/drawing/math';
 import { drawElementSign } from '../art/icons/element-sign';
 import { mobSheet } from '../art/mobs/mob-sheets';
 import type { MobSheet } from '../art/mobs/mob-sheets';
 import type { ArtMobId } from '../art/mobs/mob-table';
+import { isInDisguise } from './illusion-views';
 import {
   createMobAnimation,
+  fightingStyle,
   hasJustLanded,
+  isAtPeace,
   isDisguised,
   nextHeartDemonFrame,
   nextMobFrame,
@@ -19,6 +31,7 @@ import {
 import type { MobAnimation } from './mob-animation';
 import { leakDemonAura, leakStatusParticles, playMobEffects } from './mob-effects';
 import { drawRestraint } from './mob-restraint';
+import { bodyAlpha, tintMob } from './mob-tint';
 import { createLabel, createShadow, ensureAtlasTexture, ensureTexture, loopFrame, placeShadow } from './scene-kit';
 import type { SceneImage, SceneLabel } from './scene-kit';
 import { effectTexture, elementTexture, particleTexture } from './texture-keys';
@@ -58,12 +71,11 @@ const LEADER_TINTS: Partial<Record<MobId, number>> = {
   am_binh: 0x7ff0d0,
   ngao_dao: 0x6ad8d0,
   diep_hau: 0xc090ff,
+  giao_nhan_hau: 0x9fe8ff,
 };
 const DEFAULT_LEADER_TINT = 0xffb060;
 export const leaderTint = (type: MobId, fallback = DEFAULT_LEADER_TINT) => LEADER_TINTS[type] ?? fallback;
 
-/** Tâm ma không có hình riêng: nó mang hình chính người chơi. */
-const HEART_DEMON: MobId = 'tam_ma';
 const TRAINING_DUMMY: MobId = 'moc_nhan';
 const LABEL_COLORS = { elite: '#ffb84d', dangerous: '#ff8a7a', normal: '#f0e8e0' };
 /** Tên thủ lĩnh nói ngay có nên đánh không: đỏ là nó hơn cấp, vàng là ngang sức, xanh là đã dễ. */
@@ -121,11 +133,7 @@ export class MobViews {
 
   /** Xếp hàng vẽ trước hình các loại quái có trên bản đồ: con thường trước, rồi tinh anh, rồi thủ lĩnh. */
   preload(map: MapDef) {
-    const types = new Set<MobId>([
-      ...map.spawns.map(spawn => spawn.mob),
-      ...(map.rooms ?? []).flatMap(room => room.waves.flat().map(group => group.mob)),
-    ]);
-    types.delete(HEART_DEMON);
+    const types = mobTypesOn(map).filter(type => !isHeartDemon({ def: MOBS[type] }));
     const mayBeElite = (type: MobId) => !MOBS[type].boss && type !== TRAINING_DUMMY;
     for (const rank of [0, 1, 2] as const) {
       for (const type of types) {
@@ -141,18 +149,18 @@ export class MobViews {
   private create(mob: Mob): MobView {
     const { scene } = this;
     const { character } = scene.gameState;
-    const isHeartDemon = mob.type === HEART_DEMON;
-    const texture = isHeartDemon
+    const isMirrored = isHeartDemon(mob);
+    const texture = isMirrored
       ? scene.wardrobe.textureFor({ classId: character.classId, robe: 0, weapon: 0, shadow: true }, true)!
       : particleTexture('dot');
     const view: MobView = {
       sheet: null,
-      hasOwnSheet: isHeartDemon,
+      hasOwnSheet: isMirrored,
       scale: 1,
       sprite: scene.add
         .image(0, 0, texture, 0)
         .setDepth(mob.def.boss ? 19 : 20)
-        .setVisible(isHeartDemon),
+        .setVisible(isMirrored),
       shadow: createShadow(scene),
       aura: null,
       breath: null,
@@ -170,7 +178,7 @@ export class MobViews {
       x: 0,
       y: 0,
     };
-    if (isHeartDemon) {
+    if (isMirrored) {
       view.sprite.setOrigin(HERO_FRAME.anchorX / HERO_FRAME.w, HERO_FRAME.anchorY / HERO_FRAME.h);
     }
     if (mob.rank === 2) {
@@ -202,7 +210,7 @@ export class MobViews {
   }
   /** Lấy hình cho một con: bản của bậc nó nếu đã vẽ xong, chưa thì mượn bản thường phóng lên. */
   private assignSheet(view: MobView, mob: Mob) {
-    const type = mob.type as ArtMobId;
+    const type = (mob.def.echoOf ?? mob.type) as ArtMobId;
     const isNear = Math.abs(view.x - this.scene.playerX) < this.scene.viewWidth * 0.62;
     // con ở ngay trước mắt thì vẽ luôn, trừ khi còn hình khác để mượn tạm
     const drawNow = isNear && (!mob.rank || !mobSheet(type, 0, false));
@@ -227,7 +235,7 @@ export class MobViews {
     this.targetRing.setVisible(false);
     this.targetElement.setVisible(false);
     for (const mob of game.mobs) {
-      if (!game.isMobActive(mob)) continue;
+      if (!game.isMobActive(mob) || isInDisguise(mob)) continue;
       liveIds.add(mob.id);
       this.draw(mob, this.views.get(mob.id) ?? this.create(mob), dt);
     }
@@ -246,7 +254,7 @@ export class MobViews {
     if (!view.hasOwnSheet) {
       this.assignSheet(view, mob);
     }
-    if (mob.type !== HEART_DEMON && !view.sheet) {
+    if (!isHeartDemon(mob) && !view.sheet) {
       view.label.setVisible(false);
       return;
     }
@@ -261,17 +269,19 @@ export class MobViews {
       .setVisible(!isDisguised(mob));
     playMobEffects(this.scene, mob, view, dt);
     this.drawStatus(mob, view, dt);
-    if (mob.id === this.scene.gameState.targetId && !isDisguised(mob)) {
+    if (mob.id === this.scene.gameState.targetId && !isDisguised(mob) && !isAtPeace(mob)) {
       this.placeTargetRing(mob, view);
       this.placeTargetElement(mob, view.label);
     }
   }
   private nextFrame(mob: Mob, view: MobView, dt: number): number {
     const { scene } = this;
-    if (mob.type === HEART_DEMON) {
+    if (isHeartDemon(mob)) {
       const { classId } = scene.gameState.character;
       const frame = nextHeartDemonFrame(view.animation, mob, classId, scene.clock, dt);
-      leakDemonAura(scene, view, dt);
+      if (!isAtPeace(mob)) {
+        leakDemonAura(scene, view, dt);
+      }
       scene.wardrobe.markWorn(view.sprite.texture.key);
       return frame;
     }
@@ -285,28 +295,28 @@ export class MobViews {
   }
   private drawBody(mob: Mob, view: MobView, frame: number, dt: number) {
     const { x, y, sprite, animation } = view;
-    const { ai } = mob.def;
+    const style = fightingStyle(mob);
     const isWindingUp = mob.state === 'wind';
-    view.facing += (mob.face - view.facing) * Math.min(1, dt * (ai === 'dragon' ? 9 : 20));
+    view.facing += (mob.face - view.facing) * Math.min(1, dt * (style === 'dragon' ? 9 : 20));
     if (Math.abs(mob.face - view.facing) < 0.12) {
       view.facing = mob.face;
     }
     // đang quay người thì hẹp lại, nhưng không bao giờ mỏng tới mức biến mất
     const turn = Math.abs(view.facing) < 0.3 ? 0.3 * Math.sign(view.facing || mob.face) : view.facing;
     // quái nổ phồng to dần trước khi nổ
-    const swell = ai === 'bomb' && isWindingUp ? 1 + animation.stateTime * 0.45 : 1;
+    const swell = style === 'bomb' && isWindingUp ? 1 + animation.stateTime * 0.45 : 1;
     const tremble = isWindingUp ? Math.sin(this.scene.clock * 60) * (swell > 1 ? 1.6 : 0.7) : 0;
     const appear = spawnProgress(mob);
     sprite
       .setPosition(x + tremble, y + 0.5)
       .setFrame(frame, false, false)
       .setScale(turn * view.scale * swell, view.scale * swell * (0.4 + 0.6 * appear))
-      .setAlpha(appear * (ai === 'blink' && mob.state === 'act' ? 0.35 : 1));
+      .setAlpha(appear * bodyAlpha(mob));
     view.flashTimer = Math.max(0, view.flashTimer - dt);
     const blinkSpeed = 18 + animation.stateTime * 60;
     const isBlinkingWhite = swell > 1 && Math.sin(animation.stateTime * blinkSpeed) > 0.3;
     tintMob(sprite, mob, view.flashTimer > 0 || isBlinkingWhite);
-    const shadowWidth = mob.body.w * (ai === 'dragon' ? 2.1 : 1.5);
+    const shadowWidth = mob.body.w * (style === 'dragon' ? 2.1 : 1.5);
     placeShadow(view.shadow, this.scene.gameState.map.tiles, x, isFlying(mob) ? y - 6 : y, shadowWidth);
     this.sink(view, sunkFraction(animation, mob));
   }
@@ -393,28 +403,21 @@ export class MobViews {
   }
 }
 
+/** Các loại quái có thể gặp trên bản đồ. Có Tả Sứ thì có cả những bóng hắn gọi ra. */
+export function mobTypesOn(map: MapDef): MobId[] {
+  const types = new Set<MobId>([
+    ...map.spawns.map(spawn => spawn.mob),
+    ...(map.rooms ?? []).flatMap(room => room.waves.flat().map(group => group.mob)),
+  ]);
+  if ([...types].some(type => MOBS[type].ai === 'envoy')) {
+    for (const { echoOf } of Object.values<MobDef>(MOBS)) {
+      if (echoOf) {
+        types.add(echoOf);
+      }
+    }
+  }
+  return [...types];
+}
+
 /** Mới mọc lại thì to dần từ 0 tới 1. */
 const spawnProgress = (mob: Mob) => (mob.spawnTimer > 0 ? 1 - mob.spawnTimer / 0.4 : 1);
-
-function tintMob(sprite: SceneImage, mob: Mob, isWhite: boolean) {
-  if (isWhite) {
-    sprite.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-    return;
-  }
-  sprite.setTintMode(Phaser.TintModes.MULTIPLY);
-  if (mob.rootTimer > 0 && mob.heldBy === 'ice') {
-    sprite.setTint(0x9fdcff);
-  } else if (mob.brokenTimer > 0) {
-    sprite.setTint(0xffd0a0);
-  } else if (mob.slowTimer > 0) {
-    sprite.setTint(0xb8e0ff);
-  } else if (mob.burn.timer > 0) {
-    sprite.setTint(0xffb080);
-  } else if (mob.rank === 1) {
-    sprite.setTint(0xffe2a8);
-  } else if (mob.def.boss && mob.enraged) {
-    sprite.setTint(0xffa8a8);
-  } else {
-    sprite.clearTint();
-  }
-}

@@ -35,6 +35,10 @@ export function playMobDeath(scene: WorldScene, event: EventOf<'die'>) {
   if (mobType === SLEEPWALKER) {
     scene.damageNumbers.add('Tỉnh!', x, y - 34, { size: 10, top: 0xffffff, bottom: 0x9cf0d8, duration: 1.1 });
   }
+  if (MOBS[mobType].illusion) {
+    scene.illusions.crack(mobId);
+    return;
+  }
   const tier = MOBS[mobType].boss ? 'boss' : RANK_TIERS[rank];
   const style = DEATH_STYLES[tier];
   collapseBody(scene, mobId);

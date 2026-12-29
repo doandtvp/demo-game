@@ -1,7 +1,7 @@
 /** Cảnh chơi: giữ các phần của cảnh và gọi chúng theo đúng thứ tự mỗi khung hình. Không chứa luật chơi. */
 import * as Phaser from 'phaser';
-import { NetGame, TILE, TRIBULATIONS } from '@ctl/shared';
-import type { Game, GameEvent, MapDef, Mob } from '@ctl/shared';
+import { ENVOY_SCENERIES, isHeartDemon, MOBS, NetGame, TILE, TRIBULATIONS } from '@ctl/shared';
+import type { Game, GameEvent, MapDef, MapTheme, Mob } from '@ctl/shared';
 import type { App } from '../app/app';
 import { lerp } from '../art/drawing/math';
 import type { Point } from '../art/drawing/math';
@@ -21,8 +21,10 @@ import { ExpCounter } from './exp-counter';
 import { Ground } from './ground';
 import { GuideArrow } from './guide-arrow';
 import { HazardViews } from './hazard-views';
+import { IllusionViews } from './illusion-views';
+import { LiftViews } from './lift-views';
 import { MapObjects } from './map-objects';
-import { MobViews } from './mob-views';
+import { mobTypesOn, MobViews } from './mob-views';
 import { PlayerView } from './player-view';
 import { RemotePlayers } from './remote-players';
 import { ensureTexture, groundBelow } from './scene-kit';
@@ -63,6 +65,7 @@ export class WorldScene extends Phaser.Scene {
 
   player!: PlayerView;
   mobs!: MobViews;
+  illusions!: IllusionViews;
   ground!: Ground;
   speech!: SpeechBubbles;
   darkness!: Darkness;
@@ -70,6 +73,7 @@ export class WorldScene extends Phaser.Scene {
   private backdrop!: Backdrop;
   private ambience!: Ambience;
   private water!: Water;
+  private lifts!: LiftViews;
   private mapObjects!: MapObjects;
   private shots!: ShotViews;
   private drops!: DropViews;
@@ -77,6 +81,8 @@ export class WorldScene extends Phaser.Scene {
   private guideArrow!: GuideArrow;
 
   private builtMapId = '';
+  /** Cảnh vật đang dựng; Tả Sứ đổi được cảnh mà bản đồ vẫn là một. */
+  private builtTheme: MapTheme | null = null;
   private slowFrames = 0;
 
   constructor() {
@@ -116,6 +122,7 @@ export class WorldScene extends Phaser.Scene {
 
     this.player = new PlayerView(this);
     this.mobs = new MobViews(this);
+    this.illusions = new IllusionViews(this);
     this.remotePlayers = new RemotePlayers(this);
     this.speech = new SpeechBubbles(this);
     this.shots = new ShotViews(this);
@@ -127,6 +134,7 @@ export class WorldScene extends Phaser.Scene {
     this.mapObjects = new MapObjects(this);
     this.ambience = new Ambience(this);
     this.water = new Water(this);
+    this.lifts = new LiftViews(this);
     this.darkness = new Darkness(this);
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onPointerDown(pointer));
@@ -207,25 +215,42 @@ export class WorldScene extends Phaser.Scene {
   }
   private buildMap(map: MapDef) {
     this.builtMapId = map.id;
-    for (const part of [this.mobs, this.shots, this.drops, this.hazards, this.remotePlayers, this.speech]) {
+    const { mobs, illusions, shots, drops, hazards, remotePlayers, speech } = this;
+    for (const part of [mobs, illusions, shots, drops, hazards, remotePlayers, speech]) {
       part.clear();
     }
     this.effects.clear();
     this.damageNumbers.clear();
-    this.backdrop.build(map);
-    this.ground.build(map);
+    if (mobTypesOn(map).some(type => MOBS[type].ai === 'envoy')) {
+      // lát nữa Tả Sứ đổi cảnh, vẽ sẵn để giữa trận không bị khựng
+      for (const theme of ENVOY_SCENERIES) {
+        this.buildLand({ ...map, theme });
+      }
+    }
+    const scenery = { ...map, theme: this.themeOf(map) };
+    this.buildLand(scenery);
     this.mapObjects.build(map);
-    this.ambience.build(map);
+    this.ambience.build(scenery);
     this.water.build(map);
+    this.lifts.build(map);
     this.darkness.build(map);
     const { motion, character } = this.gameState;
     this.camera.jumpTo(motion.x, motion.y - 30);
     this.mobs.preload(map);
-    if (TRIBULATIONS.some(tribulation => tribulation.map === map.id)) {
+    if (meetsHeartDemon(map)) {
       // tâm ma mượn hình người chơi, vẽ sẵn để lúc nó hiện ra không bị khựng
       this.wardrobe.textureFor({ classId: character.classId, robe: 0, weapon: 0, shadow: true }, true);
     }
     this.layoutScreen();
+  }
+
+  private themeOf(map: MapDef): MapTheme {
+    return this.gameState.dungeonView?.scenery ?? map.theme;
+  }
+  private buildLand(scenery: MapDef) {
+    this.builtTheme = scenery.theme;
+    this.backdrop.build(scenery);
+    this.ground.build(scenery);
   }
 
   // ---------- Mỗi khung hình ----------
@@ -241,6 +266,13 @@ export class WorldScene extends Phaser.Scene {
     if (this.builtMapId !== game.map.id) {
       this.buildMap(game.map);
     }
+    const theme = this.themeOf(game.map);
+    if (this.builtTheme !== theme) {
+      const scenery = { ...game.map, theme };
+      this.buildLand(scenery);
+      this.ambience.build(scenery);
+      this.layoutScreen();
+    }
     this.mapObjects.syncNpcs();
     this.placePlayer(game);
 
@@ -248,6 +280,7 @@ export class WorldScene extends Phaser.Scene {
     this.overlay.clear();
     this.player.update(actionDt);
     this.mobs.update(actionDt);
+    this.illusions.update();
     if (game instanceof NetGame) {
       this.remotePlayers.update(game, actionDt);
       this.speech.update(game, actionDt);
@@ -285,6 +318,7 @@ export class WorldScene extends Phaser.Scene {
     this.ground.update(dt, gust);
     this.ambience.update(dt, gust);
     this.water.update(dt);
+    this.lifts.update(dt);
     this.darkness.update(dt);
   }
   private adaptToSlowDevice(ms: number) {
@@ -323,6 +357,11 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 }
+
+/** Nơi có kẻ mang hình của chính người chơi. */
+const meetsHeartDemon = (map: MapDef) =>
+  TRIBULATIONS.some(tribulation => tribulation.map === map.id) ||
+  mobTypesOn(map).some(type => isHeartDemon({ def: MOBS[type] }));
 
 const isPointOnMob = ({ body }: Mob, x: number, y: number) =>
   Math.abs(body.x - x) < body.w / 2 + 10 && y < body.y + 8 && y > body.y - body.h - 12;

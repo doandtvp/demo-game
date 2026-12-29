@@ -2,6 +2,7 @@ import { PHYSICS } from '@ctl/shared';
 import type { WorldEffectName } from '@ctl/shared';
 import type { Point } from '../art/drawing/math';
 import { randomAngle } from '../scene/scene-kit';
+import { ABYSS_EFFECTS } from './abyss-effects';
 import { AMBER, ICE, LEAF, SKY, TEAL } from './colors';
 import { CORE_SKILL_EFFECTS } from './core-skill-effects';
 import { MUSIC_EFFECTS } from './music-effects';
@@ -102,6 +103,9 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
 
   // biển và đảo Dạ Minh
   ...SEA_EFFECTS,
+
+  // Trầm Thiên Cung
+  ...ABYSS_EFFECTS,
 };
 
 /** Bụi đổi bên theo tọa độ để một dãy gai không tung bụi cùng một phía. */

@@ -38,8 +38,9 @@ export function paintSolidTile(canvas: MapCanvas, x: number, y: number) {
   }
 }
 
-/** Ván thuyền, vách thịt và sân đá đã tự tô mặt trên, không có cỏ mọc. */
-const isPaved = ({ map, land }: MapCanvas, x: number, y: number) => land === 'isle' && isleGround(map, x, y) !== 'moss';
+/** Ván thuyền, vách thịt, sân đá và nền cung điện đã tự tô mặt trên, không có cỏ mọc. */
+const isPaved = ({ map, land }: MapCanvas, x: number, y: number) =>
+  land === 'abyss' || (land === 'isle' && isleGround(map, x, y) !== 'moss');
 
 function depthOf(canvas: MapCanvas, x: number, y: number) {
   let depth = 0;

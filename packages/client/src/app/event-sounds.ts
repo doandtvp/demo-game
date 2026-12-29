@@ -1,4 +1,4 @@
-import type { ClassId, EventOf, Game, GameEvent } from '@ctl/shared';
+import type { ClassId, EventOf, Game, GameEvent, PropKind } from '@ctl/shared';
 import type { AudioEngine } from '../audio/audio-engine';
 import type { SoundName } from '../audio/sound-effects';
 
@@ -41,6 +41,10 @@ const EFFECT_SOUNDS: Partial<Record<EventOf<'effect'>['effect'], SoundName>> = {
   tail: 'boom',
   crow: 'crow',
   whale: 'whale',
+  crackle: 'crackle',
+  song: 'lullaby',
+  soothe: 'heal',
+  tear: 'bubble',
 };
 const SWING_SOUNDS: Record<ClassId, SoundName> = {
   kiem: 'swing',
@@ -94,12 +98,23 @@ const SKILL_SOUNDS: Partial<Record<string, SoundName>> = {
   phuong_minh: 'strum',
   bach_quy: 'omen',
 };
+const MOTION_SOUNDS: Partial<Record<EventOf<'motion'>['motion'], SoundName>> = {
+  jump: 'jump',
+  airjump: 'airjump',
+  land: 'land',
+  dash: 'dash',
+  lift: 'bubble',
+};
+/** Bấm vào cơ quan; không ghi ở đây thì là tiếng lửa bén. */
+const DEVICE_SOUNDS: Partial<Record<PropKind, SoundName>> = { furnace: 'clang', shell: 'item' };
 const DUNGEON_SOUNDS: Partial<Record<EventOf<'dungeon'>['phase'], SoundName>> = {
   clear: 'level',
   open: 'bell',
   room: 'omen',
   wave: 'omen',
   timeout: 'fail',
+  scenery: 'portal',
+  advice: 'bell',
 };
 
 const EVENT_SOUNDS: { [Type in GameEvent['type']]?: SoundOf<EventOf<Type>> } = {
@@ -107,7 +122,7 @@ const EVENT_SOUNDS: { [Type in GameEvent['type']]?: SoundOf<EventOf<Type>> } = {
     if (!byPlayer) return 'hurt';
     return crit ? 'crit' : 'hit';
   },
-  motion: ({ motion }) => (motion === 'drop' ? null : motion),
+  motion: ({ motion }) => MOTION_SOUNDS[motion],
   swing: (_, { character }) => SWING_SOUNDS[character.classId],
   cast: ({ skill }, { classDef }) => SKILL_SOUNDS[classDef.skills[skill].id],
   effect: ({ effect }) => EFFECT_SOUNDS[effect],
@@ -124,7 +139,7 @@ const EVENT_SOUNDS: { [Type in GameEvent['type']]?: SoundOf<EventOf<Type>> } = {
   accept: 'accept',
   secret: 'secret',
   prop: ({ prop }) => (prop.kind === 'bell' || prop.kind === 'ring' ? 'bell' : 'item'),
-  device: ({ prop }) => (prop.kind === 'furnace' ? 'clang' : 'fire'),
+  device: ({ prop }) => DEVICE_SOUNDS[prop.kind] ?? 'fire',
   map: 'portal',
   heal: 'heal',
   warn: 'warn',

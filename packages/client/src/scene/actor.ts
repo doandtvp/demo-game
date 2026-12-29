@@ -21,6 +21,8 @@ export interface ActorState {
   vx: number;
   vy: number;
   calm: boolean;
+  /** Ngồi xuống ngay, không đợi đứng yên đủ lâu: đang ngồi đối diện với chính mình trong ký ức. */
+  seated?: boolean;
 }
 
 type ClipChoice = [clip: ClipName, time: number];
@@ -194,7 +196,8 @@ export class Actor {
       return ['run', this.runCycle];
     }
     this.restTime = pose.calm ? this.restTime + dt : 0;
-    return this.continueClip(this.restTime > SECONDS_UNTIL_SEATED ? 'sit' : 'idle', dt);
+    const isSeated = pose.seated || this.restTime > SECONDS_UNTIL_SEATED;
+    return this.continueClip(isSeated ? 'sit' : 'idle', dt);
   }
 
   update(x: number, y: number, face: number, pose: ActorState, dt: number) {

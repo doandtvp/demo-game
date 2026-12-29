@@ -1,3 +1,13 @@
+import {
+  bubbleColumnEffect,
+  bubbleShotEffect,
+  coralShardEffect,
+  crackleEffect,
+  fluteNoteEffect,
+  healingSongEffect,
+  pearlShotEffect,
+  tearSplashEffect,
+} from './abyss-effects';
 /** Danh sách mọi hiệu ứng. Thêm hiệu ứng mới: viết hàm ở file cùng nhóm rồi ghi vào một trong hai bảng. */
 import {
   attackOmenEffect,
@@ -184,6 +194,14 @@ const LATE_BUILDERS = {
   waterFall: waterFallEffect,
   fishTail: fishTailEffect,
   whaleBack: whaleBackEffect,
+  bubbleShot: bubbleShotEffect,
+  fluteNote: fluteNoteEffect,
+  pearlShot: pearlShotEffect,
+  coralShard: coralShardEffect,
+  tearSplash: tearSplashEffect,
+  crackle: crackleEffect,
+  healingSong: healingSongEffect,
+  bubbleColumn: bubbleColumnEffect,
 };
 
 export type EffectId = keyof typeof CORE_BUILDERS | keyof typeof LATE_BUILDERS;

@@ -1,6 +1,8 @@
 /** Đồ vật tương tác và vật rơi. */
 import type { PixelCanvas } from '../drawing/pixel-canvas';
 import { paintAll, sprite } from '../drawing/sprite';
+import { ABYSS_PROPS } from './abyss-props';
+import { ILLUSION_PROPS } from './illusion-props';
 
 /** Đèn mồi: cọc tre uốn cong, treo chiếc lồng đèn giấy dán cánh bướm. */
 function drawLureLamp(pixels: PixelCanvas, isLit: boolean) {
@@ -51,6 +53,8 @@ function drawBeacon(pixels: PixelCanvas, isLit: boolean) {
 
 /** Tên có đuôi _done là hình sau khi đã hái, mở hay phá. */
 const PROP_SPRITES = {
+  ...ABYSS_PROPS,
+  ...ILLUSION_PROPS,
   herb: sprite(20, 18, pixels =>
     pixels
       .line(10, 16, 10, 8, '#4f8a46', 2)

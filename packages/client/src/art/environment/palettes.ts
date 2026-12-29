@@ -18,7 +18,7 @@ export interface Palette {
   particle: string;
 }
 
-export type LandTheme = 'sect' | 'maple' | 'ruin' | 'crystal' | 'harbor' | 'sea' | 'isle';
+export type LandTheme = 'sect' | 'maple' | 'ruin' | 'crystal' | 'harbor' | 'sea' | 'isle' | 'abyss' | 'memory';
 
 const LAND_PALETTES: Record<LandTheme, Palette> = {
   sect: {
@@ -117,6 +117,33 @@ const LAND_PALETTES: Record<LandTheme, Palette> = {
     platformLight: '#a894a8',
     platformDark: '#322a40',
     particle: '#ffe6a0',
+  },
+  abyss: {
+    sky: ['#2c86a8', '#164a78', '#0c2248'],
+    hills: ['#1f5c80', '#174468', '#103054'],
+    top: '#7fb0ae',
+    topLight: '#d8f2e6',
+    dirt: '#41607e',
+    dirtDark: '#1c2c4a',
+    dirtLight: '#6488a4',
+    platform: '#a8803c',
+    platformLight: '#ffe29a',
+    platformDark: '#54401f',
+    particle: '#c8f6ff',
+  },
+  memory: {
+    sky: ['#0f1534', '#2e3a6a', '#8088ac'],
+    hills: ['#46527e', '#323c64', '#222a4c'],
+    sun: '#f6eed0',
+    top: '#5c8070',
+    topLight: '#b4cc9c',
+    dirt: '#4c4860',
+    dirtDark: '#2a283e',
+    dirtLight: '#6c6884',
+    platform: '#6e6258',
+    platformLight: '#a8988a',
+    platformDark: '#38302f',
+    particle: '#f4ecc0',
   },
 };
 

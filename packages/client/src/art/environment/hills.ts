@@ -11,8 +11,8 @@ const HEIGHT = 220;
 /** Hai mép trái phải pha dần vào nhau trong khoảng này để ghép lặp không lộ. */
 const SEAM_WIDTH = 60;
 const LOW_HILLS: Theme[] = ['cave', 'crystal'];
-const MEDIUM_HILLS: Theme[] = ['ruin', 'maple'];
-const DIM_THEMES: Theme[] = ['cave', 'storm', 'ruin', 'crystal'];
+const MEDIUM_HILLS: Theme[] = ['ruin', 'maple', 'abyss', 'memory'];
+const DIM_THEMES: Theme[] = ['cave', 'storm', 'ruin', 'crystal', 'abyss', 'memory'];
 /** Mép trên của ba dải biển, dải xa nhất chính là đường chân trời. */
 const SEA_LINES = [108, 134, 166];
 /** Những vùng có cây mọc trên sống núi. */

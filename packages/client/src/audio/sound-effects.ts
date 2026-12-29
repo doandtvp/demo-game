@@ -175,6 +175,23 @@ export const SOUND_EFFECTS = {
     synth.noiseSweep({ from: 2600 * pitch, to: 420, duration: 0.3, gain: 0.5 }, 0.6);
     synth.noiseSweep({ from: 900, to: 2400, duration: 0.22, gain: 0.2, delay: 0.1 }, 0.9);
   },
+  // tiếng bọt: vài nốt ngắn trượt lên
+  bubble: (synth, pitch) => {
+    for (const [index, frequency] of [320, 470, 390, 610].entries()) {
+      const start = frequency * pitch;
+      synth.tone({ from: start, to: start * 1.7, duration: 0.07, gain: 0.14, delay: index * 0.05 });
+    }
+  },
+  // rạn nhỏ rồi rạn to, báo trước lúc vỡ
+  crackle: (synth, pitch) => {
+    for (const [index, delay] of [0, 0.16, 0.28, 0.38, 0.45, 0.51].entries()) {
+      synth.noiseSweep(
+        { from: (2600 + index * 500) * pitch, to: 900, duration: 0.05, gain: 0.2 + index * 0.05, delay },
+        1.8,
+      );
+    }
+    synth.noiseSweep({ from: 1800, to: 140, duration: 0.26, gain: 0.5, delay: 0.6 }, 0.6);
+  },
   acid: synth => {
     synth.noiseSweep({ from: 260, to: 1100, duration: 0.9, gain: 0.5 }, 0.8);
     for (let bubble = 0; bubble < 7; bubble++) {

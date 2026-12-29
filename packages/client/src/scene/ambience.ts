@@ -25,6 +25,8 @@ const PARTICLE_SPRITES: Record<Theme, 'petal' | 'leaf' | 'dot'> = {
   harbor: 'dot',
   sea: 'dot',
   isle: 'dot',
+  abyss: 'dot',
+  memory: 'dot',
 };
 const FIREFLY_TINTS: Partial<Record<Theme, number>> = {
   bamboo: 0xd8ff7a,
@@ -33,6 +35,8 @@ const FIREFLY_TINTS: Partial<Record<Theme, number>> = {
   ruin: 0xff7a5a,
   sea: 0x9ff4ff,
   isle: 0x9fffc8,
+  abyss: 0x9ff4ff,
+  memory: 0xffec9a,
 };
 const BUTTERFLY_TINTS = [0xffd46a, 0x9fdcff, 0xffb0cc];
 const SUNLIT_THEMES: Theme[] = ['bamboo', 'clouds', 'maple'];

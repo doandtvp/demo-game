@@ -1,12 +1,14 @@
 import { EMPTY, SOLID } from '@ctl/shared';
 import { hexWithAlpha, mixHex } from '../drawing/colors';
 import { PixelCanvas } from '../drawing/pixel-canvas';
+import { decorateAbyss } from './abyss';
 import { drawMountainGate } from './buildings';
 import { drawCenser, drawFlag, drawLampPost } from './courtyard-decor';
 import { decorateIsle } from './isle';
 import { placeSprite, TILE_PIXELS } from './map-canvas';
 import type { MapCanvas } from './map-canvas';
 import type { LandTheme } from './palettes';
+import { decorateMemory } from './memory-field';
 import { drawHall } from './sect-hall';
 import { drawCrystals, drawGreatSword, drawRubble, drawSkeleton, drawWeb } from './ruins';
 import { decorateHarbor, decorateSea } from './seaside';
@@ -25,6 +27,8 @@ const DECORATE: Record<LandTheme, (canvas: MapCanvas) => void> = {
   harbor: decorateHarbor,
   sea: decorateSea,
   isle: decorateIsle,
+  abyss: decorateAbyss,
+  memory: decorateMemory,
 };
 
 /** Mặt đất ở cột x, tính bằng điểm ảnh. */

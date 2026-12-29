@@ -44,10 +44,29 @@ interface NpcView {
 const PORTAL_FRAMES = 18;
 /** Vật có lửa để soi: đang sáng thì quầng sáng to và chập chờn. */
 const LAMP_GLOW_SCALES: Partial<Record<PropKind, number>> = { lamp: 2.4, lure_lamp: 3, beacon: 5 };
+/** Vật tự nó tỏa sáng, chẳng cần ai động vào. */
+const SHINING_SCALES: Partial<Record<PropKind, number>> = {
+  vent: 2,
+  giant_clam: 3,
+  sky_shard: 3.2,
+  glowing_child: 1.8,
+};
 /** Độ cao của ngọn lửa hay lòng đèn so với chân vật. */
-const GLOW_HEIGHTS: Partial<Record<PropKind, number>> = { lure_lamp: 31, beacon: 37, furnace: 11 };
+const GLOW_HEIGHTS: Partial<Record<PropKind, number>> = {
+  lure_lamp: 31,
+  beacon: 37,
+  furnace: 11,
+  vent: 34,
+  giant_clam: 32,
+  sky_shard: 54,
+};
 /** Vật cao quá đầu người thì tên phải treo cao hơn. */
-const LABEL_HEIGHTS: Partial<Record<PropKind, number>> = { lure_lamp: 50, beacon: 70 };
+const LABEL_HEIGHTS: Partial<Record<PropKind, number>> = {
+  lure_lamp: 50,
+  beacon: 70,
+  giant_clam: 84,
+  sky_shard: 110,
+};
 const FLAME_BAR_WIDTH = 48;
 export class MapObjects {
   private portals: PortalView[] = [];
@@ -164,13 +183,14 @@ export class MapObjects {
     const lampGlowScale = LAMP_GLOW_SCALES[prop.kind];
     // linh đăng chưa thắp vẫn tỏa sáng để gọi người tới
     const isBurning = !!lampGlowScale && (state === 'done' || (state === 'on' && prop.kind === 'lamp'));
-    const isLit = (state === 'on' && prop.kind !== 'board') || isBurning;
+    const shiningScale = SHINING_SCALES[prop.kind];
+    const isLit = (state === 'on' && prop.kind !== 'board') || isBurning || !!shiningScale;
     const pulse = Math.sin(clock * 3);
     const flicker = isBurning ? Math.sin(clock * 17 + prop.x) * 0.05 : 0;
     glow
       .setVisible(isLit)
       .setAlpha(prop.kind === 'herb' ? 0.24 + pulse * 0.1 : 0.45 + pulse * 0.2 + flicker)
-      .setScale(isBurning ? lampGlowScale : prop.kind === 'ring' ? 1.1 : 0.9);
+      .setScale(isBurning ? lampGlowScale : (shiningScale ?? (prop.kind === 'ring' ? 1.1 : 0.9)));
     if (isLit && !isBurning && Math.random() < dt * 2.4) {
       effects.sprite('spark', sprite.x + (Math.random() - 0.5) * 20, prop.y * TILE - 6 - Math.random() * 10, {
         tint: GOLD,
@@ -259,6 +279,8 @@ const OWN_SPRITES: Record<string, PropSpriteName | undefined> = {
   thuoc3: 'star_salt',
 };
 function propSprite(prop: Prop, state: PropState): PropSpriteName {
+  // vỏ sò có ngọc sáng mới nhặt được, nên "đang dùng được" là hình có ngọc
+  if (prop.kind === 'shell' && state === 'on') return 'shell_on';
   return (state === 'done' && DONE_SPRITES[prop.kind]) || OWN_SPRITES[prop.id] || prop.kind;
 }
 
