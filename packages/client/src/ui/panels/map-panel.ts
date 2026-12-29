@@ -36,9 +36,10 @@ export class MapPanel extends Panel {
     const [x, y] = MAP_POSITIONS[mapId]!;
     const isVisited = this.character.visitedMaps.includes(mapId);
     const crowding = CROWDED_ISLES[mapId];
-    const select = this.onClick(() => {
-      this.selected = mapId;
-    });
+    const select = (event: MouseEvent) =>
+      this.onClick(() => {
+        this.selected = isFromKeyboard(event) || isOnMark(event) ? mapId : nearestMap(event);
+      })();
     return h(
       'button.map-node' +
         (isSelected ? '.on' : '') +
@@ -103,6 +104,22 @@ export class MapPanel extends Panel {
       }
     });
   }
+}
+
+/** Bấm Enter trên nút thì trình duyệt cũng gọi click, nhưng không có chỗ chạm. */
+const isFromKeyboard = (event: MouseEvent) => event.detail === 0;
+
+/** Bấm trúng tên hay dấu nhiệm vụ thì là chọn đúng vùng đó, dù chữ viết lấn sang chỗ khác. */
+const isOnMark = ({ target }: MouseEvent) =>
+  target instanceof Element && target.matches('.map-node:not(.on) > b, .quest-pin');
+
+/** Vùng gần chỗ chạm nhất. Mấy nơi ven biển sát nhau, ô chạm đè lên nhau nên không thể tin ô nào nằm trên. */
+function nearestMap({ currentTarget, clientX, clientY }: MouseEvent): MapId {
+  const paper = (currentTarget as HTMLElement).parentElement!.getBoundingClientRect();
+  const x = ((clientX - paper.left) / paper.width) * WORLD_MAP_SIZE.width;
+  const y = ((clientY - paper.top) / paper.height) * WORLD_MAP_SIZE.height;
+  const distanceTo = (id: MapId) => Math.hypot(MAP_POSITIONS[id]![0] - x, MAP_POSITIONS[id]![1] - y);
+  return MAP_ORDER.reduce((nearest, id) => (distanceTo(id) < distanceTo(nearest) ? id : nearest));
 }
 
 /** Cấp quái trong vùng; vùng đã tới thì kể thêm tên từng loại. */

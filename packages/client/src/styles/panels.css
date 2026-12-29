@@ -321,10 +321,6 @@
     0 0 5px #ecdcb2;
 }
 
-.map-node:hover > b {
-  color: #a02a1c;
-}
-
 .map-node.on > b {
   color: #fff1cf;
   text-shadow: none;
