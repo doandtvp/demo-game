@@ -29,6 +29,11 @@ export function travel(player: Game, id: MapId): string | null {
   return null;
 }
 
+/** Chơi một mình mở bảng thì thế giới dừng, nhưng người chơi hay ngồi chờ độn thổ ngay trong bản đồ. */
+export function recoverTravel(player: Game, seconds: number) {
+  player.travelCooldown = Math.max(0, player.travelCooldown - seconds);
+}
+
 export function usePortal(player: Game) {
   if (player.world.replica) return;
   const nearest = nearestInteractable(player);

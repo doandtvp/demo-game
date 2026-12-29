@@ -1,4 +1,4 @@
-import { currentGuide, Game, nextWaypoint, noInput, runCommand, TICK_SECONDS } from '@ctl/shared';
+import { currentGuide, Game, nextWaypoint, noInput, recoverTravel, runCommand, TICK_SECONDS } from '@ctl/shared';
 import type { CommandName, Commands, GameEvent, Guide, Input, Waypoint } from '@ctl/shared';
 import { AudioEngine } from '../audio/audio-engine';
 import { Controls } from '../input/controls';
@@ -263,6 +263,7 @@ export class App {
     }
     if (this.ui.isBlocking) {
       this.controls.clear();
+      recoverTravel(game, ms / 1000);
       this.flushEvents();
       return;
     }

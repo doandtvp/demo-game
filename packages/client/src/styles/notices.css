@@ -137,3 +137,22 @@
 .online ~ .toasts {
   top: calc(128px + var(--party-size, 0) * 40px);
 }
+
+/* Mở bảng thì câu báo mới nhất nổi lên trên bảng: điện thoại không còn chỗ trống nào khác để thấy nó. */
+.toasts:has(~ .modal .panel) {
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 10px;
+  max-width: none;
+  justify-items: center;
+}
+
+.toasts:has(~ .modal .panel) .toast {
+  padding: 3px 44px 7px;
+  background: var(--skin-ink-short) 0/100% 100%;
+}
+
+.toasts:has(~ .modal .panel) .toast:not(:last-child) {
+  display: none;
+}
