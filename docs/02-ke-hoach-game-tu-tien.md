@@ -614,6 +614,35 @@ Giai đoạn 7, giai đoạn cuối của [kế hoạch 1](03-ke-hoach-1-sau-pha
 - **Lệch mục tiêu:** Cung Tu và Ảnh Tu hạ Tả Sứ nhanh hơn mốc 80 giây chừng 5 giây; để nguyên. Đoạn cấp 20–30 ngắn hơn mục tiêu khoảng 20–60 phút khi tính bằng bot; người thật đọc thoại và tìm đường nên sẽ lâu hơn, để chờ chơi thử rồi mới chỉnh, vì muốn dài thêm thì phải cày quá 355 con.
 - **Chưa kiểm chứng:** số ở trên đo bằng bot, và bot biết sẵn cách thắng Tâm Ma lẫn cách tìm Tả Sứ. Người chơi thật có tìm ra món đồ không bóng hay không thì phải chơi thử mới biết. Chưa thử điện thoại thật, chưa thử nhiều người cùng đánh Tả Sứ.
 
+### M3, dọn trước khi mời bạn bè chơi (29/12/2026)
+
+Rà lại từ đầu tới cuối rồi sửa. Không thêm nội dung mới.
+
+- **Điện thoại không còn bị đóng trang:** hình của vùng đã rời được trả lại, chỉ giữ hai vùng gần nhất.
+- **Một lỗi nhỏ không kéo sập cả khu:** con quái bị lỗi thì biến mất rồi mọc lại, khu vẫn lưu nhân vật đều. Máy người chơi gặp lỗi khi vẽ thì ghi lại và chơi tiếp, không đứng hình.
+- **Bí cảnh:** quái theo cấp người mở cửa, trước đây theo đồng đội cao nhất đang đứng quanh đó. Lời gọi ghi rõ cấp quái và nhắc khi quá sức. Cả nhóm cùng rớt mạng thì trận đứng chờ tối đa ba phút.
+- **Chơi cùng nhau:** bảng Đạo hữu có danh sách mọi người đang chơi, mời được người ở bản đồ khác.
+- **Giao diện:** nút của món đang chọn luôn trong tầm mắt ở mọi cỡ màn hình; sửa dược phòng, bản đồ thế giới, bảng treo máy, màn tạo nhân vật; báo khi túi đầy; chơi một mình có nút rời game; thẻ kết truyện nói đúng chương 9.
+
+| Kiểm tra                                                    | Trước                                    | Nay                                          |
+| ----------------------------------------------------------- | ---------------------------------------- | -------------------------------------------- |
+| Hình trong bộ nhớ sau khi đi hết 12 vùng (`measure/memory`) | 607 MB, vùng nào cũng cộng thêm          | Cao nhất 215 MB                              |
+| Bot cấp 15 vào Kiếm Trủng, có đồng đội cấp 30 đứng ngoài    | Quái cấp 30, ngã ba lần trong 44–60 giây | Quái cấp 15, không ngã, xong sau 87–104 giây |
+| Khu có một con quái ném lỗi mỗi nhịp                        | Ngừng lưu, người rớt mạng nằm lại mãi    | Vẫn lưu, vẫn dọn được                        |
+
+**Hắc Phong Lang Vương (nhiệm vụ 16).** Từng định đòi cấp 10 mới cho đánh, đo xong thì bỏ: 12 lượt chơi từ đầu truyện, sáu phái, ngã 10 lần khi nhận ở cấp 9 và 11 lần khi nhận ở cấp 10, mà phải cày thêm khoảng 2 phút. Thứ có tác dụng là giáp. Bot đánh riêng trận này ở cấp 9, vũ khí +4, tối đa 100 giây, ba lượt mỗi ô:
+
+| Giáp | Kiếm Tu thắng | Ảnh Tu thắng | Bốn phái còn lại |
+| ---- | ------------- | ------------ | ---------------- |
+| +0   | 1/3           | 0/3          | 12/12            |
+| +2   | 1/3           | 0/3          | 12/12            |
+| +4   | 2/3           | 2/3          | 12/12            |
+
+Vì vậy chỉ thêm một câu của Đại Ngưu nhắc ép cả áo mũ lên +4 lúc giao nhiệm vụ.
+
+- **Chưa giải quyết:** trận này vẫn khó với Kiếm Tu và Ảnh Tu, cần người thật chơi thử rồi mới chỉnh số.
+- **Chưa kiểm chứng:** chưa thử trên điện thoại thật; độ khó vẫn đo bằng bot.
+
 ### M3. Lõi MMO (cấp 1–30)
 
 - Đủ 6 đạo tu và cấp 30 (kế hoạch 1), vật phẩm, linh thú, tọa kỵ, y phục (kế hoạch 2).

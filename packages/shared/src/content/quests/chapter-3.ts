@@ -75,6 +75,7 @@ export const chapter3: Quest[] = [
     turnIn: 'moc_lao',
     journal: 'Cuối động là hang ổ Lang Vương. Mảnh ngọc trong ngực ta mỗi bước lại nóng hơn.',
     start: [
+      daiNguu('Khoan! Mới ép mỗi vũ khí thôi à? Áo mũ cũng ép lên +4 đi. Móng nó cào giáp mỏng như cào giấy.'),
       daiNguu('Con sói đó nằm tận đáy động, phía đông. Ta nghe các cụ kể hai điều.'),
       daiNguu(
         'Một: chỗ nào mặt đất đỏ lên thì cút khỏi chỗ đó. Hai: gió của nó chạy sát đất, nhảy là qua. Uống thuốc sớm, đừng tiếc!',
