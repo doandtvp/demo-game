@@ -150,7 +150,9 @@ Khai mã mới trong `core/types.ts` trước, rồi chạy `npm run typecheck`:
 
 ## 9. Git
 
-- Làm trên nhánh riêng, `master` luôn chạy được. `npm run check` sạch mới gộp.
+- **`master` là bản người chơi đang dùng.** Đẩy lên là trang tự cập nhật ngay. Chỉ gộp vào và đẩy `master` khi chủ repo yêu cầu, mỗi lần một lời yêu cầu riêng.
+- **`develop` là nơi phát triển.** Việc mới nào cũng tách nhánh từ `develop`, xong thì gộp về `develop`. Không tách nhánh từ `master`, không commit thẳng lên `master`.
+- Cả hai nhánh lúc nào cũng phải chạy được: `npm run check` sạch mới gộp.
 - Mỗi commit một ý. Dọn code và đổi luật chơi để ở hai commit khác nhau.
 - Tiêu đề commit bằng tiếng Việt, nói kết quả: `Treo máy tới được quái trên bục cao`.
 - Không commit `output/`, `dist/`, `.env`, dữ liệu máy chủ, ảnh chụp màn hình.

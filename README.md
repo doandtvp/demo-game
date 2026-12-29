@@ -114,7 +114,7 @@ Lệnh đầu dựng trang vào `packages/client/dist-solo`, lệnh sau bấm th
 3. Lệnh dựng (build command): `npm run build:solo`. Lệnh đưa lên (deploy command): `npx wrangler deploy`.
 4. **Save and Deploy**. Địa chỉ trang có dạng `cuu-thien-lo.<tên bạn đặt>.workers.dev`.
 
-Từ đó mỗi lần đẩy lên `master` là trang tự cập nhật. Cơ sở dữ liệu tự tạo ở lần đầu, các lần sau dùng lại nhờ tên `database_name`: đừng đổi tên này, đổi là trang nối sang một kho trống.
+Từ đó mỗi lần đẩy lên `master` là trang tự cập nhật, nên `master` chỉ được đẩy khi chủ repo yêu cầu; việc đang làm nằm ở `develop`. Cơ sở dữ liệu tự tạo ở lần đầu, các lần sau dùng lại nhờ tên `database_name`: đừng đổi tên này, đổi là trang nối sang một kho trống.
 
 - **Mã riêng:** mỗi nhân vật có một mã 12 chữ, hiện lúc tạo và trong Cài đặt. Sang máy khác thì chọn **Nhập mã riêng**. Ai có mã cũng lấy được nhân vật; cơ sở dữ liệu chỉ giữ dấu của mã nên mất mã thì chủ trang cũng không tìm lại được.
 - **Lưu lúc nào:** trong trình duyệt như cũ, và gửi lên mạng ba phút một lần cùng lúc rời trang. Mất mạng vẫn chơi được, có mạng lại thì gửi tiếp.
