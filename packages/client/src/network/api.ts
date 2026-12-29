@@ -1,5 +1,12 @@
 import type { CharacterSummary, ClassId, CreateCharacterRequest, CredentialsRequest, ElementId } from '@ctl/shared';
 
+const DEFAULT_TIMEOUT_MS = 10_000;
+
+interface CallOptions {
+  timeoutMs?: number;
+  /** Trang có đóng thì vẫn gửi cho xong. */
+  keepalive?: boolean;
+}
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -12,7 +19,12 @@ export class ApiError extends Error {
 export class Api {
   token = '';
   constructor(readonly base: string) {}
-  async call<T = Record<string, never>>(method: string, path: string, body?: unknown): Promise<T> {
+  async call<T = Record<string, never>>(
+    method: string,
+    path: string,
+    body?: unknown,
+    { timeoutMs = DEFAULT_TIMEOUT_MS, keepalive = false }: CallOptions = {},
+  ): Promise<T> {
     let response: Response;
     try {
       response = await fetch(this.base + '/api' + path, {
@@ -22,7 +34,8 @@ export class Api {
           ...(this.token ? { authorization: 'Bearer ' + this.token } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(timeoutMs),
+        keepalive,
       });
     } catch {
       throw new ApiError('Không nối được tới máy chủ', 0);

@@ -236,12 +236,16 @@
   background: var(--skin-ink-wide) 0/100% 100%;
 }
 
-.sign-in {
+.sign-in,
+.code-sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   width: min(430px, calc(100vw - 32px));
   padding: 10px 14px;
+}
+
+.sign-in {
   text-align: left;
 }
 
@@ -251,6 +255,24 @@
 
 .sign-in .btn {
   flex: 1;
+}
+
+.code-sheet .row {
+  justify-content: center;
+}
+
+.save-code-row {
+  flex-wrap: wrap;
+}
+
+/* Bấm một cái là chọn trọn mã, để chép tay cũng không sót. */
+.save-code {
+  font-size: 27px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  user-select: all;
 }
 
 .roster {

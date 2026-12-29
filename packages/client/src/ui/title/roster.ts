@@ -11,9 +11,15 @@ interface RosterActions {
   onPlay: (character: CharacterSummary) => Promise<void> | void;
   onRemove: (character: CharacterSummary) => Promise<void> | void;
   onCreate: () => void;
+  /** Lời hỏi trước khi xóa. */
+  removalWarning?: (character: CharacterSummary) => string;
 }
+const warnForever = ({ name, level }: CharacterSummary) => `Xóa vĩnh viễn nhân vật ${name}, cấp ${level}?`;
 
-export function renderRoster(characters: CharacterSummary[], { onPlay, onRemove, onCreate }: RosterActions): Child[] {
+export function renderRoster(
+  characters: CharacterSummary[],
+  { onPlay, onRemove, onCreate, removalWarning = warnForever }: RosterActions,
+): Child[] {
   const problem = h('p.form-error', { role: 'alert' });
   const roster = h('div.roster');
   const play = singleFlight(problem, async (character: CharacterSummary) => {
@@ -25,7 +31,7 @@ export function renderRoster(characters: CharacterSummary[], { onPlay, onRemove,
     }
   });
   const remove = singleFlight(problem, async (character: CharacterSummary) => {
-    if (confirm(`Xóa vĩnh viễn nhân vật ${character.name}, cấp ${character.level}?`)) {
+    if (confirm(removalWarning(character))) {
       await onRemove(character);
     }
   });

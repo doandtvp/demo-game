@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "node tools/dev.mjs",
     "build": "npm run build -w @ctl/client",
+    "build:solo": "npm run build:solo -w @ctl/client",
     "start": "npm start -w @ctl/server",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

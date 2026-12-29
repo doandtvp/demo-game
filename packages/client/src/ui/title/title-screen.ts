@@ -8,9 +8,11 @@ import { drawMist, drawSun } from '../../art/environment/sky';
 import { animatedHero } from '../animated-hero';
 import { h, img } from '../dom';
 import type { Child } from '../dom';
+import { removalWarning } from '../save-code';
 import type { Ui } from '../ui';
 import { AccountScreens } from './account-screens';
 import { CharacterCreation } from './character-creation';
+import { CloudScreens } from './cloud-screens';
 import { renderRoster } from './roster';
 
 const VERSION = 'v0.5';
@@ -19,16 +21,29 @@ const VERSION = 'v0.5';
 export class TitleScreen {
   isOpen = false;
   private accounts = new AccountScreens(this);
+  /** Chỉ có ở trang chơi một mình. */
+  private cloudScreens: CloudScreens | null;
   private scenery: HTMLElement | null = null;
-  constructor(public ui: Ui) {}
+  constructor(public ui: Ui) {
+    const { cloud } = ui.app;
+    this.cloudScreens = cloud && new CloudScreens(this, cloud);
+  }
 
   open() {
     this.isOpen = true;
-    const page = this.showPage(
-      h('button.plaque.red', { onclick: () => void this.accounts.open() }, 'Chơi mạng'),
-      h('button.plaque', { onclick: () => this.showSoloMenu() }, 'Chơi một mình'),
-      h('small.solo-note', {}, 'Nhân vật chơi một mình lưu riêng ở máy này'),
-    );
+    const { cloudScreens } = this;
+    const choices = cloudScreens
+      ? [
+          h('button.plaque.red', { onclick: () => this.showSoloMenu() }, 'Vào game'),
+          h('button.plaque', { onclick: () => cloudScreens.showRestore() }, 'Nhập mã riêng'),
+          h('small.solo-note', {}, 'Đã chơi ở máy khác thì nhập mã riêng để lấy nhân vật về'),
+        ]
+      : [
+          h('button.plaque.red', { onclick: () => void this.accounts.open() }, 'Chơi mạng'),
+          h('button.plaque', { onclick: () => this.showSoloMenu() }, 'Chơi một mình'),
+          h('small.solo-note', {}, 'Nhân vật chơi một mình lưu riêng ở máy này'),
+        ];
+    const page = this.showPage(...choices);
     page.append(h('small.version', {}, VERSION));
   }
 
@@ -45,16 +60,19 @@ export class TitleScreen {
   showSoloMenu() {
     const saves = soloSaves.list();
     if (!saves.length) return this.showCharacterCreation(false);
+    const { cloud } = this.ui.app;
     const characterIn = (slot: number) => saves.find(save => save.slot === slot)!;
     const roster = renderRoster(
       saves.map(({ slot, character }) => summarizeCharacter(slot, character)),
       {
         onPlay: ({ id }) => this.startSolo(characterIn(id)),
         onRemove: ({ id }) => {
+          cloud?.forget(id);
           soloSaves.remove(id);
           this.showSoloMenu();
         },
         onCreate: () => this.showCharacterCreation(false),
+        removalWarning: cloud ? ({ id, name }) => removalWarning(cloud, id, name) : undefined,
       },
     );
     this.showPage(...roster, h('button.btn', { onclick: () => this.open() }, 'Quay lại'));
@@ -83,9 +101,29 @@ export class TitleScreen {
   private createSolo(character: Character) {
     const slot = soloSaves.freeSlot();
     if (slot === null) throw new Error('Đã đủ nhân vật, hãy xóa bớt một người');
-    this.startSolo({ slot, character });
+    const save = { slot, character };
+    const { cloud } = this.ui.app;
+    if (!cloud || !this.cloudScreens) return this.enterSolo(save);
+    soloSaves.write(save);
+    cloud.follow(save);
+    this.cloudScreens.showNewCode(save, () => this.enterSolo(save));
   }
-  private startSolo(save: SoloSave) {
+  /** Có bản trên mạng thì xem bản nào mới hơn rồi mới vào. */
+  private async startSolo(save: SoloSave) {
+    const { cloud } = this.ui.app;
+    if (!cloud || !this.cloudScreens) return this.enterSolo(save);
+    const { slot } = save;
+    const check = await cloud.check(save);
+    if (check.choice === 'local') return this.enterSolo(save);
+    const useCloud = () => this.enterSolo(cloud.adopt(slot, cloud.linkOf(slot).code, check.cloud));
+    if (check.choice === 'cloud') return useCloud();
+    this.cloudScreens.askWhichSave(save.character, check.cloud, choice => {
+      if (choice === 'cloud') return useCloud();
+      cloud.keepLocal(slot, check.cloud);
+      this.enterSolo(save);
+    });
+  }
+  private enterSolo(save: SoloSave) {
     this.enterGame(() => this.ui.app.start(save));
   }
 

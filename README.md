@@ -98,20 +98,44 @@ Máy chủ phục vụ luôn trang web ở cổng 2567. Cấu hình bằng biế
 
 Khi đưa lên Internet cần đặt sau một proxy có HTTPS, vì mật khẩu được gửi qua kết nối này. Tắt bằng Ctrl+C để máy chủ lưu mọi người chơi; nếu bị tắt ngang thì mất tối đa khoảng 20 giây tiến trình.
 
+## Đưa bản chơi một mình lên mạng
+
+Bản này không cần máy chủ game: cả trang web lẫn chỗ lưu nhân vật nằm gọn trong gói miễn phí của Cloudflare. Không có chơi mạng, tổ đội và trò chuyện.
+
+```
+npm run build:solo
+npm run tool -- check/solo-site
+```
+
+Lệnh đầu dựng trang vào `packages/client/dist-solo`, lệnh sau bấm thử trên bản vừa dựng. Đưa lên lần đầu, làm trên trang Cloudflare:
+
+1. **Workers & Pages** → **Create application** → **GitHub**, chọn kho này.
+2. Tên Worker để `cuu-thien-lo`, trùng với `wrangler.jsonc`, khác tên là dựng hỏng.
+3. Lệnh dựng (build command): `npm run build:solo`. Lệnh đưa lên (deploy command): `npx wrangler deploy`.
+4. **Save and Deploy**. Địa chỉ trang có dạng `cuu-thien-lo.<tên bạn đặt>.workers.dev`.
+
+Từ đó mỗi lần đẩy lên `master` là trang tự cập nhật. Cơ sở dữ liệu tự tạo ở lần đầu, các lần sau dùng lại nhờ tên `database_name`: đừng đổi tên này, đổi là trang nối sang một kho trống.
+
+- **Mã riêng:** mỗi nhân vật có một mã 12 chữ, hiện lúc tạo và trong Cài đặt. Sang máy khác thì chọn **Nhập mã riêng**. Ai có mã cũng lấy được nhân vật; cơ sở dữ liệu chỉ giữ dấu của mã nên mất mã thì chủ trang cũng không tìm lại được.
+- **Lưu lúc nào:** trong trình duyệt như cũ, và gửi lên mạng ba phút một lần cùng lúc rời trang. Mất mạng vẫn chơi được, có mạng lại thì gửi tiếp.
+- **Chơi trên nhiều máy:** tự lấy bản mới nhất. Chỉ hỏi khi hai máy đã chơi rẽ nhau, vì chọn bên nào cũng mất một đoạn.
+- **Bản lưu do máy người chơi gửi lên** nên sửa được. Vì vậy nhân vật ở đây không mang sang chơi mạng.
+
 ## Phát triển
 
 Đọc [rule.md](rule.md) trước khi sửa: cấu trúc thư mục, cách đặt tên, cách thêm quái, bản đồ, nhiệm vụ, và những gì phải chạy trước khi commit.
 
-| Lệnh                | Việc                                                                                            |
-| ------------------- | ----------------------------------------------------------------------------------------------- |
-| `npm run check`     | Chạy hết các bước kiểm tra dưới đây, phải sạch trước khi commit                                 |
-| `npm test`          | Luật chơi, nội dung, máy chủ, chống gian lận, và để bot chơi hết chính tuyến                    |
-| `npm run typecheck` | Kiểm tra kiểu                                                                                   |
-| `npm run lint`      | Lỗi hay gặp, độ dài file và hàm, tên một chữ, luật phụ thuộc giữa các phần                      |
-| `npm run format`    | Định dạng lại code. `npm run format:check` chỉ kiểm tra                                         |
-| `npm run unused`    | Tìm file, hàm, thư viện không còn ai dùng                                                       |
-| `npm run build`     | Xuất bản web vào `packages/client/dist`                                                         |
-| `npm run tool`      | In danh sách công cụ kiểm tra, đo cân bằng, chụp hình, kèm tham số. Kết quả nằm trong `output/` |
+| Lệnh                 | Việc                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm run check`      | Chạy hết các bước kiểm tra dưới đây, phải sạch trước khi commit                                 |
+| `npm test`           | Luật chơi, nội dung, máy chủ, chống gian lận, và để bot chơi hết chính tuyến                    |
+| `npm run typecheck`  | Kiểm tra kiểu                                                                                   |
+| `npm run lint`       | Lỗi hay gặp, độ dài file và hàm, tên một chữ, luật phụ thuộc giữa các phần                      |
+| `npm run format`     | Định dạng lại code. `npm run format:check` chỉ kiểm tra                                         |
+| `npm run unused`     | Tìm file, hàm, thư viện không còn ai dùng                                                       |
+| `npm run build`      | Xuất bản web vào `packages/client/dist`                                                         |
+| `npm run build:solo` | Xuất bản chỉ chơi một mình vào `packages/client/dist-solo`                                      |
+| `npm run tool`       | In danh sách công cụ kiểm tra, đo cân bằng, chụp hình, kèm tham số. Kết quả nằm trong `output/` |
 
 Vài công cụ hay dùng:
 
@@ -135,6 +159,7 @@ Công cụ mở trình duyệt cần máy có Microsoft Edge. Thêm `?lag=150` v
 - `packages/shared`: luật chơi, công thức, nội dung. Không phụ thuộc phần hiển thị.
 - `packages/client`: hình, tiếng, giao diện (Phaser 4). Toàn bộ hình và âm thanh do code tạo ra; chữ dùng hai phông mã nguồn mở Grenze và Charm.
 - `packages/server`: máy chủ (Colyseus), tài khoản, lưu trữ.
+- `packages/solo-site`: chỗ lưu nhân vật cho bản chỉ chơi một mình, chạy trên Cloudflare.
 - `tools`: công cụ kiểm tra và đo đạc.
 - `docs`: phân tích hai game mẫu và kế hoạch.
 

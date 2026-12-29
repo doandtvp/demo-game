@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
+    "build:solo": "vite build --mode solo --outDir dist-solo",
     "preview": "vite preview"
   },
   "dependencies": {

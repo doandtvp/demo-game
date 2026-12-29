@@ -52,6 +52,9 @@ export class Ui {
       this.modal.leavingLayer,
     );
     this.modal.onToggle(isOpen => this.hud.setBehindModal(isOpen));
+    if (app.cloud) {
+      app.cloud.onTaken = () => this.toast('Máy khác vừa chơi nhân vật này. Rời game rồi vào lại để chọn bản', 'warn');
+    }
     app.controls.onUiKey = key => this.onKey(key);
     app.controls.onEnter = () => {
       if (!app.link) return false;

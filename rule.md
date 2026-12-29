@@ -11,15 +11,16 @@
 5. Xóa ngay thứ vừa hết dùng: hàm, file, ảnh, tham số. Không để lại "phòng khi cần", đã có git giữ.
 6. Đổi luật chơi, cấu trúc hay lệnh thì sửa luôn `README.md`, `docs/` và file này.
 
-| Vừa sửa                           | Chạy thêm                                                                                                                                                                                 |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bất kỳ                            | `npm run check`                                                                                                                                                                           |
-| Luật chơi, quái, bản đồ, nhiệm vụ | `check/rules`; đo lại bằng `measure/story`, `measure/leaders`, `measure/dungeon`                                                                                                          |
-| Treo máy, tìm đường, địa hình     | `measure/farm-nests`, `measure/farm`                                                                                                                                                      |
-| Hình vẽ                           | `check/visuals art`, rồi `view/screenshot` để nhìn tận mắt                                                                                                                                |
-| Cảnh chơi, hiệu ứng               | `check/visuals`, `measure/frame-rate`, `measure/memory`                                                                                                                                   |
-| Giao diện, lệnh, gói tin, máy chủ | `npm run build` rồi `check/online-ui`; `check/browser-story` chạy từng đoạn từ bản lưu cho tới hết truyện, không được báo KẸT; giao diện thì thử đủ các phái, cả điện thoại dọc lẫn ngang |
-| Máy chủ, tần suất gửi             | `measure/network`, `measure/server-load`                                                                                                                                                  |
+| Vừa sửa                               | Chạy thêm                                                                                                                                                                                 |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bất kỳ                                | `npm run check`                                                                                                                                                                           |
+| Luật chơi, quái, bản đồ, nhiệm vụ     | `check/rules`; đo lại bằng `measure/story`, `measure/leaders`, `measure/dungeon`                                                                                                          |
+| Treo máy, tìm đường, địa hình         | `measure/farm-nests`, `measure/farm`                                                                                                                                                      |
+| Hình vẽ                               | `check/visuals art`, rồi `view/screenshot` để nhìn tận mắt                                                                                                                                |
+| Cảnh chơi, hiệu ứng                   | `check/visuals`, `measure/frame-rate`, `measure/memory`                                                                                                                                   |
+| Giao diện, lệnh, gói tin, máy chủ     | `npm run build` rồi `check/online-ui`; `check/browser-story` chạy từng đoạn từ bản lưu cho tới hết truyện, không được báo KẸT; giao diện thì thử đủ các phái, cả điện thoại dọc lẫn ngang |
+| Màn mở đầu, lưu nhân vật, `solo-site` | `npm run build:solo` rồi `check/solo-site`                                                                                                                                                |
+| Máy chủ, tần suất gửi                 | `measure/network`, `measure/server-load`                                                                                                                                                  |
 
 Mọi công cụ chạy bằng `npm run tool -- <tên> [tham số]`. `npm run tool` in danh sách kèm cách dùng.
 
@@ -43,6 +44,7 @@ packages/client/src    hình, tiếng, giao diện
   ui/                  giao diện DOM: hud/ panels/ notices/ social/ title/
   audio/ input/ network/ styles/
 packages/server/src    máy chủ: accounts/ characters/ database/ http/ hub/ (vào ra, tổ đội) zone/ (một khu)
+packages/solo-site/src chạy trên Cloudflare: giữ nhân vật của bản chỉ chơi một mình (npm run build:solo) theo mã riêng
 packages/*/test        test; đồ dùng chung nằm ở test/helpers
 tools/                 check/ kiểm tra · measure/ đo · view/ xem · in-page/ chạy trong trang · lib/ dùng chung
 docs/                  phân tích và kế hoạch
@@ -51,7 +53,7 @@ output/                mọi thứ công cụ sinh ra, xóa lúc nào cũng đư
 
 **Luật phụ thuộc** (lint canh phần lớn mấy điều này)
 
-- `client` và `server` dùng `shared` qua `@ctl/shared`, không nhập đường dẫn sâu. `shared` không nhập ngược lại ai. `client` và `server` không nhập của nhau.
+- `client`, `server` và `solo-site` dùng `shared` qua `@ctl/shared`, không nhập đường dẫn sâu. `shared` không nhập ngược lại ai. Ba gói kia không nhập của nhau, trừ trong test.
 - Trong `client`: `art` không nhập `scene`, `ui`, `effects`. Luật chơi không nằm trong `client`.
 - Hằng số hai phía cùng cần (số người tổ đội, sức chứa khu) thì khai một lần trong `shared`, không chép.
 - Không tạo file `utils`, `helpers`, `common`, `misc` ở `src`. Hàm dùng chung thì đặt theo việc nó làm: `rng.ts`, `colors.ts`, `terrain.ts`.
@@ -126,6 +128,7 @@ Khai mã mới trong `core/types.ts` trước, rồi chạy `npm run typecheck`:
 - Đổi tên, xóa hay đổi nghĩa một trường của `Character` hoặc `Item`: tăng `SAVE_VERSION`, thêm một bước **cuối** trong `character/save-migration.ts` và test bằng một bản lưu cũ thật. Trường mới thêm cũng phải có giá trị cho bản lưu cũ. Chỉ `save-migration.ts` được biết tới tên cũ.
 - Đổi nội dung gói tin hoặc thứ tự `MAPS`, `MOBS`, danh sách loại đạn: tăng `PROTOCOL_VERSION`. Mỗi lần phát hành tăng một lần là đủ.
 - `database/migrations.ts` chỉ thêm vào cuối, không sửa bước đã phát hành.
+- Bản lưu trên mạng của trang chơi một mình: đừng đổi khóa `ctl-cloud-*`, `ctl-device` trong trình duyệt hay cột của bảng `saves`, người chơi sẽ mất mã riêng. Luật chọn bản khi đổi máy nằm ở `chooseSave` (`network/cloud-saves.ts`).
 - Xóa thư mục `output/story-saves` khi cấu trúc nhân vật hoặc cốt truyện đổi, công cụ sẽ tự tạo lại.
 
 ## 7. Hình vẽ và giao diện

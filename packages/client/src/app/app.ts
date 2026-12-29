@@ -7,6 +7,7 @@ import { Link } from '../network/link';
 import type { WorldScene } from '../scene/world-scene';
 import type { Ui } from '../ui/ui';
 import { AutoMove } from './auto-move';
+import { CloudSaves, IS_SOLO_SITE } from './cloud-saves';
 import { playEventSound } from './event-sounds';
 import { Farming } from './farming';
 import { FaultGuard } from './fault-guard';
@@ -41,6 +42,8 @@ export class App {
   readonly audio = new AudioEngine();
   readonly controls = new Controls();
   readonly api = new Api(SERVER_URL);
+  /** Chỉ có ở trang chơi một mình: gửi thêm một bản nhân vật lên mạng. */
+  readonly cloud = IS_SOLO_SITE ? new CloudSaves(SERVER_URL) : null;
   readonly autoMove = new AutoMove(this);
   readonly farming = new Farming(this);
   readonly faults = new FaultGuard();
@@ -62,7 +65,7 @@ export class App {
   /** Khựng hình một thoáng khi trúng đòn nặng. Chỉ có khi chơi một mình. */
   freezeMs = 0;
   /** Ô lưu của nhân vật đang chơi một mình. */
-  private saveSlot = 1;
+  saveSlot = 1;
   /** Giảm bớt hiệu ứng cho máy yếu. */
   lowEffects = false;
 
@@ -71,10 +74,14 @@ export class App {
     for (const type of ['pointerdown', 'keydown']) {
       addEventListener(type, () => this.audio.unlock());
     }
-    addEventListener('beforeunload', () => this.save());
+    const saveBeforeLeaving = () => {
+      this.save();
+      void this.cloud?.upload();
+    };
+    addEventListener('beforeunload', saveBeforeLeaving);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        this.save();
+        saveBeforeLeaving();
       }
     });
     this.controls.isEnabled = () => !!this.game && !this.ui.isBlocking;
@@ -88,6 +95,7 @@ export class App {
     this.autoMove.stop();
     this.farming.farm = null;
     this.resetClock();
+    this.cloud?.follow({ slot, character: this.game.character });
     this.save();
     this.scene.invalidateMap();
     this.flushEvents();
@@ -140,8 +148,10 @@ export class App {
     await this.link?.leave();
     location.reload();
   }
+  /** Trang có lưu trên mạng thì chỉ bỏ nhân vật khỏi máy này, nhập mã riêng là lấy lại được. */
   deleteCharacter() {
     this.game = null;
+    this.cloud?.forget(this.saveSlot);
     soloSaves.remove(this.saveSlot);
     location.reload();
   }
@@ -151,6 +161,7 @@ export class App {
   save() {
     if (this.game && !this.link) {
       soloSaves.write({ slot: this.saveSlot, character: this.game.character });
+      this.cloud?.onSaved();
     }
   }
   private loadSettings() {
