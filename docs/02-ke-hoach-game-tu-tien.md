@@ -245,27 +245,25 @@ Tài liệu Colyseus nêu mức tham khảo 1.000–2.000 kết nối cho máy c
 
 Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
-**Tiến độ tới 28/12/2026**
+**Tiến độ tới 29/12/2026**
 
-| Mốc                                 | Trạng thái                                                               | Còn thiếu                                                                                                    |
-| ----------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| M0. Khung dự án                     | Xong                                                                     |                                                                                                              |
-| M1. Demo một người chơi             | Làm xong                                                                 | 5 người ngoài chơi thử                                                                                       |
-| M2. Nhiều người chơi                | Làm xong phần kỹ thuật                                                   | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu                           |
-| M2.5. Hình ảnh, giao diện, treo máy | Xong                                                                     |                                                                                                              |
-| M3. Lõi MMO                         | Đang làm. Kế hoạch 1 xong 6/7 giai đoạn, chương 8 chưa có người chơi thử | Chương 9 (kế hoạch 1), rồi kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16 |
-| M4, M5                              | Chưa bắt đầu                                                             |                                                                                                              |
+| Mốc                                 | Trạng thái                                                                         | Còn thiếu                                                                          |
+| ----------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| M0. Khung dự án                     | Xong                                                                               |                                                                                    |
+| M1. Demo một người chơi             | Làm xong                                                                           | 5 người ngoài chơi thử                                                             |
+| M2. Nhiều người chơi                | Làm xong phần kỹ thuật                                                             | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu |
+| M2.5. Hình ảnh, giao diện, treo máy | Xong                                                                               |                                                                                    |
+| M3. Lõi MMO                         | Đang làm. Kế hoạch 1 làm xong cả 7 giai đoạn, chương 8 và 9 chưa có người chơi thử | Kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16  |
+| M4, M5                              | Chưa bắt đầu                                                                       |                                                                                    |
 
-**Chơi được tới đâu:** đủ 6 phái, 52 nhiệm vụ trong 8 chương, cấp 1–26, 11 bản đồ (8 vùng hoang, 3 nơi an toàn), 8 thủ lĩnh, 2 lần thiên kiếp, 3 nơi vượt ải hằng ngày. Chương 8 đã gộp vào `master` ngày 28/12/2026, chưa có người chơi thử.
+**Chơi được tới đâu:** đủ 6 phái, 60 nhiệm vụ trong 9 chương, cấp 1–30, 12 bản đồ (9 vùng hoang, 3 nơi an toàn), 9 thủ lĩnh, 2 lần thiên kiếp, 4 nơi vượt ải hằng ngày. Chương 9 nằm trên nhánh `m3-chuong-9`, chưa gộp vào `master`.
 
 **Việc còn cần làm trong kế hoạch 1**
 
-| Việc                                              | Gồm những gì                                                                                        | Tình trạng           |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------- |
-| Giai đoạn 6: chương 8 (cấp 22–26, nhiệm vụ 44–52) | Chơi thử và góp ý                                                                                   | Đã gộp, chờ chơi thử |
-| Giai đoạn 7: chương 9 (cấp 26–30, nhiệm vụ 53–60) | Trầm Thiên Cung, thủ lĩnh Giao Nhân Hậu, trận Tâm Ma, trùm Huyết Nguyệt Tả Sứ, 2 loài quái          | Chưa bắt đầu         |
-| Cân lại tiền ở cấp 30                             | Đo giờ treo máy để cường hóa đủ bộ, sáu phái; gồm cả bảng tiền của Ảnh Tu sau khi giảm đòn kết liễu | Làm cuối giai đoạn 7 |
-| Nghiệm thu cả kế hoạch                            | Bot sáu phái chơi hết 60 nhiệm vụ, treo máy tới được mọi ổ quái                                     | Làm cuối giai đoạn 7 |
+| Việc                                 | Gồm những gì                               | Tình trạng           |
+| ------------------------------------ | ------------------------------------------ | -------------------- |
+| Chương 8 (cấp 22–26, nhiệm vụ 44–52) | Chơi thử và góp ý                          | Đã gộp, chờ chơi thử |
+| Chương 9 (cấp 26–30, nhiệm vụ 53–60) | Duyệt, gộp vào `master`, chơi thử và góp ý | Làm xong, chờ duyệt  |
 
 **Việc cần người thật, máy không làm thay được**
 
@@ -277,7 +275,7 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 Hai bước đầu đã chốt ngày 26/12/2026, các bước sau là đề xuất.
 
-1. [Kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md): còn giai đoạn 7 (chương 9) và phần chơi thử chương 8 như bảng trên.
+1. [Kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md): còn phần duyệt và chơi thử như bảng trên.
 2. [Kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md), sáu giai đoạn: nền và tẩy luyện, đan và linh văn, linh thú, tọa kỵ, y phục, cân lại.
 3. Nhiệm vụ tông môn hằng ngày và bế quan, để ngày nào vào cũng có việc.
 4. Tách đồ và tiền ra bảng riêng có sổ giao dịch, rồi mới mở chợ, boss thế giới và PK.
@@ -517,7 +515,7 @@ Số quái bot hạ mỗi phút, trung bình 3 lượt, mỗi lượt 8 phút. M
 | Cầm Tu  | 60.258          | 1.158              | 14,4                          |
 | Ảnh Tu  | 50.610          | 875                | 17,2                          |
 
-- **Giảm đòn kết liễu của Ảnh Tu:** từ +60% xuống +35%. Trước đó Ảnh Tu hạ trùm và đi bí cảnh nhanh hơn trung bình Kiếm Tu và Pháp Tu 18%; nay còn 12% với trùm và 16% trong bí cảnh. Các số của Ảnh Tu ở hai bảng đầu đã đo lại sau khi giảm, bảng tiền thì chưa.
+- **Giảm đòn kết liễu của Ảnh Tu:** từ +60% xuống +35%. Trước đó Ảnh Tu hạ trùm và đi bí cảnh nhanh hơn trung bình Kiếm Tu và Pháp Tu 18%; nay còn 12% với trùm và 16% trong bí cảnh. Các số của Ảnh Tu ở hai bảng đầu đã đo lại sau khi giảm; bảng tiền đo lại ở mục chương 9.
 - **Kiếm Tu và Pháp Tu không có phần tích lực (`charge`):** không bị thiệt. Tích lực giúp bốn phái kia hạ trùm nhanh hơn 4–13%, còn Kiếm Tu đứng thứ hai và Pháp Tu đứng thứ tư về tốc độ hạ trùm.
 - **Chưa giải quyết:** Trư Đại Vương khi ngang cấp vẫn quá sức với mọi phái. Về tiền, Cầm Tu nhanh hơn mục tiêu nửa giờ, Pháp Tu chậm hơn nửa giờ; để nguyên vì lệch ít.
 - **Chưa kiểm chứng:** mọi số trên đo bằng bot đánh một mình. Chưa có người chơi thử, chưa thử điện thoại thật.
@@ -573,6 +571,48 @@ Giai đoạn 6 của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Đ�
 - **Lỗi đã sửa:** hộp thoại chỉ hiện một việc cho mỗi người, nên Lò Tám (vừa rèn vừa chở ra bão) và ông lão giữ đèn (mở hai nơi) làm người chơi kẹt ở nhiệm vụ 45 và 52. Test luật chơi không thấy vì bot không bấm nút thật; `check/browser-story` mới bắt được.
 - **Treo máy ít lên cao:** quái ở bến đủ dày nên trong năm phút máy chỉ quanh quẩn tầng dưới cùng, giống ở Toái Tinh Hải. Muốn đánh tầng trên thì đứng ở đó rồi bật.
 - **Chưa kiểm chứng:** số ở trên đo bằng bot. Chưa có người chơi thử, chưa thử điện thoại thật.
+
+### M3, chương 9: Trời dưới đáy biển (29/12/2026)
+
+Giai đoạn 7, giai đoạn cuối của [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md). Nằm trên nhánh `m3-chuong-9`, chưa gộp vào `master`, chưa có người chơi thử.
+
+- **Trầm Thiên Cung:** một mảnh trời rơi xuống đáy biển, sáu tầng đi từ trên xuống. Năm cột bọt khí đẩy người chơi lên lại; tự chạy và treo máy đều biết dùng nên không phải thay bằng bục đá.
+- **Tám nhiệm vụ 53–60**, nhân vật mới là Thành chủ. Đoàn thuyền ba trăm năm nằm ở đáy, nhà họ Tô đoàn tụ, Mộc Lão được về thăm.
+- **Quái mới:** San Hô Vệ ngã xuống rồi mới bắn mảnh; Giao Nhân Nhạc Sư ngân thì đồng bọn lành vết thương, phải hạ trước.
+- **Thủ lĩnh Giao Nhân Hậu:** bà khóc, lệ rơi vào vỏ sò đọng thành ngọc. Nhặt ngọc ném trả thì bà mất 6% máu và lặng đi một lúc.
+- **Đấu Tâm Ma trong ký ức:** đánh nó đau bao nhiêu thì mình đau bấy nhiêu, thắng bằng cách đứng yên. Ngã hai lần thì sư tôn nói thẳng cách thắng. Trận này mỗi người vào riêng.
+- **Trùm Huyết Nguyệt Tả Sứ:** cứ mất một phần tư máu là hắn đổi cảnh, gọi bóng một trùm cũ và giả làm một trong sáu món đồ. Món không có bóng dưới chân là hắn. Thanh máu và bản đồ nhỏ cũng giấu hắn đi.
+- **Máu hai trận đã chỉnh sau khi đo:** lần đầu Tả Sứ chỉ trụ 33–59 giây và Giao Nhân Hậu 19–28 giây, bằng nửa mục tiêu.
+- **Lỗi đã sửa:** tự chạy đứng giữa hai vật cần nhặt thì quay đi quay lại mãi, có lượt Cầm Tu kẹt ở nhiệm vụ 54. Điện thoại cầm dọc, từ khi có hàng nút chiêu thứ bảy, hàng nút trên cùng che mất chân nhân vật ở những vùng đất sát đáy; nay camera chừa đủ chỗ, và chữ trong nơi vượt ải không còn đè nhau.
+
+| Kiểm tra                                           | Kết quả                                                                                                                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bot chơi hết 60 nhiệm vụ, sáu phái mỗi phái 1 lượt | 182–209 phút, lên cấp 30, ngã 2–7 lần. Giữa hai nhiệm vụ hạ nhiều nhất 329–360 con. Mục tiêu khoảng 355                                                    |
+| Đoạn cấp 20–30                                     | Bot mất 118–130 phút. Mục tiêu 2,5–3 giờ                                                                                                                   |
+| Hạ Giao Nhân Hậu khi hơn bà 1 cấp (cấp 28)         | 42–59 giây, trung bình: Kiếm 47, Pháp 46, Thể 51, Cung 45, Cầm 46, Ảnh 45. Không ngã. Mục tiêu 45–60                                                       |
+| Hạ Giao Nhân Hậu khi kém bà 1 cấp (cấp 26)         | 44–63 giây, không ngã                                                                                                                                      |
+| Tả Sứ đi một mình, cấp 30                          | Thắng cả 36 lượt, trung bình: Kiếm 84, Pháp 90, Thể 99, Cung 75, Cầm 92, Ảnh 76 giây. Thể Tu ngã một lần ở 2 lượt. Mục tiêu 80–100                         |
+| Kiếm Trủng đi một mình, cấp 30                     | Thắng cả 36 lượt, 153–215 giây                                                                                                                             |
+| Treo máy ở Trầm Thiên Cung, cấp 27 và 30           | 23–31 con mỗi phút, không ngã, tới được cả 14 ổ quái kể cả Giao Nhân Hậu                                                                                   |
+| Bot bấm nút thật trên trình duyệt                  | Sáu phái đi hết chương 9, không kẹt, không lỗi trình duyệt                                                                                                 |
+| Chơi mạng, bấm qua mọi bảng                        | 29 bước đều đạt                                                                                                                                            |
+| Độ mượt                                            | Trầm Thiên Cung: giữa 16,7 ms, 99% dưới 17,1 ms. Tả Sứ đổi cảnh: khung dài nhất thường dưới 40 ms, trước khi vẽ sẵn là 90–110 ms                           |
+| So với `master`                                    | 1.018 hình cũ và treo máy ở Cổ Chiến Trường giống hệt. Hình các cảnh cũ giống từng khung, trừ hai cảnh ở Dạ Minh Đảo vì có thêm cổng xuống Trầm Thiên Cung |
+
+Đo lại tiền, treo máy ở Trầm Thiên Cung cấp 30. Mục tiêu là cường hóa trọn bộ +12 mất 15–20 giờ.
+
+| Phái    | Linh tệ mỗi giờ | Tinh thạch mỗi giờ | Giờ để đủ linh tệ +12 trọn bộ |
+| ------- | --------------- | ------------------ | ----------------------------- |
+| Kiếm Tu | 80.808          | 1.200              | 17,4                          |
+| Pháp Tu | 72.000          | 924                | 19,6                          |
+| Thể Tu  | 79.972          | 1.336              | 17,6                          |
+| Cung Tu | 82.592          | 1.376              | 17,0                          |
+| Cầm Tu  | 70.976          | 988                | 19,8                          |
+| Ảnh Tu  | 86.744          | 1.072              | 16,2                          |
+
+- **Bảng tiền cấp 18 ở mục Ảnh Tu đã cũ:** đo lại ở Cổ Chiến Trường thì Kiếm 12,5, Pháp 20,4, Thể 13,3, Cung 18,3, Cầm 14,7, Ảnh 13,3 giờ. Ba phái cận chiến nhanh hơn trước vì từ chương 7 máy treo né đòn gọn hơn. Để nguyên, vì cấp 18 nay chỉ là chặng giữa.
+- **Lệch mục tiêu:** Cung Tu và Ảnh Tu hạ Tả Sứ nhanh hơn mốc 80 giây chừng 5 giây; để nguyên. Đoạn cấp 20–30 ngắn hơn mục tiêu khoảng 20–60 phút khi tính bằng bot; người thật đọc thoại và tìm đường nên sẽ lâu hơn, để chờ chơi thử rồi mới chỉnh, vì muốn dài thêm thì phải cày quá 355 con.
+- **Chưa kiểm chứng:** số ở trên đo bằng bot, và bot biết sẵn cách thắng Tâm Ma lẫn cách tìm Tả Sứ. Người chơi thật có tìm ra món đồ không bóng hay không thì phải chơi thử mới biết. Chưa thử điện thoại thật, chưa thử nhiều người cùng đánh Tả Sứ.
 
 ### M3. Lõi MMO (cấp 1–30)
 
