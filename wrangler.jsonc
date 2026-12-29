@@ -1,0 +1,13 @@
+{
+  // Trang chỉ chơi một mình trên Cloudflare, gói miễn phí. Cách đưa lên: mục "Đưa bản chơi một mình lên mạng" trong README.
+  "name": "cuu-thien-lo",
+  "main": "packages/solo-site/src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "packages/client/dist-solo",
+    "run_worker_first": ["/api/*"],
+  },
+  // không ghi mã số cơ sở dữ liệu: lần đầu đưa lên Cloudflare tự tạo, các lần sau dùng lại
+  "d1_databases": [{ "binding": "DB", "database_name": "cuu-thien-lo" }],
+  "observability": { "enabled": true },
+}

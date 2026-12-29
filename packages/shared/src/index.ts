@@ -149,6 +149,7 @@ export * from './navigation/path-follower';
 
 // Chơi mạng
 export * from './network/character-summary';
+export * from './network/cloud-saves';
 export * from './network/input-codec';
 export * from './network/interpolation';
 export * from './network/messages';

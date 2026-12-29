@@ -13,6 +13,10 @@
     },
     "packages/shared": { "entry": ["test/**/*.test.ts"], "project": ["src/**/*.ts", "test/**/*.ts"] },
     "packages/client": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] },
+    "packages/solo-site": {
+      "entry": ["test/**/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
+    },
     "packages/server": { "entry": ["test/**/*.test.ts"], "project": ["src/**/*.ts", "test/**/*.ts"] }
   }
 }

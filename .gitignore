@@ -1,8 +1,11 @@
 node_modules
 dist
+dist-solo
 # Mọi thứ công cụ trong tools/ tạo ra: ảnh chụp, mốc so sánh, bản lưu mẫu
 output
 *.log
 *.tsbuildinfo
 packages/server/data/
 .env
+# Đồ tạm của Cloudflare khi chạy thử
+.wrangler

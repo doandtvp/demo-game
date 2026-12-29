@@ -62,11 +62,12 @@
       "rules": { "max-lines-per-function": "off" }
     },
     {
-      // tools/run.mjs và Vite gọi hàm export default của các tệp này
+      // tools/run.mjs, Vite và Cloudflare gọi hàm export default của các tệp này
       "files": [
         "tools/{check,measure,view}/*.ts",
         "tools/lib/load-bots.ts",
         "packages/client/vite.config.ts",
+        "packages/solo-site/src/worker.ts",
         "vitest.config.ts"
       ],
       "rules": { "import/no-default-export": "off" }
@@ -77,5 +78,5 @@
       "rules": { "max-lines-per-function": "off" }
     }
   ],
-  "ignorePatterns": ["node_modules", "dist", "output"]
+  "ignorePatterns": ["node_modules", "dist", "dist-solo", "output"]
 }
