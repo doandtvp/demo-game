@@ -245,16 +245,17 @@ Tài liệu Colyseus nêu mức tham khảo 1.000–2.000 kết nối cho máy c
 
 Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
-**Tiến độ tới 29/12/2026**
+**Tiến độ tới 30/12/2026**
 
-| Mốc                                 | Trạng thái                                                                         | Còn thiếu                                                                          |
-| ----------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| M0. Khung dự án                     | Xong                                                                               |                                                                                    |
-| M1. Demo một người chơi             | Làm xong                                                                           | 5 người ngoài chơi thử                                                             |
-| M2. Nhiều người chơi                | Làm xong phần kỹ thuật                                                             | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu |
-| M2.5. Hình ảnh, giao diện, treo máy | Xong                                                                               |                                                                                    |
-| M3. Lõi MMO                         | Đang làm. Kế hoạch 1 làm xong cả 7 giai đoạn, chương 8 và 9 chưa có người chơi thử | Kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16  |
-| M4, M5                              | Chưa bắt đầu                                                                       |                                                                                    |
+| Mốc                                   | Trạng thái                                                                                     | Còn thiếu                                                                                                                                     |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0. Khung dự án                       | Xong                                                                                           |                                                                                                                                               |
+| M1. Demo một người chơi               | Làm xong                                                                                       | 5 người ngoài chơi thử                                                                                                                        |
+| M2. Nhiều người chơi                  | Làm xong phần kỹ thuật                                                                         | Người thật chơi cùng nhau, điện thoại thật, PostgreSQL cài riêng, lấy lại mật khẩu                                                            |
+| M2.5. Hình ảnh, giao diện, treo máy   | Xong                                                                                           |                                                                                                                                               |
+| Đại tu hình ảnh (làm xen, 30/12/2026) | Đang làm ở nhánh `dai-tu-hinh-anh`: xong giai đoạn 0, 1, làm xong giai đoạn 2 trên 8 giai đoạn | Nghiệm thu giai đoạn 2; giao diện, 19 nơi còn lại, quái và trùm, tổng duyệt. Chi tiết ở [mục 14 của kế hoạch](06-ke-hoach-dai-tu-hinh-anh.md) |
+| M3. Lõi MMO                           | Đang làm. Kế hoạch 1 làm xong cả 7 giai đoạn, chương 8 và 9 chưa có người chơi thử             | Kế hoạch 2, bế quan, nhiệm vụ tông môn, boss thế giới, chợ, PK, cường hóa tới +16                                                             |
+| M4, M5                                | Chưa bắt đầu                                                                                   |                                                                                                                                               |
 
 **Chơi được tới đâu:** đủ 6 phái, 60 nhiệm vụ trong 9 chương, cấp 1–30, 12 bản đồ (9 vùng hoang, 3 nơi an toàn), 9 thủ lĩnh, 2 lần thiên kiếp, 4 nơi vượt ải hằng ngày.
 
@@ -273,12 +274,13 @@ Mỗi mốc có điều kiện qua. Chưa đạt thì chưa sang mốc sau.
 
 **Thứ tự cho phần còn lại của M3**
 
-Hai bước đầu đã chốt ngày 26/12/2026, các bước sau là đề xuất.
+Kế hoạch 1 và 2 chốt ngày 26/12/2026, đại tu hình ảnh chốt ngày 30/12/2026, hai bước cuối là đề xuất.
 
 1. [Kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md): chỉ còn phần chơi thử như bảng trên.
-2. [Kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md), sáu giai đoạn: nền và tẩy luyện, đan và linh văn, linh thú, tọa kỵ, y phục, cân lại.
-3. Nhiệm vụ tông môn hằng ngày và bế quan, để ngày nào vào cũng có việc.
-4. Tách đồ và tiền ra bảng riêng có sổ giao dịch, rồi mới mở chợ, boss thế giới và PK.
+2. [Đại tu hình ảnh](06-ke-hoach-dai-tu-hinh-anh.md): chủ repo chốt ngày 30/12/2026 là dồn hết vào việc này trước, kế hoạch 2 lùi lại.
+3. [Kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md), sáu giai đoạn: nền và tẩy luyện, đan và linh văn, linh thú, tọa kỵ, y phục, cân lại.
+4. Nhiệm vụ tông môn hằng ngày và bế quan, để ngày nào vào cũng có việc.
+5. Tách đồ và tiền ra bảng riêng có sổ giao dịch, rồi mới mở chợ, boss thế giới và PK.
 
 ### M0. Khung dự án
 

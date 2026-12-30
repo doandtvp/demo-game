@@ -511,7 +511,26 @@ Mỗi giai đoạn một nhánh tách từ `develop`, xong thì gộp về `deve
 
 ## 14. Tiến độ
 
-### 30/12/2026
+### Báo cáo tới 30/12/2026
+
+Tạm dừng ở đây theo lời chủ repo. Toàn bộ nằm ở nhánh `dai-tu-hinh-anh`, **chưa gộp vào `develop`, chưa lên `master`**, nên trang người chơi đang dùng chưa đổi gì.
+
+| #   | Giai đoạn           | Trạng thái                              | Còn lại                                                                                                                                                               |
+| --- | ------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | Nền kỹ thuật        | Xong phần chính                         | Viền sáng theo nguồn sáng; công cụ `view/compare`, `check/readability`; máy chậm mất khoảng 5 giây mới vào được game                                                  |
+| 1   | Thanh Vân chạy thật | Xong, đã nghiệm thu                     | Thử trên điện thoại thật                                                                                                                                              |
+| 2   | Năm phái còn lại    | Làm xong, **chờ nghiệm thu**            | Chủ repo xem trang duyệt; bộ áo bậc cao còn nặng 14–17 MB, muốn không quá 9 MB                                                                                        |
+| 3   | Giao diện           | Chưa làm; màn chơi đã làm ở giai đoạn 1 | 12 bảng, hộp thoại và chân dung, màn mở đầu, biểu tượng của 54 kỹ năng và mọi món đồ. Gửi ảnh Hành trang, Kỹ năng, Lò luyện khí cho chủ repo chọn trước khi viết code |
+| 4   | Cụm Luyện Khí       | Chưa làm                                | 4 nơi, quái, ba thủ lĩnh, Lang Vương, Tâm Ma                                                                                                                          |
+| 5   | Cụm Trúc Cơ         | Chưa làm; có bản nháp Thạch Linh        | 5 nơi, quái, bốn thủ lĩnh, Hộ Pháp, Giao Long. Bản nháp ở nhánh `thach-linh-ve-lai`, chủ repo chưa xem                                                                |
+| 6   | Cụm Kim Đan         | Chưa làm                                | 10 nơi, quái, ba thủ lĩnh, Ngư Tinh, Tả Sứ                                                                                                                            |
+| 7   | Tổng duyệt          | Chưa làm                                | Đi hết 60 nhiệm vụ bằng sáu phái, chỉnh màu giữa các vùng, xóa mã vẽ cũ, khớp tiếng với nhịp chiêu mới, rồi mới xin lên `master`                                      |
+
+**Phải thử trước khi gộp vào `develop`:** chơi mạng (`check/online-ui`), màn điện thoại (`check/phone-screens`), bản chơi một mình (`check/solo-site`), bot chơi hết truyện trong trình duyệt (`check/browser-story`). Cả bốn chưa chạy lại từ khi có hình của giai đoạn 2. Đo thêm bộ nhớ và nhịp khung hình khi nhiều người khác phái đứng cạnh nhau.
+
+**Làm tiếp từ đâu:** `git switch dai-tu-hinh-anh`, đọc nhận xét trên trang duyệt giai đoạn 2, sửa chỗ chưa ưng; được nghiệm thu thì chạy `check/visuals save` lấy mốc mới rồi vào giai đoạn 3.
+
+### Giai đoạn 0 và 1, 30/12/2026
 
 **Đã xong**
 
