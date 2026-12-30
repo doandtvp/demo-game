@@ -74,3 +74,9 @@ export const frameOrigin = (atlas: Atlas, frame: number) => ({
   x: (frame % atlas.columns) * atlas.w,
   y: Math.floor(frame / atlas.columns) * atlas.h,
 });
+
+/** Chép một khung trọn vẹn ra tấm vẽ khác, góc trên trái đặt tại (x, y). */
+export function drawAtlasFrame(context: CanvasRenderingContext2D, atlas: Atlas, frame: number, x: number, y: number) {
+  const origin = frameOrigin(atlas, frame);
+  context.drawImage(atlas.canvas, origin.x, origin.y, atlas.w, atlas.h, x, y, atlas.w, atlas.h);
+}
