@@ -13,6 +13,14 @@ interface EarthTones {
 const STONE_CELL = { w: 34, h: 24 };
 /** Đất tới sâu chừng này thì đổi sang lớp dưới. */
 const SUBSOIL_DEPTH = 38;
+const STRATA = [
+  { until: 20, value: 0.56 },
+  { until: SUBSOIL_DEPTH, value: 0.44 },
+  { until: 66, value: 0.5 },
+  { until: Infinity, value: 0.36 },
+];
+/** Đường ranh giữa các vỉa. */
+const SEAMS = [{ depth: 20 }, { depth: SUBSOIL_DEPTH }, { depth: 66 }];
 
 /** Đá vùi trong đất: mỗi ô lưới có thể có một viên, nằm gọn trong ô nên chỉ cần xét đúng một ô. */
 function stoneValue(x: number, y: number, top: number): number {
@@ -67,20 +75,19 @@ export const earthTerrain = ({ topsoil, subsoil, grass, stone }: EarthTones): Te
       ink.value = stoneShade;
       return;
     }
-    const depth = Math.min(top, 80);
-    const layer = depth + noise(x * 0.04, 7) * 9;
+    const layer = Math.min(top, 80) + noise(x * 0.04, 7) * 9;
     const isDeep = layer > SUBSOIL_DEPTH;
-    const isSeam = Math.abs(layer - 20) < 0.7 || Math.abs(layer - SUBSOIL_DEPTH) < 0.8;
-    const lump = noise(x * 0.14 + 3, y * 0.22);
+    // mỗi vỉa một sắc độ phẳng, chỉ có đường ranh và vài cục đất nhỏ; loang nhiều là rối mắt
+    const seam = SEAMS.find(({ depth }) => layer > depth - 0.8 && layer < depth + 0.8);
+    const stratum = STRATA.find(({ until }) => layer < until)!;
+    const lump = noise(x * 0.16 + 3, y * 0.26);
     const underGrass = top < fringe + 4 ? 0.2 - (top - fringe) * 0.05 : 0;
     ink.tones = isDeep ? subsoil : topsoil;
     ink.value =
-      0.53 -
-      depth * 0.002 +
-      (noise(x * 0.05, y * 0.09 + 40) - 0.5) * 0.12 +
-      (lump > 0.78 ? 0.07 : lump < 0.2 ? -0.08 : 0) +
+      stratum.value +
+      (lump > 0.84 ? 0.12 : 0) +
       pebble(x, y) -
-      (isSeam ? 0.15 : 0) -
+      (seam ? 0.17 : 0) -
       underGrass +
       (right < 2.5 ? 0.16 : 0) -
       (left < 3 ? 0.18 : 0) -
