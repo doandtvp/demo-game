@@ -33,14 +33,17 @@ const muse = poseTrack(NPC_POSE, [
   [0.88, { ...REST, forearm: 0.24 }, 'in'],
   [1, REST],
 ]);
-/** Ngẩng lên nhìn khách, giơ tay chào rồi đứng cười. */
+/** Ngẩng lên nhìn khách, đứng thẳng lưng hơn, gật đầu chào hai cái. */
+const LOOKING_UP: Partial<Pose> = { ...REST, headY: -0.9, headX: 0.5, lean: -0.08 };
+const NODDING: Partial<Pose> = { ...REST, headY: 0.7, headX: 1, lean: 0.05 };
 const greet = poseTrack(NPC_POSE, [
   [0, REST],
-  [0.2, { ...REST, headY: -0.9, headX: 0.5, backUpperArm: 0.3, backForearm: -1.1, lean: -0.06 }, 'out'],
-  [0.4, { ...REST, headY: -0.6, headX: 0.5, backUpperArm: 0.35, backForearm: -0.8, lean: -0.05 }],
-  [0.6, { ...REST, headY: -0.9, headX: 0.5, backUpperArm: 0.3, backForearm: -1.1, lean: -0.06 }],
-  [0.8, { ...REST, headY: -0.6, headX: 0.5, backUpperArm: 0.35, backForearm: -0.8, lean: -0.05 }],
-  [1, { ...REST, headY: -0.9, headX: 0.5, backUpperArm: 0.3, backForearm: -1.1, lean: -0.06 }],
+  [0.22, LOOKING_UP, 'out'],
+  [0.4, NODDING],
+  [0.54, LOOKING_UP],
+  [0.68, NODDING],
+  [0.84, LOOKING_UP],
+  [1, LOOKING_UP],
 ]);
 const stoop = (pose: Pose): Pose => ({ ...pose, lean: pose.lean + 0.17, headX: pose.headX + 1 });
 

@@ -37,12 +37,12 @@ const hammer = poseTrack(BASE, [
   [0.88, { upperArm: 1.2, forearm: 0.7, lean: 0.14, headX: 1 }],
   [1, { upperArm: 0.9, forearm: 0.4 }],
 ]);
-/** Gác búa lên vai, ngực ưỡn, cười. */
+/** Giơ búa lên chào, ngực ưỡn. */
 const RESTING: Partial<Pose> = {
-  upperArm: 0.7,
-  forearm: -1.5,
-  backUpperArm: 1.7,
-  backForearm: 1.2,
+  upperArm: 0.9,
+  forearm: -0.35,
+  backUpperArm: 1.9,
+  backForearm: 0.6,
   lean: -0.08,
   headY: -0.5,
 };

@@ -530,7 +530,7 @@ Mỗi giai đoạn một nhánh tách từ `develop`, xong thì gộp về `deve
 
 | Đo được                                                                | Trước    | Giờ      |
 | ---------------------------------------------------------------------- | -------- | -------- |
-| Bộ nhớ hình cao nhất, lúc quái và nhân vật đã nét gấp đôi              | 216 MB   | 139 MB   |
+| Bộ nhớ hình cao nhất, lúc quái và nhân vật đã nét gấp đôi              | 216 MB   | 145 MB   |
 | Đứng hình lâu nhất khi vào thôn, bản phát triển                        | 3,2 giây | 0,5 giây |
 | Chạy khắp thôn ở 1920 × 1080, mức 99%                                  | chưa đo  | 17,1 ms  |
 | Bản đóng gói, giả lập máy chậm gấp 4: từ lúc bấm vào tới lúc thấy cảnh | chưa đo  | 5,6 giây |
