@@ -1,4 +1,3 @@
-import { drawAtlasFrame } from '../../packages/client/src/art/drawing/atlas';
 import type { Atlas } from '../../packages/client/src/art/drawing/atlas';
 
 const HASH_START = 2166136261;
@@ -23,18 +22,20 @@ export function hashCanvas(canvas: HTMLCanvasElement): string {
   const { data } = canvas.getContext('2d')!.getImageData(0, 0, width, height);
   return `${width}x${height}:${hashPixels(data.buffer)}`;
 }
-/** Băm từng khung một, nên xếp lại khung trong tấm hình không làm đổi dấu. */
-export function hashAtlas(atlas: Atlas): string {
-  const canvas = document.createElement('canvas');
-  canvas.width = atlas.w;
-  canvas.height = atlas.h;
-  const context = canvas.getContext('2d', { willReadFrequently: true })!;
-  const frames = Array.from({ length: atlas.frameCount }, (_, frame) => {
-    context.clearRect(0, 0, atlas.w, atlas.h);
-    drawAtlasFrame(context, atlas, frame, 0, 0);
-    return hashPixels(context.getImageData(0, 0, atlas.w, atlas.h).data.buffer);
+/** Băm từng khung trọn vẹn một, nên xếp lại khung trong tấm hình không làm đổi dấu. */
+export function hashAtlas({ canvas, w, h, frames }: Atlas): string {
+  const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+  const sheet = new Uint32Array(data.buffer);
+  const whole = new Uint32Array(w * h);
+  const prints = frames.map(frame => {
+    whole.fill(0);
+    for (let row = 0; row < frame.h; row++) {
+      const start = (frame.y + row) * canvas.width + frame.x;
+      whole.set(sheet.subarray(start, start + frame.w), (frame.offsetY + row) * w + frame.offsetX);
+    }
+    return hashPixels(whole.buffer);
   });
-  return `${atlas.w}x${atlas.h}x${atlas.frameCount}:${hashText(frames.join())}`;
+  return `${w}x${h}x${frames.length}:${hashText(prints.join())}`;
 }
 /** Đọc hình đang có trên canvas WebGL của game. */
 export function hashGameCanvas(canvas: HTMLCanvasElement): string {

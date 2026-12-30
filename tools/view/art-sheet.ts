@@ -4,6 +4,7 @@
  * Ví dụ: view/art-sheet mob:kiem_ngu
  *        view/art-sheet npc:hai_ba,effect:hit,prop:lamp
  *        view/art-sheet mob:ngao_dao 2
+ *        view/art-sheet hero:kiem-3 (phái và bậc trang bị)
  */
 import { GameBrowser, runInPage, saveScreenshot } from '../lib/game-browser';
 

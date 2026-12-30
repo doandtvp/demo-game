@@ -7,13 +7,15 @@ import { lerp } from '../art/drawing/math';
 import type { Point } from '../art/drawing/math';
 import { drawParticleSprites } from '../art/environment/particle-sprites';
 import { drawPropSprites } from '../art/environment/prop-sprites';
-import { bakeSomeMobSheets } from '../art/mobs/mob-sheets';
+import { MAP_LANDSCAPES } from '../art/landscape/map-landscapes';
 import { DamageNumbers } from '../effects/damage-numbers';
 import { EffectSystem } from '../effects/effect-system';
 import { SpellEffects } from '../effects/spell-effects';
 import { Ambience } from './ambience';
 import { Backdrop } from './backdrop';
+import { Bakery } from './bakery';
 import { CameraRig } from './camera-rig';
+import { Curtain } from './curtain';
 import { Darkness } from './darkness';
 import { DropViews } from './drop-views';
 import { playEventEffect } from './event-effects';
@@ -22,8 +24,10 @@ import { Ground } from './ground';
 import { GuideArrow } from './guide-arrow';
 import { HazardViews } from './hazard-views';
 import { IllusionViews } from './illusion-views';
+import { LandscapeView } from './landscape/landscape-view';
 import { LiftViews } from './lift-views';
 import { MapObjects } from './map-objects';
+import { MobGallery } from './mob-gallery';
 import { mobTypesOn, MobViews } from './mob-views';
 import { PlayerView } from './player-view';
 import { RemotePlayers } from './remote-players';
@@ -33,6 +37,7 @@ import { ScreenFlash } from './screen-flash';
 import { ShotViews } from './shot-views';
 import { SpeechBubbles } from './speech-bubbles';
 import { particleTexture, propTexture } from './texture-keys';
+import { zoomFor } from './view-scale';
 import { Wardrobe } from './wardrobe';
 import { Water } from './water';
 
@@ -42,12 +47,12 @@ const STRUGGLING_EFFECTS_AMOUNT = 0.35;
 /** Khung hình lâu hơn mức này (mili giây) là chậm; chậm liên tiếp nhiều khung thì bớt hạt. */
 const SLOW_FRAME_MS = 26;
 const SLOW_FRAMES_LIMIT = 150;
-/** Mỗi khung hình dành ngần này mili giây để vẽ trước những hình chưa cần ngay. */
-const BAKE_BUDGET_MS = { wardrobe: 5, mobs: 7, effects: 3 };
+/** Máy không có luồng phụ thì mỗi khung hình dành ngần này mili giây để vẽ trước hình. */
+const BAKE_BUDGET_MS = 6;
 
 export class WorldScene extends Phaser.Scene {
   app!: App;
-  zoom = 3;
+  zoom = 4;
   /** Số giây hình đã chạy, dùng cho mọi chuyển động lặp. */
   clock = 0;
   /** Chỗ vẽ người chơi ở khung hình này, đã nội suy giữa hai nhịp luật chơi. */
@@ -60,6 +65,9 @@ export class WorldScene extends Phaser.Scene {
   expCounter!: ExpCounter;
   wardrobe!: Wardrobe;
   readonly sceneryTextures = new SceneryTextures(this);
+  readonly bakery = new Bakery();
+  readonly mobGallery = new MobGallery(this, this.bakery);
+  private curtain!: Curtain;
   camera!: CameraRig;
   flash!: ScreenFlash;
   /** Nét vẽ lại mỗi khung hình: thanh máu, dấu cảnh báo. */
@@ -69,6 +77,7 @@ export class WorldScene extends Phaser.Scene {
   mobs!: MobViews;
   illusions!: IllusionViews;
   ground!: Ground;
+  landscape!: LandscapeView;
   speech!: SpeechBubbles;
   darkness!: Darkness;
   private remotePlayers!: RemotePlayers;
@@ -117,10 +126,11 @@ export class WorldScene extends Phaser.Scene {
     this.setLowEffects(this.app.lowEffects);
     this.damageNumbers = new DamageNumbers(this);
     this.expCounter = new ExpCounter(this);
-    this.wardrobe = new Wardrobe(this);
+    this.wardrobe = new Wardrobe(this, this.bakery);
     this.overlay = this.add.graphics().setDepth(45);
     this.camera = new CameraRig(this);
     this.flash = new ScreenFlash(this);
+    this.curtain = new Curtain(this);
 
     this.player = new PlayerView(this);
     this.mobs = new MobViews(this);
@@ -133,6 +143,7 @@ export class WorldScene extends Phaser.Scene {
     this.guideArrow = new GuideArrow(this);
     this.backdrop = new Backdrop(this);
     this.ground = new Ground(this);
+    this.landscape = new LandscapeView(this);
     this.mapObjects = new MapObjects(this);
     this.ambience = new Ambience(this);
     this.water = new Water(this);
@@ -189,10 +200,9 @@ export class WorldScene extends Phaser.Scene {
   }
   readonly followPlayer = (): Point => ({ x: this.playerX, y: this.playerY });
 
-  /** Chọn mức phóng là số nguyên gần nhất để điểm ảnh luôn vuông. Đổi mức phóng thì dựng lại bản đồ cho chữ nét. */
+  /** Đổi mức phóng thì dựng lại bản đồ cho chữ nét. */
   private fitZoom() {
-    const { width, height } = this.scale;
-    const zoom = Math.max(1, Math.round(Math.min(height / 290, width / 300)));
+    const zoom = zoomFor(this.scale.width, this.scale.height);
     if (zoom !== this.zoom) {
       this.zoom = zoom;
       this.invalidateMap();
@@ -242,10 +252,13 @@ export class WorldScene extends Phaser.Scene {
     this.mobs.preload(map);
     if (meetsHeartDemon(map)) {
       // tâm ma mượn hình người chơi, vẽ sẵn để lúc nó hiện ra không bị khựng
-      this.wardrobe.textureFor({ classId: character.classId, robe: 0, weapon: 0, shadow: true }, true);
+      this.wardrobe.wear({ classId: character.classId, robe: 0, weapon: 0, shadow: true }, true);
     }
     this.layoutScreen();
     this.sceneryTextures.discardFar();
+    if (!this.landscape.isReady) {
+      this.curtain.drop();
+    }
   }
 
   private themeOf(map: MapDef): MapTheme {
@@ -253,6 +266,14 @@ export class WorldScene extends Phaser.Scene {
   }
   private buildLand(scenery: MapDef) {
     this.builtTheme = scenery.theme;
+    const landscape = MAP_LANDSCAPES[scenery.id];
+    if (landscape) {
+      this.backdrop.clear();
+      this.ground.clear();
+      this.landscape.build(scenery, landscape);
+      return;
+    }
+    this.landscape.destroy();
     this.backdrop.build(scenery);
     this.ground.build(scenery);
   }
@@ -266,9 +287,8 @@ export class WorldScene extends Phaser.Scene {
   private draw(ms: number) {
     const dt = Math.min(0.05, ms / 1000);
     this.clock += dt;
-    this.wardrobe.bakeSome(BAKE_BUDGET_MS.wardrobe);
-    bakeSomeMobSheets(BAKE_BUDGET_MS.mobs);
-    this.effects.bakeSome(BAKE_BUDGET_MS.effects);
+    this.bakery.workHere(BAKE_BUDGET_MS);
+    this.effects.bakeSome(BAKE_BUDGET_MS / 2);
     const { game } = this.app;
     if (!game) return;
     if (this.builtMapId !== game.map.id) {
@@ -304,6 +324,7 @@ export class WorldScene extends Phaser.Scene {
     this.guideArrow.update();
     this.updateScenery(dt);
     this.flash.update(dt);
+    this.curtain.update(dt, this.landscape.isReady);
     // sau khi mọi người đã báo đang mặc gì, không thì gỡ nhầm bộ đang mặc
     this.wardrobe.discardUnworn(dt);
     this.adaptToSlowDevice(ms);
@@ -324,6 +345,7 @@ export class WorldScene extends Phaser.Scene {
     const gust = 1 + 0.5 * Math.sin(this.clock * 0.37) + 0.3 * Math.sin(this.clock * 0.83);
     this.backdrop.update();
     this.ground.update(dt, gust);
+    this.landscape.update(dt, gust);
     this.ambience.update(dt, gust);
     this.water.update(dt);
     this.lifts.update(dt);

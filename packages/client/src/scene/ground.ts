@@ -40,7 +40,7 @@ export class Ground {
 
   /** Cảnh đổi mà đất giữ nguyên thì `map` là bản đồ cũ với `theme` khác. */
   build(map: MapDef) {
-    this.destroy();
+    this.clear();
     const key = groundTexture(map);
     this.bake(map);
     if (isTouch) {
@@ -57,7 +57,7 @@ export class Ground {
   adopt(image: SceneImage) {
     this.images.push(image);
   }
-  private destroy() {
+  clear() {
     for (const image of [
       ...this.images,
       ...this.trees.map(tree => tree.image),

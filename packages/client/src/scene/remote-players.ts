@@ -83,7 +83,7 @@ export class RemotePlayers {
     player.acts.length = 0;
     actor.update(x, bodyY, player.face, { dead, dashing, hurt: false, flying, onGround, vx, vy, calm: true }, dt);
     actor.sprite.setAlpha(dead ? 0.7 : actor.isVanished(dashing) ? 0.08 : isConcealed ? HIDDEN_ALPHA : 1);
-    actor.sprite.setTint(aura?.bodyTint ?? 0xffffff);
+    actor.sprite.setTint(aura?.bodyTint ?? this.scene.landscape.bodyTint);
     placeShadow(shadow, game.map.tiles, x, y, 24);
     if (isConcealed) {
       shadow.setVisible(false);

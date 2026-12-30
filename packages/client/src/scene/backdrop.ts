@@ -37,7 +37,7 @@ export class Backdrop {
   constructor(private scene: WorldScene) {}
 
   build(map: MapDef) {
-    this.destroy();
+    this.clear();
     this.addSky(map.theme);
     if (!isGloomy(map.theme) && map.theme !== 'bamboo') {
       this.addClouds();
@@ -45,7 +45,7 @@ export class Backdrop {
     this.addHills(map.theme);
     this.addMist(map.theme);
   }
-  private destroy() {
+  clear() {
     this.sky?.destroy();
     this.sun?.destroy();
     for (const { image } of [...this.layers, ...this.clouds]) {

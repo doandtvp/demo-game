@@ -8,14 +8,12 @@ import {
   levelThreat,
   mobName,
   MOBS,
-  RANK_SIZE,
 } from '@ctl/shared';
 import type { ElementId, MapDef, Mob, MobDef, MobId, Rank } from '@ctl/shared';
 import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
+import { heroFrameAt } from '../art/characters/hero/hero-clips';
 import { lerp } from '../art/drawing/math';
 import { drawElementSign } from '../art/icons/element-sign';
-import { mobSheet, mobSheetKey } from '../art/mobs/mob-sheets';
-import type { MobSheet } from '../art/mobs/mob-sheets';
 import type { ArtMobId } from '../art/mobs/mob-table';
 import { isInDisguise } from './illusion-views';
 import {
@@ -24,7 +22,7 @@ import {
   hasJustLanded,
   isAtPeace,
   isDisguised,
-  nextHeartDemonFrame,
+  nextHeartDemonPose,
   nextMobFrame,
   sunkFraction,
 } from './mob-animation';
@@ -32,7 +30,8 @@ import type { MobAnimation } from './mob-animation';
 import { leakDemonAura, leakStatusParticles, playMobEffects } from './mob-effects';
 import { drawRestraint } from './mob-restraint';
 import { bodyAlpha, tintMob } from './mob-tint';
-import { createLabel, createShadow, ensureAtlasTexture, ensureTexture, loopFrame, placeShadow } from './scene-kit';
+import type { MobSheet } from './mob-gallery';
+import { createLabel, createShadow, cropImage, ensureTexture, loopFrame, placeShadow } from './scene-kit';
 import type { SceneImage, SceneLabel } from './scene-kit';
 import { effectTexture, elementTexture, particleTexture } from './texture-keys';
 import type { WorldScene } from './world-scene';
@@ -48,9 +47,8 @@ export interface MobView {
   /** Khối băng, sao choáng hay tên ghim lúc đang bị giữ. */
   restraint: SceneImage | null;
   sheet: MobSheet | null;
-  /** Đã dùng đúng hình của bậc mình chưa; chưa thì đang mượn hình con thường phóng lên. */
+  /** Đã có hình đủ động tác chưa; chưa thì đang đứng yên một khung. */
   hasOwnSheet: boolean;
-  scale: number;
   animation: MobAnimation;
   flashTimer: number;
   /** Phần máu đang hiện trên thanh, tụt dần theo máu thật. */
@@ -139,8 +137,7 @@ export class MobViews {
       for (const type of types) {
         const mayHaveRank = rank === 0 || (mayBeElite(type) && (rank === 1 || !!LEADER_TINTS[type]));
         if (mayHaveRank) {
-          this.scene.sceneryTextures.markUsed(mobSheetKey(type as ArtMobId, rank));
-          mobSheet(type as ArtMobId, rank, false);
+          this.scene.mobGallery.sheetFor(type as ArtMobId, rank);
         }
       }
     }
@@ -151,15 +148,11 @@ export class MobViews {
     const { scene } = this;
     const { character } = scene.gameState;
     const isMirrored = isHeartDemon(mob);
-    const texture = isMirrored
-      ? scene.wardrobe.textureFor({ classId: character.classId, robe: 0, weapon: 0, shadow: true }, true)!
-      : particleTexture('dot');
     const view: MobView = {
       sheet: null,
       hasOwnSheet: isMirrored,
-      scale: 1,
       sprite: scene.add
-        .image(0, 0, texture, 0)
+        .image(0, 0, particleTexture('dot'))
         .setDepth(mob.def.boss ? 19 : 20)
         .setVisible(isMirrored),
       shadow: createShadow(scene),
@@ -179,9 +172,6 @@ export class MobViews {
       x: 0,
       y: 0,
     };
-    if (isMirrored) {
-      view.sprite.setOrigin(HERO_FRAME.anchorX / HERO_FRAME.w, HERO_FRAME.anchorY / HERO_FRAME.h);
-    }
     if (mob.rank === 2) {
       view.aura = scene.add
         .image(0, 0, scene.effects.textureOf('leaderAura'), 0)
@@ -209,23 +199,18 @@ export class MobViews {
       camera.shake(0.35);
     }
   }
-  /** Lấy hình cho một con: bản của bậc nó nếu đã vẽ xong, chưa thì mượn bản thường phóng lên. */
+  /** Lấy hình cho một con: đủ động tác nếu đã vẽ xong, chưa thì tạm đứng yên một khung. */
   private assignSheet(view: MobView, mob: Mob) {
     const type = (mob.def.echoOf ?? mob.type) as ArtMobId;
-    const isNear = Math.abs(view.x - this.scene.playerX) < this.scene.viewWidth * 0.62;
-    // con ở ngay trước mắt thì vẽ luôn, trừ khi còn hình khác để mượn tạm
-    const drawNow = isNear && (!mob.rank || !mobSheet(type, 0, false));
-    const ownSheet = mobSheet(type, mob.rank, drawNow);
+    const isNear = Math.abs(view.x - this.scene.playerX) < this.scene.viewWidth;
+    const { mobGallery } = this.scene;
+    const ownSheet = mobGallery.sheetFor(type, mob.rank, isNear);
     view.hasOwnSheet = !!ownSheet;
-    if (!ownSheet && (view.sheet || !mob.rank)) return;
-    const sheet = ownSheet ?? mobSheet(type, 0, false);
-    if (!sheet) return;
-    const key = this.scene.sceneryTextures.markUsed(mobSheetKey(type, ownSheet ? mob.rank : 0));
-    ensureAtlasTexture(this.scene, key, sheet.atlas);
+    if (!ownSheet && (view.sheet || !isNear)) return;
+    const sheet = ownSheet ?? mobGallery.stillFor(type, mob.rank);
     view.sheet = sheet;
-    view.scale = ownSheet ? 1 : RANK_SIZE[mob.rank];
     view.sprite
-      .setTexture(key, 0)
+      .setTexture(sheet.key, 0)
       .setOrigin(sheet.anchorX / sheet.w, sheet.anchorY / sheet.h)
       .setVisible(true);
   }
@@ -279,13 +264,10 @@ export class MobViews {
   private nextFrame(mob: Mob, view: MobView, dt: number): number {
     const { scene } = this;
     if (isHeartDemon(mob)) {
-      const { classId } = scene.gameState.character;
-      const frame = nextHeartDemonFrame(view.animation, mob, classId, scene.clock, dt);
       if (!isAtPeace(mob)) {
         leakDemonAura(scene, view, dt);
       }
-      scene.wardrobe.markWorn(view.sprite.texture.key);
-      return frame;
+      return this.mirrorPlayer(mob, view, dt);
     }
     if (hasJustLanded(view.animation, mob)) {
       scene.spells.dust(view.x, view.y, mob.face, 1.1);
@@ -294,6 +276,21 @@ export class MobViews {
       }
     }
     return nextMobFrame(view.animation, mob, (view as AnimatedView).sheet.clips, dt);
+  }
+  /** Tâm ma mượn hình của chính người chơi. */
+  private mirrorPlayer(mob: Mob, view: MobView, dt: number): number {
+    const { wardrobe, gameState, clock } = this.scene;
+    const { classId } = gameState.character;
+    const [clip, time] = nextHeartDemonPose(view.animation, mob, clock, dt);
+    const outfit = wardrobe.wear({ classId, robe: 0, weapon: 0, shadow: true }, true);
+    const { key, isBorrowed } = wardrobe.textureFor(outfit, clip);
+    const frame = isBorrowed ? 0 : heroFrameAt(classId, clip, time);
+    if (view.sprite.texture.key !== key) {
+      view.sprite
+        .setTexture(key, frame)
+        .setOrigin(HERO_FRAME.anchorX / HERO_FRAME.w, HERO_FRAME.anchorY / HERO_FRAME.h);
+    }
+    return frame;
   }
   private drawBody(mob: Mob, view: MobView, frame: number, dt: number) {
     const { x, y, sprite, animation } = view;
@@ -312,24 +309,24 @@ export class MobViews {
     sprite
       .setPosition(x + tremble, y + 0.5)
       .setFrame(frame, false, false)
-      .setScale(turn * view.scale * swell, view.scale * swell * (0.4 + 0.6 * appear))
+      .setScale(turn * swell, swell * (0.4 + 0.6 * appear))
       .setAlpha(appear * bodyAlpha(mob));
     view.flashTimer = Math.max(0, view.flashTimer - dt);
     const blinkSpeed = 18 + animation.stateTime * 60;
     const isBlinkingWhite = swell > 1 && Math.sin(animation.stateTime * blinkSpeed) > 0.3;
-    tintMob(sprite, mob, view.flashTimer > 0 || isBlinkingWhite);
+    tintMob(sprite, mob, view.flashTimer > 0 || isBlinkingWhite, this.scene.landscape.bodyTint);
     const shadowWidth = mob.body.w * (style === 'dragon' ? 2.1 : 1.5);
     placeShadow(view.shadow, this.scene.gameState.map.tiles, x, isFlying(mob) ? y - 6 : y, shadowWidth);
     this.sink(view, sunkFraction(animation, mob));
   }
   /** Chìm xuống nước: hạ cả hình xuống rồi cắt bỏ phần đã qua mặt nước. */
-  private sink({ sprite, shadow, sheet, scale }: MobView, fraction: number) {
+  private sink({ sprite, shadow, sheet }: MobView, fraction: number) {
     sprite.setVisible(fraction < 1);
     if (sheet && fraction > 0) {
       shadow.setVisible(false);
       const visibleHeight = Math.round(sheet.anchorY * (1 - fraction));
-      sprite.setCrop(0, 0, sheet.w, visibleHeight);
-      sprite.y += (sheet.anchorY - visibleHeight) * scale;
+      cropImage(sprite, 0, 0, sheet.w, visibleHeight);
+      sprite.y += sheet.anchorY - visibleHeight;
     } else if (sprite.isCropped) {
       sprite.setCrop();
     }

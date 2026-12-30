@@ -20,10 +20,10 @@ import {
   ROOSTER_DIVE,
   SINGER_SONG,
 } from '@ctl/shared';
-import type { ClassId, Mob, MobAi } from '@ctl/shared';
-import { heroFrameAt } from '../art/characters/hero/hero-clips';
+import type { Mob, MobAi } from '@ctl/shared';
+import type { ClipName } from '../art/characters/hero/hero-clips';
 import type { MobClip } from '../art/mobs/mob-art';
-import type { MobSheet } from '../art/mobs/mob-sheets';
+import type { MobSheetPlan } from '../art/mobs/mob-sheets';
 
 /** Máy trạng thái chọn khung hình của quái theo việc nó đang làm. */
 export interface MobAnimation {
@@ -131,14 +131,14 @@ function isDowned({ def, state, attackIndex }: Mob) {
 /** Ngã xuống một lần, rồi thoi thóp qua lại ở mấy khung cuối. */
 const GASP_FRAMES = 4;
 const GASP_FRAME_SECONDS = 0.11;
-function downedFrame({ stateTime }: MobAnimation, { tail }: MobSheet['clips']) {
+function downedFrame({ stateTime }: MobAnimation, { tail }: MobSheetPlan['clips']) {
   const played = Math.floor((stateTime / tail.duration) * tail.frameCount);
   if (played < tail.frameCount) return tail.firstFrame + played;
   const step = Math.floor((stateTime - tail.duration) / GASP_FRAME_SECONDS) % (GASP_FRAMES * 2 - 2);
   return tail.firstFrame + tail.frameCount - 1 - (step < GASP_FRAMES ? step : GASP_FRAMES * 2 - 2 - step);
 }
 
-function onStateChange(animation: MobAnimation, mob: Mob, clips: MobSheet['clips']) {
+function onStateChange(animation: MobAnimation, mob: Mob, clips: MobSheetPlan['clips']) {
   const { state: previous, action } = animation;
   const play = (clip: MobClip) => playMobClip(animation, clips[clip] ? clip : 'act');
   const landed = hasJustLanded(animation, mob);
@@ -193,7 +193,7 @@ function changeDisguise(animation: MobAnimation, { state }: Mob, previous: Mob['
 }
 
 /** Khung của đoạn diễn một lần, null khi đã diễn xong. */
-function actionFrame(animation: MobAnimation, mob: Mob, clips: MobSheet['clips'], dt: number): number | null {
+function actionFrame(animation: MobAnimation, mob: Mob, clips: MobSheetPlan['clips'], dt: number): number | null {
   const clip = clips[animation.action!];
   const isHolding =
     ((animation.action === 'wind' || animation.action === 'howl') && mob.state === 'wind') ||
@@ -209,13 +209,13 @@ function actionFrame(animation: MobAnimation, mob: Mob, clips: MobSheet['clips']
 /** Mấy khung cuối của điệu rụt cổ đều là hòn đảo, chỉ khác nhịp cây lay và vàng lóe. */
 const ISLAND_FRAMES = 3;
 const ISLAND_FRAME_SECONDS = 0.45;
-function islandFrame({ stateTime }: MobAnimation, { howl }: MobSheet['clips']) {
+function islandFrame({ stateTime }: MobAnimation, { howl }: MobSheetPlan['clips']) {
   const step = Math.floor(stateTime / ISLAND_FRAME_SECONDS) % (ISLAND_FRAMES * 2 - 2);
   const offset = step < ISLAND_FRAMES ? step : ISLAND_FRAMES * 2 - 2 - step;
   return howl.firstFrame + howl.frameCount - ISLAND_FRAMES + offset;
 }
 
-export function nextMobFrame(animation: MobAnimation, mob: Mob, clips: MobSheet['clips'], dt: number): number {
+export function nextMobFrame(animation: MobAnimation, mob: Mob, clips: MobSheetPlan['clips'], dt: number): number {
   if (mob.state !== animation.state) {
     onStateChange(animation, mob, clips);
   }
@@ -250,13 +250,12 @@ export function nextMobFrame(animation: MobAnimation, mob: Mob, clips: MobSheet[
 export const isAtPeace = ({ def, attackIndex }: Mob) => def.ai === 'mirror' && attackIndex === MIRROR_CALM;
 
 /** Tâm ma mượn hình của chính người chơi nên dùng các đoạn của nhân vật. */
-export function nextHeartDemonFrame(
+export function nextHeartDemonPose(
   animation: MobAnimation,
   mob: Mob,
-  classId: ClassId,
   clock: number,
   dt: number,
-): number {
+): [clip: ClipName, time: number] {
   if (mob.state !== animation.state) {
     animation.state = mob.state;
     animation.stateTime = 0;
@@ -265,12 +264,12 @@ export function nextHeartDemonFrame(
   const speed = Math.abs(mob.body.vx);
   animation.walkCycle += (dt * speed) / PHYSICS.run;
   const isUltimate = mob.attackIndex === HEART_DEMON_ULTIMATE;
-  if (mob.state === 'rest' && isAtPeace(mob)) return heroFrameAt(classId, 'sit', animation.stateTime);
-  if (mob.state === 'act') return heroFrameAt(classId, 'dash', animation.stateTime);
-  if (mob.state === 'wind' && isUltimate) return heroFrameAt(classId, 'cast5', animation.stateTime);
-  if (mob.state === 'wind') return heroFrameAt(classId, 'atk2', Math.min(0.12, animation.stateTime * 0.4));
+  if (mob.state === 'rest' && isAtPeace(mob)) return ['sit', animation.stateTime];
+  if (mob.state === 'act') return ['dash', animation.stateTime];
+  if (mob.state === 'wind' && isUltimate) return ['cast5', animation.stateTime];
+  if (mob.state === 'wind') return ['atk2', Math.min(0.12, animation.stateTime * 0.4)];
   if (mob.state === 'rest' && !isUltimate && animation.stateTime < 0.38) {
-    return heroFrameAt(classId, 'atk2', 0.13 + animation.stateTime);
+    return ['atk2', 0.13 + animation.stateTime];
   }
-  return speed > 8 ? heroFrameAt(classId, 'run', animation.walkCycle) : heroFrameAt(classId, 'idle', clock);
+  return speed > 8 ? ['run', animation.walkCycle] : ['idle', clock];
 }

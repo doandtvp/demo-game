@@ -33,6 +33,18 @@ const PARTICLE_SPRITES = {
   ),
   spark: sprite(5, 5, pixels => pixels.rect(2, 0, 1, 5, '#ffffff').rect(0, 2, 5, 1, '#ffffff'), false),
   dot: sprite(3, 3, pixels => pixels.rect(0, 0, 3, 3, '#ffffff'), false),
+  /** Cụm khói: khối tròn hai sắc, mép dưới tối hơn. */
+  puff: sprite(
+    13,
+    12,
+    pixels =>
+      pixels
+        .ellipse(6, 7, 5, 4, '#d8d8dc')
+        .ellipse(4, 5, 3, 3, '#f0f0f2')
+        .ellipse(8, 5, 4, 3, '#ffffff')
+        .ellipse(6, 4, 3, 2, '#ffffff'),
+    false,
+  ),
   petal: sprite(5, 4, pixels => pixels.ellipse(2, 2, 2, 1, '#ffffff'), false),
   leaf: sprite(
     7,

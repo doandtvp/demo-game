@@ -3,7 +3,7 @@ import type { ClassId } from '@ctl/shared';
 import { bodyLookOf } from '../characters/hero/hero-look';
 import type { WeaponKind } from '../characters/skeleton';
 import { drawWeapon } from '../characters/weapons/weapons';
-import { bakeAtlas } from '../drawing/atlas';
+import { atlasFrameCanvas, bakeAtlas } from '../drawing/atlas';
 import { ScaledRaster } from '../drawing/raster';
 
 const ICON_SIZE = 24;
@@ -39,12 +39,13 @@ const GRAND_SCALE = 0.88;
 
 export function weaponIcon(classId: ClassId, tier: number): HTMLCanvasElement {
   const look = bodyLookOf({ classId, robe: tier, weapon: tier });
-  return bakeAtlas(ICON_SIZE, ICON_SIZE, 1, raster => {
+  const atlas = bakeAtlas(ICON_SIZE, ICON_SIZE, 1, raster => {
     for (const { x, y, angle, scale: usualScale, pull = 0 } of PLACEMENTS[look.weapon!.kind]) {
       const scale = usualScale * (tier >= GRAND_TIER ? GRAND_SCALE : 1);
       const hand = { x: x / scale, y: y / scale };
       const otherHand = { x: hand.x - Math.cos(angle) * DRAW_LENGTH, y: hand.y - Math.sin(angle) * DRAW_LENGTH };
       drawWeapon(new ScaledRaster(raster, scale), look, hand, { angle, lift: 0, pull, otherHand });
     }
-  }).canvas;
+  });
+  return atlasFrameCanvas(atlas);
 }

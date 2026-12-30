@@ -2,19 +2,21 @@
 import { RANK_SIZE } from '@ctl/shared';
 import type { Rank } from '@ctl/shared';
 import { clipPainter } from '../characters/body';
-import { createBakeJob } from '../drawing/atlas';
-import type { Atlas, BakeJob } from '../drawing/atlas';
+import { bakeNow, createPaintJob } from '../drawing/atlas';
+import type { BakeJob } from '../drawing/atlas';
 import { rgb } from '../drawing/colors';
 import { sinTurn, smooth } from '../drawing/math';
-import { ScaledRaster } from '../drawing/raster';
+import { PaintedRaster } from '../drawing/painted-raster';
+import { ART_DENSITY } from '../drawing/painter';
+import type { Painter } from '../drawing/painter';
 import type { Raster } from '../drawing/raster';
 import { dissolve } from './dissolve';
 import type { MobArt, MobClip, MobPose } from './mob-art';
 import { MOB_ART } from './mob-table';
 import type { ArtMobId } from './mob-table';
 
-export interface MobSheet {
-  atlas: Atlas;
+/** Cách dùng tấm hình của một loài: cỡ khung, chỗ chạm đất, động tác nào ở khung nào. */
+export interface MobSheetPlan {
   w: number;
   h: number;
   anchorX: number;
@@ -119,81 +121,62 @@ function fadeBelow({ pixels, w, h }: Raster, top: number) {
   }
 }
 
+/** Tấm hình đang vẽ và cách dùng nó. */
 interface SheetJob {
   job: BakeJob;
-  finish: (atlas: Atlas) => MobSheet;
+  plan: MobSheetPlan;
 }
 
-/** Tấm khung hình của một loài ở một bậc: thường, tinh anh, thủ lĩnh. Vẽ thẳng ở cỡ thật nên không vỡ hạt. */
-function createSheetJob(id: ArtMobId, rank: Rank): SheetJob {
+/**
+ * Tấm khung hình của một loài ở một bậc: thường, tinh anh, thủ lĩnh. Vẽ thẳng ở cỡ thật nên không vỡ hạt.
+ * isStill: chỉ vẽ khung đứng yên, mọi động tác đều trỏ về khung ấy.
+ */
+export function bakeMobSheet(id: ArtMobId, rank: Rank, isStill = false): SheetJob {
   const art = MOB_ART[id];
   const scale = RANK_SIZE[rank] * (art.scale ?? 1);
   const w = Math.ceil(art.w * scale);
   const h = Math.ceil(art.h * scale);
   const { centerX, groundY } = anchorOf(art);
-  const clips = {} as MobSheet['clips'];
-  const frames: ((raster: Raster) => void)[] = [];
+  const clips = {} as MobSheetPlan['clips'];
+  const frames: { paint: (painter: Painter) => void; finish: (pixels: Raster) => void }[] = [];
   for (const plan of planClips(art)) {
     const { name, duration, loop } = plan;
-    const frameCount = CLIP_FRAME_COUNTS[name];
-    clips[name] = { firstFrame: frames.length, frameCount, duration, loop };
+    const frameCount = isStill ? 1 : CLIP_FRAME_COUNTS[name];
+    clips[name] = { firstFrame: isStill ? 0 : frames.length, frameCount, duration, loop };
+    if (isStill && frames.length) continue;
     const paint = framePainter(id, plan, rank === 2);
     for (let frame = 0; frame < frameCount; frame++) {
       const t = loop ? frame / frameCount : frame / (frameCount - 1);
-      frames.push(raster => {
-        paint(scale === 1 ? raster : new ScaledRaster(raster, scale), frame, t);
-        raster.outline();
-        if (name === 'die') {
-          dissolve(raster, t, rgb(art.dissolveColor ?? '#c8b0ff'));
-        }
-        if (art.sinksAt !== undefined) {
-          fadeBelow(raster, Math.round((groundY + art.sinksAt) * scale));
-        }
+      frames.push({
+        paint: painter => {
+          paint(new PaintedRaster(painter, scale), frame, t);
+          painter.endPart();
+        },
+        finish: pixels => {
+          if (name === 'die') {
+            dissolve(pixels, t, rgb(art.dissolveColor ?? '#c8b0ff'));
+          }
+          if (art.sinksAt !== undefined) {
+            fadeBelow(pixels, Math.round((groundY + art.sinksAt) * scale * ART_DENSITY));
+          }
+        },
       });
     }
   }
   return {
-    job: createBakeJob(w, h, frames.length, (raster, index) => frames[index](raster), false),
-    finish: atlas => ({ atlas, w, h, anchorX: centerX * scale, anchorY: groundY * scale + 0.5, clips }),
+    job: createPaintJob(
+      w,
+      h,
+      frames.length,
+      (painter, index) => frames[index].paint(painter),
+      (pixels, index) => frames[index].finish(pixels),
+    ),
+    plan: { w, h, anchorX: centerX * scale, anchorY: groundY * scale + 0.5, clips },
   };
 }
 
-const finishedSheets = new Map<string, MobSheet>();
-const pendingSheets = new Map<string, SheetJob>();
-
-/** Khóa chung của tấm hình, ở đây và trong kho của Phaser. */
-export const mobSheetKey = (id: ArtMobId, rank: Rank) => `mob_${id}_${rank}`;
-/** Bỏ tấm hình đã vẽ hoặc đang xếp hàng. Cần lại thì vẽ lại từ đầu. */
-export function forgetMobSheet(key: string) {
-  finishedSheets.delete(key);
-  pendingSheets.delete(key);
-}
-
-function finishSheet(key: string, { job, finish }: SheetJob) {
-  const sheet = finish(job.atlas!);
-  pendingSheets.delete(key);
-  finishedSheets.set(key, sheet);
-  return sheet;
-}
-
-/** Có sẵn thì trả về, chưa có thì xếp hàng nướng dần và trả về null. isUrgent: phải có ngay, chịu khựng một nhịp. */
-export function mobSheet(id: ArtMobId, rank: Rank = 0, isUrgent = true): MobSheet | null {
-  const key = mobSheetKey(id, rank);
-  const ready = finishedSheets.get(key);
-  if (ready) return ready;
-  const pending = pendingSheets.get(key) ?? createSheetJob(id, rank);
-  pendingSheets.set(key, pending);
-  if (!isUrgent) return null;
-  pending.job.step(Infinity);
-  return finishSheet(key, pending);
-}
-
-/** Mỗi khung hình nướng thêm một ít, để tinh anh hay thủ lĩnh hiện ra không làm khựng máy. */
-export function bakeSomeMobSheets(milliseconds: number) {
-  const [next] = pendingSheets;
-  if (!next) return;
-  const [key, pending] = next;
-  if (pending.job.step(milliseconds)) {
-    finishSheet(key, pending);
-  }
-}
+const bakeAll = ({ job, plan }: SheetJob) => ({ ...plan, atlas: bakeNow(job) });
+/** Tấm hình đủ động tác, có ngay. */
+export const mobSheetNow = (id: ArtMobId, rank: Rank = 0) => bakeAll(bakeMobSheet(id, rank));
+/** Hình đứng yên một khung, đủ nhanh để vẽ ngay lúc quái hiện ra. */
+export const bakeMobStill = (id: ArtMobId, rank: Rank = 0) => bakeAll(bakeMobSheet(id, rank, true));

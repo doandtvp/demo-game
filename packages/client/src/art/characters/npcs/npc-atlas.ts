@@ -1,7 +1,9 @@
 import { CLASSES } from '@ctl/shared';
 import type { ClassId, NpcId, SectId } from '@ctl/shared';
-import { bakeAtlas } from '../../drawing/atlas';
-import type { Atlas } from '../../drawing/atlas';
+import { bakeNow, createPaintJob } from '../../drawing/atlas';
+import { ART_DENSITY } from '../../drawing/painter';
+import { PaintedRaster } from '../../drawing/painted-raster';
+import type { Atlas, BakeJob } from '../../drawing/atlas';
 import { clipPainter } from '../body';
 import { caLoc } from './ca-loc';
 import { daiNguu } from './dai-nguu';
@@ -45,40 +47,45 @@ const NPC_ART: Record<Exclude<NpcId, 'su_ton'> | `su_ton_${SectId}`, NpcArt> = {
   thanh_chu: thanhChu,
 };
 
-const atlases = new Map<string, Atlas>();
+export type NpcArtKey = keyof typeof NPC_ART;
 
 /** Mỗi tông môn một sư tôn nên khóa ảnh gồm cả tông môn. */
 export const npcArtKey = (id: NpcId, classId: ClassId) =>
   id === 'su_ton' ? (`su_ton_${CLASSES[classId].sect}` as const) : id;
 
-export function npcAtlas(id: keyof typeof NPC_ART): Atlas {
-  let atlas = atlases.get(id);
-  if (!atlas) {
-    const art = NPC_ART[id];
-    atlases.set(
-      id,
-      (atlas = bakeAtlas(
-        NPC_FRAME.w,
-        NPC_FRAME.h,
-        NPC_FRAME.frameCount,
-        clipPainter(
-          { ...art.clip, frameCount: NPC_FRAME.frameCount, duration: NPC_FRAME.duration, loop: true },
-          art.look,
-          NPC_FRAME.anchorX,
-          NPC_FRAME.anchorY,
-        ),
-      )),
-    );
+const stills = new Map<string, Atlas>();
+
+/** Hình cử động của một người. frameCount nhỏ hơn bình thường là chỉ lấy mấy khung đầu. */
+export function bakeNpc(id: NpcArtKey, frameCount = NPC_FRAME.frameCount): BakeJob {
+  const { clip, look } = NPC_ART[id];
+  const { w, h, anchorX, anchorY, duration } = NPC_FRAME;
+  const paint = clipPainter(
+    { ...clip, frameCount: NPC_FRAME.frameCount, duration, loop: true },
+    look,
+    anchorX,
+    anchorY,
+  );
+  return createPaintJob(w, h, frameCount, (painter, frame) => {
+    paint(new PaintedRaster(painter), frame);
+    painter.endPart();
+  });
+}
+/** Khung đứng yên đầu tiên, vẽ ngay được: cho chân dung và lúc chờ hình cử động. */
+export function npcStill(id: NpcArtKey): Atlas {
+  let still = stills.get(id);
+  if (!still) {
+    still = bakeNow(bakeNpc(id, 1));
+    stills.set(id, still);
   }
-  return atlas;
+  return still;
 }
 
-/** Chân dung phóng to cho khung thoại: cắt quanh đầu từ một khung hình đứng. */
-export function drawPortrait(frame: HTMLCanvasElement, size = 26) {
+/** Bề cạnh ô chân dung, tính bằng đơn vị game. */
+const PORTRAIT_SIZE = 26;
+/** Chân dung phóng to cho khung thoại: cắt quanh đầu từ một khung hình đứng. anchor là chỗ gót chân trong khung. */
+export function drawPortrait(frame: HTMLCanvasElement, anchor: { anchorX: number; anchorY: number }) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  canvas
-    .getContext('2d')!
-    .drawImage(frame, NPC_FRAME.anchorX - 13, NPC_FRAME.anchorY - 42, size, size, 0, 0, size, size);
+  canvas.width = canvas.height = PORTRAIT_SIZE * ART_DENSITY;
+  canvas.getContext('2d')!.drawImage(frame, (13 - anchor.anchorX) * ART_DENSITY, (42 - anchor.anchorY) * ART_DENSITY);
   return canvas;
 }

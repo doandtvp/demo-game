@@ -1,39 +1,40 @@
 /** Nướng khung hình nhân vật. */
-import { bakeAtlas, createBakeJob } from '../../drawing/atlas';
+import { atlasFrameCanvas, bakeNow, createPaintJob } from '../../drawing/atlas';
 import type { Atlas, BakeJob } from '../../drawing/atlas';
-import type { Raster } from '../../drawing/raster';
-import { clipPainter } from '../body';
+import type { PoseClip } from '../pose';
 import { HERO_CLIPS } from './hero-clips';
 import type { ClipName } from './hero-clips';
 import { bodyLookOf } from './hero-look';
 import type { HeroLook } from './hero-look';
+import { heroClipPainter } from './hero-painter';
 
-export const HERO_FRAME = { w: 88, h: 70, anchorX: 44, anchorY: 62 };
+export const HERO_FRAME = { w: 108, h: 94, anchorX: 52, anchorY: 78 };
 
-/** Tất cả khung hình của một bộ trang phục, nướng dần để đổi đồ hay gặp người lạ không bị khựng. */
-export function bakeHero(heroLook: HeroLook): BakeJob {
-  const look = bodyLookOf(heroLook);
-  const jobs: ((r: Raster) => void)[] = [];
-  for (const clip of Object.values(HERO_CLIPS[heroLook.classId])) {
-    let paint: ReturnType<typeof clipPainter> | null = null;
-    for (let i = 0; i < clip.frameCount; i++) {
-      jobs.push(raster => (paint ??= clipPainter(clip, look, HERO_FRAME.anchorX, HERO_FRAME.anchorY))(raster, i));
-    }
-  }
-  return createBakeJob(HERO_FRAME.w, HERO_FRAME.h, jobs.length, (raster, i) => jobs[i](raster));
-}
+/** Lấy dáng ở chừng này của nhịp thở. */
+const STILL_MOMENT = 0.1;
 
-/** Một khung đơn lẻ, dùng cho chân dung và màn chọn nhân vật. */
-export function heroStill(look: HeroLook, clip: ClipName, t: number, armed = true): HTMLCanvasElement {
+const paintClip = (clip: PoseClip, look: HeroLook, armed = true) =>
+  heroClipPainter(clip, bodyLookOf(look, armed), HERO_FRAME.anchorX, HERO_FRAME.anchorY);
+
+/** Một động tác của một bộ trang phục, nướng dần để đổi đồ hay gặp người lạ không bị khựng. */
+export function bakeHeroClip(look: HeroLook, clip: ClipName): BakeJob {
   const clipDef = HERO_CLIPS[look.classId][clip];
-  const paint = clipPainter(clipDef, bodyLookOf(look, armed), HERO_FRAME.anchorX, HERO_FRAME.anchorY);
-  const frame = Math.min(clipDef.frameCount - 1, Math.floor(t * clipDef.frameCount));
-  return bakeAtlas(HERO_FRAME.w, HERO_FRAME.h, 1, raster => paint(raster, frame)).canvas;
+  let paint: ReturnType<typeof paintClip> | null = null;
+  return createPaintJob(HERO_FRAME.w, HERO_FRAME.h, clipDef.frameCount, (painter, frame) =>
+    (paint ??= paintClip(clipDef, look))(painter, frame),
+  );
 }
-
-/** Dải khung của một đoạn, dùng để chạy hoạt ảnh trên giao diện. */
+/** Dải khung của một đoạn, có ngay. */
 export function heroClipAtlas(look: HeroLook, clip: ClipName): Atlas {
-  const clipDef = HERO_CLIPS[look.classId][clip];
-  const paint = clipPainter(clipDef, bodyLookOf(look), HERO_FRAME.anchorX, HERO_FRAME.anchorY);
-  return bakeAtlas(HERO_FRAME.w, HERO_FRAME.h, clipDef.frameCount, paint);
+  return bakeNow(bakeHeroClip(look, clip));
 }
+
+/** Dáng đứng một khung, đủ nhanh để vẽ ngay lúc cần. */
+export function heroStillAtlas(look: HeroLook, armed = true): Atlas {
+  const clip = HERO_CLIPS[look.classId].idle;
+  const paint = paintClip(clip, look, armed);
+  const frame = Math.floor(STILL_MOMENT * clip.frameCount);
+  return bakeNow(createPaintJob(HERO_FRAME.w, HERO_FRAME.h, 1, painter => paint(painter, frame)));
+}
+/** Dáng đứng thành ảnh rời, dùng cho chân dung và màn chọn nhân vật. */
+export const heroStill = (look: HeroLook, armed = true) => atlasFrameCanvas(heroStillAtlas(look, armed));

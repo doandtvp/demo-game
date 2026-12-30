@@ -104,6 +104,9 @@ export function installVirtualTime() {
   };
   Object.assign(window, { virtualTime });
 
+  // luồng phụ chạy theo giờ thật nên lúc nhanh lúc chậm; bỏ nó đi thì game tự vẽ ngay ở luồng chính, lần nào cũng như nhau
+  Object.defineProperty(window, 'Worker', { value: undefined });
+
   // giữ lại hình vừa vẽ để đọc được điểm ảnh sau mỗi khung
   const getContext = HTMLCanvasElement.prototype.getContext as (kind: string, options?: object) => unknown;
   Object.assign(HTMLCanvasElement.prototype, {

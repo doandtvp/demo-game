@@ -1,8 +1,11 @@
 import { CLASSES, isHeartDemon, MAPS, MOBS, NPCS, SLOTS, TIER_LEVEL } from '@ctl/shared';
 import type { ClassId, MobId } from '@ctl/shared';
-import { bakeHero } from '../../packages/client/src/art/characters/hero/hero-atlas';
+import { heroClipAtlas } from '../../packages/client/src/art/characters/hero/hero-atlas';
+import { HERO_CLIPS } from '../../packages/client/src/art/characters/hero/hero-clips';
+import type { ClipName } from '../../packages/client/src/art/characters/hero/hero-clips';
 import { bakeTrails } from '../../packages/client/src/art/characters/hero/weapon-trails';
-import { drawPortrait, npcArtKey, npcAtlas } from '../../packages/client/src/art/characters/npcs/npc-atlas';
+import { drawPortrait, NPC_FRAME, npcArtKey, bakeNpc } from '../../packages/client/src/art/characters/npcs/npc-atlas';
+import { atlasFrameCanvas, bakeNow } from '../../packages/client/src/art/drawing/atlas';
 import { CORE_EFFECTS, effectAnimation, LATE_EFFECTS } from '../../packages/client/src/art/effects/effect-library';
 import { drawHills } from '../../packages/client/src/art/environment/hills';
 import { bakeMap } from '../../packages/client/src/art/environment/map-painter';
@@ -12,7 +15,7 @@ import { drawPropSprites } from '../../packages/client/src/art/environment/prop-
 import { drawMist, drawSky } from '../../packages/client/src/art/environment/sky';
 import { itemIcon } from '../../packages/client/src/art/icons/item-icon';
 import { skillIcon } from '../../packages/client/src/art/icons/skill-icon';
-import { mobSheet } from '../../packages/client/src/art/mobs/mob-sheets';
+import { mobSheetNow } from '../../packages/client/src/art/mobs/mob-sheets';
 import type { ArtMobId } from '../../packages/client/src/art/mobs/mob-table';
 import { hashAtlas, hashCanvas, hashText } from './pixel-hash';
 
@@ -45,7 +48,7 @@ function printMaps(prints: Prints) {
 function printMobs(prints: Prints) {
   for (const id of DRAWN_MOBS) {
     for (const rank of [0, 1, 2] as const) {
-      const { atlas, ...clips } = mobSheet(id, rank)!;
+      const { atlas, ...clips } = mobSheetNow(id, rank);
       prints[`quái ${id} bậc ${rank}`] = hashAtlas(atlas);
       prints[`quái ${id} bậc ${rank} động tác`] = hashText(JSON.stringify(clips));
     }
@@ -53,17 +56,19 @@ function printMobs(prints: Prints) {
 }
 function printCharacters(prints: Prints) {
   for (const id of Object.keys(NPCS) as (keyof typeof NPCS)[]) {
-    const atlas = npcAtlas(id);
+    const atlas = bakeNow(bakeNpc(id));
     prints[`nhân vật ${id}`] = hashAtlas(atlas);
-    prints[`chân dung ${id}`] = hashImage(drawPortrait(atlas.canvas).toDataURL());
+    prints[`chân dung ${id}`] = hashImage(drawPortrait(atlasFrameCanvas(atlas), NPC_FRAME).toDataURL());
   }
   for (const classId of Object.keys(CLASSES) as ClassId[]) {
-    prints[`sư tôn ${classId}`] = hashAtlas(npcAtlas(npcArtKey('su_ton', classId)));
+    prints[`sư tôn ${classId}`] = hashAtlas(bakeNow(bakeNpc(npcArtKey('su_ton', classId))));
     prints[`vệt binh khí ${classId}`] = hashAtlas(bakeTrails(classId).atlas);
     for (const tier of TIERS) {
-      const job = bakeHero({ classId, robe: tier, weapon: tier, shadow: false });
-      job.step(Infinity);
-      prints[`người chơi ${classId} bậc ${tier}`] = hashAtlas(job.atlas!);
+      const look = { classId, robe: tier, weapon: tier };
+      const clips = Object.keys(HERO_CLIPS[classId]) as ClipName[];
+      prints[`người chơi ${classId} bậc ${tier}`] = hashText(
+        clips.map(clip => hashAtlas(heroClipAtlas(look, clip))).join(),
+      );
       for (const slot of SLOTS) {
         prints[`đồ ${slot} bậc ${tier} ${classId}`] = hashImage(itemIcon({ slot, tier, classId }));
       }

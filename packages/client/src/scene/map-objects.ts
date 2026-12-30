@@ -10,12 +10,14 @@ import {
   visibleNpcs,
 } from '@ctl/shared';
 import type { MapDef, NpcId, Prop, PropKind } from '@ctl/shared';
-import { NPC_FRAME, npcArtKey, npcAtlas } from '../art/characters/npcs/npc-atlas';
+import { NPC_FRAME, npcArtKey, npcStill } from '../art/characters/npcs/npc-atlas';
 import type { PropSpriteName } from '../art/environment/prop-sprites';
 import { GOLD } from '../effects/colors';
+import { PRIORITY } from './bakery';
 import { createLabel, ensureAtlasTexture, randomAngle, tileCenterX } from './scene-kit';
 import type { SceneImage, SceneLabel } from './scene-kit';
 import { effectTexture, particleTexture, propTexture } from './texture-keys';
+import { TextureOrders } from './texture-orders';
 import type { WorldScene } from './world-scene';
 
 /** Những thứ đứng yên trên bản đồ: cổng, vật tương tác và nhân vật trong truyện. */
@@ -34,6 +36,8 @@ interface PropView {
 }
 interface NpcView {
   id: NpcId;
+  /** Đã có hình cử động chưa, chưa thì đang đứng yên một khung. */
+  isAnimated: boolean;
   sprite: SceneImage;
   mark: SceneImage;
   label: SceneLabel;
@@ -74,7 +78,10 @@ export class MapObjects {
   private npcs: NpcView[] = [];
   /** Danh sách nhân vật đang dựng, để biết khi nào phải dựng lại. */
   private npcSignature = '';
-  constructor(private scene: WorldScene) {}
+  private orders: TextureOrders;
+  constructor(private scene: WorldScene) {
+    this.orders = new TextureOrders(scene, scene.bakery);
+  }
 
   build(map: MapDef) {
     for (const { sprite, glow, label } of this.props) {
@@ -130,18 +137,20 @@ export class MapObjects {
     const signature = map.id + npcs.map(npc => npc.id + npc.x).join();
     if (signature === this.npcSignature) return;
     this.npcSignature = signature;
+    this.orders.cancelAll();
     for (const { sprite, mark, label } of this.npcs) {
       sprite.destroy();
       mark.destroy();
       label.destroy();
     }
-    this.npcs = npcs.map((npc, i) => {
+    this.npcs = npcs.map((npc, i): NpcView => {
       const x = tileCenterX(npc.x);
       const y = npc.y * TILE;
       const artKey = npcArtKey(npc.id, character.classId);
-      const texture = ensureAtlasTexture(this.scene, 'npc_' + artKey, npcAtlas(artKey));
+      const texture = ensureAtlasTexture(this.scene, `npc_${artKey}_still`, npcStill(artKey));
       return {
         id: npc.id,
+        isAnimated: false,
         x,
         y,
         phase: i * 1.3,
@@ -154,6 +163,15 @@ export class MapObjects {
           .setPosition(x, y - 43)
           .setDepth(44),
       };
+    });
+    npcs.forEach((npc, i) => {
+      const view = this.npcs[i];
+      const artKey = npcArtKey(npc.id, character.classId);
+      const key = 'npc_' + artKey;
+      this.orders.request(key, { kind: 'npc', id: artKey }, PRIORITY.nearby, () => {
+        view.sprite.setTexture(key, 0);
+        view.isAnimated = true;
+      });
     });
   }
   npcAt(x: number, y: number) {
@@ -242,13 +260,13 @@ export class MapObjects {
       });
     }
   }
-  private updateNpc({ id, sprite, mark, x, y, phase }: NpcView) {
+  private updateNpc({ id, isAnimated, sprite, mark, x, y, phase }: NpcView) {
     const { gameState, clock } = this.scene;
     const action = talkTo(gameState.character, id).action;
     // thợ rèn luôn quay mặt về lò, không ngoảnh theo người chơi
     const facing = !SMITHS.includes(id) && gameState.motion.x < x ? -1 : 1;
     const cycle = ((clock + phase) / NPC_FRAME.duration) % 1;
-    sprite.setFrame(Math.floor(cycle * NPC_FRAME.frameCount), false, false).setScale(facing, 1);
+    sprite.setFrame(isAnimated ? Math.floor(cycle * NPC_FRAME.frameCount) : 0, false, false).setScale(facing, 1);
     // dấu nhiệm vụ nảy trên đầu, chạm đáy thì bẹt ra một chút
     const squash = Math.max(0, -Math.sin(clock * 6.8));
     mark

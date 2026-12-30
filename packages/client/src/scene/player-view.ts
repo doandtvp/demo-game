@@ -54,7 +54,7 @@ export class PlayerView {
     return CLASS_EFFECTS[this.scene.gameState.character.classId];
   }
   leaveAfterimage() {
-    if (!this.actor.texture) return;
+    if (!this.actor.isDressed) return;
     leaveGhost(this.scene, this.actor.sprite, { tint: AFTERIMAGE_TINT, depth: 28, alpha: 0.5, duration: 300 });
   }
   leaveAfterimages(count: number, interval: number) {
@@ -114,7 +114,7 @@ export class PlayerView {
     const { motion, character, tribulation } = game;
     const { equipment, classId } = character;
     const look = { classId, robe: equipment.ao?.tier ?? 0, weapon: equipment.vu_khi?.tier ?? 0 };
-    this.actor.dress(look, !this.actor.texture);
+    this.actor.dress(look, true);
     this.actor.update(
       x,
       y,
@@ -159,7 +159,7 @@ export class PlayerView {
     } else if (bodyTint && game.formTimer > 0) {
       sprite.setTint(bodyTint).setTintMode(MULTIPLY);
     } else {
-      sprite.clearTint().setTintMode(MULTIPLY);
+      sprite.setTint(this.scene.landscape.bodyTint).setTintMode(MULTIPLY);
     }
   }
   /** Vệt sáng khi bay, khói bóng khi ẩn thân, bụi khi chạy, linh khí tụ về khi tọa thiền. Trả về số giây tới lần kế tiếp. */

@@ -3,7 +3,7 @@ import type * as Phaser from 'phaser';
 import { CLASSES } from '@ctl/shared';
 import type { ClassId } from '@ctl/shared';
 import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
-import { HERO_CLIP_RANGES, heroFrameAt } from '../art/characters/hero/hero-clips';
+import { heroClipTiming, heroFrameAt } from '../art/characters/hero/hero-clips';
 import type { ClipName } from '../art/characters/hero/hero-clips';
 import type { HeroLook } from '../art/characters/hero/hero-look';
 import { TRAIL_FRAME } from '../art/characters/hero/weapon-trails';
@@ -40,8 +40,8 @@ export class Actor {
   private readonly trail: SceneImage;
   clip: ClipName = 'idle';
   private clipTime = 0;
-  /** Khóa hình đang mặc, rỗng khi chưa có. */
-  texture = '';
+  /** Bộ đồ đang mặc, rỗng khi chưa mặc gì. */
+  private outfit = '';
   /** Động tác diễn một lần đang chạy: chém, tung chiêu, lộn vòng, đáp đất. */
   private action: ClipName | null = null;
   private actionTime = 0;
@@ -86,31 +86,27 @@ export class Actor {
   isVanished(isDashing: boolean) {
     return isDashing && this.clip === `cast${this.dashSkill}` && this.vanishesInDash;
   }
+  get isDressed() {
+    return this.outfit !== '';
+  }
   get isSeated() {
     return this.clip === 'sit';
   }
 
-  /** Mặc trang phục. Hình chưa vẽ xong thì giữ bộ cũ, chưa có bộ nào thì mặc tạm đồ vải. */
-  dress(look: HeroLook, drawNow = false) {
+  /** Mặc trang phục. Hình chưa vẽ xong thì giữ bộ cũ. isMine: vẽ sẵn đủ mọi động tác. */
+  dress(look: HeroLook, isMine = false) {
     const { classId } = look;
     if (classId !== this.classId) {
       this.classId = classId;
       this.wardrobe.trailFramesOf(classId);
       this.trail.setTexture('trail_' + classId, 0);
     }
-    const texture =
-      this.wardrobe.textureFor(look, drawNow) ??
-      (this.texture ? null : this.wardrobe.textureFor({ classId, robe: 0, weapon: 0 }, true));
-    if (this.texture) {
-      this.wardrobe.markWorn(this.texture);
+    const outfit = this.wardrobe.wear(look, isMine);
+    if (!this.outfit || this.wardrobe.isReady(outfit)) {
+      this.outfit = outfit;
+      this.sprite.setVisible(true);
     }
-    if (texture && texture !== this.texture) {
-      this.texture = texture;
-      this.sprite
-        .setTexture(texture, 0)
-        .setOrigin(...HERO_ORIGIN)
-        .setVisible(true);
-    }
+    this.wardrobe.markWorn(this.outfit);
   }
 
   // ---------- Động tác ----------
@@ -163,7 +159,7 @@ export class Actor {
   }
   private continueAction(action: ClipName, pose: ActorState, dt: number): ClipChoice | null {
     this.actionTime += dt;
-    const { duration } = HERO_CLIP_RANGES[this.classId][action];
+    const { duration } = heroClipTiming(this.classId, action);
     const isMoving = isRunning(pose);
     const canCutCast = this.actionTime > Math.min(0.34, duration * 0.7) && Math.abs(pose.vx) > 60;
     const isOver =
@@ -201,16 +197,20 @@ export class Actor {
   }
 
   update(x: number, y: number, face: number, pose: ActorState, dt: number) {
-    if (!this.texture) return;
+    if (!this.outfit) return;
     [this.clip, this.clipTime] = this.chooseClip(pose, dt);
-    const frame = heroFrameAt(this.classId, this.clip, this.clipTime);
+    const { key, isBorrowed } = this.wardrobe.textureFor(this.outfit, this.clip);
+    const frame = isBorrowed ? 0 : heroFrameAt(this.classId, this.clip, this.clipTime);
+    if (this.sprite.texture.key !== key) {
+      this.sprite.setTexture(key, frame).setOrigin(...HERO_ORIGIN);
+    }
     const squash = this.nextSquash(dt);
     const turn = this.nextTurn(face, pose.dashing, dt);
     this.sprite
       .setPosition(x, y)
       .setFrame(frame, false, false)
       .setScale(turn * (1 - squash * 0.8), 1 + squash);
-    this.updateTrail(x, y, face, frame);
+    this.updateTrail(x, y, face, isBorrowed ? null : frame);
   }
   /** Lò xo: thân nhún rồi bật về dáng thường. */
   private nextSquash(dt: number) {
@@ -226,13 +226,14 @@ export class Actor {
     }
     return Math.abs(this.facing) < 0.3 ? 0.3 * Math.sign(this.facing || face) : this.facing;
   }
-  private updateTrail(x: number, y: number, face: number, frame: number) {
-    const firstTrailFrame = this.wardrobe.trailFramesOf(this.classId)[this.clip];
-    this.trail.setVisible(firstTrailFrame !== undefined);
-    if (firstTrailFrame === undefined) return;
-    const { firstFrame } = HERO_CLIP_RANGES[this.classId][this.clip];
+  /** frame là null khi đang mượn dáng đứng: người chưa vung thì đừng vẽ vệt. */
+  private updateTrail(x: number, y: number, face: number, frame: number | null) {
+    const firstFrame = this.wardrobe.trailFramesOf(this.classId)[this.clip];
+    const isShown = firstFrame !== undefined && frame !== null;
+    this.trail.setVisible(isShown);
+    if (!isShown) return;
     this.trail
-      .setFrame(firstTrailFrame + frame - firstFrame, false, false)
+      .setFrame(firstFrame + frame, false, false)
       .setPosition(x, y)
       .setScale(face, 1);
   }

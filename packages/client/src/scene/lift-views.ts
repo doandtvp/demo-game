@@ -2,7 +2,7 @@
 import { TILE } from '@ctl/shared';
 import type { MapDef } from '@ctl/shared';
 import { effectAnimation } from '../art/effects/effect-library';
-import { loopFrame } from './scene-kit';
+import { cropImage, loopFrame } from './scene-kit';
 import type { SceneImage } from './scene-kit';
 import type { WorldScene } from './world-scene';
 
@@ -35,8 +35,7 @@ export class LiftViews {
       const texture = this.scene.effects.textureOf('bubbleColumn');
       for (let y = bottom * TILE; y > view.topY; y -= h) {
         const image = this.scene.add.image(view.x, y, texture, 0).setOrigin(0.5, 1).setDepth(COLUMN_DEPTH);
-        const overflow = Math.max(0, view.topY - (y - h));
-        image.setScale((width + 8) / w, 1).setCrop(0, overflow, w, h - overflow);
+        image.setScale((width + 8) / w, 1);
         view.images.push(image);
       }
       return view;
@@ -46,7 +45,7 @@ export class LiftViews {
   update(dt: number) {
     if (!this.lifts.length) return;
     const { clock, viewLeft, viewWidth, viewTop, viewHeight, effects } = this.scene;
-    const { frameCount, duration, h } = effectAnimation('bubbleColumn');
+    const { frameCount, duration, w, h } = effectAnimation('bubbleColumn');
     const frame = loopFrame(clock, duration / frameCount, frameCount);
     for (const { x, width, topY, images } of this.lifts) {
       const isNear = x > viewLeft - width && x < viewLeft + viewWidth + width;
@@ -55,6 +54,10 @@ export class LiftViews {
         image.setVisible(isVisible);
         if (isVisible) {
           image.setFrame(frame, false, false);
+          const overflow = topY - (image.y - h);
+          if (overflow > 0) {
+            cropImage(image, 0, overflow, w, h - overflow);
+          }
         }
       }
       if (isNear && Math.random() < dt * POPS_PER_SECOND) {

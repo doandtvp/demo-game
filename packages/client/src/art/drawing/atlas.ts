@@ -1,15 +1,29 @@
-/** Nướng nhiều khung hình thành một tấm ảnh lớn. */
+/** Nướng nhiều khung hình thành một tấm ảnh lớn. Mỗi khung chỉ giữ phần có hình, phần trống xung quanh bị cắt đi. */
+import { canvasFromPixels, createCanvas } from './canvas';
+import { Painter } from './painter';
 import { Raster } from './raster';
 
-export interface Atlas {
-  canvas: HTMLCanvasElement;
+/** Phần có hình của một khung: nằm ở đâu trong tấm ảnh, và cách góc trên trái của khung trọn vẹn bao nhiêu. */
+export interface AtlasFrame {
+  x: number;
+  y: number;
   w: number;
   h: number;
-  columns: number;
+  offsetX: number;
+  offsetY: number;
+}
+export interface Atlas {
+  canvas: HTMLCanvasElement;
+  /** Cỡ của khung trọn vẹn, tính bằng điểm ảnh. */
+  w: number;
+  h: number;
+  /** Bao nhiêu điểm ảnh cho một đơn vị game. */
+  density: number;
   frameCount: number;
+  frames: AtlasFrame[];
 }
 
-/** Nướng n khung cùng cỡ thành một tấm nhiều hàng. */
+/** Nướng n khung cùng cỡ thành một tấm. */
 export function bakeAtlas(
   w: number,
   h: number,
@@ -28,6 +42,12 @@ export interface BakeJob {
   step(ms: number): boolean;
 }
 
+/** Làm một hơi cho xong. */
+export function bakeNow(job: BakeJob): Atlas {
+  job.step(Infinity);
+  return job.atlas!;
+}
+
 export function createBakeJob(
   w: number,
   h: number,
@@ -35,48 +55,139 @@ export function createBakeJob(
   draw: (r: Raster, i: number) => void,
   outline = true,
 ): BakeJob {
-  const columns = Math.min(frameCount, Math.max(1, Math.floor(2048 / w)));
-  const rows = Math.ceil(frameCount / columns);
-  const sheetWidth = columns * w;
-  const sheetHeight = rows * h;
-  const sheet = new Uint32Array(sheetWidth * sheetHeight);
   const raster = new Raster(w, h);
-  let nextFrame = 0;
+  return createJob({ w, h, density: 1 }, frameCount, index => {
+    raster.clear();
+    draw(raster, index);
+    if (outline) {
+      raster.outline();
+    }
+    return raster;
+  });
+}
+
+/** Như createBakeJob nhưng vẽ bằng bút mới; w, h tính bằng đơn vị game. `finish` sửa thêm trên màu đã ra. */
+export function createPaintJob(
+  w: number,
+  h: number,
+  frameCount: number,
+  paint: (painter: Painter, frame: number) => void,
+  finish?: (pixels: Raster, frame: number) => void,
+): BakeJob {
+  const painter = new Painter(w, h);
+  const { pixelWidth, pixelHeight, density } = painter;
+  const result = new Raster(pixelWidth, pixelHeight);
+  return createJob({ w: pixelWidth, h: pixelHeight, density }, frameCount, index => {
+    painter.clear();
+    paint(painter, index);
+    painter.outline();
+    painter.resolve(result.pixels);
+    finish?.(result, index);
+    return result;
+  });
+}
+
+function createJob(
+  whole: Pick<Atlas, 'w' | 'h' | 'density'>,
+  frameCount: number,
+  drawFrame: (index: number) => Pick<Raster, 'pixels' | 'w' | 'h'>,
+): BakeJob {
+  const cuts: Cut[] = [];
   const job: BakeJob = {
     atlas: null,
     step(ms) {
       if (job.atlas) return true;
       const deadline = performance.now() + ms;
-      while (nextFrame < frameCount) {
-        raster.clear();
-        draw(raster, nextFrame);
-        if (outline) {
-          raster.outline();
-        }
-        raster.blit(sheet, sheetWidth, (nextFrame % columns) * w, Math.floor(nextFrame / columns) * h);
-        nextFrame++;
+      while (cuts.length < frameCount) {
+        cuts.push(cutOut(drawFrame(cuts.length)));
         if (performance.now() > deadline) return false;
       }
-      const canvas = document.createElement('canvas');
-      canvas.width = sheetWidth;
-      canvas.height = sheetHeight;
-      canvas
-        .getContext('2d')!
-        .putImageData(new ImageData(new Uint8ClampedArray(sheet.buffer), sheetWidth, sheetHeight), 0, 0);
-      job.atlas = { canvas: canvas, w, h, columns: columns, frameCount: frameCount };
+      job.atlas = { ...packCuts(cuts), ...whole, frameCount };
       return true;
     },
   };
   return job;
 }
 
-export const frameOrigin = (atlas: Atlas, frame: number) => ({
-  x: (frame % atlas.columns) * atlas.w,
-  y: Math.floor(frame / atlas.columns) * atlas.h,
-});
-
 /** Chép một khung trọn vẹn ra tấm vẽ khác, góc trên trái đặt tại (x, y). */
 export function drawAtlasFrame(context: CanvasRenderingContext2D, atlas: Atlas, frame: number, x: number, y: number) {
-  const origin = frameOrigin(atlas, frame);
-  context.drawImage(atlas.canvas, origin.x, origin.y, atlas.w, atlas.h, x, y, atlas.w, atlas.h);
+  const cut = atlas.frames[frame];
+  context.drawImage(atlas.canvas, cut.x, cut.y, cut.w, cut.h, x + cut.offsetX, y + cut.offsetY, cut.w, cut.h);
+}
+
+/** Một khung trọn vẹn thành ảnh rời, dùng cho chân dung và biểu tượng. */
+export function atlasFrameCanvas(atlas: Atlas, frame = 0): HTMLCanvasElement {
+  const canvas = createCanvas(atlas.w, atlas.h);
+  drawAtlasFrame(canvas.getContext('2d')!, atlas, frame, 0, 0);
+  return canvas;
+}
+
+/** Phần có hình đã cắt rời khỏi khung, chờ xếp vào tấm lớn. */
+interface Cut {
+  w: number;
+  h: number;
+  offsetX: number;
+  offsetY: number;
+  pixels: Uint32Array;
+}
+
+function cutOut({ pixels, w, h }: Pick<Raster, 'pixels' | 'w' | 'h'>): Cut {
+  let left = w;
+  let right = -1;
+  let top = h;
+  let bottom = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!pixels[y * w + x]) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = y;
+    }
+  }
+  // khung trống vẫn giữ một điểm ảnh trong suốt, để mọi khung đều có chỗ trong tấm ảnh
+  if (right < 0) return { w: 1, h: 1, offsetX: 0, offsetY: 0, pixels: new Uint32Array(1) };
+  const cut = { w: right - left + 1, h: bottom - top + 1, offsetX: left, offsetY: top };
+  const kept = new Uint32Array(cut.w * cut.h);
+  for (let y = 0; y < cut.h; y++) {
+    const start = (top + y) * w + left;
+    kept.set(pixels.subarray(start, start + cut.w), y * cut.w);
+  }
+  return { ...cut, pixels: kept };
+}
+
+/** Bề ngang tấm ảnh lớn. Nhiều điện thoại không nhận ảnh có cạnh dài quá 4096. */
+const SHEET_WIDTH = 2048;
+/** Chừa một điểm ảnh trống giữa hai khung, kẻo lúc phóng to dính nét của khung bên cạnh. */
+const GAP = 1;
+
+/** Xếp thành từng hàng, khung cao xếp trước nên các khung cùng hàng cao gần bằng nhau. */
+function packCuts(cuts: Cut[]): Pick<Atlas, 'canvas' | 'frames'> {
+  const area = cuts.reduce((sum, { w, h }) => sum + (w + GAP) * (h + GAP), 0);
+  const widest = Math.max(...cuts.map(cut => cut.w));
+  const sheetWidth = Math.min(SHEET_WIDTH, Math.max(widest, Math.ceil(Math.sqrt(area))));
+  const frames: AtlasFrame[] = [];
+  let x = 0;
+  let y = 0;
+  let rowHeight = 0;
+  for (const index of cuts.map((_, i) => i).sort((a, b) => cuts[b].h - cuts[a].h)) {
+    const { w, h, offsetX, offsetY } = cuts[index];
+    if (x + w > sheetWidth) {
+      x = 0;
+      y += rowHeight + GAP;
+      rowHeight = 0;
+    }
+    frames[index] = { x, y, w, h, offsetX, offsetY };
+    x += w + GAP;
+    rowHeight = Math.max(rowHeight, h);
+  }
+  const sheetHeight = y + rowHeight;
+  const sheet = new Uint32Array(sheetWidth * sheetHeight);
+  cuts.forEach(({ w, h, pixels }, index) => {
+    const frame = frames[index];
+    for (let row = 0; row < h; row++) {
+      sheet.set(pixels.subarray(row * w, (row + 1) * w), (frame.y + row) * sheetWidth + frame.x);
+    }
+  });
+  return { canvas: canvasFromPixels(sheet, sheetWidth, sheetHeight), frames };
 }

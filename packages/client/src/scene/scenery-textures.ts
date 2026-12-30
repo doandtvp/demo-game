@@ -1,7 +1,6 @@
 /** Kho hình riêng của từng vùng: trời, núi, đất, cây, quái. Đi khỏi đủ xa thì bỏ, kẻo dạo hết thế giới là đầy bộ nhớ điện thoại. */
-import type * as Phaser from 'phaser';
-import { forgetMobSheet } from '../art/mobs/mob-sheets';
 import { dropTexture } from './scene-kit';
+import type { WorldScene } from './world-scene';
 
 /** Giữ hình của ngần này vùng gần nhất, để qua lại một cánh cổng thì không phải vẽ lại. */
 const KEPT_PLACES = 2;
@@ -10,7 +9,7 @@ export class SceneryTextures {
   /** Vùng nào đã dùng những hình nào, vùng vừa tới đứng cuối. */
   private keysByPlace = new Map<string, Set<string>>();
   private currentKeys = new Set<string>();
-  constructor(private scene: Phaser.Scene) {}
+  constructor(private scene: WorldScene) {}
 
   /** Gọi trước khi dựng vùng mới. */
   enter(place: string) {
@@ -32,7 +31,7 @@ export class SceneryTextures {
     }
     for (const key of farKeys) {
       if ([...this.keysByPlace.values()].some(keys => keys.has(key))) continue;
-      forgetMobSheet(key);
+      this.scene.mobGallery.forget(key);
       dropTexture(this.scene, key);
     }
   }

@@ -12,7 +12,8 @@ export function bodyAlpha({ def, state }: Mob) {
   return def.ai === 'blink' && state === 'act' ? 0.35 : 1;
 }
 
-export function tintMob(sprite: SceneImage, mob: Mob, isWhite: boolean) {
+/** sunlight: màu nắng của vùng, nhuốm lên thân lúc bình thường. */
+export function tintMob(sprite: SceneImage, mob: Mob, isWhite: boolean, sunlight: number) {
   if (isWhite) {
     sprite.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
     return;
@@ -33,6 +34,6 @@ export function tintMob(sprite: SceneImage, mob: Mob, isWhite: boolean) {
   } else if (mob.def.boss && mob.enraged) {
     sprite.setTint(0xffa8a8);
   } else {
-    sprite.clearTint();
+    sprite.setTint(sunlight);
   }
 }

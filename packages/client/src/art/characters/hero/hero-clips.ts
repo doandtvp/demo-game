@@ -69,7 +69,7 @@ const castClips = (casts: Move[]) =>
     }),
   );
 
-/** Thứ tự ở đây cũng là thứ tự khung trong tấm ảnh. */
+/** Thứ tự ở đây cũng là thứ tự vẽ sẵn. */
 const buildClips = (moves: ClassMoves): Record<string, PoseClip> => ({
   ...movementClips(moves),
   ...attackClips(moves.attacks),
@@ -91,40 +91,15 @@ const forEachClass = <T>(build: (classId: ClassId) => T) =>
 
 export const HERO_CLIPS = forEachClass(classId => buildClips(CLASS_MOVES[classId]));
 
-export interface ClipRange {
-  firstFrame: number;
-  frameCount: number;
-  duration: number;
-  loop: boolean;
-}
-
-const toClipRanges = (clips: Record<string, PoseClip>) => {
-  let nextFrame = 0;
-  return Object.fromEntries(
-    Object.entries(clips).map(([name, clip]) => {
-      const slot: ClipRange = {
-        firstFrame: nextFrame,
-        frameCount: clip.frameCount,
-        duration: clip.duration,
-        loop: !!clip.loop,
-      };
-      nextFrame += clip.frameCount;
-      return [name, slot];
-    }),
-  ) as Record<ClipName, ClipRange>;
+/** Nhịp của từng đoạn: bao nhiêu khung, dài bao lâu, có lặp không. */
+export const heroClipTiming = (classId: ClassId, clip: ClipName) => {
+  const { frameCount, duration, loop = false } = HERO_CLIPS[classId][clip];
+  return { frameCount, duration, loop };
 };
 
-/** Vị trí từng đoạn trong tấm khung hình. */
-export const HERO_CLIP_RANGES = forEachClass(classId => toClipRanges(HERO_CLIPS[classId]));
-
-/** Số thứ tự khung của một đoạn sau t giây. */
+/** Khung thứ mấy của đoạn sau t giây. */
 export function heroFrameAt(classId: ClassId, clip: ClipName, t: number): number {
-  const range = HERO_CLIP_RANGES[classId][clip];
-  const frame = Math.floor((t / range.duration) * range.frameCount);
-  return (
-    range.firstFrame +
-    (range.loop
-      ? ((frame % range.frameCount) + range.frameCount) % range.frameCount
-      : Math.max(0, Math.min(range.frameCount - 1, frame)))
-  );
+  const { frameCount, duration, loop } = heroClipTiming(classId, clip);
+  const frame = Math.floor((t / duration) * frameCount);
+  return loop ? ((frame % frameCount) + frameCount) % frameCount : Math.max(0, Math.min(frameCount - 1, frame));
 }
