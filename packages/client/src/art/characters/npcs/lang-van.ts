@@ -52,14 +52,14 @@ function drawCloak({ painter, joints, soft, progress }: PersonScene) {
   const { chest, hip } = joints;
   const end = soft.robeTail[3];
   const flap = sinTurn(progress * 2) * 1.4;
-  const angle = 2.62 + flap * 0.02;
-  const [tipX, tipY] = [hip.x - 17.5, hip.y + 8 + flap * 0.3];
-  drawSword(painter, { tipX, tipY, angle, length: 34, width: 1.5 }, SPIRIT_SWORD);
+  const angle = 2.86 + flap * 0.02;
+  const [tipX, tipY] = [hip.x - 23, hip.y + 3.4 + flap * 0.3];
+  drawSword(painter, { tipX, tipY, angle, length: 38, width: 1.5 }, SPIRIT_SWORD);
   const at = (fromTip: number): Spot => [tipX - Math.cos(angle) * fromTip, tipY - Math.sin(angle) * fromTip];
-  painter.capsule(tipX, tipY, 1.4, ...at(24), 1.7, SCABBARD).endPart(2, 1);
+  painter.capsule(tipX, tipY, 1, ...at(28), 1.7, SCABBARD).endPart(2, 1);
   painter
-    .capsule(...at(-0.4), 0.8, ...at(1.8), 1.4, SILVER)
-    .capsule(...at(22.4), 1.8, ...at(24), 1.8, SILVER)
+    .capsule(...at(-0.6), 0.5, ...at(1.4), 1, SILVER)
+    .capsule(...at(26.4), 1.8, ...at(28), 1.8, SILVER)
     .endPart(1, 0);
   const place = (u: number, v: number): Spot => {
     const topX = chest.x - 5.4 + u * 7;
