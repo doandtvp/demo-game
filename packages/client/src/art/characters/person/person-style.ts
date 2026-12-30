@@ -59,6 +59,8 @@ export interface PersonStyle {
   hasBareArms?: boolean;
   /** Không đeo ngọc bội và đầu đai dài. */
   isPlain?: boolean;
+  /** Áo thụng dài chấm đất, rủ thẳng: không thấy chân, không phồng ở gối. */
+  hasLongGown?: boolean;
   /** Vẽ trước mọi thứ: đồ đeo lưng, áo choàng. */
   behind?: DrawPart;
   /** Vẽ sau thân và trước đầu: tạp dề, túi, dây đeo. */

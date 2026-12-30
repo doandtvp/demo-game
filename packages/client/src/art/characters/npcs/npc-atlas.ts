@@ -64,7 +64,7 @@ export const greetsVisitors = (id: NpcArtKey) => !!NPC_ART[id].greet;
 
 /** Hình cử động của một người, thêm đoạn chào nếu có. isStill: chỉ lấy khung đầu. */
 export function bakeNpc(id: NpcArtKey, isStill = false): BakeJob {
-  const { clip, look, style, greet } = NPC_ART[id];
+  const { clip, look, style, greet, size = 1 } = NPC_ART[id];
   const { w, h, anchorX, anchorY, frameCount, duration } = NPC_FRAME;
   const everyday = { ...clip, frameCount, duration, loop: true };
   if (!style) {
@@ -74,12 +74,20 @@ export function bakeNpc(id: NpcArtKey, isStill = false): BakeJob {
       painter.endPart();
     });
   }
-  const paintEveryday = personClipPainter(everyday, look, anchorX, anchorY, style);
-  if (isStill || !greet) return createPaintJob(w, h, isStill ? 1 : frameCount, paintEveryday);
+  // người cao vẽ theo cỡ thường rồi phóng nét, gót chân vẫn chạm đúng chỗ cũ
+  const [feetX, feetY] = [anchorX / size, anchorY / size];
+  const paintEveryday = personClipPainter(everyday, look, feetX, feetY, style);
+  if (isStill || !greet) return createPaintJob(w, h, isStill ? 1 : frameCount, paintEveryday, undefined, size);
   const greeting = { ...clip, frameCount: NPC_GREETING.frameCount, duration: NPC_GREETING.duration, loop: false };
-  const paintGreeting = personClipPainter({ ...greeting, pose: greet }, look, anchorX, anchorY, style);
-  return createPaintJob(w, h, frameCount + NPC_GREETING.frameCount, (painter, frame) =>
-    frame < frameCount ? paintEveryday(painter, frame) : paintGreeting(painter, frame - frameCount),
+  const paintGreeting = personClipPainter({ ...greeting, pose: greet }, look, feetX, feetY, style);
+  return createPaintJob(
+    w,
+    h,
+    frameCount + NPC_GREETING.frameCount,
+    (painter, frame) =>
+      frame < frameCount ? paintEveryday(painter, frame) : paintGreeting(painter, frame - frameCount),
+    undefined,
+    size,
   );
 }
 /** Khung đứng yên đầu tiên, vẽ ngay được: cho chân dung và lúc chờ hình cử động. */

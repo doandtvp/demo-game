@@ -262,7 +262,7 @@ export const thanhVan: Landscape = {
     { kind: 'chick', x: at(13.4), y: GROUND, range: 34 },
     { kind: 'chick', x: at(11.6), y: GROUND, range: 38 },
     { kind: 'chick', x: at(14), y: GROUND, range: 30 },
-    { kind: 'hen', x: at(64), y: GROUND, range: 46 },
+    { kind: 'rooster', x: at(64), y: GROUND, range: 46 },
     // một con nằm trên nóc nhà Mộc Lão, một con ngủ ngoài hiên nhà Tô Linh
     { kind: 'cat', x: at(19.4), y: ELDER_ROOF, range: 26 },
     { kind: 'cat', x: at(41.4), y: GROUND, range: 0 },

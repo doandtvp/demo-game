@@ -159,9 +159,13 @@ class PersonPainter {
       this.drawCrossedLegs();
     } else {
       this.drawRobeTail();
-      this.drawLeg(joints.backKnee, joints.backFoot, pose.backFootY, true);
-      this.drawLeg(joints.frontKnee, joints.frontFoot, pose.frontFootY, false);
-      this.drawSkirt();
+      if (style.hasLongGown) {
+        this.drawGown();
+      } else {
+        this.drawLeg(joints.backKnee, joints.backFoot, pose.backFootY, true);
+        this.drawLeg(joints.frontKnee, joints.frontFoot, pose.frontFootY, false);
+        this.drawSkirt();
+      }
     }
     this.drawTorso();
     this.drawCollar();
@@ -416,6 +420,37 @@ class PersonPainter {
     for (const u of [0.12, 0.35, 0.64, 0.87]) {
       const [x, y] = mixSpots(curveAt(back, 0.78), curveAt(front, 0.78), u);
       this.stitchCloud(this.at(x, y));
+    }
+  }
+  /** Áo thụng: từ đai lưng rủ thẳng xuống đất, gấu xòe nhẹ ra sau, nếp dọc dài và đều. */
+  private drawGown() {
+    const { painter, outfit, soft } = this;
+    const [hipX, hipY] = this.hip;
+    const drift = Math.max(-5, Math.min(1, (this.toBody(soft.robeTail[3])[0] - hipX + 4) * 0.7));
+    const slit = 0.66;
+    // chỉ mũi giày ló ra dưới gấu
+    for (const x of [-1.6, 3]) {
+      painter.capsule(...this.at(hipX + x, -1.1), 1.2, ...this.at(hipX + x + 2.2, -1), 0.95, outfit.boot).endPart(1, 1);
+    }
+    painter.cloth(
+      (u, v) => {
+        const left = lerp(hipX - 3.4, hipX - 4.4 + drift, v ** 1.5);
+        const right = lerp(hipX + 3.4, hipX + 3.9 + drift * 0.15, v);
+        const hem = -1.2 + Math.sin(u * Math.PI) * 0.5 + (u < 0.3 ? (0.3 - u) * drift * -0.3 : 0);
+        return this.at(lerp(left, right, u), Math.min(-0.5, lerp(hipY - 0.6, hem, v)));
+      },
+      (u, v) => {
+        const fold = Math.cos(u * 21 + v * 0.9) * 0.15 * (0.4 + v * 0.7);
+        const crease = u > slit - 0.04 && u < slit ? 0.26 : 0;
+        return 0.54 + fold + (u - 0.45) * 0.3 - crease - (v < 0.08 ? 0.14 : 0);
+      },
+      (u, v) => (v > 0.94 || (u > slit && u < slit + 0.06) ? outfit.trim : outfit.robe),
+      13,
+      15,
+    );
+    painter.endPart();
+    for (const u of [0.16, 0.42, 0.82]) {
+      this.stitchCloud(this.at(lerp(hipX - 5 + drift * 0.8, hipX + 4.4, u), -2.6));
     }
   }
   private stitchCloud([x, y]: Spot) {

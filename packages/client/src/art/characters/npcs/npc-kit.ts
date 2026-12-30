@@ -13,6 +13,8 @@ export interface NpcArt {
   clip: Omit<PoseClip, 'frameCount' | 'duration' | 'loop'>;
   /** Người đã vẽ lại bằng bút mới thì có dòng này. */
   style?: PersonStyle;
+  /** Cao hơn người thường bao nhiêu lần. */
+  size?: number;
   /** Có khách lại gần thì dừng tay chào: từ thế nghỉ đầu vòng tới thế chào, rồi giữ thế ấy. */
   greet?: PoseClip['pose'];
 }

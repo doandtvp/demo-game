@@ -29,7 +29,7 @@ const CLOTH_SAMPLING = 1.4;
 /** Nắng từ trên xuống, chếch về phía trước mặt. */
 const LIGHT = { x: 0.42, y: -0.72, z: 0.55 };
 /** Sắc độ của một mặt quay về hướng (x, y, z); bỏ trống z là mặt tròn. */
-const litFrom = (x: number, y: number, z = Math.sqrt(Math.max(0, 1 - x * x - y * y))) =>
+export const litFrom = (x: number, y: number, z = Math.sqrt(Math.max(0, 1 - x * x - y * y))) =>
   0.3 + 0.66 * (x * LIGHT.x + y * LIGHT.y + z * LIGHT.z);
 
 /** Cạnh của đa giác, kèm hướng quay ra ngoài. */
