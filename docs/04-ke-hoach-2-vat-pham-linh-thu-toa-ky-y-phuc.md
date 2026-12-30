@@ -1,6 +1,6 @@
 # Kế hoạch 2: vật phẩm, linh thú, tọa kỵ, y phục
 
-**Trạng thái:** đã duyệt ngày 26/12/2026, chưa bắt đầu làm.
+**Trạng thái:** đã duyệt ngày 26/12/2026, chưa bắt đầu làm. Ngày 30/12/2026 chủ repo quyết định lùi lại, làm sau khi xong [đại tu hình ảnh](06-ke-hoach-dai-tu-hinh-anh.md).
 **Khi nào làm:** chỉ sau khi [kế hoạch 1](03-ke-hoach-1-sau-phai-va-kim-dan.md) xong cả 7 giai đoạn, tức là đủ 6 phái, 60 nhiệm vụ và cấp 30. Kế hoạch này không thêm hay sửa gì trong kế hoạch 1.
 
 Mọi con số là **giá trị khởi điểm**, sẽ đo lại bằng bot sau từng giai đoạn. Giá tiền ghi theo **giờ treo máy ở cùng cấp**, vì kế hoạch 1 còn chỉnh lại lượng tiền kiếm được.
