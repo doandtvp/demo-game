@@ -4,62 +4,63 @@ import { ditherAt } from '../drawing/dither';
 import { hash2d, noise, smooth, TAU } from '../drawing/math';
 import { WHITE } from '../drawing/palette';
 import { ART_DENSITY } from '../drawing/painter';
-import { paintField, VIOLET_STOPS } from './color-field';
+import { NEUTRAL_STOPS, paintField, VIOLET_STOPS } from './color-field';
 import { createAnimation, createPixelAnimation } from './effect-animation';
+import { fillField, ringHeat } from './field-kit';
 
 export const spiritOrbEffect = () =>
-  createAnimation({ w: 34, h: 30, frameCount: 10, duration: 0.4, loop: true }, (raster, i) => {
-    const t = i / 10;
-    paintField(
-      raster,
+  createPixelAnimation({ w: 34, h: 30, frameCount: 8, duration: 0.32, loop: true }, (frame, i) => {
+    const t = i / 8;
+    fillField(
+      frame,
       (x, y) => {
-        const dx = x - 21;
-        const dy = y - 15;
-        const d = Math.hypot(dx * (dx > 0 ? 1 : 0.6), dy);
-        return 1.12 - d / 8.4 + (noise(x * 0.24 + t * 5, y * 0.28, 5) - 0.5) * 0.5 * (dx < 0 ? 1.3 : 0.6);
+        const [dx, dy] = [x - 21, y - 15];
+        const radius = Math.hypot(dx * (dx > 0 ? 1 : 0.5), dy);
+        const swirl = Math.sin(Math.atan2(dy, dx) * 2 - radius * 0.7 + t * TAU) * 0.18;
+        const ragged = dx < 0 ? (noise(x * 0.26 + t * 8, y * 0.34, 8) - 0.5) * 0.7 : 0;
+        const orbiting = Math.max(
+          ...[0, 1, 2].map(
+            k =>
+              1.2 - Math.hypot(dx - Math.cos(t * TAU + k * 2.094) * 9.6, dy - Math.sin(t * TAU + k * 2.094) * 5) / 0.9,
+          ),
+        );
+        return Math.max(1.16 - radius / 8.2 + swirl + ragged, orbiting);
       },
       VIOLET_STOPS,
     );
-    for (let k = 0; k < 3; k++) {
-      const a = t * TAU + k * 2.094;
-      raster.dot(21 + Math.cos(a) * 9, 15 + Math.sin(a) * 5, WHITE);
-    }
   });
 
 /** Trận pháp nằm trên mặt đất, xoay liền mạch nhờ hoa văn đối xứng tám hướng. */
 export const runeCircleEffect = () =>
-  createAnimation({ w: 120, h: 40, frameCount: 16, duration: 0.9, loop: true }, (raster, i) => {
-    const g = ((i / 16) * TAU) / 8;
-    const onRing = (a: number, d: number) => [60 + Math.cos(a) * d, 20 + Math.sin(a) * d * 0.31] as const;
-    const ring = (d: number, al: number) => {
-      for (let k = 0; k < 260; k++) {
-        const [x, y] = onRing((k / 260) * TAU, d);
-        raster.dot(x, y, withAlpha(WHITE, al * (0.62 + 0.38 * Math.sin((k / 260) * TAU))));
-      }
-    };
-    ring(57, 1);
-    ring(53, 0.55);
-    ring(36, 0.85);
-    ring(20, 0.6);
-    for (let k = 0; k < 8; k++) {
-      const a = g + (k * TAU) / 8;
-      for (const [d, sp] of [
-        [50, 0.13],
-        [46.5, 0.13],
-        [43, 0.13],
-      ] as const) {
-        for (let s = -6; s <= 6; s++) {
-          if (d === 46.5 && Math.abs(s) < 2) continue;
-          const [x, y] = onRing(a + (s / 6) * sp, d);
-          raster.dot(x, y, withAlpha(WHITE, 0.95));
-        }
-      }
-      const [x0, y0] = onRing(-a * 1, 35);
-      const [x1, y1] = onRing(-a + (TAU * 3) / 8, 35);
-      raster.line(x0, y0, x1, y1, withAlpha(WHITE, 0.5));
-      const [q, w] = onRing(a * 1, 20);
-      raster.dot(q, w, WHITE).dot(q + 1, w, WHITE);
-    }
+  createPixelAnimation({ w: 120, h: 40, frameCount: 10, duration: 0.8, loop: true }, (frame, i) => {
+    const turn = (i / 10) * (TAU / 8);
+    fillField(
+      frame,
+      (x, y) => {
+        const [dx, dy] = [x - 60, (y - 20) / 0.31];
+        const distance = Math.hypot(dx, dy);
+        if (distance > 59.5) return 0;
+        const angle = Math.atan2(dy, dx) - turn;
+        // vành gần người xem dày hơn, vành xa mảnh đi
+        const near = 1.5 + (dy > 0 ? dy / 60 : 0) * 1.2;
+        const rings = Math.max(
+          ringHeat(distance, 57, near),
+          ringHeat(distance, 52.6, 0.9 * near) * 0.8,
+          ringHeat(distance, 35, near) * 0.95,
+          ringHeat(distance, 19, near) * 0.85,
+        );
+        const sector = ((angle / TAU) * 8 + 16) % 1;
+        const trigram = [50, 46, 42].some(
+          (ring, row) =>
+            Math.abs(distance - ring + 1) < 1.3 &&
+            Math.abs(sector - 0.5) < 0.2 &&
+            !(row === 1 && Math.abs(sector - 0.5) < 0.05),
+        );
+        const spoke = distance > 20 && distance < 34 && Math.abs(sector - 0.5) < 0.9 / distance + 0.012;
+        return Math.max(rings, trigram ? 0.7 : 0, spoke ? 0.5 : 0, 0.08);
+      },
+      NEUTRAL_STOPS,
+    );
   });
 
 /** Quả cầu khí hộ thân: vành mỏng như bong bóng, một dải sáng lượn quanh, ở giữa gần như trong suốt. */
@@ -170,24 +171,6 @@ export const lightBeamEffect = () =>
         [0.26, rgb('#ffffff', 0.42)],
         [0.12, rgb('#ffffff', 0.2)],
       ],
-    );
-  });
-
-/** Khe không gian mở ra rồi khép lại. */
-export const riftEffect = () =>
-  createAnimation({ w: 56, h: 72, frameCount: 12, duration: 0.42 }, (raster, i) => {
-    const t = i / 11;
-    const w = 20 * Math.sin(Math.PI * Math.min(1, t * 1.05)) + 0.3;
-    paintField(
-      raster,
-      (x, y) => {
-        const dy = (y - 36) / 33;
-        const e = 1 - dy * dy;
-        if (e <= 0) return 0;
-        const d = Math.abs(x - 28 - Math.sin(y * 0.2 + t * 7) * 2) / (w * e + 0.4);
-        return d > 1.3 ? 0 : d > 0.8 ? 0.95 - Math.abs(d - 1) * 2.2 : 0.2 + noise(x * 0.2 + t * 5, y * 0.12) * 0.36;
-      },
-      VIOLET_STOPS,
     );
   });
 

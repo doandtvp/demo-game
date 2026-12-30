@@ -1,9 +1,20 @@
 /** Phong: luồng gió, long quyển, bụi chân. */
-import { ramp, rgb } from '../drawing/colors';
+import { rgb } from '../drawing/colors';
 import { clamp01, hash2d, noise, smooth, TAU } from '../drawing/math';
 import { WHITE } from '../drawing/palette';
 import { paintField, WIND_STOPS } from './color-field';
-import { createAnimation } from './effect-animation';
+import { tones } from '../drawing/tones';
+import { createAnimation, createSolidAnimation } from './effect-animation';
+import { fillField } from './field-kit';
+
+const GREEN_LEAF = tones('#2c5c24', '#78b844', '#dcf89c');
+const DRY_LEAF = tones('#6c4418', '#d09448', '#ffe4a0');
+const PEBBLE = tones('#4a4048', '#8c8078', '#d8ccb8');
+const DUST_STOPS = [
+  [0.7, rgb('#f0e4cc', 0.8)],
+  [0.46, rgb('#cfbc9c', 0.62)],
+  [0.24, rgb('#a48c70', 0.4)],
+] as const;
 
 export const gustEffect = () =>
   createAnimation(
@@ -34,71 +45,71 @@ export const gustEffect = () =>
     },
   );
 
+/** Long quyển: hai lớp dải gió, lớp sau tối lớp trước sáng, giữa rỗng nhìn thấu được; đất đá cuộn ở chân. */
+const TWISTER = { w: 120, h: 132, groundY: 126 };
 export const tornadoEffect = () =>
-  createAnimation({ w: 120, h: 132, frameCount: 14, duration: 0.42, loop: true, originY: 126 / 132 }, (raster, i) => {
-    const t = i / 14;
-    const groundY = 126;
-    const half = (v: number) => 6 + 44 * v ** 0.85;
-    const mid = (v: number) => 60 + Math.sin(v * 4.6 - t * TAU) * 6 * v;
-    paintField(
-      raster,
-      (x, y) => {
+  createSolidAnimation(
+    { w: TWISTER.w, h: TWISTER.h, frameCount: 9, duration: 0.4, loop: true, originY: TWISTER.groundY / TWISTER.h },
+    (light, solid, i) => {
+      const t = i / 9;
+      const { groundY } = TWISTER;
+      const half = (v: number) => 5 + 46 * v ** 0.9;
+      const middle = (v: number) => 60 + Math.sin(v * 4.6 - t * TAU) * 6 * v;
+      /** Dải gió ở mặt trước (1) hay mặt sau (-1) của phễu. */
+      const bandAt = (x: number, y: number, side: 1 | -1) => {
         const v = 1 - y / groundY;
-        if (v < 0 || v > 0.8 + 0.2 * noise(x * 0.16 + t * 9, 4, 9)) return 0;
-        const u = (x - mid(v)) / half(v);
+        if (v < 0.01 || v > 0.97) return 0;
+        const u = (x - middle(v)) / half(v);
         if (Math.abs(u) > 1) return 0;
-        const rim = Math.sqrt(1 - u * u);
-        const q = y - rim * (2.5 + 9 * v);
-        const n = noise(x * 0.05 + t * 9, y * 0.07, 9);
-        const k = q * 0.07 + u * 0.7 - t + n * 0.5;
-        const f = k - Math.floor(k);
-        const th = Math.max(0, 1 - Math.abs(f - 0.5) / (0.12 + 0.4 * n));
-        return 0.17 + th * (0.36 + 0.4 * (1 - Math.abs(u + 0.35))) * (0.55 + rim * 0.5) + (rim < 0.42 ? 0.16 : 0);
-      },
-      WIND_STOPS,
-    );
-    for (let k = 0; k < 7; k++) {
-      const v = 0.12 + k * 0.13;
-      const a = -t * TAU * 1 + k * 1.9;
-      const w = half(v) + 5;
-      const m = mid(v);
-      const y = groundY - v * groundY;
-      for (let j = 0; j < 26; j++) {
-        const g = a + j * 0.075;
-        if (Math.sin(g) > -0.15) {
-          raster.dot(
-            m + Math.cos(g) * w,
-            y + Math.sin(g) * (3 + 9 * v),
-            rgb(j > 17 ? '#ffffff' : '#c8f8e4', 0.35 + j / 40),
-          );
+        const depth = Math.sqrt(1 - u * u);
+        const level = v * 9 + depth * side * 0.7 + (Math.asin(u) / Math.PI) * side + t * (side > 0 ? 1 : -1);
+        const band = level - Math.floor(level);
+        const ragged = noise(x * 0.09 + t * 9, y * 0.12, 9) * 0.16;
+        const thickness = 0.24 + ragged + (1 - v) * 0.14;
+        const body = 1 - Math.abs(band - 0.5) / thickness;
+        const top = v > 0.86 ? (0.97 - v) * 9 : 1;
+        return body > 0 ? (0.34 + body * 0.5 + u * side * 0.2 + (1 - depth) * 0.2) * Math.min(1, top) : 0;
+      };
+      fillField(light, (x, y) => bandAt(x, y, -1) * 0.6, WIND_STOPS);
+      fillField(light, (x, y) => bandAt(x, y, 1), WIND_STOPS);
+      // bụi cuộn ở chân
+      fillField(
+        light,
+        (x, y) => {
+          const d = Math.hypot((x - 60) / 34, (y - groundY + 2) / 7);
+          return d < 1 ? (1.1 - d) * (0.35 + noise(x * 0.16 + t * 9, y * 0.3, 9) * 0.7) : 0;
+        },
+        DUST_STOPS,
+      );
+      for (let k = 0; k < 12; k++) {
+        const v = 0.06 + hash2d(k, 1) * 0.84;
+        const angle = -t * TAU + k * 2.3;
+        const isFront = Math.sin(angle) > -0.2;
+        if (!isFront) continue;
+        const [x, y] = [middle(v) + Math.cos(angle) * (half(v) + 5), groundY - v * groundY + Math.sin(angle) * 8 * v];
+        const turn = Math.cos(angle * 3) * 2.4;
+        if (k % 3) {
+          solid
+            .stroke(
+              [
+                [x - 3.4, y + turn],
+                [x, y - 0.6],
+                [x + 3.4, y - turn],
+              ],
+              0.3,
+              0.1,
+              k % 2 ? GREEN_LEAF : DRY_LEAF,
+              (_, side) => 0.56 + side * 0.26,
+              1.5,
+            )
+            .endPart(0, 1);
+        } else {
+          solid.plate([x - 2.2, y, x - 0.4, y - 2, x + 2, y - 0.6, x + 1.2, y + 1.8], PEBBLE, 1).endPart(0, 1);
         }
       }
-    }
-    for (let k = 0; k < 9; k++) {
-      const v = 0.08 + hash2d(k, 1) * 0.8;
-      const a = -t * TAU + k * 2.3;
-      const w = half(v) + 7;
-      if (Math.sin(a) > -0.2) {
-        const x = mid(v) + Math.cos(a) * w;
-        const y = groundY - v * groundY + Math.sin(a) * 8 * v;
-        const s = Math.cos(a * 3) * 2;
-        raster
-          .beginPart()
-          .polygon(
-            [x - 3, y + s, x, y - 1.8, x + 3, y - s, x, y + 1.8],
-            ramp(k % 2 ? '#4a7a30' : '#8a6430', k % 2 ? '#98d85a' : '#e8c878', '#ffffff'),
-            0.6,
-          );
-      }
-    }
-    for (let k = 0; k < 90; k++) {
-      const a = (k / 90) * TAU;
-      if ((k + i * 2) % 15 < 9) {
-        raster.dot(60 + Math.cos(a) * 26, groundY + Math.sin(a) * 4, rgb('#e4fff4', 0.9));
-        raster.dot(60 + Math.cos(a + 0.6) * 38, groundY + Math.sin(a + 0.6) * 5, rgb('#a8f0d4', 0.6));
-      }
-    }
-  });
+      solid.outline(0.7);
+    },
+  );
 
 export const dustEffect = () =>
   createAnimation({ w: 30, h: 24, frameCount: 9, duration: 0.42, originY: 20 / 24 }, (raster, i) => {

@@ -24,7 +24,7 @@ const DOT_SIZE = 3;
 /** Đạn bay cong nhập lại đường thẳng sau chừng này giây. */
 const CURVE_SECONDS = 0.38;
 /** Thứ chạy sát đất để lại bụi ở độ cao này so với tâm của nó. */
-const DUST_TRAILS: Partial<Record<Shot['kind'], number>> = { gust: 9, crack: 8 };
+const DUST_TRAILS: Partial<Record<Shot['kind'], number>> = { gust: 9 };
 
 export class ShotViews {
   private views = new Map<number, ShotView>();

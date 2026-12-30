@@ -3,9 +3,13 @@ import { isHidden, isSittingInPeace } from '@ctl/shared';
 import * as Phaser from 'phaser';
 import { smooth } from '../art/drawing/math';
 import type { Point } from '../art/drawing/math';
+import { effectAnimation } from '../art/effects/effect-library';
+import type { EffectId } from '../art/effects/effect-library';
 import { CLASS_EFFECTS } from '../effects/class-effects';
 import type { Aura } from '../effects/class-effects';
+import { CLASS_FOOTSTEPS } from '../effects/class-marks';
 import { parseHexColor, SKY } from '../effects/colors';
+import { showRevival } from '../effects/milestones';
 import { sparkleBoost } from '../effects/music-effects';
 import { Actor } from './actor';
 import { HeldItem } from './held-item';
@@ -21,6 +25,8 @@ const ORBITER_STAGGER = 0.11;
 /** Khoảng cách giữa hai viên đếm Huyết Khí, Tiễn Ý. */
 const CHARGE_SPACING = 5;
 const MEDITATION_COLOR = 0xa8f0d0;
+/** Tượng sắp vỡ thì rung trong chừng này giây cuối. */
+const STATUE_TREMBLES = 0.7;
 const AFTERIMAGE_TINT = 0x8ae0ff;
 const HIDDEN_ALPHA = 0.5;
 /** Máu còn dưới mức này thì đứng gập người ôm vết thương. */
@@ -34,6 +40,7 @@ export class PlayerView {
   private readonly shadow: SceneImage;
   private readonly flyingSword: SceneImage;
   private readonly shieldBubble: SceneImage;
+  private readonly statue: SceneImage;
   private readonly meditationRune: SceneImage;
   /** Kiếm, đá, mảnh vàng hay lũ quỷ bay quanh người lúc hộ thân, hóa thân. */
   private readonly orbiters: SceneImage[] = [];
@@ -42,6 +49,8 @@ export class PlayerView {
   /** Hình đang khoác; hết giờ vẫn giữ để thu về cho hết. */
   private aura: Aura | undefined;
   private trailTimer = 0;
+  /** Đang nằm gục; đứng dậy được thì diễn cảnh hồi sinh. */
+  private isFallen = false;
   constructor(private scene: WorldScene) {
     const { add } = scene;
     this.actor = new Actor(scene, scene.wardrobe, 'kiem', 30);
@@ -49,6 +58,7 @@ export class PlayerView {
     this.shadow = createShadow(scene);
     this.flyingSword = add.image(0, 0, particleTexture('flightSword')).setDepth(29).setVisible(false);
     this.shieldBubble = add.image(0, 0, effectTexture('spiritShield'), 0).setDepth(32).setVisible(false);
+    this.statue = add.image(0, 0, particleTexture('dot')).setDepth(26.5).setVisible(false);
     this.meditationRune = add.image(0, 0, effectTexture('runeCircle'), 0).setDepth(9.5).setVisible(false);
     for (let i = 0; i < ORBITER_COUNT; i++) {
       this.orbiters.push(add.image(0, 0, effectTexture('orbitingSword'), 0).setDepth(31).setVisible(false));
@@ -79,6 +89,7 @@ export class PlayerView {
     const wasSeated = this.actor.isSeated;
     this.updateActor(x, bodyY, dt);
     this.tintActor();
+    this.noticeRevival();
     placeShadow(this.shadow, map.tiles, x, y, 26);
     if (isHidden(this.scene.gameState)) {
       this.shadow.setVisible(false);
@@ -118,6 +129,13 @@ export class PlayerView {
         .fillRect(left + i * CHARGE_SPACING + 1, y + 5, 2, 2);
     }
   }
+  private noticeRevival() {
+    const isFallen = this.scene.gameState.deadTimer > 0;
+    if (this.isFallen && !isFallen) {
+      showRevival(this.scene.spells, this.scene.followPlayer);
+    }
+    this.isFallen = isFallen;
+  }
   /** Nhát chém vừa trúng ai đó. */
   feelImpact(seconds: number) {
     this.actor.holdForImpact(seconds);
@@ -127,6 +145,7 @@ export class PlayerView {
     const { motion, character, tribulation } = game;
     const { equipment, classId } = character;
     const look = { classId, robe: equipment.ao?.tier ?? 0, weapon: equipment.vu_khi?.tier ?? 0 };
+    this.scene.effects.prepareClass(classId);
     this.actor.dress(look, true);
     this.actor.update(
       x,
@@ -173,7 +192,7 @@ export class PlayerView {
       sprite.setAlpha(this.actor.isVanished(isDashing) ? 0.08 : isHidden(game) ? HIDDEN_ALPHA : 1);
     }
     const { FILL, MULTIPLY } = Phaser.TintModes;
-    const bodyTint = this.classEffects.form?.bodyTint;
+    const { bodyTint } = this.currentAura?.look ?? {};
     if (game.hurtTimer > 0.21) {
       sprite.setTint(0xffe0e0).setTintMode(FILL);
     } else if (game.hurtTimer > 0.08) {
@@ -182,7 +201,7 @@ export class PlayerView {
       sprite.setTint(0xd0c0e4).setTintMode(MULTIPLY);
     } else if (isHidden(game)) {
       sprite.setTint(0xc0a8ff).setTintMode(MULTIPLY);
-    } else if (bodyTint && game.formTimer > 0) {
+    } else if (bodyTint) {
       sprite.setTint(bodyTint).setTintMode(MULTIPLY);
     } else {
       sprite.setTint(this.scene.landscape.bodyTint).setTintMode(MULTIPLY);
@@ -218,7 +237,7 @@ export class PlayerView {
       return 0.06;
     }
     if (this.actor.clip === 'run' && motion.onGround) {
-      spells.dust(x - motion.face * 6, y, -motion.face, 0.62);
+      CLASS_FOOTSTEPS[this.scene.gameState.character.classId](spells, x, y, motion.face);
       return 0.17;
     }
     if (this.actor.isSeated) {
@@ -285,6 +304,7 @@ export class PlayerView {
       .setPosition(x, y - 17)
       .setFrame(loopFrame(clock, 0.075, 16), false, false)
       .setAlpha(Math.min(1, current?.timeLeft ?? 0) * this.orbitSpread * (0.7 + Math.sin(clock * 5) * 0.12));
+    this.drawStatue(current?.look.statue, x, y, current?.timeLeft ?? 0);
     this.orbiters.forEach((orbiter, i) => {
       orbiter.setVisible(this.orbitSpread > 0.02);
       if (orbiter.visible) {
@@ -292,6 +312,21 @@ export class PlayerView {
         this.placeOrbiter(orbiter, smooth(share), clock * 3.4 + i * 1.047, { x, y }, dt);
       }
     });
+  }
+  /** Tượng dâng lên từ đất, rạn thêm theo số đòn đã chịu, sắp hết giờ thì rung bần bật. */
+  private drawStatue(effect: EffectId | undefined, x: number, y: number, timeLeft: number) {
+    this.statue.setVisible(!!effect);
+    if (!effect) return;
+    const { effects, gameState, clock } = this.scene;
+    const { originX, originY, frameCount } = effectAnimation(effect);
+    const endured = Math.min(1, (gameState.absorbedDamage / gameState.stats.hp) * 2);
+    const tremble = timeLeft < STATUE_TREMBLES ? Math.sin(clock * 90) * 1.4 : 0;
+    const rise = smooth(this.orbitSpread);
+    this.statue
+      .setTexture(effects.textureOf(effect), Math.min(frameCount - 1, Math.floor(endured * frameCount)))
+      .setOrigin(originX, originY)
+      .setPosition(x + tremble, y + 4 + (1 - rise) * 24)
+      .setAlpha(rise * (0.72 + Math.sin(clock * 3) * 0.06));
   }
   /** Bay quanh người theo hình bầu dục, nửa vòng trước che người, nửa vòng sau bị người che. */
   private placeOrbiter(orbiter: SceneImage, spread: number, angle: number, { x, y }: Point, dt: number) {

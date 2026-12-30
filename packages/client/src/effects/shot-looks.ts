@@ -1,5 +1,6 @@
 import type { Shot } from '@ctl/shared';
 import type { EffectId } from '../art/effects/effect-library';
+import { trailGroundCrack } from './earth-effects';
 import type { SpellEffects } from './spell-effects';
 import { trailSwordWave } from './sword-effects';
 import { AMBER, BLOOD, ICE, LEAF, ROSE, SKY, VIOLET, WIND } from './colors';
@@ -52,9 +53,9 @@ export const SHOT_LOOKS: Record<Shot['kind'], ShotLook> = {
     hitColor: BLOOD,
     origin: [0.84, 0.5],
   },
-  crack: { effect: 'groundCrack', trailColor: AMBER, rotates: false, offsetY: 8 },
+  crack: { effect: 'groundCrack', trailColor: AMBER, rotates: false, offsetY: 8, trail: trailGroundCrack },
   arrow: { effect: 'spiritArrow', trailColor: LEAF, hitColor: LEAF },
-  seeker: { effect: 'seekerArrow', trailColor: WIND, hitColor: WIND },
+  seeker: { effect: 'seekerArrow', trailColor: WIND, hitColor: WIND, curve: 26 },
   pin: { effect: 'pinArrow', trailColor: ICE, hitColor: ICE },
   pierce: { effect: 'pierceArrow', trailColor: LEAF, hitColor: LEAF },
   sun: { effect: 'sunArrow', trailColor: 0xffb040, hitColor: 0xffd070 },

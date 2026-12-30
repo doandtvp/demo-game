@@ -1,4 +1,4 @@
-import { CLASSES, isHeartDemon, MAPS, MOBS, NPCS, SLOTS, TIER_LEVEL } from '@ctl/shared';
+import { CLASS_IDS, CLASSES, isHeartDemon, MAPS, MOBS, NPCS, SLOTS, TIER_LEVEL } from '@ctl/shared';
 import type { ClassId, MobId } from '@ctl/shared';
 import { heroClipAtlas } from '../../packages/client/src/art/characters/hero/hero-atlas';
 import { HERO_CLIPS } from '../../packages/client/src/art/characters/hero/hero-clips';
@@ -6,7 +6,12 @@ import type { ClipName } from '../../packages/client/src/art/characters/hero/her
 import { bakeTrails } from '../../packages/client/src/art/characters/hero/weapon-trails';
 import { drawPortrait, NPC_FRAME, npcArtKey, bakeNpc } from '../../packages/client/src/art/characters/npcs/npc-atlas';
 import { atlasFrameCanvas, bakeNow } from '../../packages/client/src/art/drawing/atlas';
-import { CORE_EFFECTS, effectAnimation, LATE_EFFECTS } from '../../packages/client/src/art/effects/effect-library';
+import {
+  classEffects,
+  CORE_EFFECTS,
+  effectAnimation,
+  LATE_EFFECTS,
+} from '../../packages/client/src/art/effects/effect-library';
 import { drawHills } from '../../packages/client/src/art/environment/hills';
 import { bakeMap } from '../../packages/client/src/art/environment/map-painter';
 import { PALETTES } from '../../packages/client/src/art/environment/palettes';
@@ -79,7 +84,7 @@ function printCharacters(prints: Prints) {
   }
 }
 function printEffects(prints: Prints) {
-  for (const id of [...CORE_EFFECTS, ...LATE_EFFECTS]) {
+  for (const id of [...CORE_EFFECTS, ...LATE_EFFECTS, ...CLASS_IDS.flatMap(classEffects)]) {
     const { atlas, frameCount, duration, loop, originX, originY } = effectAnimation(id);
     prints[`hiệu ứng ${id}`] = hashAtlas(atlas);
     prints[`hiệu ứng ${id} nhịp`] = [frameCount, duration, loop, originX, originY].join();

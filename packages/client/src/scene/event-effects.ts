@@ -1,7 +1,15 @@
 import { CLASSES, TILE } from '@ctl/shared';
 import type { EventOf, GameEvent, MobId, PropKind } from '@ctl/shared';
 import { CLASS_EFFECTS } from '../effects/class-effects';
+import { CLASS_WOUNDS } from '../effects/class-marks';
 import { GOLD, TEAL } from '../effects/colors';
+import {
+  gatherThunderclouds,
+  showBreakthrough,
+  showDeath,
+  showLevelUp,
+  showTribulationLost,
+} from '../effects/milestones';
 import { playMobClip } from './mob-animation';
 import { playMobDeath } from './mob-death';
 import { tileCenterX } from './scene-kit';
@@ -38,6 +46,9 @@ const DEVICE_LIGHTS: Partial<Record<PropKind, DeviceLight>> = {
   shell: { ...FIRELIGHT, height: 12, tint: 0x9fe8ff, waveTint: 0xd8fcff },
 };
 
+/** Màn đã đông hạt cỡ này thì thôi vẽ vết thương riêng của phái, chớp trúng đòn chung là đủ. */
+const WOUND_CROWD = 320;
+
 const EVENT_EFFECTS: EventEffects = {
   damage: (scene, event) => (event.byPlayer ? showHit(scene, event) : showPlayerHurt(scene, event)),
   miss(scene, { x, y, byPlayer }) {
@@ -53,7 +64,8 @@ const EVENT_EFFECTS: EventEffects = {
   effect: (scene, event) => scene.spells.playEffect(event),
   die: playMobDeath,
   exp: (scene, { amount }) => scene.expCounter.add(amount),
-  level: showLevelUp,
+  level: scene => showLevelUp(scene.spells, scene.followPlayer),
+  dead: scene => showDeath(scene.spells, scene.followPlayer),
   secret({ effects, spells, gameState }) {
     const { x, y } = gameState.motion;
     effects.burst('spark', x, y - 10, 34, 170, { tint: GOLD, additive: true, duration: 1, gravity: 60 });
@@ -118,11 +130,9 @@ function showHit(scene: WorldScene, event: EventOf<'damage'>) {
     scale: crit ? 0.85 : 0.8,
     tint: elemental ? 0xc0ffc8 : 0xffffff,
   });
-  const { wound } = CLASS_EFFECTS[gameState.character.classId];
-  if (wound) {
-    const side = Math.random() < 0.5 ? 1 : -1;
-    const scale = crit ? 0.5 : 0.34;
-    effects.play(wound, hitX, hitY, { rotation: side * (0.35 + Math.random() * 0.6), scale, duration: 0.3, depth: 41 });
+  if (effects.count < WOUND_CROWD) {
+    const side = Math.sign(x - gameState.motion.x) || gameState.motion.face;
+    CLASS_WOUNDS[gameState.character.classId](scene.spells, hitX, hitY, side, crit ? 1.5 : 1);
   }
   effects.burst('spark', hitX, hitY, crit ? 12 : 4, crit ? 190 : 130, {
     tint: crit ? 0xffd23a : 0xffffff,
@@ -253,54 +263,6 @@ function showCast(scene: WorldScene, { skill }: EventOf<'cast'>) {
 }
 
 // ---------- Mốc lớn ----------
-/** Cột sáng khi lên cấp: một cột chính giữa, hai bên thấp dần. */
-const LEVEL_UP_BEAMS = [
-  { offsetX: 0, scale: 1.1, delay: 0 },
-  { offsetX: -19, scale: 0.6, delay: 0.12 },
-  { offsetX: 19, scale: 0.6, delay: 0.12 },
-  { offsetX: -34, scale: 0.36, delay: 0.22 },
-  { offsetX: 34, scale: 0.36, delay: 0.22 },
-];
-
-function showLevelUp(scene: WorldScene) {
-  const { effects, followPlayer: follow } = scene;
-  const { x, y } = scene.gameState.motion;
-  scene.flash.play(0.3, 0xfff0c0);
-  scene.camera.shake(0.3);
-  effects.play('runeCircle', 0, 0, { follow, tint: GOLD, duration: 1.7, fade: 'in', scale: 1.05, depth: 26 });
-  for (const { offsetX, scale, delay } of LEVEL_UP_BEAMS) {
-    effects.play('lightBeam', offsetX, 2, {
-      follow,
-      tint: GOLD,
-      duration: 1.3,
-      fade: 'in',
-      scale,
-      delay,
-      depth: offsetX ? 26 : 32,
-      alpha: offsetX ? 0.8 : 0.55,
-    });
-  }
-  for (let i = 0; i < 3; i++) {
-    effects.play('shockwave', x, y, {
-      tint: i % 2 ? 0xffffff : GOLD,
-      scale: 1.3,
-      duration: 0.8,
-      delay: i * 0.16,
-      depth: 26,
-    });
-  }
-  for (let i = 0; i < 34 * effects.amount; i++) {
-    effects.sprite('spark', (Math.random() - 0.5) * 70, -Math.random() * 6, {
-      follow,
-      tint: GOLD,
-      additive: true,
-      vy: -50 - Math.random() * 90,
-      duration: 1.2,
-      delay: Math.random() * 0.7,
-    });
-  }
-}
-
 /** Cột sáng và vòng trận vàng quanh người, dùng cho các chiến thắng lớn. */
 function showTriumph(scene: WorldScene, size: { beam: number; rune: number; beamTime: number; runeTime: number }) {
   const { effects, followPlayer: follow } = scene;
@@ -353,32 +315,17 @@ function showDungeonPhase(scene: WorldScene, { phase }: EventOf<'dungeon'>) {
   }
 }
 
-function showTribulationPhase(scene: WorldScene, { phase }: EventOf<'tribulation'>) {
-  const { effects, camera, flash } = scene;
-  const { x, y } = scene.gameState.motion;
+function showTribulationPhase({ spells, gameState, followPlayer }: WorldScene, { phase }: EventOf<'tribulation'>) {
   switch (phase) {
+    case 'start':
     case 'wave':
-      flash.play(0.7, 0xe0d0ff);
-      camera.shake(0.5);
+      gatherThunderclouds(spells, followPlayer);
       break;
     case 'win':
-      flash.play(1, 0xfff4d0);
-      camera.shake(0.9);
-      for (let i = 0; i < 4; i++) {
-        effects.play('shockwave', x, y, {
-          tint: i % 2 ? 0xfff4d0 : GOLD,
-          scale: 1.45,
-          duration: 1,
-          delay: i * 0.32,
-          depth: 26,
-          alpha: 0.75,
-        });
-      }
-      showTriumph(scene, { beam: 1.8, rune: 1.5, beamTime: 2.6, runeTime: 2.8 });
-      effects.burst('spark', x, y - 20, 60, 260, { tint: GOLD, additive: true, duration: 1.6, gravity: 40 });
+      showBreakthrough(spells, followPlayer, gameState.character.realm);
       break;
     case 'lose':
-      flash.play(0.8, 0x400818);
+      showTribulationLost(spells, followPlayer);
       break;
   }
 }

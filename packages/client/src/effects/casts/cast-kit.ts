@@ -26,8 +26,3 @@ interface CastStyle {
 export type CastStyles = Record<string, CastStyle>;
 
 export const forwardAngle = (face: number) => (face > 0 ? 0 : Math.PI);
-
-/** Cột sáng bao quanh người trong lúc niệm chiêu lớn. */
-export function drawBeam(spells: SpellEffects, { at, alpha }: Cast, tint: number, scale: number, duration: number) {
-  spells.stage.effects.play('lightBeam', 0, 0, { follow: at, tint, duration, fade: 'in', scale, depth: 26, alpha });
-}

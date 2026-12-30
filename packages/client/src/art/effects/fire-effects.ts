@@ -1,201 +1,289 @@
-/** Hỏa: cầu lửa, vụ nổ, thiên thạch. */
-import { ramp, rgb, withAlpha } from '../drawing/colors';
+/** Hỏa: cầu lửa, sen lửa, thiên thạch, lửa cháy trên đất. */
+import { rgb } from '../drawing/colors';
+import type { Spot } from '../drawing/curves';
 import { clamp01, hash2d, noise, smooth, TAU } from '../drawing/math';
-import { Raster } from '../drawing/raster';
-import { FIRE_STOPS, paintField, SMOKE_STOPS } from './color-field';
-import { createAnimation } from './effect-animation';
+import { tones } from '../drawing/tones';
+import { FIRE_STOPS, SMOKE_STOPS } from './color-field';
+import { createPixelAnimation, createSolidAnimation } from './effect-animation';
+import { fillField, petalEdge, ringHeat } from './field-kit';
 
+/** Đá nung: chỗ nguội đen tím, chỗ nóng ngả đỏ. */
+const HOT_ROCK = tones('#1c1014', '#54302c', '#b4684c');
+const MAGMA = tones('#c83c10', '#ff9c30', '#fff4b0');
+
+/** Cầu lửa: ruột xoáy, đuôi tách thành ba lưỡi. */
 export const fireballEffect = () =>
-  createAnimation({ w: 54, h: 36, frameCount: 10, duration: 0.4, loop: true }, (raster, i) => {
-    const t = i / 10;
-    paintField(
-      raster,
+  createPixelAnimation({ w: 54, h: 36, frameCount: 8, duration: 0.32, loop: true }, (frame, i) => {
+    const t = i / 8;
+    fillField(
+      frame,
       (x, y) => {
-        const dx = x - 37;
-        const dy = y - 18;
-        const core = 1 - Math.hypot(dx * (dx > 0 ? 1 : 0.42), dy) / 12.5;
-        const n = noise(x * 0.2 + t * 10, y * 0.26 + 3, 10);
-        return (
-          clamp01(core * 1.25 + (n - 0.55) * (dx < 0 ? 0.95 : 0.35) * (1 - Math.abs(dy) / 17)) * (core > -0.6 ? 1 : 0)
-        );
+        const [dx, dy] = [x - 38, y - 18];
+        const isTail = dx < 0;
+        const radius = Math.hypot(dx * (isTail ? 0.4 : 1), dy);
+        // ba lưỡi lửa ở đuôi, vẫy so le
+        const tongues = isTail ? Math.cos(dy * 0.62 + Math.sin(t * TAU + dx * 0.16) * 0.9) * -dx * 0.02 : 0;
+        const swirl = Math.sin(Math.atan2(dy, dx) * 2 + radius * 0.75 - t * TAU) * 0.2 * clamp01(1 - radius / 13);
+        const ragged = isTail ? (noise(x * 0.2 + t * 8, y * 0.3, 8) - 0.5) * Math.min(1, -dx / 20) * 0.7 : 0;
+        return 1.22 - radius / 11.6 + swirl + tongues + ragged;
       },
       FIRE_STOPS,
     );
   });
 
+/** Nổ thành hoa sen lửa: ba lớp cánh nở, tim trắng, rồi cánh rách từ trong ra và khói bốc lên. */
 export const explosionEffect = () =>
-  createAnimation({ w: 128, h: 112, frameCount: 16, duration: 0.56 }, (raster, i) => {
-    const t = i / 15;
-    const radius = 14 + 38 * (1 - (1 - t) ** 3);
-    paintField(
-      raster,
-      (x, y) => {
-        const dx = x - 64;
-        const dy = y - 62 + t * 10;
-        const d = Math.hypot(dx, dy * 1.08);
-        const n = noise(x * 0.11 + 5, y * 0.11 + t * 3.4) * 0.65 + noise(x * 0.24, y * 0.24 + t * 5) * 0.35;
-        const v = 1.3 - (d / radius) * 0.92 - (1 - n) * (0.32 + t * 1.1) - t * 0.52;
-        return v;
-      },
-      FIRE_STOPS,
-    );
+  createPixelAnimation({ w: 128, h: 112, frameCount: 11, duration: 0.56 }, (frame, i) => {
+    const t = i / 10;
+    const open = 1 - (1 - t) ** 3;
+    const [cx, cy] = [64, 64 - t * 7];
     if (t > 0.3) {
-      const s = new Raster(raster.w, raster.h);
-      paintField(
-        s,
+      fillField(
+        frame,
         (x, y) => {
-          const d = Math.hypot(x - 64, y - 54 + t * 20);
-          const n = noise(x * 0.1 + 9, y * 0.1 + t * 2);
-          return (1.15 - d / (radius * 1.05)) * n * 1.7 - (t - 0.3) * 1.05;
+          const cloud = 1.1 - Math.hypot((x - cx) / 44, (y - cy + 6 + t * 12) / 36);
+          return cloud * noise(x * 0.1 + 9, y * 0.1 + t * 2) * 1.8 - (t - 0.3) * 1.15;
         },
         SMOKE_STOPS,
       );
-      for (let j = 0; j < s.pixels.length; j++) {
-        if (!(raster.pixels[j] >>> 24)) {
-          raster.pixels[j] = s.pixels[j];
+    }
+    const layers = [
+      { petals: 9, turn: 0.2, reach: 50, squash: 0.92, heat: 0.86 },
+      { petals: 7, turn: 0.62, reach: 38, squash: 0.86, heat: 1 },
+      { petals: 5, turn: 0.1, reach: 24, squash: 0.8, heat: 1.2 },
+    ];
+    const hollow = smooth((t - 0.42) / 0.5);
+    fillField(
+      frame,
+      (x, y) => {
+        const [dx, dy] = [x - cx, y - cy];
+        let best = 0;
+        for (const { petals, turn, reach, squash, heat } of layers) {
+          const angle = Math.atan2(dy / squash, dx) + turn;
+          const edge = (8 + reach * open) * petalEdge(angle, petals, 0.7, 0.5);
+          const d = Math.hypot(dx, dy / squash) / edge;
+          if (d > 1) continue;
+          // sống cánh sáng, kẽ cánh tối
+          const rib = Math.abs(Math.cos((angle * petals) / 2)) ** 3 * 0.24;
+          const torn = hollow * (1.5 - d) * (0.55 + noise(x * 0.16, y * 0.16 + t * 3) * 0.9);
+          best = Math.max(best, heat * (1.02 - d * 0.62) + rib - torn);
         }
-      }
-    }
+        const heart = 1.35 - Math.hypot(dx, dy) / (15 * (1 - t * 0.9) + 0.1);
+        return Math.max(best - t * 0.22, t < 0.7 ? heart : 0);
+      },
+      FIRE_STOPS,
+    );
+    // vòng khí mỏng chạy trước
     if (t < 0.6) {
-      for (let k = 0; k < 90; k++) {
-        const a = (k / 90) * TAU;
-        const q = 16 + 44 * smooth(t / 0.6);
-        raster.dot(64 + Math.cos(a) * q, 64 + Math.sin(a) * q * 0.8, withAlpha(rgb('#ffd890'), 0.8 * (1 - t / 0.6)));
-      }
+      fillField(
+        frame,
+        (x, y) => ringHeat(Math.hypot(x - 64, (y - 64) / 0.84), 12 + 50 * smooth(t / 0.6), 1.3) * (0.9 - t),
+        FIRE_STOPS.slice(0, 3),
+      );
     }
-    for (let k = 0; k < 14; k++) {
-      const a = hash2d(k, 1) * TAU;
-      const v = 26 + hash2d(k, 2) * 40;
-      const x = 64 + Math.cos(a) * v * (1 - (1 - t) ** 2);
-      const y = 62 + Math.sin(a) * v * (1 - (1 - t) ** 2) + t * t * 26;
-      if (t < 0.9) {
-        raster.box(x, y, t < 0.5 ? 2 : 1, t < 0.5 ? 2 : 1, rgb(t < 0.35 ? '#fff0a8' : '#ffa040'));
+    for (let k = 0; k < 18; k++) {
+      const angle = hash2d(k, 1) * TAU;
+      const far = (20 + hash2d(k, 2) * 40) * (1 - (1 - t) ** 2);
+      const px = Math.round((64 + Math.cos(angle) * far) * 2);
+      const py = Math.round((62 + Math.sin(angle) * far + t * t * 26) * 2);
+      const size = t < 0.4 ? 3 : t < 0.75 ? 2 : 1;
+      for (let q = 0; q < size * size; q++) {
+        const index = (py + Math.floor(q / size)) * frame.w + px + (q % size);
+        if (py > 0 && py < frame.h - 3) frame.pixels[index] = rgb(t < 0.35 ? '#fff0a8' : k % 2 ? '#ffb048' : '#f26a28');
       }
     }
   });
 
-/** Thiên thạch: tảng đá nung đỏ kéo đuôi lửa lên góc trái, tâm đá nằm ở gốc. */
+/** Lửa xoáy vào lòng tay trước khi ném: ba dải lửa cuốn chặt dần. */
+export const fireGatherEffect = () =>
+  createPixelAnimation({ w: 56, h: 56, frameCount: 7, duration: 0.2 }, (frame, i) => {
+    const t = (i + 1) / 7;
+    const reach = 27 * (1 - t * 0.62);
+    fillField(
+      frame,
+      (x, y) => {
+        const [dx, dy] = [x - 28, y - 28];
+        const r = Math.hypot(dx, dy);
+        if (r > reach) return 0;
+        const arm = Math.cos(Math.atan2(dy, dx) * 3 - r * 0.3 + t * 9);
+        const core = 1.2 - r / (3 + 6 * t);
+        return Math.max(core, (arm - 0.35) * (1.3 - (r / reach) * 0.8) * (0.5 + t * 0.5));
+      },
+      FIRE_STOPS,
+    );
+  });
+
+/** Thiên thạch: tảng đá nứt rực đỏ kéo đuôi lửa lên góc trái, tâm đá nằm ở gốc. */
+const METEOR = { w: 116, h: 140, x: 82, y: 106 };
 export const meteorEffect = () =>
-  createAnimation(
-    { w: 136, h: 160, frameCount: 10, duration: 0.36, loop: true, originX: 98 / 136, originY: 122 / 160 },
-    (raster, i) => {
-      const t = i / 10;
-      const rockX = 98;
-      const rockY = 122;
-      paintField(
-        raster,
+  createSolidAnimation(
+    {
+      w: METEOR.w,
+      h: METEOR.h,
+      frameCount: 6,
+      duration: 0.24,
+      loop: true,
+      originX: METEOR.x / METEOR.w,
+      originY: METEOR.y / METEOR.h,
+    },
+    (light, solid, i) => {
+      const t = i / 6;
+      const { x: rockX, y: rockY } = METEOR;
+      fillField(
+        light,
         (x, y) => {
-          const dx = x - rockX;
-          const dy = y - rockY;
-          const al = -(dx * 0.52 + dy * 0.854);
-          const sd = dx * 0.854 - dy * 0.52;
-          if (al < -22) return 0;
-          const w = al < 0 ? Math.sqrt(Math.max(0, 1 - (al / 24) ** 2)) * 25 : 25 * (1 - al / 170) ** 0.8;
-          const n = noise(sd * 0.1 + 20, al * 0.06 - t * 8, 999, 8);
+          const [dx, dy] = [x - rockX, y - rockY];
+          const behind = -(dx * 0.52 + dy * 0.854);
+          const aside = dx * 0.854 - dy * 0.52;
+          if (behind < -22) return 0;
+          const width =
+            behind < 0 ? Math.sqrt(Math.max(0, 1 - (behind / 23) ** 2)) * 23 : 23 * (1 - behind / 150) ** 0.7;
+          const streak = Math.cos(aside * 0.75 + Math.sin(behind * 0.05 - t * TAU) * 1.4) * 0.16;
+          const ragged = noise(aside * 0.12 + 20, behind * 0.06 - t * 6, 999, 6);
           return (
-            1.12 -
-            (Math.abs(sd) / (w + 0.1)) * 0.72 -
-            (Math.max(0, al) / 150) * 0.8 -
-            (1 - n) * (0.2 + Math.max(0, al) / 110)
+            1.1 -
+            (Math.abs(aside) / (width + 0.1)) * 0.7 -
+            Math.max(0, behind) / 170 +
+            streak -
+            (1 - ragged) * (0.14 + Math.max(0, behind) / 130)
           );
         },
         FIRE_STOPS,
       );
-      raster.beginPart().ellipse(rockX, rockY, 18, 17, ramp('#2c1618', '#5c302a', '#a85c40'));
-      for (const [a, b, c, d] of [
-        [-10, -4, -2, 3],
-        [-2, 3, 6, -5],
-        [-2, 3, 1, 12],
-        [6, -5, 13, -2],
-        [1, 12, 9, 10],
-      ]) {
-        raster.line(rockX + a, rockY + b, rockX + c, rockY + d, rgb(i % 2 ? '#ffd060' : '#ff9a30'), 2);
+      const rock = [
+        [-17, -4],
+        [-11, -14],
+        [1, -18],
+        [13, -12],
+        [18, 1],
+        [13, 13],
+        [2, 18],
+        [-10, 14],
+      ].flatMap(([dx, dy]) => [rockX + dx, rockY + dy]);
+      solid.plate(rock, HOT_ROCK, 7, 0.06).endPart(1, 1);
+      solid
+        .plate(
+          [rockX - 9, rockY - 9, rockX - 1, rockY - 12, rockX + 3, rockY - 4, rockX - 5, rockY - 1],
+          HOT_ROCK,
+          2.4,
+          0.1,
+        )
+        .endPart(1, 1);
+      const pulse = 0.62 + Math.sin(t * TAU) * 0.16;
+      for (const crack of [
+        [
+          [-14, -2],
+          [-5, -1],
+          [1, 5],
+          [3, 15],
+        ],
+        [
+          [1, 5],
+          [9, 2],
+          [16, 4],
+        ],
+        [
+          [-5, -1],
+          [2, -6],
+          [5, -15],
+        ],
+        [
+          [-5, -1],
+          [-8, 9],
+        ],
+      ] as Spot[][]) {
+        solid.stroke(
+          crack.map(([dx, dy]): Spot => [rockX + dx, rockY + dy]),
+          0.9,
+          0.5,
+          MAGMA,
+          (_, side) => pulse - Math.abs(side) * 0.3,
+        );
       }
-      raster.beginPart().ellipse(rockX - 7, rockY - 7, 3.4, 2.6, [rgb('#2c1618'), rgb('#2c1618'), rgb('#4a2420')]);
+      solid.endPart(0, 0);
+      solid.outline();
     },
   );
 
-/** Thiên thạch chạm đất: cột lửa hình nấm, đá văng, vành lửa loang. */
+/** Thiên thạch chạm đất: cột lửa hình nấm bốc lên rồi rách thành khói. Vành lửa và đá văng do nơi gọi đẩy. */
+const IMPACT = { w: 168, h: 128, frameCount: 11, groundY: 122 };
 export const meteorImpactEffect = () =>
-  createAnimation({ w: 248, h: 176, frameCount: 16, duration: 0.85, originY: 168 / 176 }, (raster, i) => {
-    const t = i / 15;
-    const groundY = 168;
-    const radius = 30 + 62 * (1 - (1 - t) ** 3);
-    paintField(
-      raster,
-      (x, y) => {
-        const dx = x - 124;
-        const up = groundY - y;
-        if (up < 0) return 0;
-        const h = 40 + 110 * (1 - (1 - t) ** 2.4);
-        const stem = 1.15 - Math.abs(dx) / (22 + 20 * (1 - t) + up * 0.08) - Math.max(0, up - h * 0.7) / 30;
-        const cap = 1.2 - Math.hypot(dx / (radius * 0.82), (up - h * 0.72) / (radius * 0.52));
-        const base = 1.3 - Math.hypot(dx / (radius * 1.3), up / (24 + 12 * (1 - t))) + t * 0.12;
-        if (Math.max(stem, cap, base) < 0.12) return 0;
-        const n = noise(x * 0.075, y * 0.075 + t * 3.6) * 0.62 + noise(x * 0.18, y * 0.18 + t * 5) * 0.38;
-        return Math.max(stem, cap, base) * 1.05 - (1 - n) * (0.34 + t * 1.05) - t * 0.42 + (t < 0.12 ? 0.6 : 0);
-      },
-      FIRE_STOPS,
-    );
-    if (t > 0.28) {
-      const s = new Raster(raster.w, raster.h);
-      paintField(
-        s,
+  createPixelAnimation({ ...IMPACT, duration: 0.85, originY: IMPACT.groundY / IMPACT.h }, (frame, i) => {
+    const t = i / (IMPACT.frameCount - 1);
+    const grow = 1 - (1 - t) ** 2.6;
+    const height = 34 + 76 * grow;
+    const radius = 22 + 34 * grow;
+    if (t > 0.25) {
+      fillField(
+        frame,
         (x, y) => {
-          const n = noise(x * 0.07 + 9, y * 0.07 + t * 2);
-          return (
-            (1.15 - Math.hypot((x - 124) / (radius * 1.1), (groundY - 70 - t * 50 - y) / (radius * 0.8))) * n * 1.7 -
-            (t - 0.28) * 0.95
-          );
+          const cloud =
+            1.12 - Math.hypot((x - 84) / (radius * 1.12), (IMPACT.groundY - height * 0.86 - y) / (radius * 0.82));
+          return cloud * noise(x * 0.08 + 9, y * 0.08 + t * 2) * 1.8 - (t - 0.25) * 1.05;
         },
         SMOKE_STOPS,
       );
-      for (let j = 0; j < s.pixels.length; j++) {
-        if (!(raster.pixels[j] >>> 24)) {
-          raster.pixels[j] = s.pixels[j];
-        }
-      }
     }
-    const q = 16 + 104 * smooth(t * 1.7);
-    if (t < 0.6) {
-      for (let k = 0; k < 260; k++) {
-        const a = (k / 260) * TAU;
-        for (let z = 0; z < 3; z++) {
-          raster.dot(
-            124 + Math.cos(a) * (q - z * 2),
-            groundY - 2 + Math.sin(a) * (q - z * 2) * 0.05,
-            withAlpha(rgb(z ? '#ff9a3a' : '#fff4c0'), 1 - t / 0.6),
-          );
-        }
-      }
-    }
-    for (let k = 0; k < 24; k++) {
-      const a = -0.25 - hash2d(k, 1) * 2.64;
-      const v = 80 + hash2d(k, 2) * 120;
-      const x = 124 + Math.cos(a) * v * t;
-      const y = groundY + Math.sin(a) * v * t + 150 * t * t;
-      const z = 2 + hash2d(k, 3) * 4;
-      if (y < groundY) {
-        raster.box(x, y, z, z, rgb('#4a2c28'));
-        if (t < 0.6) {
-          raster.box(x, y, z * 0.6, z * 0.6, rgb('#ffa040'));
-        }
-      }
-    }
+    fillField(
+      frame,
+      (x, y) => {
+        const dx = x - 84;
+        const up = IMPACT.groundY - y;
+        if (up < 0) return 0;
+        const stem = 1.15 - Math.abs(dx) / (17 + 18 * (1 - t) + up * 0.06) - Math.max(0, up - height * 0.72) / 22;
+        // mũ nấm cuộn: hai vai lửa quặp xuống
+        const [capX, capY] = [dx / (radius * 0.86), (up - height * 0.76) / (radius * 0.54)];
+        const curl = Math.sin(Math.atan2(capY, Math.abs(capX)) * 3 - t * 5 + Math.hypot(capX, capY) * 4) * 0.16;
+        const cap = 1.18 - Math.hypot(capX, capY) + curl;
+        const skirt = 1.2 - Math.hypot(dx / (radius * 1.45), up / (13 + 8 * (1 - t)));
+        const shape = Math.max(stem, cap, skirt);
+        if (shape < 0.1) return 0;
+        const n = noise(x * 0.09, y * 0.09 + t * 3.2) * 0.6 + noise(x * 0.2, y * 0.2 + t * 5) * 0.4;
+        return shape * 1.12 - (1 - n) * (0.2 + t * 0.86) - t * 0.3 + (t < 0.15 ? 0.7 : 0);
+      },
+      FIRE_STOPS,
+    );
   });
 
-/** Lửa cháy lan trên mặt đất. */
+/** Tảng đá nung văng ra, một khung, nơi gọi tự ném cho xoay. */
+export const hotStoneEffect = () =>
+  createSolidAnimation({ w: 14, h: 14, frameCount: 1, duration: 1, loop: true }, (_, solid) => {
+    solid.plate([2, 6, 5, 2, 10, 2.6, 12, 7, 9, 12, 4, 11], HOT_ROCK, 2.6).endPart(1, 1);
+    solid
+      .stroke(
+        [
+          [4, 5],
+          [7, 7],
+          [9, 11],
+        ],
+        0.7,
+        0.4,
+        MAGMA,
+        () => 0.66,
+      )
+      .endPart(0, 0);
+    solid.outline();
+  });
+
+/** Lửa cháy lan trên mặt đất: từng ngọn riêng, cao thấp khác nhau. */
 export const groundFireEffect = () =>
-  createAnimation({ w: 176, h: 46, frameCount: 12, duration: 0.6, loop: true, originY: 42 / 46 }, (raster, i) => {
-    const t = i / 12;
-    paintField(
-      raster,
+  createPixelAnimation({ w: 176, h: 46, frameCount: 8, duration: 0.5, loop: true, originY: 42 / 46 }, (frame, i) => {
+    const t = i / 8;
+    fillField(
+      frame,
       (x, y) => {
-        const e = 1 - ((x - 88) / 88) ** 2;
-        const up = (43 - y) / (34 * (0.45 + 0.55 * noise(x * 0.06 + 7, 3)));
-        return up < -0.05
-          ? 0
-          : (noise(x * 0.12, y * 0.12 + t * 8, 999, 8) * 1.25 - up * 0.95 + 0.18) * clamp01(e * 1.6);
+        const up = 43 - y;
+        if (up < -1) return 0;
+        const edge = clamp01((1 - ((x - 88) / 88) ** 2) * 1.6);
+        let best = 0;
+        for (let k = Math.max(0, Math.floor(x / 11) - 1); k <= Math.floor(x / 11) + 1; k++) {
+          const beat = Math.sin(t * TAU + k * 2.4);
+          const tall = (14 + hash2d(k, 5) * 18) * (0.82 + beat * 0.18);
+          const sway = Math.sin(t * TAU + k * 1.7 + up * 0.16) * up * 0.12;
+          const dx = (x - (k + 0.5) * 11 - sway) / (6.6 * (1 - up / (tall * 1.15)) + 0.2);
+          if (up < tall) best = Math.max(best, 1.08 - Math.abs(dx) * 0.6 - (up / tall) * 0.62);
+        }
+        return best * edge;
       },
       FIRE_STOPS,
     );

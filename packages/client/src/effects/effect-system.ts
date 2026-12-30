@@ -1,7 +1,8 @@
 /** Hiệu ứng và hạt bay trong cảnh chơi. */
+import type { ClassId } from '@ctl/shared';
 import * as Phaser from 'phaser';
 import type { EffectAnimation } from '../art/effects/effect-animation';
-import { CORE_EFFECTS, effectAnimation, LATE_EFFECTS } from '../art/effects/effect-library';
+import { classEffects, CORE_EFFECTS, effectAnimation, LATE_EFFECTS } from '../art/effects/effect-library';
 import type { EffectId } from '../art/effects/effect-library';
 import type { ParticleName } from '../art/environment/particle-sprites';
 import { PRIORITY } from '../scene/bakery';
@@ -128,20 +129,35 @@ export class EffectSystem {
   private active: Particle[] = [];
   private freeImages = new Map<number, SceneImage[]>();
   private freeParticles: Particle[] = [];
+  private preparedClasses = new Set<ClassId>();
   /** Hệ số số lượng hạt, giảm khi máy yếu. */
   amount = 1;
   /** Độ cao mặt đất gần nhất bên dưới một điểm, để hạt nảy lên thay vì chui xuống đất. */
   floorBelow: (x: number, y: number) => number = () => Infinity;
   constructor(
     private scene: Phaser.Scene,
-    bakery: Bakery,
+    private bakery: Bakery,
   ) {
     for (const effect of CORE_EFFECTS) {
       this.textureOf(effect);
     }
-    for (const id of LATE_EFFECTS) {
-      bakery.order({ kind: 'effect', id }, PRIORITY.later, baked => storeBaked(scene, effectTexture(id), baked));
+    this.order(LATE_EFFECTS);
+  }
+  private order(effects: EffectId[]) {
+    for (const id of effects) {
+      this.bakery.order({ kind: 'effect', id }, PRIORITY.later, baked => {
+        // chờ lâu quá thì đã vẽ tạm tại chỗ rồi
+        if (!this.scene.textures.exists(effectTexture(id))) {
+          storeBaked(this.scene, effectTexture(id), baked);
+        }
+      });
     }
+  }
+  /** Có người phái này trong khu thì mới nạp hình chiêu của phái ấy. */
+  prepareClass(classId: ClassId) {
+    if (this.preparedClasses.has(classId)) return;
+    this.preparedClasses.add(classId);
+    this.order(classEffects(classId));
   }
   /** Khóa ảnh của một hoạt ảnh. Xưởng vẽ chưa kịp giao thì vẽ ngay tại chỗ. */
   textureOf(effect: EffectId) {

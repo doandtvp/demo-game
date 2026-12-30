@@ -13,8 +13,8 @@ export interface SpellStage {
   flash(strength: number, color: number): void;
   /** Hích máy quay một cái theo hướng đòn, tính bằng đơn vị game. */
   kick(x: number, y: number): void;
-  /** Cảnh vật tối lại một nhịp, người và quái vẫn sáng. */
-  dim(strength: number, seconds: number): void;
+  /** Cảnh vật tối lại một nhịp, người và quái vẫn sáng; `color` để cảnh ngả màu của chiêu. */
+  dim(strength: number, seconds: number, color?: number): void;
   /** Cỏ quanh đó rạp về hướng `direction`; 0 là rạp ra hai bên. */
   pressGrass(x: number, y: number, reach: number, direction: number): void;
   /** Hẹn giờ theo mili giây, tự hủy khi đã sang khu khác. */

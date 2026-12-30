@@ -79,6 +79,7 @@ export class RemotePlayers {
     const isConcealed = shielded && guardsByHiding(classId);
     const { form, guard } = CLASS_EFFECTS[classId];
     const aura = transformed ? form : shielded ? guard : undefined;
+    this.scene.effects.prepareClass(classId);
     actor.dress({ classId, robe: player.robeTier, weapon: player.weaponTier });
     for (const act of player.acts) {
       this.playAct(player, view, act);

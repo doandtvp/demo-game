@@ -127,7 +127,7 @@ export class WorldScene extends Phaser.Scene {
       shake: strength => this.camera.shake(strength),
       flash: (strength, color) => this.flash.playIfStronger(strength, color),
       kick: (x, y) => this.camera.recoil(x, y),
-      dim: (strength, seconds) => this.dim.play(strength, seconds),
+      dim: (strength, seconds, color) => this.dim.play(strength, seconds, color),
       pressGrass: (x, y, reach, direction) => this.landscape.pressGrass(x, y, reach, direction),
       after: (ms, action) => this.afterOnThisMap(ms, action),
       findHazard: (kind, x) =>

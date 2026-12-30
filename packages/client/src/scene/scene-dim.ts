@@ -13,11 +13,13 @@ export class SceneDim {
   private strength = 0;
   private goal = 0;
   private secondsLeft = 0;
+  private color = COLOR;
   constructor(private scene: WorldScene) {
     this.rect = scene.add.rectangle(0, 0, 10, 10, COLOR, 0).setScrollFactor(0).setDepth(DEPTH).setVisible(false);
   }
-  /** Tối tới mức `strength` (0 tới 1) và giữ trong `seconds` giây. */
-  play(strength: number, seconds: number) {
+  /** Tối tới mức `strength` (0 tới 1) và giữ trong `seconds` giây; `color` để cảnh ngả màu của chiêu. */
+  play(strength: number, seconds: number, color = COLOR) {
+    this.color = color;
     this.goal = Math.max(this.goal, strength);
     this.secondsLeft = Math.max(this.secondsLeft, seconds);
   }
@@ -32,6 +34,6 @@ export class SceneDim {
     }
     const step = dt * (this.goal > this.strength ? DARKEN_SPEED : LIGHTEN_SPEED);
     this.strength += Math.max(-step, Math.min(step, this.goal - this.strength));
-    this.rect.setVisible(this.strength > 0.01).setFillStyle(COLOR, this.strength);
+    this.rect.setVisible(this.strength > 0.01).setFillStyle(this.color, this.strength);
   }
 }

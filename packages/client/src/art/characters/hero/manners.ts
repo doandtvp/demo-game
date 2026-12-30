@@ -277,9 +277,10 @@ export const CLASS_MANNERS: Record<ClassId, Manner> = {
       }),
     },
     guard: {
-      upperArm: 0.5,
-      forearm: -0.5,
-      weaponAngle: -0.4,
+      // lưỡi trước chúc xuống dưới cằm: hai vành bậc cao rất to, giơ lên là che kín mặt
+      upperArm: 1.25,
+      forearm: 0.3,
+      weaponAngle: 0.5,
       backUpperArm: 2.6,
       backForearm: 3.3,
       backGrip: 0,

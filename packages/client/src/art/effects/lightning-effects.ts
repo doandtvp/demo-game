@@ -1,142 +1,107 @@
 /** Lôi: tia sét, điểm sét đánh, lôi trường. */
-import { rgb, withAlpha } from '../drawing/colors';
-import { clamp01, hash2d, lerp, noise, seededRandom, smooth, TAU } from '../drawing/math';
-import { WHITE } from '../drawing/palette';
-import { paintField, VIOLET_STOPS } from './color-field';
-import { createAnimation } from './effect-animation';
+import type { Spot } from '../drawing/curves';
+import { hash2d, lerp, seededRandom, smooth, TAU } from '../drawing/math';
+import { VIOLET_STOPS } from './color-field';
+import { createPixelAnimation } from './effect-animation';
+import { fillField, fillLines, jaggedPath, ringHeat } from './field-kit';
+import type { GlowLine } from './field-kit';
 
-export const lightningBoltEffect = () => {
-  // ba dáng sét nối tiếp nhau, mỗi dáng 9 khung
-  return createAnimation({ w: 72, h: 280, frameCount: 27, duration: 0.3, originY: 1 }, (raster, i) => {
-    const v = Math.floor(i / 9);
-    const t = (i % 9) / 8;
-    const rollHash = seededRandom(v * 91 + 7);
-    const pts: [number, number][] = [];
-    const jitter = seededRandom(v * 13 + i);
-    let x = 36 + (rollHash() - 0.5) * 34;
-    for (let y = 0; y < 280; y += 11) {
-      pts.push([x + (jitter() - 0.5) * 3, y]);
-      x = lerp(x + (rollHash() - 0.5) * 24, 36, (y / 280) * 0.5);
-      x = Math.max(12, Math.min(60, x));
+/** Tấm hình sét có bốn dáng, mỗi dáng năm khung: lóe dẫn, bùng, tắt, bùng lại, tàn. */
+export const BOLT_SHAPES = 4;
+export const BOLT_FRAMES = 5;
+const BOLT = { w: 76, h: 280 };
+const BOLT_POWER = [0.4, 1.15, 0.5, 0.95, 0.4];
+export const lightningBoltEffect = () =>
+  createPixelAnimation({ ...BOLT, frameCount: BOLT_SHAPES * BOLT_FRAMES, duration: 1, originY: 1 }, (frame, i) => {
+    const shape = Math.floor(i / BOLT_FRAMES);
+    const step = i % BOLT_FRAMES;
+    const power = BOLT_POWER[step];
+    const random = seededRandom(shape * 91 + 7);
+    const trunk: Spot[] = [];
+    let x = 38 + (random() - 0.5) * 34;
+    for (let y = 0; y < BOLT.h; y += 13) {
+      trunk.push([x, y]);
+      // đoạn dài thẳng xen đoạn ngoặt gắt, càng gần đất càng về giữa
+      const kink = random() < 0.4 ? 26 : 9;
+      x = Math.max(12, Math.min(64, lerp(x + (random() - 0.5) * kink * 2, 38, (y / BOLT.h) ** 2 * 0.7)));
     }
-    pts.push([36, 279]);
-    const pw = t < 0.13 ? 0.35 : t < 0.3 ? 1 : t < 0.42 ? 0.5 : t < 0.55 ? 0.9 : 1 - (t - 0.55) / 0.5;
-    const end = t < 0.13 ? pts.length * 0.7 : pts.length;
-    const seg = (a: [number, number], b: [number, number], wd: number) => {
-      for (const [k, c, al] of [
-        [wd * 3.4, '#5a3ae0', 0.26],
-        [wd * 2, '#a48cff', 0.55],
-        [wd * 1.1, '#e4dcff', 0.95],
-        [wd * 0.5, '#ffffff', 1],
-      ] as const) {
-        const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]));
-        for (let s = 0; s <= n; s++) {
-          const px = lerp(a[0], b[0], s / n);
-          const py = lerp(a[1], b[1], s / n);
-          const hw = Math.max(0.5, k * pw);
-          for (let q = -hw; q <= hw; q++) {
-            const pixelX = Math.round(px + q);
-            const pixelY = Math.round(py);
-            if (pixelX < 0 || pixelY < 0 || pixelX >= raster.w || pixelY >= raster.h) continue;
-            const index = pixelY * raster.w + pixelX;
-            const na = Math.round(al * clamp01(pw + 0.15) * 255);
-            if (na > raster.pixels[index] >>> 24 || k < wd) {
-              raster.pixels[index] = ((na << 24) | (rgb(c) & 0xffffff)) >>> 0;
-            }
-          }
-        }
-      }
-    };
-    if (pw <= 0.03) return;
-    for (let k = 1; k < end; k++) {
-      if (!(t > 0.7 && hash2d(k, i) < 0.4)) {
-        seg(pts[k - 1], pts[k], 2.3);
+    trunk.push([38, BOLT.h - 0.5]);
+    const isLeader = step === 0;
+    const shown = isLeader ? trunk.slice(0, Math.ceil(trunk.length * 0.7)) : trunk;
+    const lines: GlowLine[] = [{ path: shown, from: 1.1 * power, to: 1.7 * power }];
+    for (let k = 0; k < 6; k++) {
+      const start = trunk[2 + Math.floor(random() * (trunk.length - 6))];
+      const side = random() < 0.5 ? -1 : 1;
+      const end: Spot = [start[0] + side * (12 + random() * 20), start[1] + 22 + random() * 34];
+      const branch = jaggedPath(shape * 31 + k, start, end, 5, 4);
+      if (step === 1 || step === 3) {
+        lines.push({ path: branch, from: 0.7 * power, to: 0.25 });
+        lines.push({
+          path: jaggedPath(k * 7 + shape, branch[2], [branch[2][0] + side * 12, branch[2][1] + 14], 3, 3),
+          from: 0.4 * power,
+          to: 0.2,
+          heat: 0.9,
+        });
       }
     }
-    for (let b = 0; b < 5; b++) {
-      const k = 3 + Math.floor(rollHash() * (pts.length - 8));
-      let [bx, by] = pts[k];
-      let d = rollHash() < 0.5 ? -1 : 1;
-      for (let s = 0; s < 4; s++) {
-        const nx = bx + d * (4 + rollHash() * 9);
-        const ny = by + 6 + rollHash() * 9;
-        if (t > 0.1 && t < 0.72) {
-          seg([bx, by], [nx, ny], 0.8);
-        }
-        bx = nx;
-        by = ny;
-        if (rollHash() < 0.25) {
-          d = -d;
-        }
-      }
-    }
+    fillLines(frame, step === 4 ? lines.map(line => ({ ...line, heat: 0.72 })) : lines, VIOLET_STOPS, 3.2);
   });
-};
 
-/** Vụ chạm đất của sét. */
+/** Vụ chạm đất của sét: chùm tia bò trên đất, quả cầu sáng ở giữa. */
 export const lightningStrikeEffect = () =>
-  createAnimation({ w: 88, h: 44, frameCount: 10, duration: 0.32, originY: 40 / 44 }, (raster, i) => {
-    const t = i / 9;
-    const k = 1 - t;
-    paintField(
-      raster,
-      (x, y) => {
-        const dx = (x - 44) / (16 + t * 26);
-        const dy = (y - 40) / (22 * k + 3);
-        return (1.1 - Math.hypot(dx, dy)) * k * 1.3;
-      },
+  createPixelAnimation({ w: 92, h: 46, frameCount: 7, duration: 0.32, originY: 42 / 46 }, (frame, i) => {
+    const t = i / 6;
+    const left = 1 - t;
+    fillField(
+      frame,
+      (x, y) => (1.25 - Math.hypot((x - 46) / (15 + t * 26), (y - 42) / (22 * left + 3))) * left * 1.35,
       VIOLET_STOPS,
     );
-    for (let a = 0; a < 9; a++) {
-      const g = -0.15 - (a / 8) * 2.85;
-      const l = 10 + 30 * smooth(t * 1.5);
-      let x = 44;
-      let y = 40;
-      if (t < 0.7) {
-        for (let s = 0; s < 5; s++) {
-          const nx = 44 + (Math.cos(g) * l * (s + 1)) / 5 + (hash2d(a, s + i) - 0.5) * 7;
-          const ny = 40 + (Math.sin(g) * l * (s + 1)) / 5 + (hash2d(s, a + i) - 0.5) * 5;
-          if (s > 1 || t < 0.3) {
-            raster.line(x, y, nx, ny, withAlpha(WHITE, k));
-          }
-          x = nx;
-          y = ny;
-        }
-      }
-    }
+    const rays = Array.from({ length: 9 }, (_, k): GlowLine => {
+      const angle = -0.1 - (k / 8) * 2.94;
+      const reach = 12 + 32 * smooth(t * 1.6) * (0.7 + hash2d(k, 1) * 0.5);
+      const from: Spot = [46 + Math.cos(angle) * reach * t * 0.7, 41 + Math.sin(angle) * reach * t * 0.7];
+      return {
+        path: jaggedPath(k * 13 + i, from, [46 + Math.cos(angle) * reach, 41 + Math.sin(angle) * reach], 3.4, 4),
+        from: 0.8 * left,
+        to: 0.3 * left,
+      };
+    });
+    if (t < 0.9) fillLines(frame, rays, VIOLET_STOPS, 2.6);
   });
 
-/** Lôi trường nổ ở chỗ vừa thuấn di. */
+/** Lôi trường nổ ở chỗ vừa thuấn di: vỏ cầu điện, tia chạy dọc vỏ. */
 export const lightningFieldEffect = () =>
-  createAnimation({ w: 152, h: 128, frameCount: 14, duration: 0.5, originY: 96 / 128 }, (raster, i) => {
-    const t = i / 13;
-    const radius = 18 + 48 * (1 - (1 - t) ** 3);
-    paintField(
-      raster,
+  createPixelAnimation({ w: 128, h: 108, frameCount: 9, duration: 0.5, originY: 82 / 108 }, (frame, i) => {
+    const t = i / 8;
+    const radius = 16 + 40 * (1 - (1 - t) ** 3);
+    const [cx, cy] = [64, 54];
+    fillField(
+      frame,
       (x, y) => {
-        const d = Math.hypot(x - 76, (y - 62) * 1.25) / radius;
-        const n = noise(x * 0.12 + t * 4, y * 0.12);
-        return d > 1.05
-          ? 0
-          : Math.exp(-(((d - 0.92) / 0.09) ** 2)) * (1.1 - t * 0.8) +
-              (1 - d) * (0.5 - t * 0.6) +
-              (n - 0.6) * 0.5 * (1 - t);
+        const d = Math.hypot(x - cx, (y - cy) * 1.2);
+        return Math.max(ringHeat(d, radius, 4.6 * (1 - t * 0.6)) * (1.05 - t * 0.75), d < radius ? 0.3 - t * 0.34 : 0);
       },
       VIOLET_STOPS,
     );
-    for (let k = 0; k < 9; k++) {
-      const a = (k / 9) * TAU + i * 0.4;
-      let x = 76;
-      let y = 62;
-      if (t < 0.85 && hash2d(k, i) > 0.25) {
-        for (let s = 1; s < 7; s++) {
-          const q = (radius * s) / 6;
-          const nx = 76 + Math.cos(a) * q + (hash2d(k, s + i) - 0.5) * 11;
-          const ny = 62 + Math.sin(a) * q * 0.8 + (hash2d(s, k + i) - 0.5) * 9;
-          raster.line(x, y, nx, ny, withAlpha(s % 2 ? WHITE : rgb('#d8c4ff'), 1 - t * 0.7), t < 0.4 ? 2 : 1);
-          x = nx;
-          y = ny;
-        }
-      }
+    const onShell = (angle: number, r = radius): Spot => [cx + Math.cos(angle) * r, cy + (Math.sin(angle) * r) / 1.2];
+    const arcs = Array.from({ length: 11 }, (_, k): GlowLine => {
+      const angle = (k / 11) * TAU + i * 0.5;
+      const isShell = k % 2 === 0;
+      return isShell
+        ? { path: jaggedPath(k * 17 + i, onShell(angle), onShell(angle + 0.9), 5, 4), from: 1 - t * 0.6, to: 0.4 }
+        : {
+            path: jaggedPath(k * 23 + i, onShell(angle, radius * 0.16), onShell(angle), 6, 5),
+            from: 0.9 - t * 0.6,
+            to: 0.4,
+          };
+    });
+    if (t < 0.92) {
+      fillLines(
+        frame,
+        arcs.filter((_, k) => hash2d(k, i) > 0.2),
+        VIOLET_STOPS,
+        2.6,
+      );
     }
   });
