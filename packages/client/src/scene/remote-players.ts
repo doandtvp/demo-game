@@ -25,6 +25,9 @@ const HIDDEN_ALPHA = 0.24;
 const PARTY_COLOR = '#8dffa8';
 const STRANGER_COLOR = '#dfe8ff';
 
+/** Máu còn dưới ngần này phần trăm thì đứng gập người ôm vết thương. */
+const WEAK_PERCENT = 25;
+
 export class RemotePlayers {
   private views = new Map<number, RemotePlayerView>();
   constructor(private scene: WorldScene) {}
@@ -81,7 +84,8 @@ export class RemotePlayers {
       this.playAct(player, view, act);
     }
     player.acts.length = 0;
-    actor.update(x, bodyY, player.face, { dead, dashing, hurt: false, flying, onGround, vx, vy, calm: true }, dt);
+    const weak = player.hp < WEAK_PERCENT;
+    actor.update(x, bodyY, player.face, { dead, dashing, hurt: false, flying, onGround, vx, vy, calm: true, weak }, dt);
     actor.sprite.setAlpha(dead ? 0.7 : actor.isVanished(dashing) ? 0.08 : isConcealed ? HIDDEN_ALPHA : 1);
     actor.sprite.setTint(aura?.bodyTint ?? this.scene.landscape.bodyTint);
     placeShadow(shadow, game.map.tiles, x, y, 24);

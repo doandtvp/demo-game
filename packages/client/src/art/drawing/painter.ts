@@ -181,6 +181,11 @@ export class Painter {
     this.dotPixel(Math.round(x * this.density), Math.round(y * this.density), color);
     return this;
   }
+  /** Một đốm sáng hơi trong: đè lên hình thì pha màu, ra chỗ trống thì lơ lửng, không bị viền mực. */
+  mote(x: number, y: number, color: number) {
+    this.blendPixel(Math.round(x * this.density), Math.round(y * this.density), color);
+    return this;
+  }
   /** Chỗ đã vẽ thì sáng lên hay tối đi vài sắc độ. */
   shiftPixel(px: number, py: number, by: number) {
     if (!this.isInside(px, py)) return;

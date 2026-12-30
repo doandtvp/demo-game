@@ -3,13 +3,12 @@ import type { Ramp } from '../drawing/colors';
 import { lerp } from '../drawing/math';
 import type { Point } from '../drawing/math';
 import { WHITE } from '../drawing/palette';
-import type { Raster } from '../drawing/raster';
+import type { PaintedRaster } from '../drawing/painted-raster';
 import type { Pose, PoseClip } from './pose';
 import { backWeaponAngle, solveJoints } from './skeleton';
 import type { BodyLook, FullJoints } from './skeleton';
 import { simulateSoftParts } from './soft-parts';
 import type { SoftParts } from './soft-parts';
-import { HILT_GOLD } from './weapons/weapon-kit';
 import type { WeaponArt } from './weapons/weapon-kit';
 import { drawWeapon, WEAPON_ART } from './weapons/weapons';
 
@@ -17,6 +16,7 @@ import { drawWeapon, WEAPON_ART } from './weapons/weapons';
 const BARE_HAND_REACH = 17;
 const BLUSH = rgb('#f08070');
 const LIPS = rgb('#c0685c');
+const BUCKLE_GOLD = rgb('#e8bc54');
 
 /**
  * Vẽ một người ở một thời điểm, từ lớp xa nhất tới lớp gần nhất.
@@ -30,7 +30,7 @@ class BodyPainter {
   private sin: number;
   private neck: Point;
   constructor(
-    private raster: Raster,
+    private raster: PaintedRaster,
     private look: BodyLook,
     private pose: Pose,
     private soft: SoftParts,
@@ -67,7 +67,13 @@ class BodyPainter {
     }
     if (look.weapon && WEAPON_ART[look.weapon.kind].isPaired && !pose.sit) {
       const angle = backWeaponAngle(pose);
-      drawWeapon(raster, look, joints.backHand, { angle, lift: pose.glow, pull: pose.pull, otherHand: joints.hand });
+      drawWeapon(raster.painter, look, joints.backHand, {
+        angle,
+        lift: pose.glow,
+        pull: pose.pull,
+        otherHand: joints.hand,
+        progress,
+      });
     }
     this.drawSleeve(joints.backShoulder, joints.backElbow, joints.backHand, darkRobe);
     if (pose.sit) {
@@ -84,7 +90,8 @@ class BodyPainter {
     this.drawHead();
     look.face?.(raster, joints, progress, pose);
     if (look.weapon && pose.weaponShown >= 0.5) {
-      drawWeapon(raster, look, joints.hand, {
+      drawWeapon(raster.painter, look, joints.hand, {
+        progress,
         angle: pose.weaponAngle + pose.spin,
         lift: pose.glow,
         pull: pose.pull,
@@ -100,7 +107,8 @@ class BodyPainter {
   private drawFloatingWeapon({ height, angle }: WeaponArt['floating'], besideX: number) {
     const bob = Math.sin(this.progress * 6.283) * 1.5;
     const hand = { x: this.originX + besideX, y: this.originY - height + bob };
-    drawWeapon(this.raster, this.look, hand, { angle, lift: 0, pull: 0, otherHand: hand });
+    const { progress } = this;
+    drawWeapon(this.raster.painter, this.look, hand, { angle, lift: 0, pull: 0, otherHand: hand, progress });
   }
 
   // ---------- Tóc dài và dải lụa ----------
@@ -295,9 +303,9 @@ class BodyPainter {
     const { raster, look } = this;
     raster.beginPart().ellipse(...this.onHead(-2.4, -9), 2.6, 2.3, look.hair);
     raster.beginPart().capsule(...this.onHead(-4.4, -7.1), 0.8, ...this.onHead(-0.4, -7.3), 0.8, look.sash);
-    this.headDot(-0.2, -9, HILT_GOLD);
-    this.headDot(0.8, -9.3, HILT_GOLD);
-    this.headDot(-5.2, -8.4, HILT_GOLD);
+    this.headDot(-0.2, -9, BUCKLE_GOLD);
+    this.headDot(0.8, -9.3, BUCKLE_GOLD);
+    this.headDot(-5.2, -8.4, BUCKLE_GOLD);
     this.headDot(-2.6, -10.4, look.hair[2]);
   }
   private drawClosedEye() {
@@ -348,7 +356,7 @@ class BodyPainter {
 /** Vẽ cả đoạn: trả về hàm vẽ khung thứ i. */
 export function clipPainter(clip: PoseClip, look: BodyLook, originX: number, originY: number) {
   const softPartsByFrame = simulateSoftParts(clip, originX, originY);
-  return (raster: Raster, frame: number) => {
+  return (raster: PaintedRaster, frame: number) => {
     const progress = frame / clip.frameCount;
     new BodyPainter(raster, look, clip.pose(progress), softPartsByFrame[frame], originX, originY, progress).paint();
   };

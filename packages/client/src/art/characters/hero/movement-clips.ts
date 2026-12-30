@@ -25,7 +25,7 @@ const idleClip = ({ rest, grip }: Stance): PoseClip => ({
   wind: t => [-46 - 60 * Math.max(0, sinTurn(t * 2)), 10 * sinTurn(t)],
 });
 
-const runClip = ({ rest, grip }: Stance): PoseClip => ({
+const runClip = ({ rest, grip, manner: { gait } }: Stance): PoseClip => ({
   frameCount: 18,
   duration: 0.5,
   loop: true,
@@ -34,14 +34,18 @@ const runClip = ({ rest, grip }: Stance): PoseClip => ({
     return runLegs(
       {
         ...rest,
-        lean: 0.36,
+        y: gait.crouch,
+        lean: gait.lean,
         headX: 1,
         upperArm: 2.45 - s * 0.35,
         backUpperArm: 1.75 + s * 0.95,
         backForearm: 0.75 + s * 0.8,
         ...grip.running(s),
+        ...gait.arms?.(s),
       },
       t,
+      gait.stride,
+      gait,
     );
   },
   wind: t => [-760, -90 + 110 * sinTurn(t * 2)],

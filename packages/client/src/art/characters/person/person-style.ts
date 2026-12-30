@@ -4,7 +4,7 @@ import type { Painter } from '../../drawing/painter';
 import type { Pose } from '../pose';
 import type { FullJoints } from '../skeleton';
 import type { SoftParts } from '../soft-parts';
-import type { Outfit } from './person-painter';
+import type { Outfit } from './outfit';
 
 /** Hình vẽ theo từng điểm ảnh; mỗi chữ một màu, dấu chấm là để trống. Vị trí tính từ tâm đầu. */
 export interface Stamp {
@@ -45,18 +45,43 @@ export interface HeadStyle {
 export interface PersonScene {
   painter: Painter;
   joints: FullJoints;
+  /** Điểm trên thân: cao `height` so với hông theo sống lưng, lệch `forward` ra trước mặt. */
+  onSpine: (height: number, forward: number) => Spot;
+  /** Điểm trên đầu, tính từ tâm đầu. */
+  onHead: (x: number, y: number) => Spot;
   soft: SoftParts;
   outfit: Outfit;
   pose: Pose;
   /** Đang ở đâu trong đoạn hoạt ảnh, 0–1. */
   progress: number;
 }
-type DrawPart = (scene: PersonScene) => void;
+export type DrawPart = (scene: PersonScene) => void;
+
+export interface ArmStyle {
+  /** Tay áo rộng, tay áo bó, hay để trần tới vai. */
+  kind: 'sleeve' | 'fitted' | 'bare';
+  /** Miệng ống tay rủ gấp bao nhiêu lần mẫu chung. */
+  droop?: number;
+  /** Thứ quấn ở cẳng tay khi tay áo bó hay để trần. */
+  wrap?: 'leather' | 'rope' | 'chain' | 'gold';
+}
+export interface SkirtStyle {
+  /** Tà áo xuống tới đâu trên ống chân: 0 là ngang gối, 1 là chạm cổ chân. Dưới 0,5 thì thấy ống quần. */
+  reach: number;
+  /** Tà xòe rộng gấp bao nhiêu lần mẫu chung. */
+  flare?: number;
+  /** Gấu rách hay cắt nhọn: tại chỗ u (0 sau lưng, 1 trước mặt) ngắn đi bao nhiêu phần của tà. */
+  notch?: (u: number) => number;
+  /** Không thêu mây ở gấu. */
+  isPlain?: boolean;
+}
 
 export interface PersonStyle {
   head: HeadStyle;
-  /** Tay trần tới vai, có quấn cổ tay. */
-  hasBareArms?: boolean;
+  arms?: ArmStyle;
+  skirt?: SkirtStyle;
+  /** Ngực trần, không cổ áo; áo cộc thì tự vẽ trong `onBody`. */
+  hasBareChest?: boolean;
   /** Không đeo ngọc bội và đầu đai dài. */
   isPlain?: boolean;
   /** Áo thụng dài chấm đất, rủ thẳng: không thấy chân, không phồng ở gối. */
@@ -66,7 +91,7 @@ export interface PersonStyle {
   /** Vẽ sau thân và trước đầu: tạp dề, túi, dây đeo. */
   onBody?: DrawPart;
   /** Vẽ sau mặt và tóc: râu, mũ, hoa cài. */
-  onHead?: DrawPart;
+  overHead?: DrawPart;
   /** Vẽ sau cùng: thứ cầm trên tay, thứ đứng trước mặt. */
   front?: DrawPart;
 }

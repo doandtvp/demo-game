@@ -181,7 +181,7 @@ const STYLE: PersonStyle = {
   isPlain: true,
   behind: drawBasket,
   onBody: drawStrap,
-  onHead: drawBraid,
+  overHead: drawBraid,
   front: drawHerb,
 };
 

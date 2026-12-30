@@ -23,19 +23,6 @@ export interface Atlas {
   frames: AtlasFrame[];
 }
 
-/** Nướng n khung cùng cỡ thành một tấm. */
-export function bakeAtlas(
-  w: number,
-  h: number,
-  frameCount: number,
-  draw: (r: Raster, i: number) => void,
-  outline = true,
-): Atlas {
-  const job = createBakeJob(w, h, frameCount, draw, outline);
-  job.step(1e9);
-  return job.atlas!;
-}
-
 /** Lò nướng chạy dần: mỗi lần step chỉ làm trong chừng ms mili giây, trả về true khi xong. */
 export interface BakeJob {
   atlas: Atlas | null;
@@ -182,33 +169,55 @@ const SHEET_WIDTH = 2048;
 /** Chừa một điểm ảnh trống giữa hai khung, kẻo lúc phóng to dính nét của khung bên cạnh. */
 const GAP = 1;
 
+interface Shelves {
+  width: number;
+  height: number;
+  /** Góc trên trái của từng khung. */
+  spots: { x: number; y: number }[];
+}
 /** Xếp thành từng hàng, khung cao xếp trước nên các khung cùng hàng cao gần bằng nhau. */
-function packCuts(cuts: Cut[]): Pick<Atlas, 'canvas' | 'frames'> {
-  const area = cuts.reduce((sum, { w, h }) => sum + (w + GAP) * (h + GAP), 0);
-  const widest = Math.max(...cuts.map(cut => cut.w));
-  const sheetWidth = Math.min(SHEET_WIDTH, Math.max(widest, Math.ceil(Math.sqrt(area))));
-  const frames: AtlasFrame[] = [];
+function shelve(cuts: Cut[], tallestFirst: number[], width: number): Shelves {
+  const spots: Shelves['spots'] = [];
   let x = 0;
   let y = 0;
   let rowHeight = 0;
-  for (const index of cuts.map((_, i) => i).sort((a, b) => cuts[b].h - cuts[a].h)) {
-    const { w, h, offsetX, offsetY } = cuts[index];
-    if (x + w > sheetWidth) {
+  let usedWidth = 0;
+  for (const index of tallestFirst) {
+    const { w, h } = cuts[index];
+    if (x + w > width) {
       x = 0;
       y += rowHeight + GAP;
       rowHeight = 0;
     }
-    frames[index] = { x, y, w, h, offsetX, offsetY };
+    spots[index] = { x, y };
+    usedWidth = Math.max(usedWidth, x + w);
     x += w + GAP;
     rowHeight = Math.max(rowHeight, h);
   }
-  const sheetHeight = y + rowHeight;
-  const sheet = new Uint32Array(sheetWidth * sheetHeight);
-  cuts.forEach(({ w, h, pixels }, index) => {
-    const frame = frames[index];
-    for (let row = 0; row < h; row++) {
-      sheet.set(pixels.subarray(row * w, (row + 1) * w), (frame.y + row) * sheetWidth + frame.x);
+  return { width: usedWidth, height: y + rowHeight, spots };
+}
+/** Thử nhiều bề ngang, từ hẹp cao tới bè thấp, lấy cách tốn ít chỗ nhất. */
+const WIDTH_TRIALS = 24;
+function packCuts(cuts: Cut[]): Pick<Atlas, 'canvas' | 'frames'> {
+  const area = cuts.reduce((sum, { w, h }) => sum + (w + GAP) * (h + GAP), 0);
+  const widest = Math.max(...cuts.map(cut => cut.w));
+  const tallestFirst = cuts.map((_, i) => i).sort((a, b) => cuts[b].h - cuts[a].h);
+  let best: Shelves | null = null;
+  for (let i = 0; i < WIDTH_TRIALS; i++) {
+    const width = Math.min(SHEET_WIDTH, Math.max(widest, Math.ceil(Math.sqrt(area) * (0.7 + i * 0.05))));
+    const shelves = shelve(cuts, tallestFirst, width);
+    if (!best || shelves.width * shelves.height < best.width * best.height) {
+      best = shelves;
     }
+  }
+  const { width, height, spots } = best!;
+  const sheet = new Uint32Array(width * height);
+  const frames = cuts.map(({ w, h, offsetX, offsetY, pixels }, index): AtlasFrame => {
+    const { x, y } = spots[index];
+    for (let row = 0; row < h; row++) {
+      sheet.set(pixels.subarray(row * w, (row + 1) * w), (y + row) * width + x);
+    }
+    return { x, y, w, h, offsetX, offsetY };
   });
-  return { canvas: canvasFromPixels(sheet, sheetWidth, sheetHeight), frames };
+  return { canvas: canvasFromPixels(sheet, width, height), frames };
 }

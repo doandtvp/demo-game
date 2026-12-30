@@ -7,6 +7,8 @@ import type { Pose, PoseClip } from '../pose';
 import { AXE_MOVES } from './axe-moves';
 import { BOW_MOVES } from './bow-moves';
 import type { ClassMoves, Move } from './class-moves';
+import { demeanorClips } from './demeanor-clips';
+import { CLASS_MANNERS } from './manners';
 import { conditionClips } from './condition-clips';
 import { movementClips } from './movement-clips';
 import { CRESCENT_MOVES } from './crescent-moves';
@@ -20,6 +22,13 @@ export type ClipName =
   | 'jump'
   | 'fall'
   | 'land'
+  | 'landHard'
+  | 'start'
+  | 'brake'
+  | 'turn'
+  | 'guard'
+  | 'weary'
+  | 'flair'
   | 'flip'
   | 'dash'
   | `atk${0 | 1 | 2}`
@@ -70,12 +79,17 @@ const castClips = (casts: Move[]) =>
   );
 
 /** Thứ tự ở đây cũng là thứ tự vẽ sẵn. */
-const buildClips = (moves: ClassMoves): Record<string, PoseClip> => ({
-  ...movementClips(moves),
-  ...attackClips(moves.attacks),
-  ...castClips(moves.casts),
-  ...conditionClips(moves),
-});
+const buildClips = (classId: ClassId): Record<string, PoseClip> => {
+  const moves = CLASS_MOVES[classId];
+  const stance = { ...moves, manner: CLASS_MANNERS[classId] };
+  return {
+    ...movementClips(stance),
+    ...attackClips(moves.attacks),
+    ...demeanorClips(stance),
+    ...castClips(moves.casts),
+    ...conditionClips(stance),
+  };
+};
 
 const CLASS_MOVES: Record<ClassId, ClassMoves> = {
   kiem: SWORD_MOVES,
@@ -89,13 +103,16 @@ const CLASS_MOVES: Record<ClassId, ClassMoves> = {
 const forEachClass = <T>(build: (classId: ClassId) => T) =>
   Object.fromEntries(CLASS_IDS.map(classId => [classId, build(classId)])) as Record<ClassId, T>;
 
-export const HERO_CLIPS = forEachClass(classId => buildClips(CLASS_MOVES[classId]));
+export const HERO_CLIPS = forEachClass(buildClips);
 
 /** Nhịp của từng đoạn: bao nhiêu khung, dài bao lâu, có lặp không. */
 export const heroClipTiming = (classId: ClassId, clip: ClipName) => {
   const { frameCount, duration, loop = false } = HERO_CLIPS[classId][clip];
   return { frameCount, duration, loop };
 };
+
+/** Chạy hết một vòng bước chân thì đi được bao xa. */
+export const runCycleLength = (classId: ClassId) => CLASS_MANNERS[classId].gait.cycleLength;
 
 /** Khung thứ mấy của đoạn sau t giây. */
 export function heroFrameAt(classId: ClassId, clip: ClipName, t: number): number {

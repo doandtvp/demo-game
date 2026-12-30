@@ -198,7 +198,7 @@ const STYLE: PersonStyle = {
     ],
   },
   onBody: drawBelongings,
-  onHead: drawBeard,
+  overHead: drawBeard,
   front: drawStaff,
 };
 

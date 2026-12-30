@@ -8,7 +8,7 @@ const hurtClip = ({ rest, grip }: Stance): PoseClip => ({
   frameCount: 6,
   duration: 0.28,
   pose: poseTrack(rest, [
-    [0, { lean: -0.2, blink: 1 }],
+    [0, { lean: -0.2, blink: 3 }],
     [
       0.3,
       {
@@ -25,11 +25,11 @@ const hurtClip = ({ rest, grip }: Stance): PoseClip => ({
         backUpperArm: 0.6,
         backForearm: 0.3,
         backGrip: 2.3,
-        blink: 1,
+        blink: 3,
       },
       'out',
     ],
-    [1, { blink: 1 }],
+    [1, { blink: 3 }],
   ]),
   wind: () => [500, 0],
 });

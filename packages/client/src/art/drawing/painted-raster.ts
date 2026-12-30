@@ -11,7 +11,7 @@ import { tonesOf } from './tones';
 const LINE_THINNESS = 0.8;
 
 export class PaintedRaster extends Raster {
-  constructor(private painter: Painter) {
+  constructor(readonly painter: Painter) {
     super(1, 1);
     this.w = painter.w;
     this.h = painter.h;

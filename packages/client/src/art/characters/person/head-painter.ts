@@ -8,12 +8,30 @@ import { toneColor } from '../../drawing/tones';
 import type { Pose } from '../pose';
 import type { BodyLook } from '../skeleton';
 import type { SoftParts } from '../soft-parts';
-import type { Outfit } from './person-painter';
+import type { Outfit } from './outfit';
 import type { HeadStyle, Lock, Stamp } from './person-style';
 
 const CLOSED_EYES: Stamp[] = [
   { x: 1, y: 1, rows: ['k...k', '.KKK.'] },
   { x: 8, y: 1, rows: ['k.k', '.K.'] },
+];
+/** Đau: một mắt nhắm tịt, một mắt nheo, miệng há nghiến răng. */
+const PAINED: Stamp[] = [
+  { x: 1, y: -1, rows: ['KK...', '..KK.', '...KK', '..KK.', 'KK...'] },
+  { x: 8, y: -1, rows: ['KKK', 'KDI', '.kk'] },
+  { x: 1, y: -5, rows: ['...KK', '.KKk.', 'Kk...'] },
+  { x: 8, y: -5, rows: ['Kk.', '.KK'] },
+  { x: 5, y: 7, rows: ['KKKK', 'KWWK', '.mm.'] },
+];
+/** Cười: mắt cong như trăng non, má ửng. */
+const SMILING: Stamp[] = [
+  { x: 1, y: 0, rows: ['.KKK.', 'K...K'] },
+  { x: 8, y: 0, rows: ['.K.', 'K.K'] },
+  { x: 1, y: -4, rows: ['.kkk', 'k...'] },
+  { x: 8, y: -4, rows: ['kk'] },
+  { x: 4, y: 7, rows: ['m...m', '.mmm.'] },
+  { x: 0, y: 3, rows: ['rrr'] },
+  { x: 10, y: 4, rows: ['r'] },
 ];
 const NOSE: Stamp = { x: 7, y: 4, rows: ['.s', 'sn'] };
 /** Bóng tâm ma chỉ có hai đốm mắt đỏ. */
@@ -159,19 +177,19 @@ export class HeadPainter {
       GLOWING_EYES.forEach(eye => this.stamp(eye));
       return;
     }
-    const isTense = pose.blink === 2;
-    for (const part of [
-      ...(pose.blink === 1 ? CLOSED_EYES : style.eyes),
-      ...(isTense ? style.tenseBrows : style.brows),
-      NOSE,
-      isTense ? style.tenseMouth : style.mouth,
-      ...style.marks,
-    ]) {
+    for (const part of [...this.expression(pose.blink), NOSE, ...style.marks]) {
       this.stamp(part);
     }
     const [earX, earY] = this.at(-2.9, 1.3);
     painter.ellipse(earX, earY, 0.95, 1.4, outfit.skin, pose.spin, -0.06).endPart(1, 1);
     painter.dot(...this.at(-3, 1.5), toneColor(outfit.skin, 1));
+  }
+  private expression(mood: number): Stamp[] {
+    const { style } = this;
+    if (mood === 3) return PAINED;
+    if (mood === 4) return SMILING;
+    if (mood === 2) return [...style.eyes, ...style.tenseBrows, style.tenseMouth];
+    return [...(mood === 1 ? CLOSED_EYES : style.eyes), ...style.brows, style.mouth];
   }
   /** Mảng tóc ôm đầu: sợi tỏa từ đỉnh, vệt sáng chạy vòng ngang. */
   private paintHairCap() {

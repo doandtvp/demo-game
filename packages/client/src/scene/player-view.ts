@@ -9,6 +9,7 @@ import { parseHexColor, SKY } from '../effects/colors';
 import { sparkleBoost } from '../effects/music-effects';
 import { Actor } from './actor';
 import { HeldItem } from './held-item';
+import { isInDisguise } from './illusion-views';
 import { createShadow, leaveGhost, loopFrame, placeShadow, randomAngle } from './scene-kit';
 import type { SceneImage } from './scene-kit';
 import { effectTexture, particleTexture } from './texture-keys';
@@ -22,6 +23,10 @@ const CHARGE_SPACING = 5;
 const MEDITATION_COLOR = 0xa8f0d0;
 const AFTERIMAGE_TINT = 0x8ae0ff;
 const HIDDEN_ALPHA = 0.5;
+/** Máu còn dưới mức này thì đứng gập người ôm vết thương. */
+const WEAK_SHARE = 0.25;
+/** Trùm ở trong tầm này thì nắm chặt vũ khí. */
+const BOSS_ALERT_DISTANCE = 420;
 
 export class PlayerView {
   readonly actor: Actor;
@@ -137,8 +142,21 @@ export class PlayerView {
         vy: motion.vy,
         calm: game.combatTimer <= 0 && !this.scene.app.ui.isBlocking,
         seated: isSittingInPeace(game),
+        alert: game.combatTimer > 0 || this.seesBoss(x, y),
+        weak: character.hp < game.stats.hp * WEAK_SHARE,
       },
       dt,
+    );
+  }
+  /** Trùm đang giấu mình thì không tính, kẻo nhìn dáng người là biết. */
+  private seesBoss(x: number, y: number) {
+    const game = this.scene.gameState;
+    return game.mobs.some(
+      mob =>
+        mob.def.boss &&
+        game.isMobActive(mob) &&
+        !isInDisguise(mob) &&
+        Math.hypot(mob.body.x - x, mob.body.y - y) < BOSS_ALERT_DISTANCE,
     );
   }
   /** Nhấp nháy khi vừa đứng dậy, đỏ khi trúng đòn, xám tím khi bị làm chậm, mờ khi ẩn thân, gần như mất khi thuấn di. */

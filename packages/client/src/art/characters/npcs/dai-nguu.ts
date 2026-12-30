@@ -232,7 +232,7 @@ function drawHammer(scene: PersonScene) {
 }
 
 const STYLE: PersonStyle = {
-  hasBareArms: true,
+  arms: { kind: 'bare' },
   isPlain: true,
   head: {
     ...YOUNG_HEAD,
@@ -288,7 +288,7 @@ const STYLE: PersonStyle = {
     iris: ['#2a1810', '#5c3420', '#a06c40'],
   },
   onBody: drawApron,
-  onHead: drawBeardAndBand,
+  overHead: drawBeardAndBand,
   front: drawHammer,
 };
 

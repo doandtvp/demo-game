@@ -1,19 +1,37 @@
-import { darkenRamp, ramp, rgb } from '../../drawing/colors';
-import type { Ramp } from '../../drawing/colors';
-import { WHITE } from '../../drawing/palette';
-import { CORAL, DEEP_SEA, HANDLE_WOOD, HILT_GOLD, PEARL, SEA_FOAM, STAR_GOLD, STARLIGHT } from './weapon-kit';
-import type { WeaponArt, WeaponStroke } from './weapon-kit';
+import { tones } from '../../drawing/tones';
+import type { Tones } from '../../drawing/tones';
+import {
+  BLOOD_GEM,
+  CORAL,
+  DARK_IRON,
+  DEEP_SEA,
+  drawAura,
+  drawGrip,
+  drawTassel,
+  etch,
+  FLAME,
+  GOLD,
+  LEAF,
+  LEATHER,
+  MOONLIGHT,
+  orb,
+  PEARL,
+  rod,
+  slab,
+  STAR_GOLD,
+  WOOD,
+  spotsOf,
+} from './weapon-kit';
+import type { Mark, WeaponArt, WeaponStroke } from './weapon-kit';
 
 /** Từ tay cầm tới giữa đầu rìu. */
 const HEAD_AT = 15;
+const ROPE = tones('#7c6444', '#c8a878', '#f4e4c0');
 
 /** Một mảnh của đầu rìu: dọc theo cán tính từ giữa đầu rìu, và lệch sang bên; lưỡi lớn ở phía dương. */
 type Outline = [along: number, across: number][];
 
 interface AxeShape {
-  /** Lòng lưỡi lớn sẫm còn bao nhiêu, cho mép sắc nổi lên; lưỡi rỗng giữa thì không có. */
-  inlayShade?: number;
-  handle: Ramp;
   /** Lưỡi lớn ở phía chém tới. */
   front: Outline;
   /** Lưỡi nhỏ phía sau. */
@@ -22,25 +40,19 @@ interface AxeShape {
   edge: Outline;
   /** Mảnh lưỡi rời lơ lửng quanh đầu rìu. */
   shards?: Outline[];
+  handle: Tones;
+  /** Lưỡi rỗng giữa hay lưỡi vỡ thì không có lòng sẫm. */
+  isHollow?: true;
   /** Hoa văn, vẽ sau khi đã có hai lưỡi; `on` tính từ giữa đầu rìu. */
-  detail: (stroke: WeaponStroke, on: (along: number, across?: number) => [number, number]) => void;
+  detail: (stroke: WeaponStroke, on: (along: number, across?: number) => Mark) => void;
 }
 
 /** Phần sẫm trong lòng lưỡi rìu nhỏ bằng bao nhiêu cả lưỡi. */
-const INLAY = 0.66;
-const CORD = rgb('#c8a878');
-const LEAF = rgb('#7fb85c');
-const DARK_IRON = ramp('#26263e', '#44446c', '#7474a8');
-const BLOOD_GEM = rgb('#ff6a7a');
-const EMBER = rgb('#ffd060');
-const JADE = rgb('#2cb8b0');
-const MOON = rgb('#d8fff8');
+const INLAY = 0.68;
 
 /** Mỗi bậc một cây rìu, bậc sau lớn hơn bậc trước: rìu buộc dây, rìu râu, rìu răng cưa, rìu mây, rìu lửa, rìu trăng, rìu vỡ quanh lõi sao, rìu sóng thần. */
 const SHAPES: AxeShape[] = [
   {
-    inlayShade: 0.7,
-    handle: HANDLE_WOOD,
     front: [
       [-1.4, 0.6],
       [-4.8, 5.4],
@@ -61,16 +73,24 @@ const SHAPES: AxeShape[] = [
       [0, 7],
       [4, 6.4],
     ],
-    detail({ raster }, on) {
-      raster
-        .line(...on(-1.6, -2), ...on(1.6, 2), CORD)
-        .line(...on(1.6, -2), ...on(-1.6, 2), CORD)
-        .line(...on(-3, -1), ...on(-3, 1), CORD);
+    handle: WOOD,
+    detail(stroke, on) {
+      // dây thừng buộc lưỡi vào cán
+      for (const [from, to] of [
+        [on(-1.6, -2), on(1.6, 2)],
+        [on(1.6, -2), on(-1.6, 2)],
+        [on(-3, -1.3), on(-3, 1.3)],
+        [on(-4, -1.3), on(-4, 1.3)],
+      ] as const) {
+        etch(stroke, [from, to], ROPE, 0.62, 0.4);
+      }
+      stroke.painter.endPart(1, 0);
+      // vết sứt trên đá
+      etch(stroke, [on(-2.6, 4.6), on(-1, 5.8)], stroke.steel, 0.16, 0.2);
+      etch(stroke, [on(2, 3.6), on(2.8, 5.4)], stroke.steel, 0.16, 0.2);
     },
   },
   {
-    inlayShade: 0.7,
-    handle: ramp('#4f7a40', '#7fae62', '#b4d890'),
     front: [
       [-2, 0.6],
       [-3, 3.6],
@@ -90,16 +110,17 @@ const SHAPES: AxeShape[] = [
       [0, 7.8],
       [4.6, 6.6],
     ],
-    detail({ raster }, on) {
+    handle: tones('#365c2c', '#74a458', '#c4e8a0'),
+    detail(stroke, on) {
       for (const d of [-19, -13, -7]) {
-        raster.line(...on(d, -1.4), ...on(d, 1.4), rgb('#3c5c34'));
+        slab(stroke, [on(d - 0.4, -1.4), on(d + 0.5, -1.4), on(d + 0.5, 1.4), on(d - 0.4, 1.4)], LEAF, 0.5, -0.1);
       }
-      raster.line(...on(-3, -1), ...on(-7, -3.8), LEAF, 2).line(...on(-1, 0), ...on(1, 0), HILT_GOLD, 2);
+      slab(stroke, [on(-3, -1), on(-6.4, -5.2), on(-8.6, -4), on(-5.4, -1.4)], LEAF, 0.7);
+      rod(stroke, on(-1.4), on(1.4), GOLD, 1.5);
+      etch(stroke, [on(-2, 3.4), on(-0.4, 5.4), on(1.8, 4.6)], LEAF, 0.7, 0.3);
     },
   },
   {
-    inlayShade: 0.62,
-    handle: DARK_IRON,
     front: [
       [-1.8, 0.6],
       [-3.4, 4],
@@ -129,15 +150,17 @@ const SHAPES: AxeShape[] = [
       [2.4, 8.6],
       [7.4, 6.4],
     ],
-    detail({ raster }, on) {
-      raster.beginPart().capsule(...on(-2.6), 1.5, ...on(2.6), 1.5, DARK_IRON);
-      raster.beginPart().polygon([...on(3, -1.6), ...on(9, 0), ...on(3, 1.6)], DARK_IRON, 0.6);
-      raster.dot(...on(0), BLOOD_GEM).dot(...on(1), BLOOD_GEM);
+    handle: DARK_IRON,
+    detail(stroke, on) {
+      rod(stroke, on(-2.8), on(2.8), DARK_IRON, 1.7);
+      slab(stroke, [on(3, -1.8), on(9.4), on(3, 1.8)], DARK_IRON, 0.8);
+      orb(stroke, on(0), 1.2, BLOOD_GEM);
+      for (const side of [-1, 1]) {
+        orb(stroke, on(side * 3.2, 5.4), 0.6, BLOOD_GEM);
+      }
     },
   },
   {
-    inlayShade: 0.72,
-    handle: ramp('#8aa0c0', '#c8d8ec', '#ffffff'),
     front: [
       [-2, 0.6],
       [-4, 3.4],
@@ -165,21 +188,26 @@ const SHAPES: AxeShape[] = [
       [4, 9],
       [7.6, 7],
     ],
-    detail({ raster, weapon }, on) {
+    handle: tones('#7088ac', '#c8d8ec', '#ffffff'),
+    detail(stroke, on) {
       // hai cuộn mây vàng chạm trên lưỡi
       for (const side of [-1, 1]) {
-        raster
-          .line(...on(side * 0.8, 2.4), ...on(side * 3.4, 5), HILT_GOLD)
-          .line(...on(side * 3.4, 5), ...on(side * 1.6, 6.4), HILT_GOLD)
-          .dot(...on(side * 3, -4), weapon.blade[0]);
+        const curl = [
+          on(side * 0.8, 2.6),
+          on(side * 3.8, 4.6),
+          on(side * 3.6, 6.8),
+          on(side * 1.8, 6.6),
+          on(side * 2.2, 5.4),
+        ];
+        stroke.painter.stroke(spotsOf(stroke, curl), 0.45, 0.3, GOLD, () => 0.68);
       }
-      raster.beginPart().capsule(...on(-2.4), 1.5, ...on(2.4), 1.5, [HILT_GOLD, HILT_GOLD, WHITE]);
-      raster.line(...on(-20, -1), ...on(-20, 1), HILT_GOLD, 2).dot(...on(4), HILT_GOLD);
+      stroke.painter.endPart(1, 0);
+      rod(stroke, on(-2.6), on(2.6), GOLD, 1.7);
+      orb(stroke, on(0), 1, MOONLIGHT);
+      slab(stroke, [on(3, -1.2), on(6.4), on(3, 1.2)], GOLD, 0.6);
     },
   },
   {
-    inlayShade: 0.46,
-    handle: ramp('#5c1c24', '#8c2c30', '#c85048'),
     front: [
       [-2, 0.6],
       [-3.4, 3.6],
@@ -213,22 +241,22 @@ const SHAPES: AxeShape[] = [
       [8, 7.4],
       [10, 4.4],
     ],
-    detail({ raster, weapon }, on) {
+    handle: tones('#481420', '#8c2c30', '#d86450'),
+    detail(stroke, on) {
       // ba lưỡi lửa liếm từ cổ rìu ra mép
-      raster
-        .line(...on(-1, 3), ...on(-4, 6.4), EMBER)
-        .line(...on(0, 3), ...on(0, 7), EMBER)
-        .line(...on(1, 3), ...on(4, 6.4), EMBER);
-      raster.beginPart().capsule(...on(-2.4), 1.6, ...on(2.4), 1.6, [HILT_GOLD, HILT_GOLD, WHITE]);
-      raster
-        .beginPart()
-        .polygon([...on(3, -1.6), ...on(9, 0), ...on(3, 1.6)], weapon.blade, 0.6)
-        .line(...on(-20, -1), ...on(-20, 1), HILT_GOLD, 2)
-        .dot(...on(0), weapon.glow);
+      for (const [side, reach] of [
+        [-1, 7],
+        [0, 8],
+        [1, 7],
+      ]) {
+        slab(stroke, [on(side * 1.4 - 0.8, 3), on(side * 4.6, reach), on(side * 1.4 + 0.8, 3)], FLAME, 0.6, 0.1);
+      }
+      rod(stroke, on(-2.6), on(2.6), GOLD, 1.8);
+      slab(stroke, [on(3, -1.8), on(9.6), on(3, 1.8)], stroke.steel, 0.8);
+      orb(stroke, on(0), 1.2, BLOOD_GEM);
     },
   },
   {
-    handle: ramp('#5c7088', '#a8bccc', '#f0f8ff'),
     front: [
       [-10.6, 2],
       [-10, 6.6],
@@ -264,19 +292,17 @@ const SHAPES: AxeShape[] = [
       [6, 10.2],
       [10, 5],
     ],
-    detail({ raster }, on) {
-      raster.line(...on(-5, 8.6), ...on(0, 9.6), JADE).line(...on(0, 9.6), ...on(5, 8.6), JADE);
+    handle: tones('#48607c', '#a8bccc', '#f8fcff'),
+    isHollow: true,
+    detail(stroke, on) {
+      etch(stroke, [on(-7, 8), on(-3, 9.6), on(0, 10), on(3, 9.6), on(7, 8)], DEEP_SEA, 0.5, 0.3);
+      stroke.painter.endPart(0, 0);
+      slab(stroke, [on(2.6, -1.5), on(8.4), on(2.6, 1.5)], MOONLIGHT, 0.7);
       // viên nguyệt châu giữa đầu rìu
-      raster.beginPart().ellipse(...on(0), 2.8, 2.8, [JADE, MOON, WHITE]);
-      raster
-        .beginPart()
-        .polygon([...on(3, -1.4), ...on(8, 0), ...on(3, 1.4)], [JADE, MOON, WHITE], 0.6)
-        .line(...on(-6, -1), ...on(-6, 1), JADE)
-        .line(...on(-20, -1), ...on(-20, 1), HILT_GOLD, 2);
+      orb(stroke, on(0), 2.9, MOONLIGHT);
     },
   },
   {
-    handle: ramp('#24244c', '#4848a0', '#a0a0f0'),
     front: [
       [-2, 3.4],
       [-4.6, 7],
@@ -326,23 +352,22 @@ const SHAPES: AxeShape[] = [
         [5.4, 11.2],
       ],
     ],
-    detail({ raster }, on) {
+    handle: tones('#1c1c40', '#4848a0', '#a8a8f4'),
+    isHollow: true,
+    detail(stroke, on) {
       // lõi sao tám cánh hút các mảnh vỡ lại
-      raster.line(...on(0, 3), ...on(0, 10), STARLIGHT);
+      etch(stroke, [on(0, 3), on(0, 10)], STAR_GOLD, 0.8, 0.3);
       for (const side of [-1, 1]) {
-        raster.line(...on(side * 2, 1), ...on(side * 8, 4.4), STARLIGHT);
+        etch(stroke, [on(side * 2, 1), on(side * 8, 4.4)], STAR_GOLD, 0.8, 0.3);
+        etch(stroke, [on(side * 1.4, 3.4), on(side * 7, 8.8)], STAR_GOLD, 0.8, 0.3);
       }
-      raster
-        .beginPart()
-        .polygon([...on(-6, 0), ...on(0, -1.6), ...on(7.6, 0), ...on(0, 1.6)], STAR_GOLD, 0.6)
-        .polygon([...on(0, -5), ...on(-1.6, 0), ...on(0, 5), ...on(1.6, 0)], STAR_GOLD, 0.6)
-        .dot(...on(0), WHITE)
-        .dot(...on(1), WHITE)
-        .line(...on(-20, -1), ...on(-20, 1), HILT_GOLD, 2);
+      stroke.painter.endPart(0, 0);
+      slab(stroke, [on(-6), on(0, -1.8), on(8), on(0, 1.8)], STAR_GOLD, 0.7);
+      slab(stroke, [on(0, -5.4), on(-1.8), on(0, 5.4), on(1.8)], STAR_GOLD, 0.7, 0.06);
+      orb(stroke, on(0), 1.2, PEARL);
     },
   },
   {
-    handle: ramp('#1c5c78', '#2c98b0', '#a0f0f0'),
     front: [
       [-2, 0.6],
       [-4, 3.6],
@@ -388,22 +413,24 @@ const SHAPES: AxeShape[] = [
       [14.4, 5.2],
       [13.2, 1],
     ],
-    detail({ raster }, on) {
-      // hai con sóng cuộn khắc trên lưỡi
+    handle: DEEP_SEA,
+    detail(stroke, on) {
+      // hai con sóng cuộn khắc trên lưỡi, ngọn sóng bạc
       for (const side of [-1, 1]) {
-        raster
-          .line(...on(side * 0.6, 9), ...on(side * 6.4, 9), DEEP_SEA, 2)
-          .line(...on(side * 6.4, 9), ...on(side * 11, 6), DEEP_SEA, 2)
-          .line(...on(side * 11, 6), ...on(side * 9, 4), DEEP_SEA)
-          .line(...on(side * 2, 6), ...on(side * 6, 6), SEA_FOAM);
-        raster.beginPart().polygon([...on(side * 2, -1.4), ...on(side * 5.4, -5), ...on(side * 3.6, -1)], CORAL, 0.6);
+        const wave = [
+          on(side * 0.6, 8.6),
+          on(side * 5, 9.6),
+          on(side * 10, 7.6),
+          on(side * 11, 4.4),
+          on(side * 8.6, 3.6),
+          on(side * 7.8, 5.6),
+        ];
+        stroke.painter.stroke(spotsOf(stroke, wave), 0.9, 0.4, DEEP_SEA, (_, side2) => 0.5 + side2 * 0.2);
+        etch(stroke, [on(side * 1.6, 6), on(side * 5.4, 6.6)], PEARL, 0.7, 0.25);
+        slab(stroke, [on(side * 2, -1.4), on(side * 5.6, -5.4), on(side * 3.8, -1)], CORAL, 0.6);
       }
-      raster
-        .beginPart()
-        .polygon([...on(3, -1.8), ...on(11, 0), ...on(3, 1.8)], CORAL, 0.6)
-        .line(...on(-20, -1), ...on(-20, 1), HILT_GOLD, 2)
-        .line(...on(-6, -1.4), ...on(-6, 1.4), CORAL[1], 2);
-      raster.beginPart().ellipse(...on(0), 3, 3, PEARL);
+      slab(stroke, [on(3, -2), on(11.6), on(3, 2)], CORAL, 0.8);
+      orb(stroke, on(0), 3, PEARL);
     },
   },
 ];
@@ -414,27 +441,43 @@ export const AXE: WeaponArt = {
   trailLength: 25,
   floating: { height: 22, angle: Math.PI / 2 },
   paint(stroke) {
-    const { raster, look, weapon, at, lift } = stroke;
-    const { inlayShade, handle, front, back, edge, shards = [], detail } = SHAPES[weapon.tier];
-    const on = (along: number, across = 0) => at(HEAD_AT + along, across);
-    const inlay = front.map(([along, across]): [number, number] => [along * INLAY, across * INLAY]);
-    const outline = (points: Outline) => points.flatMap(([along, across]) => on(along, across));
-    raster.beginPart().capsule(...at(-8), 1, ...at(HEAD_AT + 3), 1, handle);
-    raster.line(...at(-7, -0.6), ...at(HEAD_AT - 4, -0.6), handle[2]);
-    raster.dot(...at(-9), HILT_GOLD);
-    raster.beginPart().polygon(outline(back), darkenRamp(weapon.blade, 0.86), 0.8);
-    raster.beginPart().polygon(outline(front), weapon.blade, 1.4);
+    const { painter, weapon, steel, lift, at } = stroke;
+    const { isHollow, handle, front, back, edge, shards = [], detail } = SHAPES[weapon.tier];
+    const on = (along: number, across = 0): Mark => [HEAD_AT + along, across];
+    const shifted = (points: Outline, scale = 1) => points.map(([along, across]) => on(along * scale, across * scale));
+    rod(stroke, [-8, 0], [HEAD_AT + 3, 0], handle, 1.1);
+    etch(
+      stroke,
+      [
+        [2.6, -0.45],
+        [HEAD_AT - 5, -0.35],
+      ],
+      handle,
+      0.82,
+      0.2,
+    );
+    painter.endPart(0, 0);
+    drawGrip(stroke, -5.4, 2, 1.25, LEATHER, weapon.tier >= 3 ? GOLD : ROPE);
+    orb(stroke, [-8.6, 0], 1.5, weapon.tier === 0 ? WOOD : GOLD);
+    slab(stroke, shifted(back), steel, 1.2, -0.12);
+    slab(stroke, shifted(front), steel, 1.5);
     for (const shard of shards) {
-      raster.beginPart().polygon(outline(shard), weapon.blade, 0.8);
+      slab(stroke, shifted(shard), steel, 0.9);
     }
-    if (inlayShade) {
-      raster.polygon(outline(inlay), darkenRamp(weapon.blade, inlayShade), 0);
+    if (!isHollow) {
+      painter.plate(
+        shifted(front, INLAY).flatMap(([d, n]) => at(d, n)),
+        steel,
+        0.7,
+        -0.36,
+      );
+      painter.endPart(0, 0);
     }
-    for (let i = 1; i < edge.length; i++) {
-      raster.line(...on(...edge[i - 1]), ...on(...edge[i]), lift > 0.5 ? WHITE : weapon.glow);
-    }
+    // mép mài: nét sáng rồi một nét trắng mảnh hơn
+    etch(stroke, shifted(edge), steel, lift > 0.5 ? 1 : 0.96, 0.42);
+    painter.endPart(0, 0);
     detail(stroke, on);
-    const [knotX, knotY] = on(-5);
-    raster.line(knotX, knotY, knotX - 1, knotY + 4, look.sash[1]);
+    drawTassel(stroke, HEAD_AT - 5, 1);
+    drawAura(stroke, HEAD_AT - 6, HEAD_AT + 9, 9, 9);
   },
 };

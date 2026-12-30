@@ -1,29 +1,33 @@
-import { drawLinks } from '../../drawing/chain';
-import { darkenRamp, ramp, rgb } from '../../drawing/colors';
-import { drawCrescentBlade, PLAIN_CRESCENT } from '../../drawing/crescent-blade';
+import { PLAIN_CRESCENT } from '../../drawing/crescent-blade';
 import type { CrescentShape } from '../../drawing/crescent-blade';
 import { lerp } from '../../drawing/math';
-import { WHITE } from '../../drawing/palette';
-import { CORAL, DEEP_SEA, HILT_GOLD, PEARL, STARLIGHT } from './weapon-kit';
-import type { WeaponArt, WeaponStroke } from './weapon-kit';
+import { dimTones, tones } from '../../drawing/tones';
+import {
+  BLOOD_GEM,
+  CORAL,
+  DEEP_SEA,
+  drawAura,
+  etch,
+  FLAME,
+  flat,
+  GOLD,
+  LEAF,
+  MOONLIGHT,
+  onBothSides,
+  orb,
+  PEARL,
+  slab,
+  STAR_GOLD,
+} from './weapon-kit';
+import type { Mark, WeaponArt, WeaponStroke } from './weapon-kit';
 
-const FRAME_IRON = rgb('#5c546c');
-const CHAIN_IRON = ramp('#4a4458', '#8c86a0', '#d8d4e6');
-const LEAF = rgb('#7fb85c');
-const BLOOD_GEM = rgb('#ff6a7a');
-const EMBER = rgb('#ffd060');
-const MOON = rgb('#d8fff8');
-const JADE = rgb('#2cb8b0');
+const IRON = tones('#2c2438', '#5c546c', '#a49cb8');
 /** Phóng hết xích thì lưỡi rời tay bao xa. */
 const CHAIN_REACH = 14;
 
 interface TierArt extends CrescentShape {
   /** Hoa văn trên lưỡi, vẽ cho từng nửa. */
-  detail: (
-    raster: WeaponStroke['raster'],
-    on: (along: number, across: number) => [number, number],
-    weapon: WeaponStroke['weapon'],
-  ) => void;
+  detail: (stroke: WeaponStroke, on: (along: number, across: number) => Mark) => void;
 }
 
 /** Mỗi bậc một dáng lưỡi: nha gỗ cùn, nha lá trúc, nha răng dơi, nha mây, nha lửa, nha song nguyệt, nha vỡ sao, nha vây rồng. */
@@ -46,8 +50,8 @@ const SHAPES: TierArt[] = [
       [1.8, 3.4],
       [2.8, 2.8],
     ],
-    detail(raster, on) {
-      raster.line(...on(2, 4.4), ...on(4, 5), FRAME_IRON);
+    detail(stroke, on) {
+      etch(stroke, [on(2, 4.6), on(4.2, 5)], IRON, 0.5, 0.3);
     },
   },
   {
@@ -66,8 +70,9 @@ const SHAPES: TierArt[] = [
       [6.4, 0],
     ],
     hollow: PLAIN_CRESCENT.hollow,
-    detail(raster, on) {
-      raster.line(...on(1.4, 7.4), ...on(4.6, 9.4), LEAF, 2).dot(...on(3, 4.6), LEAF);
+    detail(stroke, on) {
+      slab(stroke, [on(1.2, 7), on(3.4, 10.2), on(5.6, 10), on(3, 6.6)], LEAF, 0.6);
+      orb(stroke, on(3, 4.6), 0.6, LEAF);
     },
   },
   {
@@ -87,15 +92,12 @@ const SHAPES: TierArt[] = [
       [7.6, 0],
     ],
     hollow: PLAIN_CRESCENT.hollow,
-    detail(raster, on) {
-      raster
-        .dot(...on(3.4, 3.4), BLOOD_GEM)
-        .dot(...on(1.2, 6.4), BLOOD_GEM)
-        .dot(...on(5, 0), BLOOD_GEM);
+    detail(stroke, on) {
+      orb(stroke, on(3.4, 3.4), 0.7, BLOOD_GEM);
+      orb(stroke, on(1.2, 6.4), 0.6, BLOOD_GEM);
     },
   },
   {
-    ...PLAIN_CRESCENT,
     edge: [
       [-1, -10.6],
       [-4.4, -10.4],
@@ -105,11 +107,11 @@ const SHAPES: TierArt[] = [
       [6.2, -2.4],
       [11, 0],
     ],
-    detail(raster, on) {
-      raster
-        .line(...on(2.2, 5.6), ...on(4, 3.4), HILT_GOLD)
-        .line(...on(4, 3.4), ...on(3.2, 1.8), HILT_GOLD)
-        .dot(...on(-2.6, 9), HILT_GOLD);
+    body: PLAIN_CRESCENT.body,
+    hollow: PLAIN_CRESCENT.hollow,
+    detail(stroke, on) {
+      etch(stroke, [on(1.8, 6), on(4.2, 4), on(4, 2), on(2.8, 2.2)], GOLD, 0.7, 0.35);
+      orb(stroke, on(-2.8, 9.2), 0.7, GOLD);
     },
   },
   {
@@ -130,11 +132,9 @@ const SHAPES: TierArt[] = [
       [9, 0],
     ],
     hollow: PLAIN_CRESCENT.hollow,
-    detail(raster, on) {
-      raster
-        .line(...on(1.4, 6.6), ...on(4.4, 4), EMBER)
-        .line(...on(4.4, 4), ...on(4.6, 1.4), EMBER)
-        .line(...on(-0.4, 2.6), ...on(3.4, 4), HILT_GOLD);
+    detail(stroke, on) {
+      etch(stroke, [on(1, 7), on(4.4, 4.4), on(4.8, 1.2)], FLAME, 0.8, 0.4);
+      etch(stroke, [on(-0.4, 2.6), on(3.4, 4)], GOLD, 0.6, 0.35);
     },
   },
   {
@@ -160,14 +160,10 @@ const SHAPES: TierArt[] = [
       [1.4, 5.6],
       [3, 3.2],
     ],
-    detail(raster, on) {
+    detail(stroke, on) {
       // vầng trăng thứ hai nằm trong lòng vầng thứ nhất
-      raster
-        .line(...on(-3.4, 6.2), ...on(-0.6, 5.4), MOON)
-        .line(...on(-0.6, 5.4), ...on(0.8, 3.2), MOON)
-        .line(...on(1, 7.6), ...on(4, 5), JADE)
-        .line(...on(4, 5), ...on(5, 2), JADE)
-        .dot(...on(3.6, 0), WHITE);
+      etch(stroke, [on(-3.6, 6.4), on(-0.6, 5.4), on(1, 3)], MOONLIGHT, 0.9, 0.5);
+      etch(stroke, [on(0.6, 7.8), on(4, 5), on(5.2, 1.8)], DEEP_SEA, 0.6, 0.3);
     },
   },
   {
@@ -187,16 +183,13 @@ const SHAPES: TierArt[] = [
       [10, 0],
     ],
     hollow: PLAIN_CRESCENT.hollow,
-    detail(raster, on, { blade }) {
+    detail(stroke, on) {
       // sừng vỡ rời thành hai mảnh, ánh sao kéo lại
-      raster.beginPart().polygon([...on(-2.6, 9.4), ...on(-0.6, 12), ...on(-6.4, 12.4)], blade, 0.6);
-      raster.beginPart().polygon([...on(-7.4, 11.4), ...on(-9, 13), ...on(-11.4, 9.4)], blade, 0.6);
-      raster
-        .line(...on(1.4, 9), ...on(-3, 11), STARLIGHT)
-        .dot(...on(-7, 11.8), STARLIGHT)
-        .line(...on(4, 0), ...on(4, 4), STARLIGHT)
-        .line(...on(2, 1.8), ...on(8, 1), STARLIGHT);
-      raster.dot(...on(4, 1), WHITE);
+      slab(stroke, [on(-2.6, 9.4), on(-0.6, 12.2), on(-6.6, 12.6)], stroke.steel, 0.7);
+      slab(stroke, [on(-7.4, 11.4), on(-9.2, 13.2), on(-11.6, 9.4)], stroke.steel, 0.7);
+      etch(stroke, [on(1.4, 9), on(-3, 11), on(-7, 11.8)], STAR_GOLD, 0.8, 0.25);
+      etch(stroke, [on(4, 0.6), on(4, 4)], STAR_GOLD, 0.8, 0.3);
+      etch(stroke, [on(2, 1.8), on(8.4, 1)], STAR_GOLD, 0.8, 0.3);
     },
   },
   {
@@ -225,48 +218,112 @@ const SHAPES: TierArt[] = [
       [1.4, 5.6],
       [3, 3.2],
     ],
-    detail(raster, on) {
-      raster
-        .line(...on(-4, 8.6), ...on(1, 8), CORAL[1])
-        .line(...on(1, 8), ...on(4.4, 4.4), CORAL[1])
-        .line(...on(-1, 9), ...on(-1.4, 11), CORAL[2])
-        .line(...on(3, 7), ...on(4.6, 8.4), CORAL[2])
-        .line(...on(5, 3), ...on(8, 0.8), DEEP_SEA);
-      raster.beginPart().ellipse(...on(3.4, 0), 1.7, 1.7, PEARL);
+    detail(stroke, on) {
+      etch(stroke, [on(-4, 8.8), on(1, 8), on(4.6, 4.2)], CORAL, 0.6, 0.45);
+      etch(stroke, [on(-1, 8.6), on(-1.6, 11.2)], CORAL, 0.76, 0.3);
+      etch(stroke, [on(3, 6.8), on(4.8, 8.6)], CORAL, 0.76, 0.3);
+      etch(stroke, [on(5, 3), on(8.4, 0.8)], DEEP_SEA, 0.6, 0.3);
     },
   },
 ];
 
 /** Từ nắm tay tới mũi giữa. */
 const lengthOf = ({ edge }: CrescentShape) => edge[edge.length - 1][0];
+/** Nửa kia lật qua trục cánh tay. */
+const mirrored = (half: readonly Mark[]): Mark[] => [
+  ...half,
+  ...half
+    .filter(([, across]) => across !== 0)
+    .reverse()
+    .map(([along, across]): Mark => [along, -across]),
+];
 
-/** Song nguyệt nha: mỗi nắm tay một lưỡi, phóng ra bằng xích. */
+/** Mắt xích bầu dục, cái nằm cái đứng xen nhau. */
+function drawChain({ painter, at }: WeaponStroke, from: number, to: number) {
+  const count = Math.max(2, Math.round((to - from) / 1.9));
+  const [x0, y0] = at(from);
+  const [x1, y1] = at(to);
+  const turn = Math.atan2(y1 - y0, x1 - x0);
+  for (let i = 0; i <= count; i++) {
+    const t = i / count;
+    const isEdgeOn = i % 2 === 1;
+    painter.ellipse(lerp(x0, x1, t), lerp(y0, y1, t), 1.25, isEdgeOn ? 0.45 : 0.95, IRON, turn, 0.14).endPart(1, 0);
+  }
+}
+
+/** Song nguyệt nha: mỗi nắm tay một lưỡi, phóng ra bằng xích. Thân thép sẫm, viền sáng. */
 export const TWIN_CRESCENTS: WeaponArt = {
   reach: tier => lengthOf(SHAPES[tier]),
   trailLength: 16,
   chainReach: CHAIN_REACH,
   isPaired: true,
   floating: { height: 20, angle: Math.PI },
-  paint({ raster, weapon, at: fromHand, lift, pull }) {
-    const { tier, blade } = weapon;
+  paint(held) {
+    const { painter, weapon, steel, lift, pull } = held;
+    const { tier } = weapon;
     const away = pull * CHAIN_REACH;
-    const at = (along: number, across = 0) => fromHand(along + away, across);
-    if (away > 3) {
-      const [handX, handY] = fromHand(0);
-      const [ringX, ringY] = at(-0.4);
-      const pointAt = (t: number) => ({ x: lerp(handX, ringX, t), y: lerp(handY, ringY, t) });
-      drawLinks(raster, pointAt, Math.round(away / 4), CHAIN_IRON, 0.8);
-    }
-    const isCharged = lift > 0.5;
-    const colors = {
-      edge: isCharged ? WHITE : blade[2],
-      steel: isCharged ? blade[0] : darkenRamp(blade, 0.62)[0],
-      ridge: blade[1],
-      frame: tier >= 4 ? HILT_GOLD : FRAME_IRON,
+    const stroke: WeaponStroke = {
+      ...held,
+      at: (along, across = 0) => held.at(along + away, across),
+      local: (x, y) => {
+        const [d, n] = held.local(x, y);
+        return [d - away, n];
+      },
     };
-    drawCrescentBlade(raster, at, colors, 1, SHAPES[tier]);
-    for (const side of [-1, 1]) {
-      SHAPES[tier].detail(raster, (along, across) => at(along, across * side), weapon);
+    if (away > 3) {
+      drawChain(held, 0, away - 0.4);
     }
+    const shape = SHAPES[tier];
+    const frame = tier >= 4 ? GOLD : IRON;
+    // khung ôm nắm tay
+    for (const bar of [
+      [
+        [-0.4, -2.6],
+        [-0.4, 2.6],
+      ],
+      [
+        [-0.4, -2.4],
+        [3.4, -3.8],
+      ],
+      [
+        [-0.4, 2.4],
+        [3.4, 3.8],
+      ],
+    ] as const) {
+      etch(stroke, bar, frame, 0.6, 0.55);
+    }
+    painter.endPart(1, 1);
+    const hollow = mirrored(shape.hollow);
+    const isCharged = lift > 0.5;
+    painter.plate(flat(stroke, [...mirrored(shape.edge), ...hollow]), steel, 0.8, 0.34).endPart(1, 0);
+    painter.plate(
+      flat(stroke, [...mirrored(shape.body), ...hollow]),
+      isCharged ? steel : dimTones(steel, 0.58),
+      1.6,
+      isCharged ? 0.1 : -0.42,
+    );
+    painter.endPart(0, 1);
+    const [ridgeEnd] = shape.body[shape.body.length - 1];
+    etch(
+      stroke,
+      [
+        [3.6, 0],
+        [ridgeEnd - 0.4, 0],
+      ],
+      steel,
+      0.66,
+      0.4,
+    );
+    painter.endPart(0, 0);
+    onBothSides(side => {
+      shape.detail(stroke, (along, across) => [along, across * side]);
+      painter.endPart(0, 0);
+    });
+    if (tier === 2) {
+      orb(stroke, [5, 0], 0.8, BLOOD_GEM);
+    } else if (tier >= 5) {
+      orb(stroke, [3.6, 0], tier === 7 ? 1.7 : 1.1, PEARL);
+    }
+    drawAura(stroke, -4, lengthOf(shape), 9, 6);
   },
 };

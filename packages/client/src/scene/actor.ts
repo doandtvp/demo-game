@@ -3,7 +3,7 @@ import type * as Phaser from 'phaser';
 import { CLASSES } from '@ctl/shared';
 import type { ClassId } from '@ctl/shared';
 import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
-import { heroClipTiming, heroFrameAt } from '../art/characters/hero/hero-clips';
+import { heroClipTiming, heroFrameAt, runCycleLength } from '../art/characters/hero/hero-clips';
 import type { ClipName } from '../art/characters/hero/hero-clips';
 import type { HeroLook } from '../art/characters/hero/hero-look';
 import { TRAIL_FRAME, trailFramesOf } from '../art/characters/hero/weapon-trails';
@@ -22,6 +22,10 @@ export interface ActorState {
   vx: number;
   vy: number;
   calm: boolean;
+  /** Đang giao chiến hay có trùm gần đó: đứng thế thủ. */
+  alert?: boolean;
+  /** Máu gần cạn: đứng gập người thở dốc. */
+  weak?: boolean;
   /** Ngồi xuống ngay, không đợi đứng yên đủ lâu: đang ngồi đối diện với chính mình trong ký ức. */
   seated?: boolean;
 }
@@ -30,8 +34,14 @@ type ClipChoice = [clip: ClipName, time: number];
 const VANISHING_SKILLS = new Set(['thuan_di']);
 /** Đứng yên lâu hơn ngần này giây thì ngồi xuống tọa thiền. */
 const SECONDS_UNTIL_SEATED = 14;
-/** Chạy được ngần này điểm ảnh thì hết một vòng bước chân. */
-const RUN_CYCLE_LENGTH = 118;
+/** Rảnh rỗi thì cứ chừng này giây lại làm trò một lần. */
+const SECONDS_BETWEEN_FLAIRS = 5.4;
+/** Rơi nhanh hơn mức này thì đáp nặng. */
+const HARD_LANDING_SPEED = 380;
+/** Những đoạn chỉ diễn khi đứng: vừa cất bước là bỏ ngay, không bắt người chơi chờ. */
+const STANDING_ACTIONS = new Set<ClipName>(['land', 'landHard', 'brake', 'flair']);
+/** Những đoạn chỉ diễn khi chạy. */
+const RUNNING_ACTIONS = new Set<ClipName>(['start', 'turn']);
 const MAX_SQUASH = 0.16;
 const HOLD_COOLDOWN = 0.2;
 const TRAIL_ORIGIN = [TRAIL_FRAME.anchorX / TRAIL_FRAME.w, TRAIL_FRAME.anchorY / TRAIL_FRAME.h] as const;
@@ -54,6 +64,12 @@ export class Actor {
   private facing = 1;
   private restTime = 0;
   private isAirborne = false;
+  private fallSpeed = 0;
+  private wasRunning = false;
+  /** Lúc chạy gần nhất quay mặt về đâu. */
+  private runFace = 1;
+  /** Đã làm trò mấy lần từ lúc đứng yên. */
+  private flairCount = 0;
   /** Còn phải đứng khựng bao lâu, và đã bao lâu từ lần khựng trước. */
   private holdSeconds = 0;
   private sinceHold = HOLD_COOLDOWN;
@@ -117,11 +133,11 @@ export class Actor {
   swing(combo: number) {
     this.combo = combo;
     this.startAction(`atk${combo}` as ClipName);
-    this.restTime = 0;
+    this.rest();
   }
   cast(skill: number) {
     this.startAction(`cast${skill}` as ClipName);
-    this.restTime = 0;
+    this.rest();
   }
   flip() {
     this.startAction('flip');
@@ -142,7 +158,7 @@ export class Actor {
   }
 
   // ---------- Chọn đoạn hoạt ảnh ----------
-  private chooseClip(pose: ActorState, dt: number): ClipChoice {
+  private chooseClip(pose: ActorState, face: number, dt: number): ClipChoice {
     if (pose.dead) {
       this.action = null;
       return this.continueClip('dead', dt);
@@ -159,9 +175,11 @@ export class Actor {
     if (pose.flying) return this.continueClip('fly', dt);
     if (!pose.onGround && Math.abs(pose.vy) > 12) {
       this.isAirborne = true;
+      this.wasRunning = false;
+      this.fallSpeed = Math.max(0, pose.vy);
       return this.continueClip(pose.vy < 40 ? 'jump' : 'fall', dt);
     }
-    return this.chooseGroundClip(pose, dt);
+    return this.chooseGroundClip(pose, face, dt);
   }
   /** Đang diễn đoạn này thì diễn tiếp, chưa thì bắt đầu từ đầu. */
   private continueClip(clip: ClipName, dt: number): ClipChoice {
@@ -174,7 +192,9 @@ export class Actor {
     const canCutCast = this.actionTime > Math.min(0.34, duration * 0.7) && Math.abs(pose.vx) > 60;
     const isOver =
       this.actionTime >= duration ||
-      (action === 'land' && isMoving) ||
+      (STANDING_ACTIONS.has(action) &&
+        (isMoving || !pose.onGround || pose.hurt || (action === 'flair' && !pose.calm))) ||
+      (RUNNING_ACTIONS.has(action) && (!isMoving || !pose.onGround)) ||
       (action === 'flip' && pose.onGround) ||
       (action.startsWith('cast') && canCutCast);
     if (isOver) {
@@ -187,23 +207,49 @@ export class Actor {
     const clip = isInAir ? `atkA${this.combo}` : isMoving ? `atkR${this.combo}` : action;
     return [clip as ClipName, this.actionTime];
   }
-  private chooseGroundClip(pose: ActorState, dt: number): ClipChoice {
+  private chooseGroundClip(pose: ActorState, face: number, dt: number): ClipChoice {
     const isMoving = isRunning(pose);
     if (this.isAirborne) {
       this.isAirborne = false;
-      if (!isMoving) {
-        this.startAction('land');
-        return ['land', 0];
-      }
+      if (!isMoving) return this.perform(this.fallSpeed > HARD_LANDING_SPEED ? 'landHard' : 'land');
     }
-    if (isMoving) {
-      this.restTime = 0;
-      this.runCycle += (dt * Math.abs(pose.vx)) / RUN_CYCLE_LENGTH;
-      return ['run', this.runCycle];
+    if (isMoving) return this.chooseRunClip(pose, face, dt);
+    if (this.wasRunning) {
+      this.wasRunning = false;
+      this.rest();
+      return this.perform('brake');
     }
-    this.restTime = pose.calm ? this.restTime + dt : 0;
-    const isSeated = pose.seated || this.restTime > SECONDS_UNTIL_SEATED;
-    return this.continueClip(isSeated ? 'sit' : 'idle', dt);
+    if (!pose.calm || pose.weak || pose.alert) {
+      this.rest();
+      if (pose.weak) return this.continueClip('weary', dt);
+      return this.continueClip(pose.alert ? 'guard' : 'idle', dt);
+    }
+    this.restTime += dt;
+    if (pose.seated || this.restTime > SECONDS_UNTIL_SEATED) return this.continueClip('sit', dt);
+    if (this.restTime > SECONDS_BETWEEN_FLAIRS * (this.flairCount + 1)) {
+      this.flairCount++;
+      return this.perform('flair');
+    }
+    return this.continueClip('idle', dt);
+  }
+  private chooseRunClip(pose: ActorState, face: number, dt: number): ClipChoice {
+    const isTurning = this.wasRunning && face !== this.runFace;
+    const isStarting = !this.wasRunning;
+    this.wasRunning = true;
+    this.runFace = face;
+    this.rest();
+    this.runCycle += (dt * Math.abs(pose.vx)) / runCycleLength(this.classId);
+    if (isStarting || isTurning) return this.perform(isStarting ? 'start' : 'turn');
+    return ['run', this.runCycle * heroClipTiming(this.classId, 'run').duration];
+  }
+  private perform(clip: ClipName): ClipChoice {
+    this.startAction(clip);
+    return [clip, 0];
+  }
+  /** Vừa động đậy: đếm lại từ đầu xem đã đứng yên bao lâu. */
+  private rest() {
+    this.restTime = 0;
+    this.flairCount = 0;
   }
 
   update(x: number, y: number, face: number, pose: ActorState, dt: number) {
@@ -213,7 +259,7 @@ export class Actor {
       this.holdSeconds -= dt;
       dt = 0;
     }
-    [this.clip, this.clipTime] = this.chooseClip(pose, dt);
+    [this.clip, this.clipTime] = this.chooseClip(pose, face, dt);
     const { key, isBorrowed } = this.wardrobe.textureFor(this.outfit, this.clip);
     const frame = isBorrowed ? 0 : heroFrameAt(this.classId, this.clip, this.clipTime);
     if (this.sprite.texture.key !== key) {

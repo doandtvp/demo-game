@@ -21,7 +21,7 @@ export interface Pose {
   backGrip: number;
   /** Lộn cả người, tính bằng radian. */
   spin: number;
-  /** 0 mở mắt, 1 nhắm, 2 cau mày. */
+  /** Nét mặt: 0 thường, 1 nhắm mắt, 2 nghiêm, 3 đau, 4 cười. */
   blink: number;
   /** 1 là ngồi xếp bằng. */
   sit: number;
@@ -30,6 +30,8 @@ export interface Pose {
   glow: number;
   /** Dây cung kéo tới đâu: 0 là dây thẳng, 1 là sát tay sau. Đàn: 0 là ôm bằng tay trước, 1 là đặt trên tay sau. Nguyệt nha: 1 là phóng hết xích. */
   pull: number;
+  /** Trò nhỏ trên tay sau: lửa nhảy, nốt nhạc, khói mực; phái nào vẽ gì thì khai trong outfits/. */
+  flourish: number;
 }
 
 export const BASE_POSE: Pose = {
@@ -54,6 +56,7 @@ export const BASE_POSE: Pose = {
   weaponShown: 1,
   glow: 0,
   pull: 0,
+  flourish: 0,
 };
 const POSE_FIELDS = Object.keys(BASE_POSE) as (keyof Pose)[];
 /** Những trường chỉ có vài mức, không pha giữa hai tư thế được. */
@@ -114,16 +117,16 @@ function runningFoot(cycle: number): { x: number; y: number } {
     y: -Math.sin(Math.PI * Math.min(1, swing * 1.12)) * 7 * (1 - swing * 0.35),
   };
 }
-/** Thêm chân chạy vào một tư thế. stride: sải chân, 1 là chạy hết tốc lực. */
-export function runLegs(pose: Pose, progress: number, stride = 1): Pose {
+/** Thêm chân chạy vào một tư thế. stride: sải chân, 1 là chạy hết tốc lực; lift, bounce: nhấc chân và nhún người. */
+export function runLegs(pose: Pose, progress: number, stride = 1, { lift = 1, bounce = 1 } = {}): Pose {
   const front = runningFoot(progress);
   const back = runningFoot(progress + 0.5);
   return {
     ...pose,
     frontFootX: front.x * stride,
-    frontFootY: front.y * stride,
+    frontFootY: front.y * stride * lift,
     backFootX: back.x * stride,
-    backFootY: back.y * stride,
-    y: pose.y + (-1.3 * Math.sin((progress * 2 - 0.13) * Math.PI * 2) - 0.4) * stride,
+    backFootY: back.y * stride * lift,
+    y: pose.y + (-1.3 * Math.sin((progress * 2 - 0.13) * Math.PI * 2) - 0.4) * stride * bounce,
   };
 }
