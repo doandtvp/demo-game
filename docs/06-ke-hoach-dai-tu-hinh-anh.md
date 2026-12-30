@@ -524,14 +524,14 @@ Mỗi giai đoạn một nhánh tách từ `develop`, xong thì gộp về `deve
 
 | Đo được                                                                | Trước    | Giờ      |
 | ---------------------------------------------------------------------- | -------- | -------- |
-| Bộ nhớ hình cao nhất, lúc quái và nhân vật đã nét gấp đôi              | 216 MB   | 129 MB   |
+| Bộ nhớ hình cao nhất, lúc quái và nhân vật đã nét gấp đôi              | 216 MB   | 139 MB   |
 | Đứng hình lâu nhất khi vào thôn, bản phát triển                        | 3,2 giây | 0,5 giây |
 | Chạy khắp thôn ở 1920 × 1080, mức 99%                                  | chưa đo  | 17,1 ms  |
 | Bản đóng gói, giả lập máy chậm gấp 4: từ lúc bấm vào tới lúc thấy cảnh | chưa đo  | 5,6 giây |
 
 **Còn của giai đoạn 0:** viền sáng theo nguồn sáng, `view/compare`, `check/readability`. Máy chậm vào game vẫn mất khoảng 5 giây trước khi hiện bảng điều khiển, chưa tìm ra vì sao.
 
-**Còn của giai đoạn 1:** bảy chiêu Kiếm Tu, vẽ lại bốn người trong thôn, Mộc Nhân, rương, bảng gỗ và cổng, màn chơi mới, gà và mèo trong thôn. Chưa thử trên điện thoại thật.
+**Còn của giai đoạn 1:** bảy chiêu Kiếm Tu, vẽ lại bốn người trong thôn, Mộc Nhân, rương, bảng gỗ và cổng, màn chơi mới, gà và mèo trong thôn. Chưa thử trên điện thoại thật, chưa thử chơi mạng (`check/online-ui`) và chưa cho bot chơi hết truyện trong trình duyệt (`check/browser-story`) từ khi đổi cách vẽ.
 
 ## Nguồn
 
