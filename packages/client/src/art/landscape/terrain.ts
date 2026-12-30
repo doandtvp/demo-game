@@ -49,7 +49,10 @@ export interface ChunkJob {
 /** Khoảng cách tới ô trống gần nhất theo một hướng, tính từ mép ô; vô cực nếu quá xa. */
 function gapFrom(map: MapDef, column: number, row: number, dx: number, dy: number, reach: number) {
   for (let step = 1; step <= reach; step++) {
-    if (tileAt(map.tiles, column + dx * step, row + dy * step) !== SOLID) return (step - 1) * TILE;
+    const [nextColumn, nextRow] = [column + dx * step, row + dy * step];
+    // ngoài mép trái, mép phải bản đồ coi như còn đất, không phải vách
+    if (nextColumn < 0 || nextColumn >= map.tiles.w) return Infinity;
+    if (!isSolid(map, nextColumn, nextRow)) return (step - 1) * TILE;
   }
   return Infinity;
 }
@@ -57,13 +60,14 @@ function gapFrom(map: MapDef, column: number, row: number, dx: number, dy: numbe
 const hasSoil = (map: MapDef, firstColumn: number, firstRow: number) => {
   for (let row = firstRow; row < firstRow + CHUNK_TILES; row++) {
     for (let column = firstColumn; column < firstColumn + CHUNK_TILES; column++) {
-      if (isInMap(map, column, row) && tileAt(map.tiles, column, row) === SOLID) return true;
+      if (isSolid(map, column, row)) return true;
     }
   }
   return false;
 };
-const isInMap = ({ tiles }: MapDef, column: number, row: number) =>
-  column >= 0 && row >= 0 && column < tiles.w && row < tiles.h;
+/** Ô này có đất không. Dưới đáy bản đồ thì đất kéo dài xuống mãi: màn hình dọc của điện thoại nhìn thấy tới đó. */
+const isSolid = ({ tiles }: MapDef, column: number, row: number) =>
+  column >= 0 && row >= 0 && column < tiles.w && tileAt(tiles, column, Math.min(row, tiles.h - 1)) === SOLID;
 
 /** chunkX, chunkY đếm theo mảnh. density nhỏ hơn bình thường là bản nháp thô, vẽ xong tức thì. */
 export function createChunkJob(
@@ -111,10 +115,9 @@ interface TilePlace {
   row: number;
 }
 function paintTile(place: TilePlace, map: MapDef, look: TerrainLook, column: number, row: number) {
-  if (!isInMap(map, column, row) || tileAt(map.tiles, column, row) !== SOLID) return;
+  if (!isSolid(map, column, row)) return;
   const above = gapFrom(map, column, row, 0, -1, MAX_REACH);
-  // dưới đáy bản đồ là đất liền tới vô tận, không phải khoảng trống
-  const below = row + MAX_REACH < map.tiles.h ? gapFrom(map, column, row, 0, 1, MAX_REACH) : Infinity;
+  const below = gapFrom(map, column, row, 0, 1, MAX_REACH);
   const before = gapFrom(map, column, row, -1, 0, SIDE_REACH);
   const after = gapFrom(map, column, row, 1, 0, SIDE_REACH);
   const { pixels, density } = place;

@@ -1,5 +1,5 @@
-import { createBakeJob } from '../drawing/atlas';
-import type { Atlas } from '../drawing/atlas';
+import { createBakeJob, createPixelJob } from '../drawing/atlas';
+import type { Atlas, BakeJob, PixelFrame } from '../drawing/atlas';
 import type { Raster } from '../drawing/raster';
 
 interface AnimationOptions {
@@ -22,11 +22,21 @@ export interface EffectAnimation extends Required<AnimationOptions> {
 }
 
 /** Hoạt ảnh nướng dần được: gọi step để làm từng ít một, còn đọc atlas là nướng nốt ngay. */
-export function createAnimation(
-  { w, h, frameCount, duration, loop = false, originX = 0.5, originY = 0.5 }: AnimationOptions,
+export const createAnimation = (
+  options: AnimationOptions,
   paintFrame: (raster: Raster, frame: number) => void,
+): EffectAnimation => animate(options, createBakeJob(options.w, options.h, options.frameCount, paintFrame, false));
+
+/** Hoạt ảnh nét gấp đôi, tô thẳng từng điểm ảnh. */
+export const createPixelAnimation = (
+  options: AnimationOptions,
+  drawFrame: (frame: PixelFrame, index: number) => void,
+): EffectAnimation => animate(options, createPixelJob(options.w, options.h, options.frameCount, drawFrame));
+
+function animate(
+  { w, h, frameCount, duration, loop = false, originX = 0.5, originY = 0.5 }: AnimationOptions,
+  job: BakeJob,
 ): EffectAnimation {
-  const job = createBakeJob(w, h, frameCount, paintFrame, false);
   return {
     get atlas() {
       job.step(Infinity);

@@ -1,11 +1,12 @@
 /** Vệt sáng quét theo đúng đường đi của lưỡi vũ khí. */
 import type { ClassId } from '@ctl/shared';
-import { bakeAtlas } from '../../drawing/atlas';
-import type { Atlas } from '../../drawing/atlas';
-import { rgb } from '../../drawing/colors';
-import { clamp01, lerp } from '../../drawing/math';
+import { createPixelJob } from '../../drawing/atlas';
+import type { BakeJob, PixelFrame } from '../../drawing/atlas';
+import { mixColor, rgb } from '../../drawing/colors';
+import { ditherAt } from '../../drawing/dither';
+import { lerp, noise } from '../../drawing/math';
 import type { Point } from '../../drawing/math';
-import type { Raster } from '../../drawing/raster';
+import { ART_DENSITY } from '../../drawing/painter';
 import type { PoseClip } from '../pose';
 import { backWeaponAngle, solveJoints } from '../skeleton';
 import type { WeaponArt } from '../weapons/weapon-kit';
@@ -14,7 +15,7 @@ import { HERO_CLIPS } from './hero-clips';
 import type { ClipName } from './hero-clips';
 import { CLASS_LOOKS } from './hero-look';
 
-export const TRAIL_FRAME = { w: 112, h: 96, anchorX: 52, anchorY: 76 };
+export const TRAIL_FRAME = { w: 150, h: 124, anchorX: 70, anchorY: 96 };
 
 const TRAILED_CLIPS = [
   'atk0',
@@ -53,19 +54,34 @@ function bladesAt(clip: PoseClip, time: number, { trailLength = 0, chainReach = 
     : [front];
 }
 
-/** Vết để lại trên từng điểm ảnh: đậm bao nhiêu, và ở khoảng nào trên lưỡi. */
-interface Smear {
-  strength: Float32Array;
-  reach: Float32Array;
-}
-const TRAIL_SECONDS_PART = 0.2;
-const SAMPLES = 26;
-/** Lưỡi đi chậm hơn mức này (điểm ảnh mỗi giây) thì không để lại vệt. */
+/** Lưỡi đi chậm hơn mức này (đơn vị game mỗi giây) thì không để lại vệt. */
 const MIN_SPEED = 260;
+/** Vệt kéo dài bấy nhiêu phần của động tác về phía trước đó. */
+const TRAIL_PART = 0.24;
+const SAMPLES = 84;
+/** Vệt vươn quá mũi vũ khí một chút: phóng đại thì mắt mới kịp thấy. */
+const REACH = 1.1;
+/** Chỗ mới nhất vệt rộng bằng ngần này phần chiều dài vũ khí, càng về đuôi càng thon. */
+const WIDTH = 0.72;
 
-/** Quét lưỡi từ chỗ cũ tới chỗ mới; `freshness` từ 0 tới 1, càng mới càng đậm và dài. */
-function smearBlade(raster: Raster, smear: Smear, from: BladeAt, to: BladeAt, power: number, freshness: number) {
-  const steps = Math.ceil(Math.hypot(from.tip.x - to.tip.x, from.tip.y - to.tip.y) * 1.6) + 1;
+/** Các lớp màu của vệt, từ mép ngoài vào trong. */
+interface TrailColors {
+  edge: number;
+  light: number;
+  middle: number;
+  deep: number;
+}
+const layersOf = ([dark, light]: [string, string]): TrailColors => ({
+  edge: rgb('#ffffff'),
+  light: rgb(light),
+  middle: mixColor(rgb(light), rgb(dark), 0.55),
+  deep: rgb(dark),
+});
+
+/** Quét lưỡi từ chỗ cũ tới chỗ mới. age từ 0 (vừa quét) tới 1 (sắp tan): càng cũ càng mảnh, càng rách. */
+function sweepBlade({ pixels, w, h }: PixelFrame, from: BladeAt, to: BladeAt, age: number, colors: TrailColors) {
+  const travelled = Math.hypot(from.tip.x - to.tip.x, from.tip.y - to.tip.y);
+  const steps = Math.ceil(travelled * REACH * ART_DENSITY * 1.5) + 1;
   for (let step = 0; step <= steps; step++) {
     const part = step / steps;
     const handX = lerp(from.hand.x, to.hand.x, part);
@@ -73,68 +89,83 @@ function smearBlade(raster: Raster, smear: Smear, from: BladeAt, to: BladeAt, po
     const angle = lerp(from.angle, to.angle, part);
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
-    const length = lerp(from.length, to.length, part);
-    for (let d = length * (1 - 0.62 * freshness); d <= length; d += 0.5) {
-      const x = Math.round(handX + cos * d);
-      const y = Math.round(handY + sin * d);
-      if (x < 0 || y < 0 || x >= raster.w || y >= raster.h) continue;
-      const index = y * raster.w + x;
-      const strength = power * clamp01(0.25 + (d / length - 0.38) * 1.3);
-      if (strength > smear.strength[index]) {
-        smear.strength[index] = strength;
-        smear.reach[index] = d / length;
-      }
+    const reach = lerp(from.length, to.length, part) * (REACH - age * 0.05);
+    const width = WIDTH * (1 - age) ** 1.25 * reach;
+    for (let d = reach - width; d <= reach; d += 0.35 / ART_DENSITY) {
+      // khe gió rách dần
+      if (noise(d * 1.1, angle * 1.3 + 7) < age * 0.62 - 0.06) continue;
+      const px = Math.round((handX + cos * d) * ART_DENSITY);
+      const py = Math.round((handY + sin * d) * ART_DENSITY);
+      if (px < 0 || py < 0 || px >= w || py >= h) continue;
+      const across = (reach - d) / Math.max(0.2, width);
+      if (across > 0.62 && (across - 0.62) / 0.38 > ditherAt(px, py)) continue;
+      pixels[py * w + px] =
+        across < 0.2 && age < 0.72
+          ? colors.edge
+          : across < 0.46
+            ? colors.light
+            : across < 0.74
+              ? colors.middle
+              : colors.deep;
     }
   }
 }
 
-function paintSmear(raster: Raster, { strength, reach }: Smear, darkColor: number, lightColor: number) {
-  for (let i = 0; i < strength.length; i++) {
-    const value = strength[i];
-    if (value <= 0.04) continue;
-    const color = reach[i] > 0.93 || value > 0.86 ? 0xffffffff : value > 0.5 ? lightColor : darkColor;
-    raster.pixels[i] = ((((Math.round(Math.min(1, value * 1.25) * 5) / 5) * 255) << 24) | (color & 0xffffff)) >>> 0;
+function drawTrail(frame: PixelFrame, clip: PoseClip, now: number, weaponArt: WeaponArt, colors: TrailColors) {
+  const sampleSeconds = (TRAIL_PART / SAMPLES) * clip.duration;
+  let before: BladeAt[] | null = null;
+  for (let sample = 0; sample <= SAMPLES; sample++) {
+    const age = 1 - sample / SAMPLES;
+    const blades = bladesAt(clip, Math.max(0, now - TRAIL_PART * age), weaponArt);
+    blades.forEach((blade, index) => {
+      const last = before?.[index];
+      if (!last?.isHeld) return;
+      const speed = Math.hypot(last.tip.x - blade.tip.x, last.tip.y - blade.tip.y) / sampleSeconds;
+      if (speed > MIN_SPEED) {
+        sweepBlade(frame, last, blade, age, colors);
+      }
+    });
+    before = blades;
   }
 }
 
-export function bakeTrails(classId: ClassId): { atlas: Atlas; firstFrames: Partial<Record<ClipName, number>> } {
-  const firstFrames: Partial<Record<ClipName, number>> = {};
-  const jobs: ((r: Raster) => void)[] = [];
+const trailOf = (classId: ClassId) => {
   const { weapon, trail } = CLASS_LOOKS[classId];
   const weaponArt = WEAPON_ART[weapon];
-  // phái không có vệt vũ khí thì để một khung trống cho đủ bộ hình
-  if (!trail || !weaponArt.trailLength) {
-    return { atlas: bakeAtlas(TRAIL_FRAME.w, TRAIL_FRAME.h, 1, () => {}, false), firstFrames };
+  return trail && weaponArt.trailLength ? { trail, weaponArt } : null;
+};
+
+type TrailFrames = Partial<Record<ClipName, number>>;
+const knownFrames = new Map<ClassId, TrailFrames>();
+/** Khung đầu của vệt ứng với từng động tác. Phái không có vệt vũ khí thì để trống. */
+export function trailFramesOf(classId: ClassId): TrailFrames {
+  let frames = knownFrames.get(classId);
+  if (!frames) {
+    frames = {};
+    let next = 0;
+    for (const name of trailOf(classId) ? TRAILED_CLIPS : []) {
+      frames[name] = next;
+      next += HERO_CLIPS[classId][name].frameCount;
+    }
+    knownFrames.set(classId, frames);
   }
+  return frames;
+}
+
+/** Vệt của mọi động tác một phái; phái không có vệt thì một khung trống cho đủ bộ hình. */
+export function bakeTrails(classId: ClassId): BakeJob {
+  const { w, h } = TRAIL_FRAME;
+  const source = trailOf(classId);
+  if (!source) return createPixelJob(w, h, 1, () => {});
+  const { trail, weaponArt } = source;
+  const frames: ((frame: PixelFrame) => void)[] = [];
   for (const name of TRAILED_CLIPS) {
     const clip = HERO_CLIPS[classId][name];
     const isStrong = name.endsWith('2') || name.startsWith('cast');
-    const [darkColor, lightColor] = trail[isStrong ? 'strong' : 'light'].map(color => rgb(color));
-    firstFrames[name] = jobs.length;
+    const colors = layersOf(trail[isStrong ? 'strong' : 'light']);
     for (let i = 0; i < clip.frameCount; i++) {
-      jobs.push(raster => {
-        const now = (i + 0.5) / clip.frameCount;
-        const timeAt = (sample: number) => Math.max(0, now - TRAIL_SECONDS_PART * (1 - sample / SAMPLES));
-        const size = raster.w * raster.h;
-        const smear = { strength: new Float32Array(size), reach: new Float32Array(size) };
-        for (let sample = 0; sample < SAMPLES; sample++) {
-          const seconds = (timeAt(sample + 1) - timeAt(sample)) * clip.duration || 1;
-          const before = bladesAt(clip, timeAt(sample), weaponArt);
-          for (const [blade, to] of bladesAt(clip, timeAt(sample + 1), weaponArt).entries()) {
-            const from = before[blade];
-            const speed = Math.hypot(from.tip.x - to.tip.x, from.tip.y - to.tip.y) / seconds;
-            if (speed < MIN_SPEED || !from.isHeld) continue;
-            const freshness = (sample + 1) / SAMPLES;
-            const power = Math.min(1, (speed - MIN_SPEED) / 500) * freshness;
-            smearBlade(raster, smear, from, to, power, freshness);
-          }
-        }
-        paintSmear(raster, smear, darkColor, lightColor);
-      });
+      frames.push(frame => drawTrail(frame, clip, (i + 0.5) / clip.frameCount, weaponArt, colors));
     }
   }
-  return {
-    atlas: bakeAtlas(TRAIL_FRAME.w, TRAIL_FRAME.h, jobs.length, (raster, i) => jobs[i](raster), false),
-    firstFrames,
-  };
+  return createPixelJob(w, h, frames.length, (frame, index) => frames[index](frame));
 }

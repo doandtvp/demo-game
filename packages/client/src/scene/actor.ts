@@ -6,9 +6,10 @@ import { HERO_FRAME } from '../art/characters/hero/hero-atlas';
 import { heroClipTiming, heroFrameAt } from '../art/characters/hero/hero-clips';
 import type { ClipName } from '../art/characters/hero/hero-clips';
 import type { HeroLook } from '../art/characters/hero/hero-look';
-import { TRAIL_FRAME } from '../art/characters/hero/weapon-trails';
+import { TRAIL_FRAME, trailFramesOf } from '../art/characters/hero/weapon-trails';
 import type { SceneImage } from './scene-kit';
 import { particleTexture } from './texture-keys';
+import { trailTexture } from './wardrobe';
 import type { Wardrobe } from './wardrobe';
 
 /** Những gì cần biết về thân người để chọn động tác. */
@@ -32,6 +33,8 @@ const SECONDS_UNTIL_SEATED = 14;
 /** Chạy được ngần này điểm ảnh thì hết một vòng bước chân. */
 const RUN_CYCLE_LENGTH = 118;
 const MAX_SQUASH = 0.16;
+const HOLD_COOLDOWN = 0.2;
+const TRAIL_ORIGIN = [TRAIL_FRAME.anchorX / TRAIL_FRAME.w, TRAIL_FRAME.anchorY / TRAIL_FRAME.h] as const;
 const HERO_ORIGIN = [HERO_FRAME.anchorX / HERO_FRAME.w, HERO_FRAME.anchorY / HERO_FRAME.h] as const;
 
 /** Máy trạng thái chọn đoạn hoạt ảnh, co giãn thân, quay người và vệt kiếm. */
@@ -51,6 +54,9 @@ export class Actor {
   private facing = 1;
   private restTime = 0;
   private isAirborne = false;
+  /** Còn phải đứng khựng bao lâu, và đã bao lâu từ lần khựng trước. */
+  private holdSeconds = 0;
+  private sinceHold = HOLD_COOLDOWN;
   private runCycle = Math.random();
   constructor(
     scene: Phaser.Scene,
@@ -63,11 +69,10 @@ export class Actor {
       .setDepth(depth)
       .setOrigin(...HERO_ORIGIN)
       .setVisible(false);
-    wardrobe.trailFramesOf(classId);
+    wardrobe.prepareTrail(classId);
     this.trail = scene.add
-      .image(0, 0, 'trail_' + classId, 0)
+      .image(0, 0, particleTexture('dot'))
       .setDepth(depth + 0.6)
-      .setOrigin(TRAIL_FRAME.anchorX / TRAIL_FRAME.w, TRAIL_FRAME.anchorY / TRAIL_FRAME.h)
       .setVisible(false);
   }
   destroy() {
@@ -98,8 +103,7 @@ export class Actor {
     const { classId } = look;
     if (classId !== this.classId) {
       this.classId = classId;
-      this.wardrobe.trailFramesOf(classId);
-      this.trail.setTexture('trail_' + classId, 0);
+      this.wardrobe.prepareTrail(classId);
     }
     const outfit = this.wardrobe.wear(look, isMine);
     if (!this.outfit || this.wardrobe.isReady(outfit)) {
@@ -121,6 +125,12 @@ export class Actor {
   }
   flip() {
     this.startAction('flip');
+  }
+  /** Đòn vừa trúng: động tác khựng lại một nhịp. Đánh dồn dập thì chỉ khựng lần đầu, kẻo người như bị giật. */
+  holdForImpact(seconds: number) {
+    if (this.sinceHold < HOLD_COOLDOWN) return;
+    this.holdSeconds = seconds;
+    this.sinceHold = 0;
   }
   /** Nhún theo lực: dương là vươn ra, âm là lún xuống. */
   squash(force: number) {
@@ -198,6 +208,11 @@ export class Actor {
 
   update(x: number, y: number, face: number, pose: ActorState, dt: number) {
     if (!this.outfit) return;
+    this.sinceHold += dt;
+    if (this.action && this.holdSeconds > 0) {
+      this.holdSeconds -= dt;
+      dt = 0;
+    }
     [this.clip, this.clipTime] = this.chooseClip(pose, dt);
     const { key, isBorrowed } = this.wardrobe.textureFor(this.outfit, this.clip);
     const frame = isBorrowed ? 0 : heroFrameAt(this.classId, this.clip, this.clipTime);
@@ -228,10 +243,14 @@ export class Actor {
   }
   /** frame là null khi đang mượn dáng đứng: người chưa vung thì đừng vẽ vệt. */
   private updateTrail(x: number, y: number, face: number, frame: number | null) {
-    const firstFrame = this.wardrobe.trailFramesOf(this.classId)[this.clip];
-    const isShown = firstFrame !== undefined && frame !== null;
+    const firstFrame = trailFramesOf(this.classId)[this.clip];
+    const key = trailTexture(this.classId);
+    const isShown = firstFrame !== undefined && frame !== null && this.trail.scene.textures.exists(key);
     this.trail.setVisible(isShown);
     if (!isShown) return;
+    if (this.trail.texture.key !== key) {
+      this.trail.setTexture(key, 0).setOrigin(...TRAIL_ORIGIN);
+    }
     this.trail
       .setFrame(firstFrame + frame, false, false)
       .setPosition(x, y)

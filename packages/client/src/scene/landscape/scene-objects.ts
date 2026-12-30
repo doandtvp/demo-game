@@ -4,13 +4,15 @@ import type { MapDef } from '@ctl/shared';
 import { PRIORITY } from '../bakery';
 import type { TextureOrders } from '../texture-orders';
 import type { SceneImage } from '../scene-kit';
-import { particleTexture } from '../texture-keys';
+import { particleTexture, sceneryKey } from '../texture-keys';
 import type { WorldScene } from '../world-scene';
 
 const DEPTHS: Record<ObjectLayer, number> = { behind: 1, front: 5, foreground: 36 };
 const GLOW_DEPTH = 6;
 /** Tiền cảnh trôi nhanh hơn mặt đất bấy nhiêu phần. */
 const FOREGROUND_LEAD = 0.3;
+/** Gốc tiền cảnh khuất dưới mép màn hình bấy nhiêu. */
+const FOREGROUND_DEPTH = 8;
 /** Tiền cảnh tới gần người chơi thì mờ đi để không che trận đánh. */
 const FADE_REACH = { x: 58, y: 44 };
 const FADED_ALPHA = 0.25;
@@ -41,7 +43,7 @@ export class SceneObjects {
     objects.forEach((object, i) => {
       const { key: name, x, y, originX = 0.5, originY = 1, layer = 'behind', isFlipped = false } = object;
       const isInSight = Math.abs(x - startX) < scene.viewWidth;
-      const key = scene.sceneryTextures.markUsed(`scenery_${map.id}_${name}`);
+      const key = scene.sceneryTextures.markUsed(sceneryKey(map.id, name));
       const order = { kind: 'scenery', map: map.id, key: name } as const;
       this.orders.request(key, order, isInSight ? PRIORITY.scenery : PRIORITY.nearby, () => {
         const image = scene.add
@@ -90,7 +92,7 @@ export class SceneObjects {
     }
   }
   private placeObject({ object, image, phase }: ObjectView, gust: number) {
-    const { viewCenter, playerX, playerY, clock } = this.scene;
+    const { viewCenter, viewTop, viewHeight, playerX, playerY, clock } = this.scene;
     const isForeground = object.layer === 'foreground';
     const x = isForeground ? object.x + (object.x - viewCenter.x) * FOREGROUND_LEAD : object.x;
     const isVisible = this.isNearView(x, image.width + CULL_MARGIN);
@@ -98,10 +100,12 @@ export class SceneObjects {
     if (!isVisible) return;
     const { sway } = object;
     const swing = sway ? Math.sin((clock / sway.seconds) * Math.PI * 2 + phase) * (0.6 + gust * 0.4) : 0;
-    image.setPosition(x + swing * (sway?.shift ?? 0), object.y).setRotation(swing * (sway?.turn ?? 0));
+    // tiền cảnh mọc từ dưới chân màn hình lên, nên không bao giờ lộ gốc trên màn hình cao
+    const y = isForeground ? Math.max(object.y, viewTop + viewHeight + FOREGROUND_DEPTH) : object.y;
+    image.setPosition(x + swing * (sway?.shift ?? 0), y).setRotation(swing * (sway?.turn ?? 0));
     if (isForeground) {
       const middleX = x + (0.5 - image.originX) * image.width;
-      const middleY = object.y + (0.5 - image.originY) * image.height;
+      const middleY = y + (0.5 - image.originY) * image.height;
       const isCovering =
         Math.abs(middleX - playerX) < FADE_REACH.x + image.width * 0.3 &&
         Math.abs(middleY - (playerY - 20)) < FADE_REACH.y + image.height * 0.3;

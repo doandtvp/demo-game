@@ -62,7 +62,7 @@ function printCharacters(prints: Prints) {
   }
   for (const classId of Object.keys(CLASSES) as ClassId[]) {
     prints[`sư tôn ${classId}`] = hashAtlas(bakeNow(bakeNpc(npcArtKey('su_ton', classId))));
-    prints[`vệt binh khí ${classId}`] = hashAtlas(bakeTrails(classId).atlas);
+    prints[`vệt binh khí ${classId}`] = hashAtlas(bakeNow(bakeTrails(classId)));
     for (const tier of TIERS) {
       const look = { classId, robe: tier, weapon: tier };
       const clips = Object.keys(HERO_CLIPS[classId]) as ClipName[];

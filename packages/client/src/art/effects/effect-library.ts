@@ -48,14 +48,13 @@ import type { EffectAnimation } from './effect-animation';
 import { explosionEffect, fireballEffect, groundFireEffect, meteorEffect, meteorImpactEffect } from './fire-effects';
 import {
   bloodSpoutEffect,
-  criticalHitEffect,
   groundSlamEffect,
-  hitEffect,
   shieldBlockEffect,
   shockwaveEffect,
   soundWaveEffect,
   stoneSpikesEffect,
 } from './hit-effects';
+import { criticalHitEffect, hitEffect } from './impact-effects';
 import { iceBlockEffect, iceBreathEffect, iceSpikesEffect } from './ice-effects';
 import { lightningBoltEffect, lightningFieldEffect, lightningStrikeEffect } from './lightning-effects';
 import {

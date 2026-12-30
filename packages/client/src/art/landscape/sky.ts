@@ -3,7 +3,7 @@ import { rgb, withAlpha } from '../drawing/colors';
 import { noise, seededRandom, smooth } from '../drawing/math';
 import { Painter } from '../drawing/painter';
 import { tones } from '../drawing/tones';
-import { ditherAt, paintPixels } from './dither';
+import { ditherAt, paintPixels } from '../drawing/dither';
 
 /** Bề ngang nhỏ thôi vì lặp lại được; bội của 4 cho khớp nhịp rải hạt. */
 const SKY_WIDTH = 16;

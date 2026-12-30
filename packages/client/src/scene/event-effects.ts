@@ -94,6 +94,11 @@ export function playEventEffect(scene: WorldScene, event: GameEvent) {
 /** Màu chữ số: phần trên, phần dưới. */
 const DAMAGE_COLORS = { crit: [0xfff0a0, 0xff9a2a], elemental: [0xd8ffd8, 0x74e890], normal: [0xffffff, 0xe8e0ff] };
 
+/** Trúng đòn thì người đánh và kẻ trúng khựng lại bấy lâu. Chỉ dừng hình, luật chơi vẫn chạy. */
+const HOLD_SECONDS = { normal: 0.045, crit: 0.09 };
+/** Xa hơn mức này là đòn bắn, người bắn không cảm thấy va chạm. */
+const MELEE_REACH = 74;
+
 function showHit(scene: WorldScene, event: EventOf<'damage'>) {
   const { x, y, amount, crit, elemental, mobId } = event;
   const { effects, camera, damageNumbers, gameState } = scene;
@@ -124,6 +129,10 @@ function showHit(scene: WorldScene, event: EventOf<'damage'>) {
   const view = mobId === undefined ? undefined : scene.mobs.get(mobId);
   if (view) {
     view.flashTimer = 0.07;
+    view.holdTimer = crit ? HOLD_SECONDS.crit : HOLD_SECONDS.normal;
+    if (Math.abs(x - gameState.motion.x) < MELEE_REACH) {
+      scene.player.feelImpact(view.holdTimer);
+    }
     const { state } = view.animation;
     // đang ra đòn thì không bị ngắt động tác
     if (state !== 'wind' && state !== 'act') {
@@ -132,8 +141,9 @@ function showHit(scene: WorldScene, event: EventOf<'damage'>) {
   }
   if (crit) {
     camera.shake(0.34);
-    camera.punchZoom(0.018);
-    scene.app.freezeMs = 42;
+    camera.punchZoom(0.02);
+    camera.recoil(x > gameState.motion.x ? 2.4 : -2.4);
+    scene.app.freezeMs = 48;
   } else {
     camera.shake(0.1);
   }

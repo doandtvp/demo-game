@@ -22,6 +22,12 @@ export class SceneryTextures {
     this.currentKeys.add(key);
     return key;
   }
+  /** Vùng sắp tới sẽ cần hình này, vẽ sẵn thì giữ lại đó. */
+  reserve(place: string, key: string) {
+    const keys = this.keysByPlace.get(place) ?? new Set();
+    this.keysByPlace.set(place, keys.add(key));
+    return key;
+  }
   /** Bỏ hình của những vùng đã xa. Gọi sau khi dựng xong vùng mới, lúc không còn vật nào mang hình cũ. */
   discardFar() {
     const farPlaces = [...this.keysByPlace.keys()].slice(0, -KEPT_PLACES);

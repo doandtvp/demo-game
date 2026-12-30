@@ -8,6 +8,7 @@ import '@fontsource/grenze/vietnamese-500.css';
 import '@fontsource/grenze/vietnamese-700.css';
 import * as Phaser from 'phaser';
 import { App } from './app/app';
+import { soloSaves } from './app/solo-saves';
 import { pixelRatioFor } from './scene/view-scale';
 import { WorldScene } from './scene/world-scene';
 import './styles/index.css';
@@ -63,6 +64,8 @@ addEventListener('resize', () => {
 phaser.events.once('ready', () => {
   phaser.canvas.style.imageRendering = rendering;
   app.ui.showTitle();
+  // trong lúc người chơi còn chọn nhân vật thì vẽ sẵn nơi họ sắp vào
+  app.scene.landscape.prefetch(soloSaves.list()[0]?.character.map ?? 'thanh_van');
 });
 
 // để thử nghiệm và cho các công cụ trong tools/ điều khiển

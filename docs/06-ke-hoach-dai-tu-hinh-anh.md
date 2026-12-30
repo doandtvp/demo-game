@@ -1,6 +1,6 @@
 # Kế hoạch 3: đại tu hình ảnh, hoạt ảnh, chiêu thức và giao diện
 
-**Trạng thái:** đã duyệt ngày 30/12/2026, đang làm giai đoạn 0. Làm trước kế hoạch 2.
+**Trạng thái:** đã duyệt ngày 30/12/2026, giai đoạn 0 gần xong, giai đoạn 1 đang làm, xem mục 14. Làm trước kế hoạch 2.
 **Mẫu:** `C:\Projects\demo-game\mau-hinh-moi` (mã vẽ và trang so sánh cũ/mới).
 
 ## 0. Tóm tắt
@@ -508,6 +508,30 @@ Mỗi giai đoạn một nhánh tách từ `develop`, xong thì gộp về `deve
 
 - **30/12/2026:** dồn toàn bộ sức cho đại tu, [kế hoạch 2](04-ke-hoach-2-vat-pham-linh-thu-toa-ky-y-phuc.md) lùi ra sau.
 - **Lên bản người chơi:** làm theo đề xuất là xong cả tám giai đoạn mới gộp vào `master` một lần, và vẫn hỏi chủ repo trước khi gộp.
+
+## 14. Tiến độ
+
+### 30/12/2026
+
+**Đã xong**
+
+- Bút vẽ mới, cắt phần trống quanh khung hình, mức phóng chẵn, mặt đất chia mảnh, phông nền nhiều dải, tiền cảnh.
+- **Xưởng vẽ ở luồng phụ** (không có trong kế hoạch ban đầu): trang phục, quái, cảnh vẽ ở luồng riêng nên không tranh thời gian với trận đánh. Máy cũ không có luồng phụ thì vẽ dần ở luồng chính.
+- **Lớp chuyển** (cũng ngoài kế hoạch): quái và nhân vật truyện chưa vẽ lại đi qua bút mới, nên cả game đã nét gấp đôi và đủ bảy sắc độ, đỡ cảnh hình cũ hình mới lẫn lộn.
+- Người chơi vẽ lại: áo có nếp, tóc từng lọn, mặt có hồn. Sáu phái còn chung một dáng.
+- Thanh Vân Thôn đủ bảy lớp; mái nhà, chòi trên cổ thụ, giàn phơi chính là bậc nhảy.
+- Vệt vũ khí trăng khuyết, chớp trúng đòn, khựng theo độ nặng, cho cả sáu phái.
+
+| Đo được                                                                | Trước    | Giờ      |
+| ---------------------------------------------------------------------- | -------- | -------- |
+| Bộ nhớ hình cao nhất, lúc quái và nhân vật đã nét gấp đôi              | 216 MB   | 129 MB   |
+| Đứng hình lâu nhất khi vào thôn, bản phát triển                        | 3,2 giây | 0,5 giây |
+| Chạy khắp thôn ở 1920 × 1080, mức 99%                                  | chưa đo  | 17,1 ms  |
+| Bản đóng gói, giả lập máy chậm gấp 4: từ lúc bấm vào tới lúc thấy cảnh | chưa đo  | 5,6 giây |
+
+**Còn của giai đoạn 0:** viền sáng theo nguồn sáng, `view/compare`, `check/readability`. Máy chậm vào game vẫn mất khoảng 5 giây trước khi hiện bảng điều khiển, chưa tìm ra vì sao.
+
+**Còn của giai đoạn 1:** bảy chiêu Kiếm Tu, vẽ lại bốn người trong thôn, Mộc Nhân, rương, bảng gỗ và cổng, màn chơi mới, gà và mèo trong thôn. Chưa thử trên điện thoại thật.
 
 ## Nguồn
 

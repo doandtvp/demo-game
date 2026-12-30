@@ -1,6 +1,6 @@
 /** Nướng nhiều khung hình thành một tấm ảnh lớn. Mỗi khung chỉ giữ phần có hình, phần trống xung quanh bị cắt đi. */
 import { canvasFromPixels, createCanvas } from './canvas';
-import { Painter } from './painter';
+import { ART_DENSITY, Painter } from './painter';
 import { Raster } from './raster';
 
 /** Phần có hình của một khung: nằm ở đâu trong tấm ảnh, và cách góc trên trái của khung trọn vẹn bao nhiêu. */
@@ -86,6 +86,23 @@ export function createPaintJob(
     return result;
   });
 }
+
+/** Vẽ thẳng từng điểm ảnh, dùng cho ánh sáng và vệt chém. w, h tính bằng đơn vị game. */
+export function createPixelJob(
+  w: number,
+  h: number,
+  frameCount: number,
+  draw: (frame: PixelFrame, index: number) => void,
+): BakeJob {
+  const frame = { w: w * ART_DENSITY, h: h * ART_DENSITY, pixels: new Uint32Array(w * h * ART_DENSITY * ART_DENSITY) };
+  return createJob({ w: frame.w, h: frame.h, density: ART_DENSITY }, frameCount, index => {
+    frame.pixels.fill(0);
+    draw(frame, index);
+    return frame;
+  });
+}
+/** Một khung hình trống, cỡ tính bằng điểm ảnh. */
+export type PixelFrame = Pick<Raster, 'pixels' | 'w' | 'h'>;
 
 function createJob(
   whole: Pick<Atlas, 'w' | 'h' | 'density'>,

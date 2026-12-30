@@ -38,8 +38,14 @@ const openWorker = () => new Worker(new URL('../art/bakery/bake-worker.ts', impo
 
 interface Bench {
   worker: Worker;
-  ticket: Ticket | null;
+  /** Những đơn đã giao mà chưa trả, đơn đang vẽ đứng đầu. */
+  tickets: Ticket[];
 }
+/**
+ * Giao sẵn mỗi luồng ngần này đơn. Giao từng đơn một thì vẽ xong lại phải chờ luồng chính hết bận mới có việc kế;
+ * giao nhiều quá thì đơn gấp tới sau phải đợi lâu.
+ */
+const TICKETS_PER_BENCH = 4;
 
 export class Bakery {
   private queue: Ticket[] = [];
@@ -53,15 +59,13 @@ export class Bakery {
     }
   }
   private openBench() {
-    const bench: Bench = { worker: openWorker(), ticket: null };
+    const bench: Bench = { worker: openWorker(), tickets: [] };
     bench.worker.onmessage = ({ data }: MessageEvent<WorkerReply>) => this.receive(bench, data);
     // luồng phụ hỏng (máy cũ, thiếu bộ nhớ) thì đóng nó, đơn đang dở quay lại hàng
     bench.worker.onerror = () => {
       bench.worker.terminate();
       this.benches = this.benches.filter(other => other !== bench);
-      if (bench.ticket) {
-        this.queue.unshift(bench.ticket);
-      }
+      this.queue.unshift(...bench.tickets);
       this.assign();
     };
     this.benches.push(bench);
@@ -88,19 +92,20 @@ export class Bakery {
     this.queue.splice(this.queue.indexOf(next), 1);
     return next;
   }
+  /** Chia đều: ai ít việc nhất nhận trước. */
   private assign() {
-    for (const bench of this.benches) {
-      if (bench.ticket) continue;
-      const ticket = this.takeNext();
-      if (!ticket) return;
-      bench.ticket = ticket;
+    while (this.queue.length) {
+      const [bench] = [...this.benches].sort((a, b) => a.tickets.length - b.tickets.length);
+      if (!bench || bench.tickets.length >= TICKETS_PER_BENCH) return;
+      const ticket = this.takeNext()!;
+      bench.tickets.push(ticket);
       const request: WorkerRequest = { id: ticket.id, order: ticket.order };
       bench.worker.postMessage(request);
     }
   }
-  private receive(bench: Bench, { pixels, width, height, layout, mob }: WorkerReply) {
-    const { ticket } = bench;
-    bench.ticket = null;
+  private receive(bench: Bench, { id, pixels, width, height, layout, mob }: WorkerReply) {
+    const ticket = bench.tickets.find(candidate => candidate.id === id);
+    bench.tickets = bench.tickets.filter(candidate => candidate !== ticket);
     this.assign();
     const canvas = pixels && canvasFromPixels(new Uint32Array(pixels), width, height);
     ticket?.onDone({ canvas, layout, mob });

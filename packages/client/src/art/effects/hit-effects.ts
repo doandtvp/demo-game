@@ -6,64 +6,6 @@ import { BLOOD_STOPS, paintField } from './color-field';
 import { createAnimation } from './effect-animation';
 import { drawShard, ROCK } from './effect-shapes';
 
-/** Tia lóe khi trúng đòn. */
-export const hitEffect = () =>
-  createAnimation({ w: 56, h: 56, frameCount: 7, duration: 0.17 }, (raster, i) => {
-    const t = i / 6;
-    const l = 8 + 19 * smooth(t * 1.7);
-    const w = 3.4 * (1 - t);
-    for (const [a, k] of [
-      [-0.6, 1],
-      [0.95, 0.62],
-      [2.54, 1],
-      [-2.2, 0.62],
-    ] as const) {
-      const s = t * l * 0.75;
-      for (let d = s; d < l * k; d += 0.5) {
-        const hw = w * (1 - (d - s) / (l * k - s + 0.1));
-        for (let q = -hw; q <= hw; q += 0.5) {
-          raster.dot(
-            28 + Math.cos(a) * d - Math.sin(a) * q,
-            28 + Math.sin(a) * d + Math.cos(a) * q,
-            Math.abs(q) < hw * 0.6 ? WHITE : rgb('#ffe9a8', 0.8),
-          );
-        }
-      }
-    }
-    if (t < 0.4) {
-      raster.ellipse(28, 28, 6 * (1 - t * 1.6), 6 * (1 - t * 1.6), [WHITE, WHITE, WHITE]);
-    }
-  });
-
-export const criticalHitEffect = () =>
-  createAnimation({ w: 92, h: 92, frameCount: 9, duration: 0.26 }, (raster, i) => {
-    const t = i / 8;
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * TAU + 0.2;
-      const len = (k % 2 ? 24 : 42) * smooth(t * 2);
-      const s = len * smooth(t * 1.3);
-      const w = (k % 2 ? 2 : 3.6) * (1 - t);
-      for (let d = s; d < len; d += 0.6) {
-        const hw = w * (1 - (d - s) / (len - s + 0.1));
-        for (let q = -hw; q <= hw; q += 0.6) {
-          raster.dot(
-            46 + Math.cos(a) * d - Math.sin(a) * q,
-            46 + Math.sin(a) * d + Math.cos(a) * q,
-            Math.abs(q) < hw * 0.5 ? WHITE : rgb('#ffce4a', 0.9),
-          );
-        }
-      }
-    }
-    if (t < 0.36) {
-      raster.ellipse(46, 46, 11 * (1 - t * 2), 11 * (1 - t * 2), [WHITE, WHITE, WHITE]);
-    }
-    for (let k = 0; k < 90; k++) {
-      const a = (k / 90) * TAU;
-      const q = 10 + 30 * smooth(t);
-      raster.dot(46 + Math.cos(a) * q, 46 + Math.sin(a) * q, rgb('#ffd870', 0.7 * (1 - t)));
-    }
-  });
-
 /** Vòng sóng loang sát đất. */
 export const shockwaveEffect = () =>
   createAnimation({ w: 120, h: 40, frameCount: 10, duration: 0.4 }, (raster, i) => {

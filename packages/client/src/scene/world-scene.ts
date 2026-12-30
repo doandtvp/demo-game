@@ -50,6 +50,8 @@ const SLOW_FRAMES_LIMIT = 150;
 /** Máy không có luồng phụ thì mỗi khung hình dành ngần này mili giây để vẽ trước hình. */
 const BAKE_BUDGET_MS = 6;
 
+const PREFETCH_REACH = 460;
+
 export class WorldScene extends Phaser.Scene {
   app!: App;
   zoom = 4;
@@ -341,7 +343,15 @@ export class WorldScene extends Phaser.Scene {
     if (ui.isBlocking && !(game instanceof NetGame)) return 0.25;
     return freezeMs > 0 ? 0.12 : 1;
   }
+  /** Tới gần cổng nào thì vẽ sẵn cảnh bên kia cổng ấy. */
+  private prefetchBeyondPortal() {
+    const portal = this.gameState.map.portals.find(({ x }) => Math.abs(x * TILE - this.playerX) < PREFETCH_REACH);
+    if (portal) {
+      this.landscape.prefetch(portal.to);
+    }
+  }
   private updateScenery(dt: number) {
+    this.prefetchBeyondPortal();
     const gust = 1 + 0.5 * Math.sin(this.clock * 0.37) + 0.3 * Math.sin(this.clock * 0.83);
     this.backdrop.update();
     this.ground.update(dt, gust);

@@ -3,7 +3,7 @@ import { mixColor, rgb } from '../drawing/colors';
 import { noise, seededRandom, smooth } from '../drawing/math';
 import { Painter } from '../drawing/painter';
 import type { Tones } from '../drawing/tones';
-import { ditherAt, paintPixels } from './dither';
+import { ditherAt, paintPixels } from '../drawing/dither';
 import { paintFoliage } from './foliage';
 
 /** Bề ngang một vòng lặp. Tần số nhiễu bên dưới đều là phân số của lũy thừa hai nên hai mép tự khớp. */

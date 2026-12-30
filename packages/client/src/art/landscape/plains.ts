@@ -1,7 +1,7 @@
 /** Đồng ruộng nhìn từ trên cao, lấp khoảng giữa chân rặng cây xa và mái nhà khi người chơi leo lên chỗ cao. */
 import { mixColor, rgb } from '../drawing/colors';
 import { hash2d, noise } from '../drawing/math';
-import { ditherAt, paintPixels } from './dither';
+import { ditherAt, paintPixels } from '../drawing/dither';
 import { STRIP_WIDTH } from './mountains';
 
 interface FieldColors {

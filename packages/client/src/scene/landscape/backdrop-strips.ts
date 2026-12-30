@@ -5,6 +5,7 @@ import { TILE } from '@ctl/shared';
 import type { Landscape, SkyMark, Strip } from '../../art/landscape/landscape';
 import { SKY_KEY } from '../../art/bakery/orders';
 import { PRIORITY } from '../bakery';
+import { sceneryKey } from '../texture-keys';
 import type { TextureOrders } from '../texture-orders';
 import type { SceneImage } from '../scene-kit';
 import type { WorldScene } from '../world-scene';
@@ -50,7 +51,7 @@ export class BackdropStrips {
     });
   }
   private request(map: MapDef, name: string, onReady: (key: string) => void) {
-    const key = this.scene.sceneryTextures.markUsed(`scenery_${map.id}_${name}`);
+    const key = this.scene.sceneryTextures.markUsed(sceneryKey(map.id, name));
     this.orders.request(key, { kind: 'scenery', map: map.id, key: name }, PRIORITY.scenery, () => onReady(key));
   }
   destroy() {

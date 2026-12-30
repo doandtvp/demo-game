@@ -39,6 +39,9 @@ packages/shared/src    luật chơi và nội dung. KHÔNG được biết tới
 packages/client/src    hình, tiếng, giao diện
   app/                 nối mọi thứ lại, lưu máy, chạy nền
   art/                 vẽ hình bằng code, không đụng tới Phaser hay giao diện
+    drawing/           bút vẽ: Painter là bút mới, PaintedRaster chuyển lệnh của bút cũ (Raster) sang bút mới
+    landscape/         cảnh vẽ theo cách mới, maps/ mỗi bản đồ một file; environment/ là cảnh cũ, vẽ lại hết thì xóa
+    bakery/            đơn hàng cho xưởng vẽ và luồng phụ
   scene/               Phaser: đưa trạng thái game lên màn hình
   effects/             diễn chiêu thức, số sát thương
   ui/                  giao diện DOM: hud/ panels/ notices/ social/ title/
@@ -140,6 +143,11 @@ Khai mã mới trong `core/types.ts` trước, rồi chạy `npm run typecheck`:
 - Vẽ bản đồ có hạt giống cố định: thêm bớt một lần gọi số ngẫu nhiên ở giữa là đổi hết cảnh phía sau. Chi tiết mới thì vẽ sau cùng.
 - Trong `BodyPainter.paint` và các hàm vẽ quái, thứ tự gọi là thứ tự lớp trước sau.
 - Hình tĩnh của giao diện đi qua `cachedImage()`. Vẽ mỗi khung hình thì không cấp phát mới; giữ khung hình dưới 17 ms ở `measure/frame-rate`.
+
+- **Hình mới vẽ bằng `Painter`:** 2 điểm ảnh cho một đơn vị game, bảy sắc độ mỗi chất liệu (`tones`), vẽ xong mỗi bộ phận thì gọi `endPart`. Đừng viết thêm hình bằng `Raster` hay `PixelCanvas`.
+- **Mười luật hình ảnh** ở mục 2 của `docs/06-ke-hoach-dai-tu-hinh-anh.md` là bắt buộc.
+- **Hình vẽ ở luồng phụ:** thêm loại hình nặng thì thêm một dòng vào `BakeOrder` trong `art/bakery/orders.ts`, rồi đặt qua `TextureOrders`. Mã trong `art/` không được dùng `document` hay `window`; tạo tấm vẽ bằng `createCanvas`.
+- **Vẽ lại một bản đồ:** một file trong `art/landscape/maps/`, một dòng trong `map-landscapes.ts`. Bậc nhảy nào cũng phải có đồ vật đỡ (mái nhà, cành cây, giàn phơi), khóa của mỗi hình là duy nhất trong bản đồ. Xem bằng `view/place`.
 
 ## 8. Test
 

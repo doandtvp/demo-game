@@ -109,6 +109,10 @@ export class PlayerView {
         .fillRect(left + i * CHARGE_SPACING + 1, y + 5, 2, 2);
     }
   }
+  /** Nhát chém vừa trúng ai đó. */
+  feelImpact(seconds: number) {
+    this.actor.holdForImpact(seconds);
+  }
   private updateActor(x: number, y: number, dt: number) {
     const game = this.scene.gameState;
     const { motion, character, tribulation } = game;

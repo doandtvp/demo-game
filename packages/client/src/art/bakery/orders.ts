@@ -1,9 +1,10 @@
 /** Những món xưởng vẽ nhận làm. Đơn hàng chỉ gồm chữ và số để gửi được sang luồng phụ. */
 import { MAPS } from '@ctl/shared';
-import type { MapId, Rank } from '@ctl/shared';
+import type { ClassId, MapId, Rank } from '@ctl/shared';
 import { bakeHeroClip } from '../characters/hero/hero-atlas';
 import type { ClipName } from '../characters/hero/hero-clips';
 import type { HeroLook } from '../characters/hero/hero-look';
+import { bakeTrails } from '../characters/hero/weapon-trails';
 import { bakeNpc } from '../characters/npcs/npc-atlas';
 import type { NpcArtKey } from '../characters/npcs/npc-atlas';
 import type { Atlas, AtlasFrame } from '../drawing/atlas';
@@ -17,6 +18,7 @@ import type { ArtMobId } from '../mobs/mob-table';
 
 export type BakeOrder =
   | { kind: 'hero'; look: HeroLook; clip: ClipName }
+  | { kind: 'trail'; classId: ClassId }
   | { kind: 'npc'; id: NpcArtKey }
   | { kind: 'mob'; id: ArtMobId; rank: Rank }
   | { kind: 'chunk'; map: MapId; x: number; y: number }
@@ -66,6 +68,10 @@ export function createTask(order: BakeOrder): BakeTask {
   switch (order.kind) {
     case 'hero': {
       const job = bakeHeroClip(order.look, order.clip);
+      return { step: ms => job.step(ms), result: () => fromAtlas(job.atlas!) };
+    }
+    case 'trail': {
+      const job = bakeTrails(order.classId);
       return { step: ms => job.step(ms), result: () => fromAtlas(job.atlas!) };
     }
     case 'npc': {

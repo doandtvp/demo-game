@@ -8,13 +8,10 @@ import { heroStillAtlas } from '../art/characters/hero/hero-atlas';
 import { HERO_CLIPS } from '../art/characters/hero/hero-clips';
 import type { ClipName } from '../art/characters/hero/hero-clips';
 import type { HeroLook } from '../art/characters/hero/hero-look';
-import { bakeTrails } from '../art/characters/hero/weapon-trails';
 import { PRIORITY } from './bakery';
 import type { Bakery, BakeHandle } from './bakery';
 import { dropTexture, ensureAtlasTexture } from './scene-kit';
 import { storeBaked } from './texture-orders';
-
-type TrailFrames = ReturnType<typeof bakeTrails>['firstFrames'];
 
 /** Bộ nào không ai mặc suốt ngần này giây thì bỏ hình: khu đông người đổi đồ liên tục. */
 const UNWORN_SECONDS = 120;
@@ -32,11 +29,13 @@ interface Outfit {
 
 const outfitKey = ({ classId, robe, weapon, shadow }: HeroLook) =>
   `hero_${classId}_${robe}_${weapon}${shadow ? '_s' : ''}`;
+export const trailTexture = (classId: ClassId) => `trail_${classId}`;
 const clipKey = (outfit: string, clip: ClipName | 'still') => `${outfit}:${clip}`;
 
 export class Wardrobe {
   private outfits = new Map<string, Outfit>();
-  private trailFrames = new Map<ClassId, TrailFrames>();
+  /** Những phái đã đặt vẽ vệt vũ khí. */
+  private trails = new Set<ClassId>();
   constructor(
     private scene: Phaser.Scene,
     private bakery: Bakery,
@@ -120,13 +119,12 @@ export class Wardrobe {
   }
 
   // ---------- Vệt vũ khí ----------
-  /** Khung đầu của vệt kiếm ứng với từng đoạn hoạt ảnh. */
-  trailFramesOf(classId: ClassId): TrailFrames {
-    const known = this.trailFrames.get(classId);
-    if (known) return known;
-    const { atlas, firstFrames } = bakeTrails(classId);
-    ensureAtlasTexture(this.scene, 'trail_' + classId, atlas);
-    this.trailFrames.set(classId, firstFrames);
-    return firstFrames;
+  /** Đặt vẽ vệt vũ khí của một phái; xong thì hình nằm trong kho dưới tên trailTexture. */
+  prepareTrail(classId: ClassId) {
+    if (this.trails.has(classId)) return;
+    this.trails.add(classId);
+    this.bakery.order({ kind: 'trail', classId }, PRIORITY.nearby, baked =>
+      storeBaked(this.scene, trailTexture(classId), baked),
+    );
   }
 }

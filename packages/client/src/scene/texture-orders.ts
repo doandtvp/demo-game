@@ -55,11 +55,15 @@ export class TextureOrders {
       this.waiting.set(key, { handle, priority, callbacks });
     }
   }
-  cancelAll() {
-    for (const { handle } of this.waiting.values()) {
-      handle.cancel();
+  /** Thôi chờ. Hình nào isKept bảo giữ thì xưởng vẫn vẽ nốt cho vào kho, chỉ là không báo ai nữa. */
+  cancelAll(isKept: (key: string) => boolean = () => false) {
+    for (const [key, { handle, callbacks }] of this.waiting) {
+      callbacks.length = 0;
+      if (!isKept(key)) {
+        handle.cancel();
+        this.waiting.delete(key);
+      }
     }
-    this.waiting.clear();
   }
   /** Còn thiếu hình nào phải thấy ngay lúc vừa vào vùng không. */
   get isMissingScenery() {

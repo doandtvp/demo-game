@@ -1,6 +1,10 @@
 /** Cảnh vẽ theo cách mới của một bản đồ: ghép phông nền, mặt đất, đồ vật và cỏ. */
-import type { MapDef } from '@ctl/shared';
+import type { MapDef, MapId } from '@ctl/shared';
+import { SKY_KEY } from '../../art/bakery/orders';
 import type { Landscape } from '../../art/landscape/landscape';
+import { MAP_LANDSCAPES } from '../../art/landscape/map-landscapes';
+import { PRIORITY } from '../bakery';
+import { isSceneryKey, sceneryKey } from '../texture-keys';
 import { TextureOrders } from '../texture-orders';
 import type { WorldScene } from '../world-scene';
 import { BackdropStrips } from './backdrop-strips';
@@ -10,17 +14,31 @@ import { TerrainView } from './terrain-view';
 
 export class LandscapeView {
   private orders: TextureOrders;
+  private prefetched: MapId | null = null;
   private backdrop: BackdropStrips;
   private terrain: TerrainView;
   private objects: SceneObjects;
   private grass: GrassField;
   private current: Landscape | null = null;
-  constructor(scene: WorldScene) {
+  constructor(private scene: WorldScene) {
     this.orders = new TextureOrders(scene, scene.bakery);
     this.backdrop = new BackdropStrips(scene, this.orders);
     this.terrain = new TerrainView(scene, this.orders);
     this.objects = new SceneObjects(scene, this.orders);
     this.grass = new GrassField(scene, this.orders);
+  }
+
+  /** Đặt vẽ sẵn cảnh của vùng sắp tới, để lúc bước sang không phải chờ. */
+  prefetch(map: MapId) {
+    const landscape = MAP_LANDSCAPES[map];
+    if (!landscape || this.prefetched === map) return;
+    this.prefetched = map;
+    const { sceneryTextures } = this.scene;
+    const { skyMarks, strips, objects } = landscape;
+    for (const name of [SKY_KEY, ...[...skyMarks, ...strips, ...objects].map(({ key }) => key)]) {
+      const key = sceneryTextures.reserve(map, sceneryKey(map, name));
+      this.orders.request(key, { kind: 'scenery', map, key: name }, PRIORITY.later, () => {});
+    }
   }
 
   build(map: MapDef, landscape: Landscape) {
@@ -35,7 +53,8 @@ export class LandscapeView {
   }
   destroy() {
     this.current = null;
-    this.orders.cancelAll();
+    // cảnh đặt trước cho vùng sắp tới thì cứ vẽ tiếp, mảnh đất của vùng cũ thì bỏ
+    this.orders.cancelAll(isSceneryKey);
     for (const part of [this.backdrop, this.terrain, this.objects, this.grass]) {
       part.destroy();
     }

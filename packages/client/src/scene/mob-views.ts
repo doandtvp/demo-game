@@ -51,6 +51,8 @@ export interface MobView {
   hasOwnSheet: boolean;
   animation: MobAnimation;
   flashTimer: number;
+  /** Vừa trúng đòn: khựng và rung tại chỗ thêm bấy nhiêu giây. */
+  holdTimer: number;
   /** Phần máu đang hiện trên thanh, tụt dần theo máu thật. */
   shownHp: number;
   facing: number;
@@ -167,6 +169,7 @@ export class MobViews {
       ).setDepth(44),
       animation: createMobAnimation(mob.state),
       flashTimer: 0,
+      holdTimer: 0,
       shownHp: mob.hp / mob.stats.hp,
       facing: mob.face,
       x: 0,
@@ -245,7 +248,8 @@ export class MobViews {
       view.label.setVisible(false);
       return;
     }
-    this.drawBody(mob, view, this.nextFrame(mob, view, dt), dt);
+    view.holdTimer = Math.max(0, view.holdTimer - dt);
+    this.drawBody(mob, view, this.nextFrame(mob, view, view.holdTimer > 0 ? 0 : dt), dt);
     drawRestraint(this.scene, mob, view);
     leakStatusParticles(this.scene, mob, view, dt);
     view.aura
@@ -304,7 +308,8 @@ export class MobViews {
     const turn = Math.abs(view.facing) < 0.3 ? 0.3 * Math.sign(view.facing || mob.face) : view.facing;
     // quái nổ phồng to dần trước khi nổ
     const swell = style === 'bomb' && isWindingUp ? 1 + animation.stateTime * 0.45 : 1;
-    const tremble = isWindingUp ? Math.sin(this.scene.clock * 60) * (swell > 1 ? 1.6 : 0.7) : 0;
+    const shiver = Math.sin(this.scene.clock * 90) * (view.holdTimer > 0 ? 1.5 : 0);
+    const tremble = isWindingUp ? Math.sin(this.scene.clock * 60) * (swell > 1 ? 1.6 : 0.7) : shiver;
     const appear = spawnProgress(mob);
     sprite
       .setPosition(x + tremble, y + 0.5)
