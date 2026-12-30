@@ -1,26 +1,39 @@
 /** Tô hiệu ứng theo cường độ: mỗi điểm một số, đối chiếu bảng màu từ nóng tới nguội. */
 import { rgb } from '../drawing/colors';
 import { WHITE } from '../drawing/palette';
-import type { Raster } from '../drawing/raster';
+import type { PixelFrame } from '../drawing/atlas';
 
-/** Tô theo hàm cường độ: 0 là trong suốt, các ngưỡng lấy màu theo bảng (nóng nhất đứng đầu). */
+/** Các ngưỡng cường độ và màu của chúng, nóng nhất đứng đầu. */
+export type ColorStops = readonly (readonly [threshold: number, color: number])[];
+
+/** Tô theo hàm cường độ: 0 là trong suốt. density là số điểm ảnh cho một đơn vị game của tấm đang tô. */
 export function paintField(
-  raster: Raster,
+  { pixels, w, h }: PixelFrame,
   heatAt: (x: number, y: number) => number,
-  stops: readonly (readonly [number, number])[],
+  stops: ColorStops,
+  density = 1,
 ) {
-  for (let y = 0; y < raster.h; y++) {
-    for (let x = 0; x < raster.w; x++) {
-      const heat = heatAt(x, y);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const heat = heatAt(x / density, y / density);
       for (const [threshold, color] of stops) {
         if (heat >= threshold) {
-          raster.pixels[y * raster.w + x] = color;
+          pixels[y * w + x] = color;
           break;
         }
       }
     }
   }
 }
+
+/** Không màu, để nhuốm được bằng tint: càng vào trong càng xám nên màu nhuốm càng đậm. */
+export const NEUTRAL_STOPS: ColorStops = [
+  [0.8, WHITE],
+  [0.55, rgb('#ececec', 0.92)],
+  [0.34, rgb('#c4c4c4', 0.78)],
+  [0.16, rgb('#8c8c8c', 0.55)],
+  [0.05, rgb('#606060', 0.26)],
+];
 
 export const FIRE_STOPS = [
   [0.86, rgb('#fffbe0')],

@@ -6,7 +6,7 @@ import { WHITE } from '../drawing/palette';
 import type { Raster } from '../drawing/raster';
 import { FIRE_STOPS, ICE_STOPS, LEAF_STOPS, paintField } from './color-field';
 import { createAnimation } from './effect-animation';
-import { drawBlade, drawShard, ROCK } from './effect-shapes';
+import { drawShard, ROCK } from './effect-shapes';
 
 const GOLD_STOPS = [
   [0.84, rgb('#fffef0')],
@@ -17,37 +17,6 @@ const GOLD_STOPS = [
 ] as const;
 const CORE_BLADE: Ramp = ramp('#d8902c', '#ffe48a', '#fffdf0');
 const CORE_PLATE: Ramp = ramp('#b8741c', '#ffcf58', '#fff8d0');
-
-/** Kiếm Đan: thanh kiếm vàng khổng lồ bổ xuống từ trên cao, cắm đất rồi tan thành tia. */
-export const coreSwordEffect = () =>
-  createAnimation({ w: 190, h: 220, frameCount: 18, duration: 0.72, originY: 210 / 220 }, (raster, i) => {
-    const t = i / 17;
-    const fall = smooth(t / 0.2);
-    const fade = 1 - smooth((t - 0.55) / 0.45);
-    const tipY = 210 - (1 - fall) * 130;
-    paintField(
-      raster,
-      (x, y) => {
-        const aside = Math.abs(x - 95);
-        const column = y < tipY ? (1 - aside / (22 - 12 * t)) * (0.35 + 0.5 * (y / tipY)) * fade : 0;
-        const spread = smooth((t - 0.16) / 0.3) * 92;
-        const height = (210 - y) / (8 + 26 * fade);
-        const burst = spread > 2 && aside < spread ? (1 - aside / spread) * (1.05 - height) * fade : 0;
-        return Math.max(column, burst) + (noise(x * 0.12, y * 0.05 - t * 9) - 0.5) * 0.24 * fade;
-      },
-      GOLD_STOPS,
-    );
-    drawBlade(raster, 95, tipY, 128, 11, CORE_BLADE, fade);
-    if (t < 0.18) return;
-    const since = (t - 0.18) / 0.82;
-    for (let k = 0; k < 14; k++) {
-      const angle = -0.25 - hash2d(k, 2) * 2.64;
-      const distance = 20 + (46 + hash2d(k, 7) * 40) * smooth(since * 1.6);
-      const x = 95 + Math.cos(angle) * distance;
-      const y = 206 + Math.sin(angle) * distance;
-      raster.line(x, y, x + Math.cos(angle) * 9, y + Math.sin(angle) * 9, withAlpha(WHITE, fade), 2);
-    }
-  });
 
 /** Mỗi hệ một đoạn mười khung trong cùng tấm hình: Kim, Thủy, Mộc, Hỏa, Thổ. */
 export const ELEMENT_BURST_FRAMES = 10;

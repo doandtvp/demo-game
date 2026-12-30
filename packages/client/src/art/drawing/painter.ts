@@ -394,6 +394,18 @@ export class Painter {
     return this;
   }
 
+  /** Xóa những chỗ đã vẽ mà `isGone` nhận: phần chìm dưới đất, phần đang tan. Tọa độ theo đơn vị game. */
+  erase(isGone: (x: number, y: number) => boolean) {
+    const { pixelWidth: w, tones, density } = this;
+    for (let index = 0; index < tones.length; index++) {
+      if (tones[index] && isGone((index % w) / density, Math.floor(index / w) / density)) {
+        tones[index] = 0;
+        this.colors[index] = 0;
+      }
+    }
+    return this;
+  }
+
   // ---------- Lấy hình ra ----------
   /** Màu thật của từng điểm ảnh, ghi vào `target`. */
   resolve(target: Uint32Array) {
@@ -402,6 +414,20 @@ export class Painter {
       target[index] = tones[index] ? this.colorAt(index) : 0;
     }
     return target;
+  }
+  /** Đặt hình đè lên một tấm đã có màu, chỗ chưa vẽ thì giữ nguyên tấm dưới. opacity từ 0 tới 1. */
+  drawOnto(target: Uint32Array, opacity = 1) {
+    const { tones } = this;
+    for (let index = 0; index < tones.length; index++) {
+      if (!tones[index]) continue;
+      const color = this.colorAt(index);
+      const alpha = (color >>> 24) * opacity;
+      const below = target[index] >>> 24;
+      const shown = alpha + below * (1 - alpha / 255);
+      if (shown < 1) continue;
+      const mixed = below ? mixColor(target[index], color, alpha / shown) : color;
+      target[index] = ((mixed & 0xffffff) | (Math.round(shown) << 24)) >>> 0;
+    }
   }
   toCanvas(): HTMLCanvasElement {
     const { pixelWidth, pixelHeight } = this;

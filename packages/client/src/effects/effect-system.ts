@@ -4,9 +4,12 @@ import type { EffectAnimation } from '../art/effects/effect-animation';
 import { CORE_EFFECTS, effectAnimation, LATE_EFFECTS } from '../art/effects/effect-library';
 import type { EffectId } from '../art/effects/effect-library';
 import type { ParticleName } from '../art/environment/particle-sprites';
+import { PRIORITY } from '../scene/bakery';
+import type { Bakery } from '../scene/bakery';
 import { ensureAtlasTexture } from '../scene/scene-kit';
 import type { SceneImage } from '../scene/scene-kit';
 import { effectTexture, particleTexture } from '../scene/texture-keys';
+import { storeBaked } from '../scene/texture-orders';
 
 export interface EffectOptions {
   tint?: number;
@@ -117,21 +120,18 @@ export class EffectSystem {
   amount = 1;
   /** Độ cao mặt đất gần nhất bên dưới một điểm, để hạt nảy lên thay vì chui xuống đất. */
   floorBelow: (x: number, y: number) => number = () => Infinity;
-  constructor(private scene: Phaser.Scene) {
+  constructor(
+    private scene: Phaser.Scene,
+    bakery: Bakery,
+  ) {
     for (const effect of CORE_EFFECTS) {
       this.textureOf(effect);
     }
-  }
-  private bakeQueue = [...LATE_EFFECTS];
-  /** Nướng dần các hiệu ứng nặng, mỗi khung hình một ít. */
-  bakeSome(ms: number) {
-    const effect = this.bakeQueue[0];
-    if (effect && effectAnimation(effect).step(ms)) {
-      this.textureOf(effect);
-      this.bakeQueue.shift();
+    for (const id of LATE_EFFECTS) {
+      bakery.order({ kind: 'effect', id }, PRIORITY.later, baked => storeBaked(scene, effectTexture(id), baked));
     }
   }
-  /** Khóa ảnh của một hoạt ảnh, bảo đảm đã sẵn sàng. */
+  /** Khóa ảnh của một hoạt ảnh. Xưởng vẽ chưa kịp giao thì vẽ ngay tại chỗ. */
   textureOf(effect: EffectId) {
     const key = effectTexture(effect);
     if (!this.scene.textures.exists(key)) {

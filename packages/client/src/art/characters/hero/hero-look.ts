@@ -42,7 +42,7 @@ export const CLASS_LOOKS: Record<ClassId, ClassLook> = {
     ],
     sash: ramp('#8f2f2c', '#cf4a40', '#f0806c'),
     whiteRobeCollar: '#5d86c8',
-    trail: { light: ['#4ab0ff', '#c8f0ff'], strong: ['#ffb84a', '#ffe9a8'] },
+    trail: { light: ['#4ab0ff', '#c8f0ff'], strong: ['#2f7ce0', '#e4f8ff'] },
   },
   phap: {
     weapon: 'staff',

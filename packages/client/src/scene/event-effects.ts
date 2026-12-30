@@ -118,6 +118,12 @@ function showHit(scene: WorldScene, event: EventOf<'damage'>) {
     scale: crit ? 0.85 : 0.8,
     tint: elemental ? 0xc0ffc8 : 0xffffff,
   });
+  const { wound } = CLASS_EFFECTS[gameState.character.classId];
+  if (wound) {
+    const side = Math.random() < 0.5 ? 1 : -1;
+    const scale = crit ? 0.5 : 0.34;
+    effects.play(wound, hitX, hitY, { rotation: side * (0.35 + Math.random() * 0.6), scale, duration: 0.3, depth: 41 });
+  }
   effects.burst('spark', hitX, hitY, crit ? 12 : 4, crit ? 190 : 130, {
     tint: crit ? 0xffd23a : 0xffffff,
     additive: true,
@@ -160,6 +166,7 @@ function showPlayerHurt(scene: WorldScene, { x, y, amount }: EventOf<'damage'>) 
     peakScale: 1.5,
   });
   scene.camera.shake(0.42);
+  scene.player.sparkAura();
   scene.player.actor.squash(-2.4);
   effects.play('hit', me.x, me.y - 16, { tint: 0xff7070 });
   effects.burst('spark', me.x, me.y - 16, 7, 120, { tint: 0xff5a5a, additive: true });

@@ -33,6 +33,7 @@ import { PlayerView } from './player-view';
 import { RemotePlayers } from './remote-players';
 import { ensureTexture, groundBelow } from './scene-kit';
 import { SceneryTextures } from './scenery-textures';
+import { SceneDim } from './scene-dim';
 import { ScreenFlash } from './screen-flash';
 import { ShotViews } from './shot-views';
 import { SpeechBubbles } from './speech-bubbles';
@@ -72,6 +73,7 @@ export class WorldScene extends Phaser.Scene {
   private curtain!: Curtain;
   camera!: CameraRig;
   flash!: ScreenFlash;
+  private dim!: SceneDim;
   /** Nét vẽ lại mỗi khung hình: thanh máu, dấu cảnh báo. */
   overlay!: Phaser.GameObjects.Graphics;
 
@@ -114,13 +116,16 @@ export class WorldScene extends Phaser.Scene {
   create() {
     this.loadTextures(drawPropSprites(), propTexture);
     this.loadTextures(drawParticleSprites(), particleTexture);
-    this.effects = new EffectSystem(this);
+    this.effects = new EffectSystem(this, this.bakery);
     this.effects.floorBelow = (x, y) => this.floorBelow(x, y);
     this.spells = new SpellEffects({
       effects: this.effects,
       playerPosition: this.followPlayer,
       shake: strength => this.camera.shake(strength),
       flash: (strength, color) => this.flash.playIfStronger(strength, color),
+      kick: (x, y) => this.camera.recoil(x, y),
+      dim: (strength, seconds) => this.dim.play(strength, seconds),
+      pressGrass: (x, y, reach, direction) => this.landscape.pressGrass(x, y, reach, direction),
       after: (ms, action) => this.afterOnThisMap(ms, action),
       findHazard: (kind, x) =>
         this.gameState.hazards.find(hazard => hazard.kind === kind && Math.abs(hazard.x - x) < 2),
@@ -132,6 +137,7 @@ export class WorldScene extends Phaser.Scene {
     this.overlay = this.add.graphics().setDepth(45);
     this.camera = new CameraRig(this);
     this.flash = new ScreenFlash(this);
+    this.dim = new SceneDim(this);
     this.curtain = new Curtain(this);
 
     this.player = new PlayerView(this);
@@ -216,6 +222,7 @@ export class WorldScene extends Phaser.Scene {
   private layoutScreen() {
     this.backdrop.layout();
     this.flash.layout();
+    this.dim.layout();
   }
   setLowEffects(isLow: boolean) {
     this.effects.amount = isLow ? LOW_EFFECTS_AMOUNT : 1;
@@ -290,7 +297,6 @@ export class WorldScene extends Phaser.Scene {
     const dt = Math.min(0.05, ms / 1000);
     this.clock += dt;
     this.bakery.workHere(BAKE_BUDGET_MS);
-    this.effects.bakeSome(BAKE_BUDGET_MS / 2);
     const { game } = this.app;
     if (!game) return;
     if (this.builtMapId !== game.map.id) {
@@ -326,6 +332,7 @@ export class WorldScene extends Phaser.Scene {
     this.guideArrow.update();
     this.updateScenery(dt);
     this.flash.update(dt);
+    this.dim.update(actionDt);
     this.curtain.update(dt, this.landscape.isReady);
     // sau khi mọi người đã báo đang mặc gì, không thì gỡ nhầm bộ đang mặc
     this.wardrobe.discardUnworn(dt);

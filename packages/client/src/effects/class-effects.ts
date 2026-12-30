@@ -35,6 +35,8 @@ interface ClassEffects {
   /** Phái có chiêu hóa thân (`form` trong bảng chiêu) thì có dòng này. */
   form?: Aura;
   swing: (spells: SpellEffects, swing: Swing) => void;
+  /** Vết riêng của phái trên người trúng đòn, vẽ thêm vào chớp chung. */
+  wound?: EffectId;
 }
 
 export const CLASS_EFFECTS: Record<ClassId, ClassEffects> = {
@@ -42,15 +44,15 @@ export const CLASS_EFFECTS: Record<ClassId, ClassEffects> = {
   kiem: {
     color: SKY,
     guard: { bubble: 0xffffff, orbiter: 'orbitingSword', spark: SKY },
+    wound: 'slashBloom',
     swing(spells, { combo, origin, face, isMine, onGround }) {
       if (combo !== 2) return;
       const { x, y } = origin;
       const alpha = isMine ? 1 : 0.6;
       spells.stage.effects.play('swordSweep', x + face * 10, y - 17, {
-        tint: GOLD,
+        tint: 0xcdf0ff,
         scaleX: face,
         delay: 0.09,
-        duration: 0.2,
         alpha,
       });
       if (isMine && onGround) {

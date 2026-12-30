@@ -1,32 +1,38 @@
 /** Va chạm: tia trúng đòn, dậm đất, đỡ đòn. */
 import { rgb, withAlpha } from '../drawing/colors';
 import { hash2d, noise, smooth, TAU } from '../drawing/math';
+import { ART_DENSITY } from '../drawing/painter';
 import { WHITE } from '../drawing/palette';
-import { BLOOD_STOPS, paintField } from './color-field';
-import { createAnimation } from './effect-animation';
+import { BLOOD_STOPS, NEUTRAL_STOPS, paintField } from './color-field';
+import { createAnimation, createPixelAnimation } from './effect-animation';
 import { drawShard, ROCK } from './effect-shapes';
 
-/** Vòng sóng loang sát đất. */
+/** Vòng sóng loang sát đất: vành trước sắc và sáng, phía trong một vành mảnh đuổi theo, đứt dần khi sắp tan. */
 export const shockwaveEffect = () =>
-  createAnimation({ w: 120, h: 40, frameCount: 10, duration: 0.4 }, (raster, i) => {
-    const t = i / 9;
-    const d = 10 + 47 * (1 - (1 - t) ** 2.4);
-    for (let k = 0; k < 300; k++) {
-      const a = (k / 300) * TAU;
-      for (let q = 0; q < 4; q++) {
-        const distance = d - q * (1.6 + t);
-        if (distance > 0) {
-          raster.dot(
-            60 + Math.cos(a) * distance,
-            20 + Math.sin(a) * distance * 0.31,
-            withAlpha(WHITE, (1 - t) * (1 - q * 0.26)),
-          );
-        }
-      }
-    }
+  createPixelAnimation({ w: 122, h: 42, frameCount: 14, duration: 0.4 }, (frame, i) => {
+    const t = (i + 0.5) / 14;
+    const reach = 0.16 + 0.82 * (1 - (1 - t) ** 2.4);
+    const fade = 1 - t ** 1.6;
+    paintField(
+      frame,
+      (x, y) => {
+        const dx = (x - 61) / 59;
+        const dy = (y - 21) / 18.4;
+        const distance = Math.hypot(dx, dy);
+        const behind = reach - distance;
+        if (behind < -0.02 || behind > 0.34) return 0;
+        const angle = Math.atan2(dy, dx) / TAU + 0.5;
+        if (noise(angle * 60, distance * 9, 60) < (t - 0.4) * 1.45) return 0;
+        const front = 1.08 - Math.abs(behind) / (0.085 * (1 - t * 0.55));
+        const follower = t > 0.16 ? 0.62 - Math.abs(behind - 0.2) / 0.05 : 0;
+        const haze = behind > 0 ? 0.24 * (1 - behind / 0.34) * (1 - t * 1.9) : 0;
+        return Math.max(front, follower, haze) * fade;
+      },
+      NEUTRAL_STOPS,
+      ART_DENSITY,
+    );
   });
 
-/** Lá chắn khí. */
 /** Sóng âm: vòng tròn mảnh nở ra, đứt nét dần. */
 export const soundWaveEffect = () =>
   createAnimation({ w: 200, h: 200, frameCount: 12, duration: 0.55 }, (raster, i) => {

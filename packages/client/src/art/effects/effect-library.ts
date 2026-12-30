@@ -35,7 +35,6 @@ import {
   sunArrowEffect,
 } from './bow-effects';
 import {
-  coreSwordEffect,
   elementBurstEffect,
   ghostClawEffect,
   orbitingGhostEffect,
@@ -89,20 +88,32 @@ import {
 import {
   fallingSwordEffect,
   flyingSwordEffect,
+  goldenSwordEffect,
+  greatSwordEffect,
   orbitingSwordEffect,
+  plantedSwordEffect,
   spiritSwordEffect,
-  swordDomainEffect,
-  swordPillarEffect,
-  swordStreakEffect,
   swordSweepEffect,
   swordWaveEffect,
 } from './sword-effects';
+import {
+  cloudBankEffect,
+  goldenCoreEffect,
+  goldenImpactEffect,
+  groundScarEffect,
+  inkStrokeEffect,
+  mirrorSlashEffect,
+  skyLightEffect,
+  slashBloomEffect,
+  swordDomainEffect,
+  swordImpactEffect,
+  swordSignEffect,
+} from './sword-scene-effects';
 import { birdEffect, butterflyEffect, grassEffect } from './wildlife-effects';
 import { dustEffect, gustEffect, tornadoEffect } from './wind-effects';
 
 /** Cần có ngay khi vào game. */
 const CORE_BUILDERS = {
-  swordWave: swordWaveEffect,
   swordSweep: swordSweepEffect,
   fireball: fireballEffect,
   explosion: explosionEffect,
@@ -122,7 +133,6 @@ const CORE_BUILDERS = {
   dust: dustEffect,
   groundSlam: groundSlamEffect,
   portal: portalEffect,
-  spiritSword: spiritSwordEffect,
   orbitingSword: orbitingSwordEffect,
   lightBeam: lightBeamEffect,
   iceBlock: iceBlockEffect,
@@ -134,16 +144,26 @@ const CORE_BUILDERS = {
   musicNote: musicNoteEffect,
 };
 
-/** Nướng dần trong lúc chơi. */
+/** Xưởng vẽ làm dần trong lúc chơi. */
 const LATE_BUILDERS = {
+  swordWave: swordWaveEffect,
+  spiritSword: spiritSwordEffect,
   foxfire: foxfireEffect,
   webShot: webShotEffect,
   bloodShot: bloodShotEffect,
   crescent: crescentEffect,
   flyingSword: flyingSwordEffect,
   swordDomain: swordDomainEffect,
-  swordPillar: swordPillarEffect,
-  swordStreak: swordStreakEffect,
+  swordSign: swordSignEffect,
+  plantedSword: plantedSwordEffect,
+  greatSword: greatSwordEffect,
+  swordImpact: swordImpactEffect,
+  mirrorSlash: mirrorSlashEffect,
+  cloudBank: cloudBankEffect,
+  skyLight: skyLightEffect,
+  inkStroke: inkStrokeEffect,
+  slashBloom: slashBloomEffect,
+  groundScar: groundScarEffect,
   tornado: tornadoEffect,
   meteor: meteorEffect,
   meteorImpact: meteorImpactEffect,
@@ -179,7 +199,9 @@ const LATE_BUILDERS = {
   shadowChains: shadowChainsEffect,
   chainBind: chainBindEffect,
   reaper: reaperEffect,
-  coreSword: coreSwordEffect,
+  goldenCore: goldenCoreEffect,
+  goldenSword: goldenSwordEffect,
+  goldenImpact: goldenImpactEffect,
   elementBurst: elementBurstEffect,
   shatter: shatterEffect,
   starArrow: starArrowEffect,

@@ -3,9 +3,7 @@ import { ramp, withAlpha } from '../drawing/colors';
 import type { Ramp } from '../drawing/colors';
 import type { Raster } from '../drawing/raster';
 
-export const EFFECT_GOLD: Ramp = ramp('#a06a24', '#f0be58', '#fff4c0');
-
-export const SPIRIT_BLADE: Ramp = ramp('#5a9ad8', '#c8f0ff', '#ffffff');
+const EFFECT_GOLD: Ramp = ramp('#a06a24', '#f0be58', '#fff4c0');
 
 export const ROCK: Ramp = ramp('#3a3448', '#6c6480', '#a8a0bc');
 

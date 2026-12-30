@@ -11,6 +11,7 @@ import { THE_TU_CASTS } from './casts/the-tu';
 import type { SpellEffects } from './spell-effects';
 
 const CIRCLE_SCALES = { small: 0.46, big: 0.72, huge: 0.95 };
+const SIGN_SCALES = { small: 0.6, big: 0.9, huge: 1.25 };
 
 const CAST_STYLES: CastStyles = {
   ...KIEM_TU_CASTS,
@@ -23,7 +24,11 @@ const CAST_STYLES: CastStyles = {
 
 export function playCast(spells: SpellEffects, cast: Cast) {
   const style = CAST_STYLES[CLASSES[cast.classId].skills[cast.skill].id];
-  if (style.circle) {
+  if (style.circle && style.sign) {
+    const { x, y } = cast.at();
+    const scale = SIGN_SCALES[style.circle];
+    spells.stage.effects.play(style.sign, x, y, { tint: style.color, scale, depth: 26, alpha: cast.alpha });
+  } else if (style.circle) {
     drawCastingCircle(spells, cast, style.color, style.circle);
   }
   style.play?.(spells, cast);

@@ -1,5 +1,6 @@
 import { createBakeJob, createPixelJob } from '../drawing/atlas';
 import type { Atlas, BakeJob, PixelFrame } from '../drawing/atlas';
+import { Painter } from '../drawing/painter';
 import type { Raster } from '../drawing/raster';
 
 interface AnimationOptions {
@@ -32,6 +33,22 @@ export const createPixelAnimation = (
   options: AnimationOptions,
   drawFrame: (frame: PixelFrame, index: number) => void,
 ): EffectAnimation => animate(options, createPixelJob(options.w, options.h, options.frameCount, drawFrame));
+
+/**
+ * Như trên, thêm một lớp vật đặc vẽ bằng bút mới đè lên ánh sáng: kiếm, đá, mảnh vỡ.
+ * drawFrame trả về độ đậm của lớp ấy, bỏ trống là đậm hết.
+ */
+export function createSolidAnimation(
+  options: AnimationOptions,
+  drawFrame: (light: PixelFrame, solid: Painter, index: number) => number | void,
+): EffectAnimation {
+  const solid = new Painter(options.w, options.h);
+  return createPixelAnimation(options, (light, index) => {
+    solid.clear();
+    const opacity = drawFrame(light, solid, index) ?? 1;
+    solid.drawOnto(light.pixels, opacity);
+  });
+}
 
 function animate(
   { w, h, frameCount, duration, loop = false, originX = 0.5, originY = 0.5 }: AnimationOptions,

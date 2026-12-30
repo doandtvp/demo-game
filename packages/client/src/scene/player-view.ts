@@ -1,6 +1,8 @@
 /** Hình của chính người chơi, kèm phi kiếm, hộ thể, vòng tọa thiền và bụi dưới chân. */
 import { isHidden, isSittingInPeace } from '@ctl/shared';
 import * as Phaser from 'phaser';
+import { smooth } from '../art/drawing/math';
+import type { Point } from '../art/drawing/math';
 import { CLASS_EFFECTS } from '../effects/class-effects';
 import type { Aura } from '../effects/class-effects';
 import { parseHexColor, SKY } from '../effects/colors';
@@ -13,6 +15,8 @@ import { effectTexture, particleTexture } from './texture-keys';
 import type { WorldScene } from './world-scene';
 
 const ORBITER_COUNT = 6;
+/** Thứ sau ra trễ hơn thứ trước bấy nhiêu phần của cả đợt. */
+const ORBITER_STAGGER = 0.11;
 /** Khoảng cách giữa hai viên đếm Huyết Khí, Tiễn Ý. */
 const CHARGE_SPACING = 5;
 const MEDITATION_COLOR = 0xa8f0d0;
@@ -234,6 +238,15 @@ export class PlayerView {
     if (form && formTimer > 0) return { look: form, timeLeft: formTimer };
     return guard && shieldTimer > 0 ? { look: guard, timeLeft: shieldTimer } : null;
   }
+  /** Đang hộ thân mà trúng đòn: thứ đang che trước mặt tóe hoa lửa. */
+  sparkAura() {
+    if (!this.currentAura) return;
+    const guard = this.orbiters.find(({ visible, depth }) => visible && depth > 30);
+    if (!guard) return;
+    const { effects } = this.scene;
+    effects.play('hit', guard.x, guard.y, { tint: 0xfff0c0, scale: 0.7, depth: 42 });
+    effects.burst('spark', guard.x, guard.y, 12, 190, { tint: 0xffd880, additive: true, gravity: 320, duration: 0.45 });
+  }
   private wearAura(look: Aura) {
     this.aura = look;
     this.orbitSpread = 0;
@@ -248,7 +261,7 @@ export class PlayerView {
     if (current && current.look !== this.aura) {
       this.wearAura(current.look);
     }
-    this.orbitSpread = current ? Math.min(1, this.orbitSpread + dt * 2.4) : Math.max(0, this.orbitSpread - dt * 4);
+    this.orbitSpread = current ? Math.min(1, this.orbitSpread + dt * 1.6) : Math.max(0, this.orbitSpread - dt * 4);
     this.shieldBubble
       .setVisible(!!current?.look.bubble)
       .setPosition(x, y - 17)
@@ -257,17 +270,17 @@ export class PlayerView {
     this.orbiters.forEach((orbiter, i) => {
       orbiter.setVisible(this.orbitSpread > 0.02);
       if (orbiter.visible) {
-        this.placeOrbiter(orbiter, clock * 3.4 + i * 1.047, x, y, dt);
+        const share = (this.orbitSpread - i * ORBITER_STAGGER) / (1 - (ORBITER_COUNT - 1) * ORBITER_STAGGER);
+        this.placeOrbiter(orbiter, smooth(share), clock * 3.4 + i * 1.047, { x, y }, dt);
       }
     });
   }
   /** Bay quanh người theo hình bầu dục, nửa vòng trước che người, nửa vòng sau bị người che. */
-  private placeOrbiter(orbiter: SceneImage, angle: number, x: number, y: number, dt: number) {
-    const spread = this.orbitSpread;
-    const radius = 27 + (1 - spread) * 46;
+  private placeOrbiter(orbiter: SceneImage, spread: number, angle: number, { x, y }: Point, dt: number) {
+    const radius = 30 + (1 - spread) * 46;
     const isInFront = Math.sin(angle) > 0;
     orbiter
-      .setPosition(x + Math.cos(angle) * radius, y - 16 + Math.sin(angle) * radius * 0.3 - (1 - spread) * 30)
+      .setPosition(x + Math.cos(angle) * radius, y - 18 + Math.sin(angle) * radius * 0.3 - (1 - spread) * 30)
       .setDepth(isInFront ? 33 : 27)
       .setAlpha(spread * (isInFront ? 1 : 0.65))
       .setScale(isInFront ? 1 : 0.85)

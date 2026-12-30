@@ -1,216 +1,196 @@
-/** Kiếm khí và phi kiếm. */
-import { ramp, rgb, withAlpha } from '../drawing/colors';
-import { clamp01, hash2d, noise, smooth, TAU } from '../drawing/math';
+/** Kiếm khí và phi kiếm của Kiếm Tu: nét thẳng, lam bạc. Kiếm cổ trong hang cũng ở đây. */
+import { ramp, rgb } from '../drawing/colors';
+import { ditherAt } from '../drawing/dither';
+import { hash2d, noise, smooth } from '../drawing/math';
+import { ART_DENSITY } from '../drawing/painter';
 import { WHITE } from '../drawing/palette';
-import { CYAN_STOPS, paintField } from './color-field';
-import { createAnimation } from './effect-animation';
-import { drawBlade, EFFECT_GOLD, SPIRIT_BLADE } from './effect-shapes';
+import { NEUTRAL_STOPS, paintField } from './color-field';
+import type { ColorStops } from './color-field';
+import { createAnimation, createPixelAnimation, createSolidAnimation } from './effect-animation';
+import { drawBlade } from './effect-shapes';
+import { drawSword, GOLDEN_SWORD, SPIRIT_SWORD } from './sword-shape';
 
-/** Kiếm khí: lưỡi trăng sáng, đuôi khí loang về sau. */
+const DOWN = Math.PI / 2;
+
+/** Kiếm khí: lõi trắng, thân lam, rìa chàm. */
+export const SWORD_STOPS: ColorStops = [
+  [0.88, WHITE],
+  [0.66, rgb('#dcf5ff')],
+  [0.46, rgb('#8ad8ff', 0.96)],
+  [0.28, rgb('#3f98e8', 0.88)],
+  [0.14, rgb('#2a5cc4', 0.62)],
+  [0.05, rgb('#203e98', 0.3)],
+];
+
+/** Kiếm khí: trăng khuyết sắc mép, phía sau là những sợi khí thẳng bị kéo dài ra. */
 export const swordWaveEffect = () =>
-  createAnimation({ w: 64, h: 72, frameCount: 10, duration: 0.34, loop: true }, (raster, i) => {
-    const t = i / 10;
+  createPixelAnimation({ w: 84, h: 84, frameCount: 12, duration: 0.4, loop: true }, (frame, i) => {
+    const t = i / 12;
     paintField(
-      raster,
+      frame,
       (x, y) => {
-        const v = (y - 36) / 31;
-        const e = 1 - v * v;
-        if (e <= 0) return 0;
-        const front = 54 - v * v * 26;
-        const d = front - x;
-        if (d < 0) return d > -1.4 ? 0.5 * e : 0;
-        const body = Math.max(0, 1 - d / (5 + e * 7));
-        const wisp = Math.max(0, 1 - d / (18 + e * 24)) * noise(x * 0.16 + t * 8, y * 0.34, 8) * 0.95;
-        return Math.max(body * (0.72 + e * 0.4), wisp * e * 0.86);
+        const v = (y - 42) / 38;
+        const room = 1 - v * v;
+        if (room <= 0) return 0;
+        const behind = 72 - v * v * 34 - x;
+        if (behind < -0.6) return 0;
+        const thickness = 1 + 13 * room ** 1.15;
+        const across = behind / thickness;
+        const crescent = across < 1 ? 1.06 - across * 0.74 - (across > 0.72 ? ditherAt(x * 2, y * 2) * 0.2 : 0) : 0;
+        // sợi khí: mỗi hàng ngang dài ngắn khác nhau, chạy lùi dần về đuôi
+        const row = Math.floor(y * 1.4);
+        const length = 12 + 44 * room * hash2d(row, 5);
+        const streak = hash2d(row, 9) > 0.42 && across > 0.5 ? 1 - behind / length : 0;
+        const flicker = 0.5 + 0.5 * Math.sin((behind * 0.13 - t + hash2d(row, 3)) * Math.PI * 2);
+        return Math.max(crescent, streak * (0.22 + flicker * 0.3));
       },
-      CYAN_STOPS,
+      SWORD_STOPS,
+      ART_DENSITY,
     );
   });
 
-/** Vệt chém rộng bay theo đòn thứ ba. */
+/** Vệt chém rộng đi cùng nhát đánh. Không màu, nơi gọi tự nhuốm. */
 export const swordSweepEffect = () =>
-  createAnimation({ w: 104, h: 80, frameCount: 9, duration: 0.24 }, (raster, i) => {
-    const t = i / 8;
-    const head = -2.2 + smooth(t * 1.25) * 3.6;
-    const fade = 1 - smooth((t - 0.45) / 0.55);
+  createPixelAnimation({ w: 104, h: 84, frameCount: 12, duration: 0.26 }, (frame, i) => {
+    const t = i / 11;
+    const head = -2.3 + smooth(t * 1.35) * 3.7;
+    const age = smooth((t - 0.42) / 0.58);
     paintField(
-      raster,
+      frame,
       (x, y) => {
-        const dx = (x - 40) / 58;
-        const dy = (y - 40) / 37;
-        const rr = Math.hypot(dx, dy);
-        const th = Math.atan2(dy, dx);
-        const b = head - th;
-        if (b < 0 || b > 2.5 || rr > 1) return 0;
-        const w = 0.34 * Math.sin(Math.min(1, b / 0.5) * 1.57) * (1 - b / 2.5) + 0.02;
-        const d = 1 - rr;
-        return d < w ? (1 - (d / w) * 0.62) * (1 - b / 2.9) * fade + (d < 0.03 ? 0.2 * fade : 0) : 0;
+        const dx = (x - 40) / 60;
+        const dy = (y - 42) / 40;
+        const radius = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx);
+        const behind = head - angle;
+        const span = 2.6 * (1 - age * 0.35);
+        if (behind < 0 || behind > span || radius > 1) return 0;
+        const along = behind / span;
+        const width =
+          (0.36 * Math.sin(Math.min(1, behind / 0.45) * 1.57) * (1 - along) ** 1.2 + 0.012) * (1 - age * 0.6);
+        const depth = (1 - radius) / width;
+        if (depth > 1 || noise(radius * 26, angle * 1.6 + 5) < age * 0.7 + along * 0.18 - 0.1) return 0;
+        return 1.02 - depth * 0.78 - along * 0.26 - (depth > 0.7 ? ditherAt(x * 2, y * 2) * 0.14 : 0);
       },
-      [
-        [0.8, WHITE],
-        [0.56, rgb('#ffffff', 0.85)],
-        [0.36, rgb('#ffffff', 0.62)],
-        [0.18, rgb('#ffffff', 0.36)],
-        [0.07, rgb('#ffffff', 0.16)],
-      ],
+      NEUTRAL_STOPS,
+      ART_DENSITY,
     );
   });
 
-/** Phi kiếm linh khí rơi: thân kiếm sáng và vệt đuôi. */
+/** Kiếm rơi từ trời: vệt sáng dài thẳng băng nối lên trên. Điểm đặt là mũi kiếm. */
 export const spiritSwordEffect = () =>
-  createAnimation({ w: 20, h: 96, frameCount: 6, duration: 0.2, loop: true, originY: 94 / 96 }, (raster, i) => {
-    const t = i / 6;
-    paintField(
-      raster,
-      (x, y) => {
-        const d = Math.abs(x - 10);
-        const q = y / 60;
-        if (y > 62) return 0;
-        return (q - d / (4.6 + q)) * (0.62 + noise(x * 0.4, y * 0.12 - t * 6, 99, 6) * 0.5) * 0.8;
-      },
-      CYAN_STOPS,
-    );
-    raster.beginPart().polygon([8, 54, 12, 54, 12, 84, 10, 94, 8, 84], [rgb('#8ad4ff'), rgb('#dcf6ff'), WHITE], 0.8);
-    raster.line(10, 54, 10, 90, WHITE);
-    raster.box(5, 52, 11, 2, rgb('#ffe29a')).box(9, 45, 3, 7, rgb('#b8842e')).box(9, 43, 3, 2, rgb('#ffe29a'));
+  createSolidAnimation(
+    { w: 26, h: 140, frameCount: 6, duration: 0.18, loop: true, originY: 138 / 140 },
+    (light, solid, i) => {
+      const t = i / 6;
+      paintField(
+        light,
+        (x, y) => {
+          if (y > 118) return 0;
+          const rise = y / 118;
+          const aside = Math.abs(x - 13);
+          const core = 1 - aside / (0.8 + rise * 2.6);
+          const line = hash2d(Math.floor(x * 2), 4) > 0.55 ? 0.34 * (1 - aside / 9) : 0;
+          return Math.max(core * (0.2 + rise * 0.75), line * rise ** 2 * (0.6 + 0.4 * Math.sin((rise * 3 + t) * 6.28)));
+        },
+        SWORD_STOPS,
+        ART_DENSITY,
+      );
+      drawSword(solid, { tipX: 13, tipY: 138, angle: DOWN, length: 63, width: 2.6 }, SPIRIT_SWORD);
+      solid.outline(0.5);
+    },
+  );
+
+/** Kiếm đã cắm xuống đất: đứng rung một nhịp rồi rã thành hạt sáng bay lên. Điểm đặt là mặt đất. */
+export const plantedSwordEffect = () =>
+  createSolidAnimation({ w: 40, h: 72, frameCount: 14, duration: 0.7, originY: 66 / 72 }, (light, solid, i) => {
+    const t = i / 13;
+    const sway = Math.sin(t * 40) * 0.05 * Math.max(0, 1 - t * 4);
+    const isLeaving = smooth((t - 0.5) / 0.4);
+    const tip = { tipX: 20 + Math.sin(sway) * 40, tipY: 74, angle: DOWN + sway, length: 63, width: 2.6 };
+    drawSword(solid, tip, SPIRIT_SWORD);
+    solid.outline(0.5);
+    drawRisingMotes(light.pixels, light.w, isLeaving, { centerX: 20, bottom: 64, height: 50 });
+    // phần chìm dưới đất
+    solid.erase((x, y) => y > 66 || hash2d(Math.floor(x * 1.2), Math.floor(y * 1.2)) < isLeaving);
   });
 
-/** Kiếm nhỏ của kiếm trận hộ thân. */
-export const orbitingSwordEffect = () =>
-  createAnimation({ w: 14, h: 38, frameCount: 1, duration: 1, loop: true }, raster => {
-    paintField(raster, (x, y) => 0.42 - Math.hypot((x - 7) / 7, (y - 19) / 19) * 0.42, CYAN_STOPS);
-    raster
-      .polygon([5, 10, 9, 10, 9, 28, 7, 35, 5, 28], [rgb('#8ad4ff'), rgb('#dcf6ff'), WHITE], 0.8)
-      .line(7, 10, 7, 32, WHITE)
-      .box(3, 9, 8, 2, rgb('#ffe29a'))
-      .box(6, 4, 2, 5, rgb('#b8842e'));
-  });
-
-/** Phi kiếm bay ngang, đuôi sáng dài. */
-export const flyingSwordEffect = () =>
-  createAnimation({ w: 84, h: 20, frameCount: 8, duration: 0.24, loop: true }, (raster, i) => {
-    const t = i / 8;
-    paintField(
-      raster,
-      (x, y) => {
-        if (x > 58) return 0;
-        const q = x / 56;
-        return (q - Math.abs(y - 10) / (3.4 + q * 2.4)) * (0.55 + noise(x * 0.14 - t * 6, y * 0.4, 99) * 0.6);
-      },
-      CYAN_STOPS,
-    );
-    raster.beginPart().polygon([50, 7, 72, 7, 83, 10, 72, 13, 50, 13], SPIRIT_BLADE, 0.8).line(50, 10, 80, 10, WHITE);
-    raster
-      .beginPart()
-      .box(48, 4, 3, 12, EFFECT_GOLD[1])
-      .box(48, 4, 1, 12, EFFECT_GOLD[2])
-      .box(40, 9, 8, 3, rgb('#7a4a34'))
-      .box(38, 8, 3, 5, EFFECT_GOLD[1]);
-  });
-
-/** Kiếm Vực: vòng kiếm khí trên mặt đất, sáu thanh kiếm mọc lên rồi lặn xuống theo vòng. */
-export const swordDomainEffect = () =>
-  createAnimation({ w: 232, h: 92, frameCount: 20, duration: 1.2, loop: true, originY: 68 / 92 }, (raster, i) => {
-    const t = i / 20;
-    const cy = 68;
-    const at = (a: number, d: number) => [116 + Math.cos(a) * d, cy + Math.sin(a) * d * 0.2] as const;
-    paintField(
-      raster,
-      (x, y) => {
-        const d = Math.hypot((x - 116) / 108, (y - cy) / 21.6);
-        return d > 1 ? 0 : 0.1 + d * d * 0.12;
-      },
-      [
-        [0.16, rgb('#5ac8ff', 0.3)],
-        [0.08, rgb('#3a7ce0', 0.2)],
-      ],
-    );
-    for (const [d, c, al] of [
-      [108, '#ffffff', 1],
-      [104, '#8ae0ff', 0.7],
-      [70, '#ffe29a', 0.8],
-      [36, '#ffffff', 0.55],
-    ] as const) {
-      for (let k = 0; k < 420; k++) {
-        const [x, y] = at((k / 420) * TAU, d);
-        raster.dot(x, y, withAlpha(rgb(c), al));
-      }
-    }
-    for (let k = 0; k < 6; k++) {
-      const a = (t * TAU) / 6 + (k * TAU) / 6;
-      const [x0, y0] = at(a, 70);
-      const [x1, y1] = at(a + TAU / 3, 70);
-      raster.line(x0, y0, x1, y1, rgb('#ffe29a', 0.5));
-    }
-    const l = Array.from({ length: 10 }, (_, k) => ({ a: (k / 10) * TAU + 0.2, u: (t + k * 0.3) % 1 })).sort(
-      (p, q) => Math.sin(p.a) - Math.sin(q.a),
-    );
-    for (const s of l) {
-      const [x, y] = at(s.a, 92);
-      const h = Math.sin(s.u * Math.PI);
-      if (h > 0.08) {
-        drawBlade(raster, x, y + 1, 30 * h, 2, SPIRIT_BLADE, 0.5 + h * 0.5);
-        for (let q = 0; q < 5; q++) {
-          raster.dot(x + (hash2d(q, i) - 0.5) * 9, y - 36 * h - q * 3, rgb('#c8f4ff', h * 0.8));
+interface MoteField {
+  centerX: number;
+  bottom: number;
+  height: number;
+}
+/** Hạt sáng rời khỏi lưỡi kiếm bay lên, `t` là đã tan bao nhiêu phần. */
+function drawRisingMotes(pixels: Uint32Array, w: number, t: number, { centerX, bottom, height }: MoteField) {
+  if (t <= 0) return;
+  for (let mote = 0; mote < 16; mote++) {
+    const x = centerX + (hash2d(mote, 2) - 0.5) * (6 + t * 16);
+    const y = bottom - hash2d(mote, 6) * height - t * (6 + hash2d(mote, 8) * 14);
+    const size = hash2d(mote, 11) > 0.6 && t < 0.7 ? 2 : 1;
+    const color = rgb(mote % 3 ? '#bdeaff' : '#ffffff', 1 - t * 0.7);
+    for (let dy = 0; dy < size; dy++) {
+      for (let dx = 0; dx < size; dx++) {
+        const px = Math.round(x * ART_DENSITY) + dx;
+        const py = Math.round(y * ART_DENSITY) + dy;
+        if (px >= 0 && px < w && py >= 0) {
+          pixels[py * w + px] = color;
         }
       }
     }
+  }
+}
+
+/** Kiếm nhỏ của kiếm trận hộ thân và của quạt kiếm sau lưng. */
+export const orbitingSwordEffect = () =>
+  createSolidAnimation({ w: 18, h: 44, frameCount: 1, duration: 1, loop: true }, (_, solid) => {
+    drawSword(solid, { tipX: 9, tipY: 42, angle: DOWN, length: 39, width: 2 }, SPIRIT_SWORD);
+    solid.outline(0.6);
   });
 
-/** Thanh kiếm trấn vực: bổ xuống, cắm đất rồi đứng yên phát sáng. */
-export const swordPillarEffect = () =>
-  createAnimation({ w: 64, h: 150, frameCount: 14, duration: 0.5, originY: 146 / 150 }, (raster, i) => {
-    const t = Math.min(1, i / 5);
-    const y = 146 - (1 - t * t) * 90;
-    if (i < 6) {
-      for (let k = -9; k <= 9; k++) {
-        raster.line(
-          32 + k,
-          0,
-          32 + k,
-          y - 70,
-          withAlpha(rgb(Math.abs(k) < 4 ? '#ffffff' : '#8ae0ff'), 0.55 * (1 - Math.abs(k) / 10)),
-        );
-      }
-    }
-    drawBlade(raster, 32, y, 88, 6.4, ramp('#4a8cd0', '#a8e4ff', '#ffffff'));
-    raster
-      .line(28, y - 80, 28, y - 24, rgb('#e8fcff'))
-      .box(30, y - 62, 4, 4, rgb('#ffe29a'))
-      .box(30, y - 50, 4, 4, rgb('#ffe29a'))
-      .box(30, y - 38, 4, 4, rgb('#ffe29a'));
-    if (i >= 5) {
-      const q = (i - 5) / 8;
-      for (let k = 0; k < 14; k++) {
-        const a = -0.1 - hash2d(k, 2) * 2.9;
-        const l = 8 + 26 * q * hash2d(k, 5);
-        raster.box(
-          32 + Math.cos(a) * l,
-          146 + Math.sin(a) * l + q * q * 12,
-          2,
-          2,
-          withAlpha(rgb(k % 2 ? '#c8f4ff' : '#b8a890'), 1 - q),
-        );
-      }
-    }
-  });
-
-/** Vệt chém của Truy Ảnh: một đường sáng căng ngang rồi tắt. */
-export const swordStreakEffect = () =>
-  createAnimation({ w: 168, h: 40, frameCount: 10, duration: 0.32 }, (raster, i) => {
-    const t = i / 9;
+/** Phi kiếm bay ngang, sau chuôi là vệt sáng thẳng. */
+export const flyingSwordEffect = () =>
+  createSolidAnimation({ w: 96, h: 22, frameCount: 8, duration: 0.24, loop: true }, (light, solid, i) => {
+    const t = i / 8;
     paintField(
-      raster,
+      light,
       (x, y) => {
-        const u = x / 167;
-        const w = Math.sin(Math.PI * Math.min(1, u * 1.04)) ** 0.7;
-        const s = clamp01((t * 3.2 - u) * 5) * clamp01((u - (t - 0.45) * 2.2) * 5);
-        const d = Math.abs(y - 20 - Math.sin(u * 3.1) * -3) / (9 * w * (1 - t * 0.7) + 0.2);
-        return (1 - d) * s * (0.8 + noise(x * 0.09 + t * 6, y * 0.4) * 0.35) + (d < 0.3 ? 0.3 * s : 0);
+        if (x > 58) return 0;
+        const rise = x / 58;
+        const aside = Math.abs(y - 11);
+        const core = (1 - aside / (0.6 + rise * 2.4)) * (0.12 + rise * 0.72);
+        const line = hash2d(Math.floor(y * 2), 6) > 0.5 ? 0.3 * (1 - aside / 7) : 0;
+        return Math.max(core, line * rise * (0.6 + 0.4 * Math.sin((rise * 2 - t) * 6.28)));
       },
-      CYAN_STOPS,
+      SWORD_STOPS,
+      ART_DENSITY,
     );
+    drawSword(solid, { tipX: 95, tipY: 11, angle: 0, length: 50, width: 2.4 }, SPIRIT_SWORD);
+    solid.outline(0.6);
   });
+
+/** Thanh kiếm lớn đứng cắm trong đất, trấn giữa Kiếm Vực và khép lại mưa kiếm. Điểm đặt là mặt đất. */
+export const greatSwordEffect = () =>
+  createSolidAnimation({ w: 64, h: 148, frameCount: 1, duration: 1, loop: true, originY: 142 / 148 }, (_, solid) => {
+    drawSword(solid, { tipX: 32, tipY: 160, angle: DOWN, length: 152, width: 5.6 }, SPIRIT_SWORD);
+    solid.outline(0.7);
+    solid.erase((_, y) => y > 142);
+  });
+
+/** Thanh kiếm kim đan hóa thành: cao hơn cả màn hình đứng cạnh người. Điểm đặt là mặt đất. */
+export const goldenSwordEffect = () =>
+  createSolidAnimation({ w: 96, h: 246, frameCount: 1, duration: 1, loop: true, originY: 238 / 246 }, (_, solid) => {
+    drawSword(solid, { tipX: 48, tipY: 262, angle: DOWN, length: 254, width: 8.6 }, GOLDEN_SWORD);
+    solid.outline(0.7);
+    solid.erase((_, y) => y > 238);
+  });
+export const GOLDEN_STOPS: ColorStops = [
+  [0.86, rgb('#fffdf0')],
+  [0.64, rgb('#fff0b0')],
+  [0.44, rgb('#ffd05c', 0.96)],
+  [0.27, rgb('#f0962c', 0.86)],
+  [0.13, rgb('#f0a848', 0.5)],
+  [0.05, rgb('#f8c878', 0.22)],
+];
 
 /** Kiếm cổ rơi từ trần hang. */
 export const fallingSwordEffect = () =>

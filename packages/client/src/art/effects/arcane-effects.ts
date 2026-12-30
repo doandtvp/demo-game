@@ -2,8 +2,9 @@
 import { ramp, rgb, withAlpha } from '../drawing/colors';
 import { clamp01, hash2d, noise, smooth, TAU } from '../drawing/math';
 import { WHITE } from '../drawing/palette';
+import { ART_DENSITY } from '../drawing/painter';
 import { paintField, VIOLET_STOPS } from './color-field';
-import { createAnimation } from './effect-animation';
+import { createAnimation, createPixelAnimation } from './effect-animation';
 
 export const spiritOrbEffect = () =>
   createAnimation({ w: 34, h: 30, frameCount: 10, duration: 0.4, loop: true }, (raster, i) => {
@@ -60,27 +61,35 @@ export const runeCircleEffect = () =>
     }
   });
 
+/** Quả cầu khí hộ thân: vành mỏng như bong bóng, một dải sáng lượn quanh, ở giữa gần như trong suốt. */
 export const spiritShieldEffect = () =>
-  createAnimation({ w: 64, h: 64, frameCount: 16, duration: 1.2, loop: true }, (raster, i) => {
+  createPixelAnimation({ w: 64, h: 64, frameCount: 16, duration: 1.2, loop: true }, (frame, i) => {
     const t = i / 16;
     paintField(
-      raster,
+      frame,
       (x, y) => {
-        const dx = (x - 32) / 25;
-        const dy = (y - 32) / 27;
-        const d = Math.hypot(dx, dy);
-        if (d > 1.02) return 0;
-        const e = Math.max(0, (d - 0.8) / 0.2);
-        const a = Math.atan2(dy, dx);
-        const band = Math.max(0, Math.sin(a * 2 + dy * 3.4 + t * TAU)) ** 6 * (0.35 + d * 0.5);
-        return Math.max(e * 0.62, band * 0.6, 0.12) + (dx < -0.2 && dy < -0.35 && d > 0.62 && d < 0.8 ? 0.5 : 0);
+        const dx = (x - 32) / 26;
+        const dy = (y - 32) / 28;
+        const distance = Math.hypot(dx, dy);
+        if (distance > 1) return 0;
+        const angle = Math.atan2(dy, dx);
+        // vành sáng nhất ở phía nắng và phía đối diện, như mép bong bóng
+        const facing = 0.5 + 0.5 * Math.cos(2 * (angle + 1.04));
+        const rim = Math.max(0, (distance - 0.9) / 0.1) * (0.26 + facing * 0.7);
+        const inner = distance > 0.8 && distance <= 0.9 ? 0.2 * facing : 0;
+        const wander =
+          Math.max(0, Math.sin(angle + distance * 1.6 - t * TAU)) ** 14 * smooth((distance - 0.45) / 0.5) * 0.44;
+        const gleam = Math.hypot((dx - 0.42) / 0.2, (dy + 0.62) / 0.09) < 1 ? 0.8 : 0;
+        return Math.max(rim, inner, wander, gleam, 0.07);
       },
       [
-        [0.7, rgb('#ffffff', 0.95)],
-        [0.46, rgb('#c4f0ff', 0.8)],
-        [0.28, rgb('#74c8ff', 0.5)],
-        [0.11, rgb('#3a8fe0', 0.14)],
+        [0.72, rgb('#ffffff', 0.95)],
+        [0.46, rgb('#d8f4ff', 0.76)],
+        [0.26, rgb('#a0daff', 0.46)],
+        [0.14, rgb('#78bcf4', 0.26)],
+        [0.05, rgb('#8cc8ff', 0.1)],
       ],
+      ART_DENSITY,
     );
   });
 

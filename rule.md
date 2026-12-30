@@ -147,6 +147,8 @@ Khai mã mới trong `core/types.ts` trước, rồi chạy `npm run typecheck`:
 - **Hình mới vẽ bằng `Painter`:** 2 điểm ảnh cho một đơn vị game, bảy sắc độ mỗi chất liệu (`tones`), vẽ xong mỗi bộ phận thì gọi `endPart`. Đừng viết thêm hình bằng `Raster` hay `PixelCanvas`.
 - **Mười luật hình ảnh** ở mục 2 của `docs/06-ke-hoach-dai-tu-hinh-anh.md` là bắt buộc.
 - **Hình vẽ ở luồng phụ:** thêm loại hình nặng thì thêm một dòng vào `BakeOrder` trong `art/bakery/orders.ts`, rồi đặt qua `TextureOrders`. Mã trong `art/` không được dùng `document` hay `window`; tạo tấm vẽ bằng `createCanvas`.
+- **Hiệu ứng mới** nét gấp đôi: `createPixelAnimation` cho ánh sáng, `createSolidAnimation` khi có thêm vật đặc. Thứ chỉ bay, rơi, dạt thì vẽ một khung rồi đẩy bằng `vx`, `vy`; đừng vẽ chuyển động thành nhiều khung. Muốn nhuốm màu bằng `tint` thì tô bằng `NEUTRAL_STOPS`.
+- **Chiêu lớn** gọi `dim`, `kick`, `pressGrass` trong `SpellStage`; phái nào có dấu mở chiêu riêng thì ghi `sign` trong bảng `casts/`.
 - **Vẽ lại một bản đồ:** một file trong `art/landscape/maps/`, một dòng trong `map-landscapes.ts`. Bậc nhảy nào cũng phải có đồ vật đỡ (mái nhà, cành cây, giàn phơi), khóa của mỗi hình là duy nhất trong bản đồ. Xem bằng `view/place`.
 
 ## 8. Test

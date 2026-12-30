@@ -1,177 +1,195 @@
 import { PHYSICS } from '@ctl/shared';
 import { GOLD, SKY } from '../colors';
 import type { SpellEffects } from '../spell-effects';
-import { drawBeam, forwardAngle } from './cast-kit';
+import { dropGreatSword } from '../sword-effects';
+import { forwardAngle } from './cast-kit';
 import type { Cast, CastStyles } from './cast-kit';
 
+/** Nét thẳng, lam bạc: dấu mở chiêu là một đường kiếm quang ngang mặt đất, sương tách đôi. */
+const sign = 'swordSign';
 export const KIEM_TU_CASTS: CastStyles = {
-  kiem_khi: { color: SKY, circle: 'small', play: castSwordWave },
-  ho_the: { color: SKY, circle: 'big', play: castSwordGuard },
-  van_kiem: { color: SKY, circle: 'big', play: castSwordRain },
+  kiem_khi: { color: SKY, circle: 'small', sign, play: castSwordWave },
+  ho_the: { color: SKY, circle: 'big', sign, play: castSwordGuard },
+  van_kiem: { color: SKY, circle: 'big', sign, play: castSwordRain },
   truy_anh: { color: SKY, play: castShadowChase },
-  ngu_kiem: { color: SKY, circle: 'big', play: castFlyingSwords },
-  kiem_vuc: { color: 0xbfe8ff, circle: 'huge', play: castSwordDomain },
-  kiem_dan: { color: GOLD, circle: 'huge', play: castCoreSword },
+  ngu_kiem: { color: SKY, circle: 'big', sign, play: castFlyingSwords },
+  kiem_vuc: { color: 0xbfe8ff, circle: 'huge', sign, play: castSwordDomain },
+  kiem_dan: { color: GOLD, circle: 'huge', sign, play: castCoreSword },
 };
 
+/** Kiếm khí rời lưỡi kiếm sau chừng này giây, đúng như luật chơi. */
+const WAVE_LEAVES = 0.1;
 function castSwordWave(spells: SpellEffects, { at, face, alpha }: Cast) {
-  const { effects } = spells.stage;
+  const { effects, after, kick } = spells.stage;
   const { x, y } = at();
   spells.dust(x - face * 6, y, -face, 1.2);
   effects.play('swordSweep', x + face * 8, y - 18, {
     tint: SKY,
     scaleX: face,
     scale: 0.92,
-    delay: 0.11,
-    duration: 0.22,
+    delay: WAVE_LEAVES,
     alpha,
   });
-  effects.burst('spark', x + face * 16, y - 16, 8, 170, {
-    tint: 0xd8f6ff,
-    additive: true,
-    direction: forwardAngle(face),
-    spread: 1,
-    lift: 0,
-    gravity: 0,
-    duration: 0.3,
-  });
-}
-
-function castSwordGuard(spells: SpellEffects, { at, alpha }: Cast) {
-  for (let i = 0; i < 3; i++) {
-    spells.stage.effects.play('shockwave', 0, -i * 11, {
-      follow: at,
-      tint: SKY,
-      scale: 0.5,
-      duration: 0.5,
-      delay: i * 0.1,
-      depth: 32,
-      alpha,
-    });
-  }
-}
-
-function castSwordRain(spells: SpellEffects, cast: Cast) {
-  const { at, face, alpha } = cast;
-  const { x, y } = at();
-  drawBeam(spells, { ...cast, alpha: 0.8 * alpha }, SKY, 0.8, 0.7);
-  // trận đồ trên trời, nơi mưa kiếm rơi xuống
-  spells.stage.effects.play('runeCircle', x + face * 62, y - 132, {
-    tint: SKY,
-    duration: 1.15,
-    fade: 'in',
-    scale: 1.15,
-    depth: 39,
-    alpha,
-  });
-}
-
-/** Truy Ảnh: vệt kiếm căng dọc đường lướt, nhát chém nở ở cuối đường. */
-function castShadowChase(spells: SpellEffects, { at, face, alpha }: Cast) {
-  const { effects, after } = spells.stage;
-  const { x, y } = at();
-  const length = PHYSICS.dash * 0.36;
-  for (const side of [-1, 1]) {
-    spells.dust(x - face * 6, y, side, 1.1);
-  }
-  effects.play('swordStreak', x + face * length * 0.55, y - 15, {
-    scaleX: face * ((length * 1.2) / 168),
-    duration: 0.4,
-    delay: 0.06,
-    depth: 34,
-    alpha,
-  });
-  effects.play('swordStreak', x + face * length * 0.5, y - 25, {
-    scaleX: face * 0.55,
-    scaleY: 0.4,
-    duration: 0.3,
-    delay: 0.13,
-    depth: 33,
-    alpha: 0.8 * alpha,
-  });
-  for (let i = 0; i < 14 * effects.amount; i++) {
-    effects.sprite('spark', x + face * Math.random() * length, y - 6 - Math.random() * 26, {
-      tint: SKY,
-      additive: true,
-      vx: face * (60 + Math.random() * 120),
-      duration: 0.4,
-      delay: Math.random() * 0.34,
-      alpha,
-    });
-  }
-  after(330, () => {
-    const end = at();
-    effects.play('swordSweep', end.x + face * 14, end.y - 18, {
-      scaleX: face * 1.15,
-      scale: 1.15,
-      tint: GOLD,
-      duration: 0.22,
-      alpha,
-    });
-    effects.burst('spark', end.x + face * 12, end.y - 16, 10, 210, {
-      tint: 0xffe8b0,
+  after(WAVE_LEAVES * 1000, () => {
+    kick(face * 2.4, 0);
+    effects.burst('spark', x + face * 16, y - 16, 8, 190, {
+      tint: 0xd8f6ff,
       additive: true,
       direction: forwardAngle(face),
-      spread: 1.4,
+      spread: 0.8,
       lift: 0,
       gravity: 0,
-      duration: 0.32,
+      duration: 0.3,
     });
   });
 }
 
-function castFlyingSwords(spells: SpellEffects, { at, face, alpha }: Cast) {
-  const { effects } = spells.stage;
-  effects.play('runeCircle', -face * 10, -44, {
-    follow: at,
-    tint: SKY,
-    duration: 0.95,
-    fade: 'in',
-    scale: 0.62,
-    scaleY: 2.4,
-    depth: 27,
-    alpha,
-  });
+/** Kiếm quanh người là do hình của người chơi lo; ở đây mỗi thanh hiện ra thì lóe một cái. */
+function castSwordGuard(spells: SpellEffects, { at, alpha }: Cast) {
   for (let i = 0; i < 6; i++) {
-    effects.play('hit', -face * 10 + face * (i % 3) * 9, -34 - (i % 2) * 12, {
+    const angle = i * 1.047;
+    spells.stage.effects.play('hit', Math.cos(angle) * 28, -16 + Math.sin(angle) * 9, {
       follow: at,
       tint: SKY,
-      scale: 0.42,
-      delay: 0.14 + i * 0.09,
+      scale: 0.36,
+      delay: 0.2 + i * 0.08,
       depth: 34,
       alpha,
     });
   }
 }
 
-function castSwordDomain(spells: SpellEffects, cast: Cast) {
-  drawBeam(spells, { ...cast, alpha: 0.8 * cast.alpha }, 0xcfeaff, 1.25, 1);
+/** Mưa kiếm rơi quanh chỗ cách người bấy nhiêu, từ khoảng trời mở cao ngần này. */
+const RAIN = { ahead: 62, skyHeight: 138, lastSword: 0.74 };
+function castSwordRain(spells: SpellEffects, { at, face, alpha }: Cast) {
+  const { effects, after, dim } = spells.stage;
+  const { x, y } = at();
+  const centerX = x + face * RAIN.ahead;
+  const skyY = y - RAIN.skyHeight;
+  dim(0.3, 1);
+  const hole = { depth: 38, scale: 1.05, alpha };
+  effects.play('skyLight', centerX, skyY, {
+    ...hole,
+    onDone: () => effects.play('skyLight', centerX, skyY, { ...hole, fromFrame: 7, duration: 0.85, fade: 'late' }),
+  });
+  for (const side of [-1, 1]) {
+    effects.play('cloudBank', centerX + side * 3, skyY, {
+      scaleX: side,
+      vx: side * 230,
+      drag: 4.2,
+      duration: 1.3,
+      fade: 'in',
+      depth: 39,
+      alpha,
+    });
+  }
+  // thanh cuối cắm lại một nhịp
+  after(RAIN.lastSword * 1000, () =>
+    dropGreatSword(
+      spells,
+      { x: centerX, groundY: y + 2, height: 130, seconds: 0.12 },
+      { scale: 0.68, holdSeconds: 0.8, depth: 26 },
+    ),
+  );
 }
 
-/** Kim đan rời khỏi người, lơ lửng trên đầu lớn dần tới lúc hóa kiếm. */
-function castCoreSword(spells: SpellEffects, cast: Cast) {
-  const { at, alpha } = cast;
+/** Truy Ảnh: một nét mực quệt dọc đường lướt, đứng lại rồi vết chém mới nở. */
+function castShadowChase(spells: SpellEffects, { at, face, alpha }: Cast) {
+  const { effects, after, kick, dim } = spells.stage;
+  const { x, y } = at();
+  const length = PHYSICS.dash * 0.36;
+  dim(0.34, 0.5);
+  for (const side of [-1, 1]) {
+    spells.dust(x - face * 6, y, side, 1.1);
+  }
+  effects.play('inkStroke', x, y - 15, {
+    scaleX: face * ((length + 26) / 142),
+    delay: 0.05,
+    depth: 29,
+    alpha,
+  });
+  after(360, () => {
+    const centerX = x + face * length * 0.5;
+    effects.play('slashBloom', centerX, y - 15, { scaleX: face * 0.86, depth: 41, alpha });
+    effects.play('slashBloom', centerX + face * 22, y - 19, {
+      scaleX: face * 0.5,
+      scaleY: 0.7,
+      rotation: face * -0.62,
+      delay: 0.07,
+      depth: 40,
+      alpha,
+    });
+    effects.play('groundScar', centerX, y + 2, { tint: SKY, scale: 1.5, scaleY: 0.6, depth: 9, alpha });
+    spells.stage.pressGrass(centerX, y, length * 0.6, face);
+    kick(face * 3.4, 0);
+  });
+}
+
+/** Sáu kiếm xòe sau lưng như đuôi công, lần lượt rời đi đúng lúc luật chơi thả phi kiếm. */
+const FAN = { count: 6, firstLaunch: 0.16, interval: 0.09, radius: 25 };
+function castFlyingSwords(spells: SpellEffects, { at, face, alpha }: Cast) {
   const { effects } = spells.stage;
-  drawBeam(spells, { ...cast, alpha: 0.7 * alpha }, GOLD, 0.8, 0.7);
-  effects.sprite('glow', 0, -58, {
+  for (let i = 0; i < FAN.count; i++) {
+    const angle = -Math.PI / 2 - face * (i * 0.4 - 0.4);
+    const swordX = -face * 5 + Math.cos(angle) * FAN.radius;
+    const swordY = -20 + Math.sin(angle) * FAN.radius;
+    const launch = FAN.firstLaunch + i * FAN.interval;
+    const delay = i * 0.015;
+    effects.play('orbitingSword', swordX, swordY, {
+      follow: at,
+      // hình gốc chúc mũi xuống
+      rotation: angle - Math.PI / 2,
+      delay,
+      duration: launch - delay,
+      fade: 'none',
+      scale: 0.9,
+      depth: 28,
+      alpha,
+    });
+    effects.play('hit', swordX, swordY, { follow: at, tint: SKY, scale: 0.34, delay: launch, depth: 34, alpha });
+  }
+}
+
+function castSwordDomain(spells: SpellEffects) {
+  spells.stage.dim(0.36, 1.1);
+}
+
+/** Tối lại một nhịp, kim đan rời miệng bay lên, lớn dần tới lúc hóa kiếm. */
+const CORE_RISE = { seconds: 0.4, height: 40 };
+function castCoreSword(spells: SpellEffects, { at, face, alpha }: Cast) {
+  const { effects, dim } = spells.stage;
+  dim(0.62, 0.75);
+  effects.play('goldenCore', face * 6, -22, {
+    follow: at,
+    vy: -CORE_RISE.height / CORE_RISE.seconds,
+    scale: 0.32,
+    endScale: 2.8,
+    duration: CORE_RISE.seconds,
+    fade: 'none',
+    depth: 43,
+    alpha,
+  });
+  effects.sprite('glow', face * 6, -22, {
     follow: at,
     tint: GOLD,
     additive: true,
-    scale: 0.2,
+    vy: -CORE_RISE.height / CORE_RISE.seconds,
+    scale: 0.4,
     endScale: 5,
-    duration: 0.5,
+    duration: CORE_RISE.seconds,
     fade: 'late',
-    alpha,
+    depth: 35,
+    alpha: 0.8 * alpha,
   });
   for (let i = 0; i < 18 * effects.amount; i++) {
     const angle = (i / 18) * Math.PI * 2;
-    effects.sprite('spark', Math.cos(angle) * 46, -58 + Math.sin(angle) * 46, {
+    effects.sprite('spark', face * 6 + Math.cos(angle) * 48, -54 + Math.sin(angle) * 48, {
       follow: at,
       tint: 0xffe8a8,
       additive: true,
-      vx: -Math.cos(angle) * 110,
-      vy: -Math.sin(angle) * 110,
-      duration: 0.4,
+      vx: -Math.cos(angle) * 120,
+      vy: -Math.sin(angle) * 120,
+      duration: 0.38,
       delay: (i % 6) * 0.03,
       fade: 'late',
       alpha,

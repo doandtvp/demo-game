@@ -1,4 +1,4 @@
-/** Hình của thần thông Kim Đan: những sự kiện 'effect' do chiêu thứ bảy của sáu phái báo ra. */
+/** Hình của thần thông Kim Đan: những sự kiện 'effect' do chiêu thứ bảy của các phái báo ra. Kiếm Tu ở sword-effects.ts. */
 import { ELEMENT_BURST_FRAMES } from '../art/effects/core-skill-effects';
 import { randomAngle } from '../scene/scene-kit';
 import { ELEMENT_COLORS, GOLD, SHADE } from './colors';
@@ -7,28 +7,6 @@ import type { SpellEffects } from './spell-effects';
 const ELEMENT_BURST_SECONDS = 0.46;
 
 export const CORE_SKILL_EFFECTS = {
-  coreSword(spells: SpellEffects, x: number, y: number, face: number) {
-    const { effects, shake, flash, after } = spells.stage;
-    effects.play('coreSword', x, y + 3, { depth: 42 });
-    after(130, () => {
-      shake(0.95);
-      flash(0.2, 0xffe8a0);
-      spells.wave(x, y, 96, GOLD, 0.5);
-      spells.spray(x, y, 4, 80);
-    });
-    after(260, () => {
-      spells.wave(x + face * 10, y, 120, 0xfff4c8, 0.5);
-      effects.burst('spark', x, y - 10, 22, 260, {
-        tint: 0xffe8a0,
-        additive: true,
-        direction: -Math.PI / 2,
-        spread: 2.8,
-        lift: 0,
-        duration: 0.6,
-        gravity: 260,
-      });
-    });
-  },
   /** `index` là hệ thứ mấy trong vòng tương sinh. */
   elementBurst(spells: SpellEffects, x: number, y: number, index: number) {
     const { effects, shake } = spells.stage;

@@ -3,12 +3,13 @@ import type { WorldEffectName } from '@ctl/shared';
 import type { Point } from '../art/drawing/math';
 import { randomAngle } from '../scene/scene-kit';
 import { ABYSS_EFFECTS } from './abyss-effects';
-import { AMBER, ICE, LEAF, SKY, TEAL } from './colors';
+import { AMBER, ICE, LEAF, TEAL } from './colors';
 import { CORE_SKILL_EFFECTS } from './core-skill-effects';
 import { MUSIC_EFFECTS } from './music-effects';
 import { SEA_EFFECTS } from './sea-effects';
 import { SHADOW_EFFECTS } from './shadow-effects';
 import type { SpellEffects } from './spell-effects';
+import { SWORD_EFFECTS } from './sword-effects';
 
 /**
  * Hình của các sự kiện 'effect' do luật chơi báo ra: vùng nổ của chiêu, đòn của quái và trùm.
@@ -27,7 +28,6 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
   ice: freezeGround,
   thunder: (spells, x, y) => strikeLightning(spells, x, y, OWN_THUNDER),
   bolt: (spells, x, y, radius) => strikeLightning(spells, x, y, { ...HOSTILE_BOLT, zapScale: radius / 17 }),
-  swords: rainSwords,
   slam(spells, x, y, radius) {
     const { effects, shake } = spells.stage;
     shake(radius > 42 ? 0.85 : 0.5);
@@ -39,7 +39,6 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
     stage.effects.play('swordSweep', x, y, { scaleX: direction, tint: 0xff4a6a, scale: 0.7 }),
 
   // chiêu từ cấp 12
-  domain: raiseSwordDomain,
   tornado: sendTornado,
   blink: openRift,
   field(spells, x, y, radius) {
@@ -57,7 +56,8 @@ export const WORLD_EFFECTS: Record<WorldEffectName, WorldEffect> = {
   cleave: cleaveSky,
   arrows: rainArrows,
 
-  // đàn và nguyệt nha
+  // kiếm, đàn và nguyệt nha
+  ...SWORD_EFFECTS,
   ...MUSIC_EFFECTS,
   ...SHADOW_EFFECTS,
 
@@ -256,71 +256,7 @@ function hitMeteor(spells: SpellEffects, x: number, y: number, radius: number) {
   flash(0.32, 0xffd0a0);
 }
 
-// ---------- Kiếm ----------
-function rainSwords(spells: SpellEffects, x: number, y: number) {
-  const { effects, shake } = spells.stage;
-  const fallHeight = 118;
-  const fallTime = 0.13;
-  for (let i = 0; i < 5; i++) {
-    const swordX = x - 54 + (i + Math.random()) * 21.6;
-    effects.play('spiritSword', swordX, y - fallHeight, {
-      delay: Math.random() * 0.09,
-      duration: fallTime,
-      vy: fallHeight / fallTime,
-      fade: 'none',
-      depth: 41,
-      onDone: () => {
-        if (effects.count >= 380) return;
-        effects.play('spiritSword', swordX, y + 5, { duration: 0.42, fade: 'late', depth: 26, alpha: 0.8 });
-        effects.play('hit', swordX, y - 6, { tint: SKY, scale: 0.7 });
-        spells.dust(swordX, y, 0, 0.7);
-      },
-    });
-  }
-  shake(0.2);
-}
-
-/** Kiếm trận đứng yên sáu giây, thanh kiếm lớn trấn giữa, cứ 0,6 giây lại tỏa một vòng. */
-function raiseSwordDomain(spells: SpellEffects, x: number, y: number, radius: number) {
-  const { effects, shake, after } = spells.stage;
-  effects.play('swordDomain', x, y, { duration: 6, fade: 'late', depth: 8, scale: radius / 100 });
-  effects.play('swordPillar', x, y + 2, {
-    depth: 17,
-    fade: 'none',
-    delay: 0.22,
-    duration: 0.42,
-    onDone: () =>
-      effects.play('swordPillar', x, y + 2, { depth: 17, fromFrame: 13, duration: 5.3, fade: 'late', alpha: 0.92 }),
-  });
-  after(360, () => {
-    shake(0.5);
-    spells.wave(x, y, radius * 1.1, 0xdff4ff, 0.6);
-    spells.spray(x, y, 3, 50);
-    effects.burst('spark', x, y - 10, 22, 190, {
-      tint: 0xd8f6ff,
-      additive: true,
-      direction: UPWARD,
-      spread: 2.6,
-      lift: 0,
-      duration: 0.6,
-      gravity: 220,
-    });
-  });
-  for (let pulse = 1; pulse <= 9; pulse++) {
-    after(600 * pulse, () => {
-      spells.wave(x, y, radius * 0.96, SKY, 0.5);
-      for (let i = 0; i < 5 * effects.amount; i++) {
-        effects.sprite('spark', x + (Math.random() - 0.5) * radius * 1.8, y - 2, {
-          tint: 0xc8f0ff,
-          additive: true,
-          vy: -40 - Math.random() * 50,
-          duration: 0.7,
-        });
-      }
-    });
-  }
-}
-
+// ---------- Kiếm cổ ----------
 function dropAncientSword(spells: SpellEffects, x: number, y: number) {
   const { effects, shake } = spells.stage;
   effects.play('fallingSword', x, y + 2, { depth: 27, duration: 0.6 });

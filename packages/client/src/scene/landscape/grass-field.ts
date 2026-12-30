@@ -15,6 +15,9 @@ const FRONT_SHARE = 0.3;
 const DEPTHS = { behind: 7, front: 34 };
 const MIDDLE_LEAN = (TUFT_LEANS - 1) / 2;
 const TROD_REACH = 10;
+const TROD_HEIGHT = 6;
+/** Bị chiêu đè thì rạp sâu hơn giẫm chân, nên cũng lâu đứng dậy hơn. */
+const PRESSED = 1.5;
 
 interface Tuft {
   image: SceneImage;
@@ -65,6 +68,16 @@ export class GrassField {
     this.tufts = [];
   }
 
+  /** Chiêu thổi qua: cỏ trong tầm rạp về hướng `direction`, 0 là rạp ra xa tâm. */
+  press(x: number, y: number, reach: number, direction: number) {
+    for (const tuft of this.tufts) {
+      const dx = tuft.x - x;
+      if (Math.abs(dx) < reach && Math.abs(tuft.y - y) < TROD_HEIGHT) {
+        tuft.bend = (direction || Math.sign(dx)) * PRESSED;
+      }
+    }
+  }
+
   update(dt: number, gust: number) {
     const { viewLeft, viewWidth, clock, playerX, playerY, gameState } = this.scene;
     const isRunning = Math.abs(gameState.motion.vx) > 20;
@@ -75,7 +88,7 @@ export class GrassField {
       }
       if (!isVisible) continue;
       const dx = tuft.x - playerX;
-      if (isRunning && Math.abs(dx) < TROD_REACH && Math.abs(tuft.y - playerY) < 6) {
+      if (isRunning && Math.abs(dx) < TROD_REACH && Math.abs(tuft.y - playerY) < TROD_HEIGHT) {
         tuft.bend = dx < 0 ? -1 : 1;
       }
       tuft.bend -= Math.sign(tuft.bend) * Math.min(Math.abs(tuft.bend), dt * 1.4);

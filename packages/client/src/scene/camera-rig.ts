@@ -17,7 +17,8 @@ export class CameraRig {
   private lookUp = 0;
   /** Độ rung từ 0 tới 1, tự tắt dần. */
   private trauma = 0;
-  private recoilOffset = 0;
+  private recoilX = 0;
+  private recoilY = 0;
   private zoomKick = 0;
   constructor(private scene: WorldScene) {}
 
@@ -30,8 +31,9 @@ export class CameraRig {
   shake(strength: number) {
     this.trauma = Math.min(1, Math.max(this.trauma, strength));
   }
-  recoil(offset: number) {
-    this.recoilOffset = offset;
+  recoil(x: number, y = 0) {
+    this.recoilX = x;
+    this.recoilY = y;
   }
   punchZoom(amount: number) {
     this.zoomKick = Math.max(this.zoomKick, amount);
@@ -40,7 +42,8 @@ export class CameraRig {
   update(dt: number) {
     this.follow(dt);
     this.trauma = Math.max(0, this.trauma - dt * 1.9);
-    this.recoilOffset *= Math.exp(-dt * 12);
+    this.recoilX *= Math.exp(-dt * 12);
+    this.recoilY *= Math.exp(-dt * 12);
     this.zoomKick *= Math.exp(-dt * 11);
 
     const { zoom } = this.scene;
@@ -50,8 +53,8 @@ export class CameraRig {
     const snap = (value: number) => Math.round(value * zoom) / zoom;
     camera
       .setScroll(
-        snap(center.x + jitter.x + this.recoilOffset) - camera.width / 2,
-        snap(center.y + jitter.y) - camera.height / 2,
+        snap(center.x + jitter.x + this.recoilX) - camera.width / 2,
+        snap(center.y + jitter.y + this.recoilY) - camera.height / 2,
       )
       .setZoom(zoom * (1 + this.zoomKick));
   }

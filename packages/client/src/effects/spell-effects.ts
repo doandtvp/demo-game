@@ -11,6 +11,12 @@ export interface SpellStage {
   playerPosition: () => Point;
   shake(strength: number): void;
   flash(strength: number, color: number): void;
+  /** Hích máy quay một cái theo hướng đòn, tính bằng đơn vị game. */
+  kick(x: number, y: number): void;
+  /** Cảnh vật tối lại một nhịp, người và quái vẫn sáng. */
+  dim(strength: number, seconds: number): void;
+  /** Cỏ quanh đó rạp về hướng `direction`; 0 là rạp ra hai bên. */
+  pressGrass(x: number, y: number, reach: number, direction: number): void;
   /** Hẹn giờ theo mili giây, tự hủy khi đã sang khu khác. */
   after(ms: number, action: () => void): void;
   findHazard(kind: Hazard['kind'], x: number): Hazard | undefined;

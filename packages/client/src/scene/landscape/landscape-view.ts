@@ -64,6 +64,10 @@ export class LandscapeView {
     return this.current?.bodyTint ?? 0xffffff;
   }
 
+  pressGrass(x: number, y: number, reach: number, direction: number) {
+    this.grass.press(x, y, reach, direction);
+  }
+
   /** Hình trước mắt đã vẽ xong hết chưa; cảnh cũ thì lúc nào cũng xong. */
   get isReady() {
     return !this.current || !this.orders.isMissingScenery;
