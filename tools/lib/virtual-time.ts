@@ -106,6 +106,8 @@ export function installVirtualTime() {
 
   // luồng phụ chạy theo giờ thật nên lúc nhanh lúc chậm; bỏ nó đi thì game tự vẽ ngay ở luồng chính, lần nào cũng như nhau
   Object.defineProperty(window, 'Worker', { value: undefined });
+  // hai trang mở cùng lúc thì một trang bị che, game tưởng người chơi chuyển thẻ mà gọi tới luồng phụ
+  Object.defineProperty(document, 'hidden', { value: false });
 
   // giữ lại hình vừa vẽ để đọc được điểm ảnh sau mỗi khung
   const getContext = HTMLCanvasElement.prototype.getContext as (kind: string, options?: object) => unknown;
