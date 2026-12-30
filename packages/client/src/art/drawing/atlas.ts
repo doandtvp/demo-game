@@ -66,18 +66,22 @@ export function createBakeJob(
   });
 }
 
-/** Như createBakeJob nhưng vẽ bằng bút mới; w, h tính bằng đơn vị game. `finish` sửa thêm trên màu đã ra. */
+/**
+ * Như createBakeJob nhưng vẽ bằng bút mới; w, h tính bằng đơn vị game. `finish` sửa thêm trên màu đã ra.
+ * `scale` phóng to nét vẽ chứ không phóng to khung: tinh anh, thủ lĩnh vẫn vẽ theo tọa độ của con thường.
+ */
 export function createPaintJob(
   w: number,
   h: number,
   frameCount: number,
   paint: (painter: Painter, frame: number) => void,
   finish?: (pixels: Raster, frame: number) => void,
+  scale = 1,
 ): BakeJob {
-  const painter = new Painter(w, h);
-  const { pixelWidth, pixelHeight, density } = painter;
+  const painter = new Painter(w / scale, h / scale, ART_DENSITY * scale);
+  const { pixelWidth, pixelHeight } = painter;
   const result = new Raster(pixelWidth, pixelHeight);
-  return createJob({ w: pixelWidth, h: pixelHeight, density }, frameCount, index => {
+  return createJob({ w: pixelWidth, h: pixelHeight, density: ART_DENSITY }, frameCount, index => {
     painter.clear();
     paint(painter, index);
     painter.outline();
