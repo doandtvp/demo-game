@@ -10,9 +10,10 @@ const REST: Pose = {
   ...BASE_POSE,
   lean: 0.22,
   y: 1,
-  upperArm: 1,
-  forearm: 0.35,
-  weaponAngle: 0.35,
+  // tay trước buông thấp: vành lưỡi bậc cao to, giơ ngang ngực là che mất miệng
+  upperArm: 1.24,
+  forearm: 0.56,
+  weaponAngle: 0.6,
   backUpperArm: 2.4,
   backForearm: 2.5,
   backGrip: 0,

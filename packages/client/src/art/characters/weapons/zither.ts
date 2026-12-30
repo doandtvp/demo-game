@@ -217,15 +217,15 @@ const SHAPES: ZitherShape[] = [
       slab(
         stroke,
         [
-          on(9, -9.8),
-          on(14.8, -8.2),
-          on(18.8, -3.6),
+          on(13.4, -7.8),
+          on(16.6, -6.6),
+          on(19, -3.2),
           on(19.2, 1.4),
           on(16.2, 6.2),
           on(11, 8.8),
           on(14, 4),
-          on(14.6, 0),
-          on(13, -4.6),
+          on(15, 0),
+          on(14.8, -4),
         ],
         MOONLIGHT,
         1.3,
@@ -307,7 +307,7 @@ const SHAPES: ZitherShape[] = [
       }
       stroke.painter.endPart(0, 0);
       // sừng san hô, đầu rồng há miệng
-      slab(stroke, [on(12.6, -3), on(3.6, -10.8), on(9, -8.8), on(9.6, -13.4), on(12, -8.4), on(16, -4)], CORAL, 1);
+      slab(stroke, [on(13.4, -3), on(12.4, -7), on(14.6, -6), on(16.4, -10.6), on(17.4, -6.2), on(19.4, -4)], CORAL, 1);
       slab(
         stroke,
         [

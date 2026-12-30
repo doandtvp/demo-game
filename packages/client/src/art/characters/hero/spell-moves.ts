@@ -6,9 +6,10 @@ import { STAFF_GRIP } from './grips';
 
 const REST: Pose = {
   ...BASE_POSE,
-  upperArm: 0.85,
-  forearm: 0.12,
-  weaponAngle: -1.5,
+  // trượng ngả ra trước để đầu trượng bậc cao không che mặt
+  upperArm: 0.6,
+  forearm: 0.06,
+  weaponAngle: -1.3,
   backUpperArm: 1.85,
   backForearm: 1.35,
   frontFootX: 3.4,
