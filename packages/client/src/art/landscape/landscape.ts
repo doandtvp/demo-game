@@ -2,6 +2,7 @@
  * Cảnh của một bản đồ: bảy lớp chiều sâu, đất, bục, đồ vật và ánh sáng.
  * Bản đồ nào đã có ở đây thì không qua phông nền và mặt đất cũ trong art/environment nữa.
  */
+import type { CritterKind } from './critters';
 import type { TerrainLook } from './terrain';
 
 /** Hình của cảnh luôn vẽ 2 điểm ảnh cho một đơn vị game; mọi con số dưới đây tính bằng đơn vị game. */
@@ -64,6 +65,14 @@ export interface Smoke {
   tint: number;
 }
 
+/** Con vật quanh quẩn ở một chỗ. range là đi xa chỗ ấy tối đa bao nhiêu, 0 là nằm yên. */
+export interface Critter {
+  kind: CritterKind;
+  x: number;
+  y: number;
+  range: number;
+}
+
 export interface Landscape {
   sky: Draw;
   skyMarks: SkyMark[];
@@ -72,6 +81,7 @@ export interface Landscape {
   objects: SceneObject[];
   glows: Glow[];
   smokes: Smoke[];
+  critters?: Critter[];
   /** Màu nắng của vùng nhuốm lên người và quái. */
   bodyTint: number;
 }

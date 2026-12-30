@@ -1,4 +1,4 @@
-/** Đầu người chơi: khuôn mặt nhìn chếch, mắt có hồn, tóc từng lọn, búi tóc cài phát quan. */
+/** Đầu người: khuôn mặt nhìn chếch, mắt có hồn, tóc từng lọn. Kiểu tóc và nét mặt lấy từ HeadStyle. */
 import { mixColor, rgb } from '../../drawing/colors';
 import type { Spot } from '../../drawing/curves';
 import { lerp } from '../../drawing/math';
@@ -8,105 +8,18 @@ import { toneColor } from '../../drawing/tones';
 import type { Pose } from '../pose';
 import type { BodyLook } from '../skeleton';
 import type { SoftParts } from '../soft-parts';
-import type { Outfit } from './hero-painter';
+import type { Outfit } from './person-painter';
+import type { HeadStyle, Lock, Stamp } from './person-style';
 
-/** Hình vẽ theo từng điểm ảnh; mỗi chữ một màu, dấu chấm là để trống. Vị trí tính từ tâm đầu. */
-interface Stamp {
-  x: number;
-  y: number;
-  rows: string[];
-}
-const OPEN_EYES: Stamp[] = [
-  { x: 1, y: -2, rows: ['.KKKK', 'KKKKK', 'KWDIK', '.WDDI', '.wDBB', '..kk.'] },
-  { x: 8, y: -2, rows: ['KKK', 'KKK', 'WDI', 'WDB', 'wBB', '.k.'] },
-  { x: 3, y: 0, rows: ['W'] },
-];
 const CLOSED_EYES: Stamp[] = [
   { x: 1, y: 1, rows: ['k...k', '.KKK.'] },
   { x: 8, y: 1, rows: ['k.k', '.K.'] },
 ];
-const CALM_BROWS: Stamp[] = [
-  { x: 1, y: -5, rows: ['.kKKk', 'K....'] },
-  { x: 8, y: -5, rows: ['kKK'] },
-];
-const ANGRY_BROWS: Stamp[] = [
-  { x: 1, y: -5, rows: ['KK...', '.kKKK'] },
-  { x: 8, y: -5, rows: ['..K', 'KKk'] },
-];
 const NOSE: Stamp = { x: 7, y: 4, rows: ['.s', 'sn'] };
-const CALM_MOUTH: Stamp = { x: 5, y: 8, rows: ['mmm.', '.s..'] };
-const TENSE_MOUTH: Stamp = { x: 5, y: 8, rows: ['mmmm'] };
-const BLUSH: Stamp[] = [
-  { x: 1, y: 5, rows: ['rr'] },
-  { x: 10, y: 5, rows: ['r'] },
-];
 /** Bóng tâm ma chỉ có hai đốm mắt đỏ. */
 const GLOWING_EYES: Stamp[] = [
   { x: 1, y: 0, rows: ['EEEE', '.EEE'] },
   { x: 8, y: 0, rows: ['EEE', 'EE.'] },
-];
-
-/** Năm lọn tóc sau lưng, xa trước gần sau: lệch ngang, dài bao nhiêu, sáng bao nhiêu. */
-const BACK_LOCKS = [
-  { offset: -2.3, reach: 0.86, light: 0.12 },
-  { offset: 2.1, reach: 0.9, light: 0.2 },
-  { offset: -1.1, reach: 1, light: 0.3 },
-  { offset: 1, reach: 1.02, light: 0.36 },
-  { offset: 0, reach: 1.06, light: 0.44 },
-];
-/** Tóc mái, từ thái dương ra trước trán. */
-const FRINGE: { path: Spot[]; width: number; light: number }[] = [
-  {
-    path: [
-      [-1.4, -4.6],
-      [-2.3, -1.4],
-      [-2.3, 1.6],
-      [-1.6, 4.4],
-    ],
-    width: 0.95,
-    light: 0.46,
-  },
-  {
-    path: [
-      [-0.6, -5.4],
-      [-0.7, -3.2],
-      [-0.2, -1.6],
-      [0.6, -0.6],
-    ],
-    width: 0.95,
-    light: 0.4,
-  },
-  {
-    path: [
-      [0.2, -5.7],
-      [1.4, -3.8],
-      [2.3, -2.4],
-      [2.6, -1.1],
-    ],
-    width: 0.95,
-    light: 0.5,
-  },
-  {
-    path: [
-      [0.8, -5.9],
-      [2.8, -4.9],
-      [4.1, -3.6],
-      [4.5, -2.2],
-    ],
-    width: 0.8,
-    light: 0.44,
-  },
-  {
-    path: [
-      [1, -6],
-      [3.8, -5.3],
-      [5.3, -3.4],
-      [5.75, -0.8],
-      [5.5, 1.2],
-    ],
-    width: 0.7,
-    light: 0.52,
-  },
 ];
 
 export class HeadPainter {
@@ -120,18 +33,20 @@ export class HeadPainter {
     private pose: Pose,
     private soft: SoftParts,
     private center: Point,
+    private style: HeadStyle,
   ) {
     this.cos = Math.cos(pose.spin);
     this.sin = Math.sin(pose.spin);
     const { skin } = outfit;
+    const [darkIris, middleIris, lightIris] = style.iris;
     this.palette = {
       K: rgb('#1d1426'),
       k: rgb('#4a2f3c'),
       W: rgb('#ffffff'),
       w: rgb('#e6dcec'),
-      D: rgb('#241a33'),
-      I: rgb('#443560'),
-      B: rgb('#7a68aa'),
+      D: rgb(darkIris),
+      I: rgb(middleIris),
+      B: rgb(lightIris),
       E: look.eye,
       s: toneColor(skin, 2),
       n: toneColor(skin, 1),
@@ -184,14 +99,15 @@ export class HeadPainter {
 
   // ---------- Sau lưng ----------
   paintLongHair() {
-    const { painter, outfit, soft, cos, sin } = this;
+    const { painter, outfit, soft, style, cos, sin } = this;
     const [root] = soft.hair;
     const last = soft.hair.length - 1;
-    BACK_LOCKS.forEach(({ offset, reach, light }, index) => {
+    style.backLocks.forEach(({ offset, reach, light }, index) => {
       const path = soft.hair.map(({ x, y }, i): Spot => {
         const t = i / last;
         const spread = offset * (1 - t * 0.45) + Math.sin(t * 5 + index * 1.9) * 0.45 * t;
-        return [lerp(root.x, x, reach) + spread * cos, lerp(root.y, y, reach) + spread * sin * 0.4];
+        const lift = style.tailLift * (1 - t) ** 2;
+        return [lerp(root.x, x, reach) + spread * cos, lerp(root.y, y, reach) + spread * sin * 0.4 - lift];
       });
       const shade = (t: number, side: number) => light + side * 0.12 + (t > 0.12 && t < 0.3 ? 0.24 : 0) - t * 0.12;
       painter.stroke(path, 1.5, 0.25, outfit.hair, shade, 0.7).endPart(1, 0);
@@ -199,6 +115,7 @@ export class HeadPainter {
   }
   /** Dải lụa buộc từ búi tóc, bay ngoài mái tóc. */
   paintRibbons() {
+    if (!this.style.hasRibbons) return;
     const { painter, outfit, soft } = this;
     const knot = this.at(-4, -7.4);
     for (const shift of [1, 0]) {
@@ -215,10 +132,12 @@ export class HeadPainter {
     this.paintFace();
     this.paintHairCap();
     this.paintFringe();
-    this.paintTopknot();
+    if (this.style.topknot !== 'none') {
+      this.paintTopknot();
+    }
   }
   private paintFace() {
-    const { painter, outfit, look, pose } = this;
+    const { painter, outfit, look, pose, style } = this;
     // sọ tròn, cằm thon về phía trước
     this.shapeOnHead(
       [0.4, 0.3],
@@ -242,11 +161,11 @@ export class HeadPainter {
     }
     const isTense = pose.blink === 2;
     for (const part of [
-      ...(pose.blink === 1 ? CLOSED_EYES : OPEN_EYES),
-      ...(isTense ? ANGRY_BROWS : CALM_BROWS),
+      ...(pose.blink === 1 ? CLOSED_EYES : style.eyes),
+      ...(isTense ? style.tenseBrows : style.brows),
       NOSE,
-      isTense ? TENSE_MOUTH : CALM_MOUTH,
-      ...BLUSH,
+      isTense ? style.tenseMouth : style.mouth,
+      ...style.marks,
     ]) {
       this.stamp(part);
     }
@@ -258,7 +177,7 @@ export class HeadPainter {
   private paintHairCap() {
     this.shapeOnHead([-0.75, -1.15], 6.5, this.outfit.hair, (x, y) => {
       if (((x + 0.75) / 6.35) ** 2 + ((y + 1.15) / 6.3) ** 2 > 1) return NaN;
-      const hairline = -2.5 - Math.max(0, 1.6 - Math.abs(x - 1.6)) * 0.5 - (x > 3.4 ? 0.9 : 0);
+      const hairline = this.style.hairline - Math.max(0, 1.6 - Math.abs(x - 1.6)) * 0.5 - (x > 3.4 ? 0.9 : 0);
       const isFace = x > -2.1 && y > hairline;
       const isEar = x <= -2.1 && x > -3.9 && y > 0;
       if (isFace || isEar) return NaN;
@@ -271,24 +190,27 @@ export class HeadPainter {
     this.painter.endPart(2, 1);
   }
   private paintFringe() {
-    const { soft } = this;
+    const { soft, style } = this;
     // lọn dài bên tai đu đưa theo đà của tóc sau lưng
     const swing = (soft.hair[2].x - soft.hair[0].x) * 0.35 + 0.6;
-    this.paintLock(
-      [
-        [-3, -3],
-        [-3.7, 1.5],
-        [-3.6 + swing * 0.3, 5.5],
-        [-3.2 + swing, 10],
-      ],
-      1.15,
-      0.36,
-    );
-    for (const { path, width, light } of FRINGE) {
-      this.paintLock(path, width, light);
+    const { sideLock } = style;
+    if (sideLock) {
+      this.paintLock({
+        path: [
+          [-3, -3],
+          [-3.7, 1.5],
+          [-3.6 + swing * 0.3, sideLock * 0.55],
+          [-3.2 + swing, sideLock],
+        ],
+        width: 1.15,
+        light: 0.36,
+      });
+    }
+    for (const lock of style.fringe) {
+      this.paintLock(lock);
     }
   }
-  private paintLock(path: Spot[], width: number, light: number) {
+  private paintLock({ path, width, light }: Lock) {
     const shade = (t: number, side: number) => light + side * 0.16 + (t > 0.18 && t < 0.42 ? 0.2 : 0) - t * 0.06;
     this.painter
       .stroke(
@@ -302,7 +224,7 @@ export class HeadPainter {
       .endPart(2, 0);
   }
   private paintTopknot() {
-    const { painter, outfit } = this;
+    const { painter, outfit, style } = this;
     this.shapeOnHead([-2, -9.1], 3, outfit.hair, (x, y) => {
       const u = (x + 2) / 2.75;
       const v = (y + 9.1) / 2.5;
@@ -313,6 +235,7 @@ export class HeadPainter {
     const pinTip = this.at(2, -8.7);
     painter.stroke([this.at(-5.9, -8), pinTip], 0.25, 0.25, outfit.gold, (_, side) => 0.62 + side * 0.2).endPart(1, 0);
     painter.ellipse(...pinTip, 0.6, 0.6, outfit.jade).endPart(1, 0);
+    if (style.topknot === 'pin') return;
     // phát quan: miệng loe, giữa nhô cao
     painter
       .cloth(

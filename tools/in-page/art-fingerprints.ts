@@ -11,7 +11,7 @@ import { drawHills } from '../../packages/client/src/art/environment/hills';
 import { bakeMap } from '../../packages/client/src/art/environment/map-painter';
 import { PALETTES } from '../../packages/client/src/art/environment/palettes';
 import { drawParticleSprites } from '../../packages/client/src/art/environment/particle-sprites';
-import { drawPropSprites } from '../../packages/client/src/art/environment/prop-sprites';
+import { drawPaintedProps, drawPropSprites } from '../../packages/client/src/art/environment/prop-sprites';
 import { drawMist, drawSky } from '../../packages/client/src/art/environment/sky';
 import { itemIcon } from '../../packages/client/src/art/icons/item-icon';
 import { skillIcon } from '../../packages/client/src/art/icons/skill-icon';
@@ -84,7 +84,7 @@ function printEffects(prints: Prints) {
     prints[`hiệu ứng ${id}`] = hashAtlas(atlas);
     prints[`hiệu ứng ${id} nhịp`] = [frameCount, duration, loop, originX, originY].join();
   }
-  for (const [name, canvas] of Object.entries(drawPropSprites())) {
+  for (const [name, canvas] of Object.entries({ ...drawPropSprites(), ...drawPaintedProps() })) {
     prints[`vật ${name}`] = hashCanvas(canvas);
   }
   for (const [name, canvas] of Object.entries(drawParticleSprites())) {

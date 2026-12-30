@@ -1,6 +1,7 @@
 /** Kiểu dữ liệu mô tả cách vẽ một loài quái. */
 import type { PoseClip } from '../characters/pose';
 import type { BodyLook } from '../characters/skeleton';
+import type { Painter } from '../drawing/painter';
 import type { Raster } from '../drawing/raster';
 
 /**
@@ -23,12 +24,13 @@ export interface MobPose {
 
 export type MobClip = 'idle' | 'walk' | 'wind' | 'act' | 'hurt' | 'die' | 'rush' | 'howl' | 'tail';
 
-/** Quái dáng thú thì tự vẽ (draw), quái dáng người thì mượn bộ xương của nhân vật (rig). */
+/** Loài vẽ theo cách mới dùng paint. Loài chưa vẽ lại: dáng thú tự vẽ bằng draw, dáng người mượn bộ xương của nhân vật (rig). */
 export interface MobArt {
   w: number;
   h: number;
   walkDuration: number;
   dissolveColor?: string;
+  paint?: (painter: Painter, pose: MobPose, centerX: number, groundY: number) => void;
   draw?: (raster: Raster, pose: MobPose, centerX: number, groundY: number) => void;
   rig?: (isLeader: boolean, groundY: number) => { look: BodyLook; clips: Partial<Record<MobClip, PoseClip>> };
   /** Chừa thêm chỗ dưới mặt đất: cánh quạt xuống quá chân, cổ cá trồi lên từ dưới nước. */

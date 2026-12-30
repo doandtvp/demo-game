@@ -523,6 +523,8 @@ Mỗi giai đoạn một nhánh tách từ `develop`, xong thì gộp về `deve
 - Vệt vũ khí trăng khuyết, chớp trúng đòn, khựng theo độ nặng, cho cả sáu phái.
 - **Bảy chiêu Kiếm Tu** đúng bảng mục 8.2: thanh kiếm Thất Tinh dùng chung cho mọi chiêu, dấu mở chiêu riêng thay vòng trận, cảnh tối lại một nhịp, máy quay hích theo hướng đòn, cỏ rạp, vết kiếm còn lại trên đất. Vòng sóng và quả cầu hộ thân dùng chung cũng đã vẽ lại.
 - **Hiệu ứng vẽ ở luồng phụ**, trước đây chen vào lúc đang đánh.
+- **Bốn người trong thôn** vẽ lại bằng bút mới, mỗi người một dáng, một nét mặt. Có khách tới gần thì dừng tay quay ra chào, khách đi thì làm việc tiếp.
+- **Mộc Nhân, rương, bảng cáo thị, cổng dịch chuyển** vẽ lại; gà mái, gà con, mèo sống trong thôn, có người chạy sát qua thì hoảng.
 
 **Cách giữ bộ nhớ khi vẽ lại chiêu:** thứ gì chỉ di chuyển thì vẽ một khung rồi cho máy đẩy (kiếm rơi, mây dạt, mặt gương), chỉ thứ đổi hình mới cần nhiều khung. Làm vậy bộ chiêu Kiếm Tu từ khoảng 25 MB còn khoảng 11 MB, mà chuyển động lại đủ 60 khung mỗi giây.
 
@@ -537,7 +539,7 @@ Mỗi giai đoạn một nhánh tách từ `develop`, xong thì gộp về `deve
 
 **Lệch so với kế hoạch:** máy quay chưa lùi ra trước khi bung chiêu lớn, vì mức phóng phải chẵn cho hình không vỡ; thay bằng cú hích theo hướng đòn và cảnh tối lại. Nút giảm rung, giảm chớp để làm cùng màn chơi mới.
 
-**Còn của giai đoạn 1:** vẽ lại bốn người trong thôn, Mộc Nhân, rương, bảng gỗ và cổng, màn chơi mới, gà và mèo trong thôn. Chưa thử trên điện thoại thật, chưa thử chơi mạng (`check/online-ui`) và chưa cho bot chơi hết truyện trong trình duyệt (`check/browser-story`) từ khi đổi cách vẽ.
+**Còn của giai đoạn 1:** màn chơi mới (gửi mẫu cho chủ repo chọn trước). Chưa thử trên điện thoại thật, chưa thử chơi mạng (`check/online-ui`) và chưa cho bot chơi hết truyện trong trình duyệt (`check/browser-story`) từ khi đổi cách vẽ.
 
 ## Nguồn
 

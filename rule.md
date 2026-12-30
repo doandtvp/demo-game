@@ -149,6 +149,9 @@ Khai mã mới trong `core/types.ts` trước, rồi chạy `npm run typecheck`:
 - **Hình vẽ ở luồng phụ:** thêm loại hình nặng thì thêm một dòng vào `BakeOrder` trong `art/bakery/orders.ts`, rồi đặt qua `TextureOrders`. Mã trong `art/` không được dùng `document` hay `window`; tạo tấm vẽ bằng `createCanvas`.
 - **Hiệu ứng mới** nét gấp đôi: `createPixelAnimation` cho ánh sáng, `createSolidAnimation` khi có thêm vật đặc. Thứ chỉ bay, rơi, dạt thì vẽ một khung rồi đẩy bằng `vx`, `vy`; đừng vẽ chuyển động thành nhiều khung. Muốn nhuốm màu bằng `tint` thì tô bằng `NEUTRAL_STOPS`.
 - **Chiêu lớn** gọi `dim`, `kick`, `pressGrass` trong `SpellStage`; phái nào có dấu mở chiêu riêng thì ghi `sign` trong bảng `casts/`.
+- **Vẽ lại một người trong truyện:** thêm `style` (kiểu tóc, nét mặt, món tự vẽ, xem `person/person-style.ts`) và `greet` (thế chào khách) vào file của người ấy. Người chơi và người trong truyện dùng chung `PersonPainter`.
+- **Vẽ lại một loài quái:** đổi `draw` hoặc `rig` thành `paint` trong file của nó, vẽ theo cỡ con thường; tinh anh, thủ lĩnh tự phóng to. Đồ vật bấm được thì chuyển sang `landscape/painted-props.ts`, con vật để ngắm ở `landscape/critters.ts`.
+- **Hạt sáng, tia lửa** vẽ cùng hình bằng `Painter` thì cho hơi trong (độ đậm dưới 0,78), không thì bị viền mực bao quanh.
 - **Vẽ lại một bản đồ:** một file trong `art/landscape/maps/`, một dòng trong `map-landscapes.ts`. Bậc nhảy nào cũng phải có đồ vật đỡ (mái nhà, cành cây, giàn phơi), khóa của mỗi hình là duy nhất trong bản đồ. Xem bằng `view/place`.
 
 ## 8. Test

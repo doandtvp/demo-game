@@ -111,8 +111,9 @@ export class Painter {
     readonly h: number,
     readonly density = ART_DENSITY,
   ) {
-    this.pixelWidth = Math.ceil(w * density);
-    this.pixelHeight = Math.ceil(h * density);
+    // bớt một chút để số lẻ khi phóng to không làm thừa ra một hàng
+    this.pixelWidth = Math.ceil(w * density - 1e-6);
+    this.pixelHeight = Math.ceil(h * density - 1e-6);
     const size = this.pixelWidth * this.pixelHeight;
     this.tones = new Uint16Array(size);
     this.levels = new Int8Array(size);

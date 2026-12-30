@@ -10,6 +10,8 @@ import type { NpcArtKey } from '../characters/npcs/npc-atlas';
 import type { Atlas, AtlasFrame } from '../drawing/atlas';
 import { effectAnimation } from '../effects/effect-library';
 import type { EffectId } from '../effects/effect-library';
+import { bakeCritter } from '../landscape/critters';
+import type { CritterKind } from '../landscape/critters';
 import { bakeTufts } from '../landscape/grasses';
 import type { Landscape } from '../landscape/landscape';
 import { MAP_LANDSCAPES } from '../landscape/map-landscapes';
@@ -27,7 +29,8 @@ export type BakeOrder =
   /** Một hình của cảnh: trời, dải phông nền hay đồ vật, gọi theo khóa. */
   | { kind: 'scenery'; map: MapId; key: string }
   | { kind: 'tufts'; map: MapId }
-  | { kind: 'effect'; id: EffectId };
+  | { kind: 'effect'; id: EffectId }
+  | { kind: 'critter'; id: CritterKind };
 
 /** Cách cắt tấm hình thành khung. */
 export type SheetLayout = Pick<Atlas, 'w' | 'h' | 'density' | 'frameCount'> & { frames: AtlasFrame[] };
@@ -94,6 +97,10 @@ export function createTask(order: BakeOrder): BakeTask {
     case 'effect': {
       const animation = effectAnimation(order.id);
       return { step: ms => animation.step(ms), result: () => fromAtlas(animation.atlas) };
+    }
+    case 'critter': {
+      const job = bakeCritter(order.id);
+      return { step: ms => job.step(ms), result: () => fromAtlas(job.atlas!) };
     }
     case 'tufts':
       return atOnce(() => fromAtlas(bakeTufts(landscapeOf(order.map).terrain.grass!)));

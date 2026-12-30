@@ -10,7 +10,7 @@ import {
   visibleNpcs,
 } from '@ctl/shared';
 import type { MapDef, NpcId, Prop, PropKind } from '@ctl/shared';
-import { NPC_FRAME, npcArtKey, npcStill } from '../art/characters/npcs/npc-atlas';
+import { greetsVisitors, NPC_FRAME, NPC_GREETING, npcArtKey, npcStill } from '../art/characters/npcs/npc-atlas';
 import type { PropSpriteName } from '../art/environment/prop-sprites';
 import { GOLD } from '../effects/colors';
 import { PRIORITY } from './bakery';
@@ -44,8 +44,12 @@ interface NpcView {
   x: number;
   y: number;
   phase: number;
+  /** Có đoạn chào khách không, và đã chào được bao nhiêu giây. */
+  canGreet: boolean;
+  greeting: number;
 }
-const PORTAL_FRAMES = 18;
+const PORTAL_FRAMES = 20;
+const PORTAL_SECONDS = 1.8;
 /** Vật có lửa để soi: đang sáng thì quầng sáng to và chập chờn. */
 const LAMP_GLOW_SCALES: Partial<Record<PropKind, number>> = { lamp: 2.4, lure_lamp: 3, beacon: 5 };
 /** Vật tự nó tỏa sáng, chẳng cần ai động vào. */
@@ -72,6 +76,8 @@ const LABEL_HEIGHTS: Partial<Record<PropKind, number>> = {
   sky_shard: 110,
 };
 const FLAME_BAR_WIDTH = 48;
+/** Khách tới gần chừng này thì người trong truyện dừng tay chào. */
+const GREETING_REACH = 44;
 export class MapObjects {
   private portals: PortalView[] = [];
   private props: PropView[] = [];
@@ -154,6 +160,8 @@ export class MapObjects {
         x,
         y,
         phase: i * 1.3,
+        canGreet: greetsVisitors(artKey),
+        greeting: 0,
         sprite: this.scene.add
           .image(x, y, texture, 0)
           .setOrigin(NPC_FRAME.anchorX / NPC_FRAME.w, NPC_FRAME.anchorY / NPC_FRAME.h)
@@ -188,7 +196,7 @@ export class MapObjects {
       this.updatePortal(view, dt);
     }
     for (const view of this.npcs) {
-      this.updateNpc(view);
+      this.updateNpc(view, dt);
     }
   }
   private updateProp({ prop, sprite, glow, label }: PropView, isNearest: boolean, dt: number) {
@@ -242,7 +250,7 @@ export class MapObjects {
     const distance = Math.abs(gameState.motion.x - sprite.x);
     view.time += dt * (isLocked ? 0.3 : distance < 60 ? 1.8 : 1);
     sprite
-      .setFrame(Math.floor((view.time / 1.3) * PORTAL_FRAMES) % PORTAL_FRAMES, false, false)
+      .setFrame(Math.floor((view.time / PORTAL_SECONDS) * PORTAL_FRAMES) % PORTAL_FRAMES, false, false)
       .setTint(isLocked ? 0x8a6a78 : 0xffffff)
       .setAlpha(isLocked ? 0.4 : 0.95)
       .setScale(1 + Math.sin(clock * 2) * 0.03, 1 + Math.cos(clock * 2) * 0.03);
@@ -260,13 +268,39 @@ export class MapObjects {
       });
     }
   }
-  private updateNpc({ id, isAnimated, sprite, mark, x, y, phase }: NpcView) {
+  /** Khung hình lúc này: đang làm việc của mình, hay dừng tay chào người vừa tới. */
+  private npcFrame(view: NpcView, dt: number): number {
+    if (!view.isAnimated) return 0;
+    const { clock, gameState } = this.scene;
+    const { frameCount, duration, turnFrames } = NPC_GREETING;
+    const { motion } = gameState;
+    const hasVisitor =
+      view.canGreet && Math.abs(motion.x - view.x) < GREETING_REACH && Math.abs(motion.y - view.y) < 40;
+    const secondsPerFrame = duration / frameCount;
+    const turnSeconds = turnFrames * secondsPerFrame;
+    if (hasVisitor) {
+      view.greeting += dt;
+      if (view.greeting > duration) {
+        view.greeting -= duration - turnSeconds;
+      }
+    } else if (view.greeting > 0) {
+      // khách đi thì quay về theo đúng đường cũ, rồi làm việc lại từ đầu vòng
+      view.greeting = Math.min(turnSeconds, view.greeting) - dt;
+      view.phase = -clock;
+    }
+    if (view.greeting > 0) {
+      return NPC_FRAME.frameCount + Math.min(frameCount - 1, Math.floor(view.greeting / secondsPerFrame));
+    }
+    const cycle = ((clock + view.phase) / NPC_FRAME.duration) % 1;
+    return Math.floor(cycle * NPC_FRAME.frameCount);
+  }
+  private updateNpc(view: NpcView, dt: number) {
+    const { id, sprite, mark, x, y } = view;
     const { gameState, clock } = this.scene;
     const action = talkTo(gameState.character, id).action;
     // thợ rèn luôn quay mặt về lò, không ngoảnh theo người chơi
     const facing = !SMITHS.includes(id) && gameState.motion.x < x ? -1 : 1;
-    const cycle = ((clock + phase) / NPC_FRAME.duration) % 1;
-    sprite.setFrame(isAnimated ? Math.floor(cycle * NPC_FRAME.frameCount) : 0, false, false).setScale(facing, 1);
+    sprite.setFrame(this.npcFrame(view, dt), false, false).setScale(facing, 1);
     // dấu nhiệm vụ nảy trên đầu, chạm đáy thì bẹt ra một chút
     const squash = Math.max(0, -Math.sin(clock * 6.8));
     mark

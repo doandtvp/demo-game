@@ -6,7 +6,8 @@ import type { App } from '../app/app';
 import { lerp } from '../art/drawing/math';
 import type { Point } from '../art/drawing/math';
 import { drawParticleSprites } from '../art/environment/particle-sprites';
-import { drawPropSprites } from '../art/environment/prop-sprites';
+import { ART_DENSITY } from '../art/drawing/painter';
+import { drawPaintedProps, drawPropSprites } from '../art/environment/prop-sprites';
 import { MAP_LANDSCAPES } from '../art/landscape/map-landscapes';
 import { DamageNumbers } from '../effects/damage-numbers';
 import { EffectSystem } from '../effects/effect-system';
@@ -108,13 +109,15 @@ export class WorldScene extends Phaser.Scene {
   private loadTextures<Name extends string>(
     sprites: Record<Name, HTMLCanvasElement>,
     textureKey: (name: Name) => string,
+    density = 1,
   ) {
     for (const name of Object.keys(sprites) as Name[]) {
-      ensureTexture(this, textureKey(name), () => sprites[name]);
+      ensureTexture(this, textureKey(name), () => sprites[name], density);
     }
   }
   create() {
     this.loadTextures(drawPropSprites(), propTexture);
+    this.loadTextures(drawPaintedProps(), propTexture, ART_DENSITY);
     this.loadTextures(drawParticleSprites(), particleTexture);
     this.effects = new EffectSystem(this, this.bakery);
     this.effects.floorBelow = (x, y) => this.floorBelow(x, y);

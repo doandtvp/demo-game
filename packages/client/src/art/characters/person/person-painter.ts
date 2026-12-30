@@ -1,4 +1,4 @@
-/** Vẽ người chơi bằng bút mới: áo có nếp, tóc từng lọn, mặt có hồn. Dùng chung bộ xương và mọi động tác. */
+/** Vẽ người bằng bút mới: áo có nếp, tóc từng lọn, mặt có hồn. Người chơi và nhân vật truyện đã vẽ lại đều qua đây. */
 import { mixColor, rgb } from '../../drawing/colors';
 import type { Ramp } from '../../drawing/colors';
 import { curveAt, mixSpots } from '../../drawing/curves';
@@ -17,6 +17,8 @@ import type { SoftParts } from '../soft-parts';
 import type { WeaponArt } from '../weapons/weapon-kit';
 import { drawWeapon, WEAPON_ART } from '../weapons/weapons';
 import { HeadPainter } from './head-painter';
+import { YOUNG_STYLE } from './person-style';
+import type { PersonScene, PersonStyle } from './person-style';
 
 const GOLD = tones('#8a5a1c', '#d9a53a', '#ffe28a');
 const JADE = tones('#1f7a5c', '#56c79a', '#c8ffe4');
@@ -104,7 +106,7 @@ const CLOUD_STITCHES = [
 const toSpots = (points: Point[]): Spot[] => points.map(({ x, y }) => [x, y]);
 
 /** Vẽ một người ở một thời điểm, từ lớp xa nhất tới lớp gần nhất. Thứ tự trong `paint` là thứ tự che nhau. */
-class HeroPainter {
+class PersonPainter {
   private joints: FullJoints;
   private raster: PaintedRaster;
   private wide: number;
@@ -123,6 +125,7 @@ class HeroPainter {
     private originY: number,
     /** Đang ở đâu trong đoạn hoạt ảnh, 0–1. */
     private progress: number,
+    private style: PersonStyle,
   ) {
     const { weapon, wide = 0 } = look;
     const reach = weapon ? WEAPON_ART[weapon.kind].reach(weapon.tier) : BARE_HAND_REACH;
@@ -136,7 +139,8 @@ class HeroPainter {
   }
 
   paint() {
-    const { look, pose, joints, outfit } = this;
+    const { look, pose, joints, outfit, style, painter, soft, progress } = this;
+    const scene: PersonScene = { painter, joints, soft, outfit, pose, progress };
     const weaponArt = look.weapon && WEAPON_ART[look.weapon.kind];
     if (weaponArt && pose.weaponShown < 0.5 && pose.sit) {
       this.drawFloatingWeapon(weaponArt.floating, -12);
@@ -144,12 +148,13 @@ class HeroPainter {
         this.drawFloatingWeapon({ ...weaponArt.floating, angle: Math.PI - weaponArt.floating.angle }, 12);
       }
     }
-    const head = new HeadPainter(this.painter, look, outfit, pose, this.soft, joints.head);
+    style.behind?.(scene);
+    const head = new HeadPainter(painter, look, outfit, pose, soft, joints.head, style.head);
     head.paintLongHair();
     if (weaponArt?.isPaired && !pose.sit) {
       this.drawHeldWeapon(joints.backHand, backWeaponAngle(pose), joints.hand);
     }
-    this.drawSleeve(joints.backShoulder, joints.backElbow, joints.backHand, true);
+    this.drawArm(joints.backShoulder, joints.backElbow, joints.backHand, true);
     if (pose.sit) {
       this.drawCrossedLegs();
     } else {
@@ -161,18 +166,21 @@ class HeroPainter {
     this.drawTorso();
     this.drawCollar();
     this.drawBelt();
-    if (!pose.sit) {
+    if (!pose.sit && !style.isPlain) {
       this.drawPendants();
     }
+    style.onBody?.(scene);
     this.drawNeck();
     head.paint();
-    look.face?.(this.raster, joints, this.progress, pose);
-    this.painter.endPart();
+    look.face?.(this.raster, joints, progress, pose);
+    painter.endPart();
     head.paintRibbons();
+    style.onHead?.(scene);
     if (look.weapon && pose.weaponShown >= 0.5) {
       this.drawHeldWeapon(joints.hand, pose.weaponAngle + pose.spin, joints.backHand);
     }
-    this.drawSleeve(joints.frontShoulder, joints.elbow, joints.hand, false);
+    this.drawArm(joints.frontShoulder, joints.elbow, joints.hand, false);
+    style.front?.(scene);
   }
 
   // ---------- Đổi tọa độ ----------
@@ -211,7 +219,30 @@ class HeroPainter {
     this.painter.endPart();
   }
 
-  // ---------- Tay áo ----------
+  // ---------- Tay ----------
+  private drawArm(shoulder: Point, elbow: Point, hand: Point, isBack: boolean) {
+    if (this.style.hasBareArms) {
+      this.drawBareArm(shoulder, elbow, hand, isBack);
+    } else {
+      this.drawSleeve(shoulder, elbow, hand, isBack);
+    }
+  }
+  /** Tay trần vạm vỡ: bắp tay phình ở giữa, cổ tay quấn da, vai áo cộc. */
+  private drawBareArm(shoulder: Point, elbow: Point, hand: Point, isBack: boolean) {
+    const { painter, outfit } = this;
+    const skin = isBack ? outfit.skinBack : outfit.skin;
+    const middle = { x: lerp(shoulder.x, elbow.x, 0.5), y: lerp(shoulder.y, elbow.y, 0.5) };
+    painter
+      .capsule(shoulder.x, shoulder.y, 2.9, elbow.x, elbow.y, 2, skin)
+      .ellipse(middle.x, middle.y, 2.8, 2.8, skin)
+      .endPart();
+    painter.capsule(elbow.x, elbow.y, 2.3, hand.x, hand.y, 1.5, skin).endPart(1, 1);
+    const [wristX, wristY] = [lerp(elbow.x, hand.x, 0.62), lerp(elbow.y, hand.y, 0.62)];
+    const cuff = isBack ? outfit.bootBack : outfit.boot;
+    painter.capsule(wristX, wristY, 2, lerp(elbow.x, hand.x, 0.9), lerp(elbow.y, hand.y, 0.9), 1.8, cuff).endPart(1, 1);
+    painter.ellipse(hand.x, hand.y, 1.9, 1.8, skin).endPart(1, 1);
+    painter.ellipse(shoulder.x - 0.2, shoulder.y - 0.6, 3.3, 2.7, isBack ? outfit.robeBack : outfit.robe).endPart();
+  }
   /** Tay áo rộng: miệng ống rủ theo trọng lực, tay nằm ngang thì rủ nhiều nhất. */
   private drawSleeve(shoulder: Point, elbow: Point, hand: Point, isBack: boolean) {
     const { painter, outfit, wide } = this;
@@ -514,12 +545,19 @@ class HeroPainter {
 }
 
 /** Vẽ cả đoạn: trả về hàm vẽ khung thứ i. */
-export function heroClipPainter(clip: PoseClip, look: BodyLook, originX: number, originY: number) {
+export function personClipPainter(
+  clip: PoseClip,
+  look: BodyLook,
+  originX: number,
+  originY: number,
+  style: PersonStyle = YOUNG_STYLE,
+) {
   const softPartsByFrame = simulateSoftParts(clip, originX, originY);
   const outfit = outfitOf(look);
   return (painter: Painter, frame: number) => {
     const progress = frame / clip.frameCount;
     const pose = clip.pose(progress);
-    new HeroPainter(painter, look, outfit, pose, softPartsByFrame[frame], originX, originY, progress).paint();
+    const soft = softPartsByFrame[frame];
+    new PersonPainter(painter, look, outfit, pose, soft, originX, originY, progress, style).paint();
   };
 }

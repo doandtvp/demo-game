@@ -1,8 +1,9 @@
-/** Đồ vật tương tác và vật rơi. */
+/** Đồ vật tương tác và vật rơi. Món nào đã vẽ lại bằng bút mới thì nằm ở landscape/painted-props.ts. */
 import type { PixelCanvas } from '../drawing/pixel-canvas';
 import { paintAll, sprite } from '../drawing/sprite';
 import { ABYSS_PROPS } from './abyss-props';
 import { ILLUSION_PROPS } from './illusion-props';
+import { PAINTED_PROPS } from '../landscape/painted-props';
 
 /** Đèn mồi: cọc tre uốn cong, treo chiếc lồng đèn giấy dán cánh bướm. */
 function drawLureLamp(pixels: PixelCanvas, isLit: boolean) {
@@ -108,39 +109,6 @@ const PROP_SPRITES = {
       .line(18, 16, 10, 21, '#ff4058')
       .line(10, 21, 18, 27, '#ff4058')
       .ellipse(14, 9, 2, 2, '#ff9aa8');
-  }),
-  chest: sprite(26, 20, pixels =>
-    pixels
-      .rect(3, 8, 20, 10, '#8a5a34')
-      .rect(3, 8, 20, 1, '#b98050')
-      .rect(3, 3, 20, 6, '#a06a3e')
-      .rect(5, 2, 16, 2, '#b98050')
-      .rect(3, 8, 20, 2, '#e0b24a')
-      .rect(11, 7, 4, 5, '#ffd870')
-      .rect(3, 3, 2, 15, '#c08c30')
-      .rect(21, 3, 2, 15, '#c08c30'),
-  ),
-  chest_done: sprite(26, 20, pixels =>
-    pixels
-      .rect(3, 10, 20, 8, '#6a4a30')
-      .rect(3, 1, 20, 5, '#7a5638')
-      .rect(5, 7, 16, 3, '#2a1c14')
-      .rect(3, 10, 20, 1, '#9a7a3a'),
-  ),
-  board: sprite(40, 40, pixels => {
-    pixels
-      .rect(5, 8, 3, 30, '#6b4a2f')
-      .rect(32, 8, 3, 30, '#6b4a2f')
-      .rect(3, 10, 34, 20, '#8a6240')
-      .rect(3, 10, 34, 2, '#b98a58')
-      .triangle(1, 9, 39, 9, 20, 1, '#5f4231')
-      .rect(7, 14, 9, 12, '#f4ead2')
-      .rect(18, 13, 8, 10, '#ecdcb4')
-      .rect(28, 15, 7, 11, '#f4ead2');
-    for (let k = 0; k < 3; k++) {
-      pixels.rect(9, 16 + k * 3, 5, 1, '#8a7050').rect(20, 15 + k * 3, 4, 1, '#8a7050');
-    }
-    pixels.rect(30, 18, 3, 3, '#c8493f').rect(11, 13, 1, 2, '#c8493f');
   }),
   cocoon: sprite(30, 40, pixels => {
     pixels
@@ -317,5 +285,7 @@ const PROP_SPRITES = {
   ),
 };
 
-export type PropSpriteName = keyof typeof PROP_SPRITES;
+export type PropSpriteName = keyof typeof PROP_SPRITES | keyof typeof PAINTED_PROPS;
 export const drawPropSprites = () => paintAll(PROP_SPRITES);
+/** Nét gấp đôi, nạp vào kho với độ nét ART_DENSITY. */
+export const drawPaintedProps = () => paintAll(PAINTED_PROPS);

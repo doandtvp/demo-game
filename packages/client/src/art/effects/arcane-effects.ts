@@ -1,6 +1,7 @@
 /** Trận pháp, khiên khí, cổng dịch chuyển và các vầng sáng. */
 import { ramp, rgb, withAlpha } from '../drawing/colors';
-import { clamp01, hash2d, noise, smooth, TAU } from '../drawing/math';
+import { ditherAt } from '../drawing/dither';
+import { hash2d, noise, smooth, TAU } from '../drawing/math';
 import { WHITE } from '../drawing/palette';
 import { ART_DENSITY } from '../drawing/painter';
 import { paintField, VIOLET_STOPS } from './color-field';
@@ -93,28 +94,63 @@ export const spiritShieldEffect = () =>
     );
   });
 
+const PORTAL = { x: 32, y: 40, rx: 25, ry: 34 };
+/** Cổng dịch chuyển: vành sáng quệt như nét bút quanh một khoảng trời khác, có núi xa và mây trôi. */
 export const portalEffect = () =>
-  createAnimation({ w: 60, h: 76, frameCount: 18, duration: 1.3, loop: true }, (raster, i) => {
-    const t = i / 18;
+  createPixelAnimation({ w: 64, h: 80, frameCount: 20, duration: 1.8, loop: true }, (frame, i) => {
+    const t = i / 20;
     paintField(
-      raster,
+      frame,
       (x, y) => {
-        const dx = (x - 30) / 24;
-        const dy = (y - 38) / 34;
-        const d = Math.hypot(dx, dy);
-        if (d > 1.08) return 0;
-        const a = Math.atan2(dy, dx);
-        const s = Math.sin(a * 3 + d * 7 - t * TAU * 1) * 0.5 + 0.5;
-        const rim = Math.exp(-(((d - 0.92) / 0.07) ** 2));
-        return Math.max(rim, s * (0.5 + 0.3 * d) * clamp01(1.2 - d) * 1.2 + (1 - d) * 0.35);
+        const dx = (x - PORTAL.x) / PORTAL.rx;
+        const dy = (y - PORTAL.y) / PORTAL.ry;
+        if (Math.hypot(dx, dy) > 0.96) return 0;
+        // bên kia cổng: trời sáng dần xuống chân núi, hai lớp núi, mây lững lờ ngang sườn
+        const far = 0.12 - Math.abs(Math.sin(dx * 4.2 + 0.6)) * 0.34 - noise(dx * 6 + 20, 3) * 0.14;
+        const near = 0.46 - Math.abs(Math.sin(dx * 2.9 + 2.1)) * 0.3 - noise(dx * 9 + 40, 7) * 0.1;
+        const cloud = noise((dx * 0.5 + 1 + t) * 8, dy * 13 + 2, 8) - Math.abs(dy - 0.26) * 2.1;
+        if (cloud > 0.4) return 0.7;
+        if (dy > near) return 0.16;
+        if (dy > far) return 0.3;
+        return 0.4 + Math.max(0, dy + 0.8) * 0.3 + (ditherAt(x * 2, y * 2) - 0.5) * 0.05;
       },
       [
-        [0.8, WHITE],
-        [0.58, rgb('#c8f4ff', 0.95)],
-        [0.4, rgb('#74c8ff', 0.8)],
-        [0.24, rgb('#3f7fe0', 0.6)],
-        [0.05, rgb('#2a3f9c', 0.36)],
+        [0.68, rgb('#eefaff', 0.9)],
+        [0.56, rgb('#b8ecfc', 0.94)],
+        [0.47, rgb('#7cc8f0', 0.94)],
+        [0.38, rgb('#4e98dc', 0.94)],
+        [0.26, rgb('#3a6cb4', 0.95)],
+        [0.1, rgb('#223f80', 0.96)],
       ],
+      ART_DENSITY,
+    );
+    paintField(
+      frame,
+      (x, y) => {
+        const dx = (x - PORTAL.x) / PORTAL.rx;
+        const dy = (y - PORTAL.y) / PORTAL.ry;
+        const distance = Math.hypot(dx, dy);
+        if (distance > 1.22 || distance < 0.5) return 0;
+        const angle = Math.atan2(dy, dx) / TAU + 0.5;
+        // hai nét bút đuổi nhau quanh vành: đầu đậm, đuôi thon và tơi
+        const along = (angle * 2 - t + 2) % 1;
+        const head = Math.sqrt(Math.min(1, (1 - along) * 9));
+        const width = 0.035 + 0.15 * along ** 1.6 * head;
+        const bristle = noise(angle * 40, distance * 26, 40) * 0.34 * (1.1 - along);
+        const rim = 1.12 - Math.abs(distance - 1 + (1 - along) * 0.05) / width - bristle;
+        // vài sợi sáng xoáy vào trong
+        const swirl = Math.sin(angle * TAU * 3 + distance * 9 - t * TAU);
+        const thread = distance < 0.94 && swirl > 0.93 ? 0.34 + (distance - 0.5) * 0.5 : 0;
+        return Math.max(rim, thread);
+      },
+      [
+        [0.74, WHITE],
+        [0.5, rgb('#d4f6ff', 0.96)],
+        [0.3, rgb('#7fd8ff', 0.86)],
+        [0.14, rgb('#3f90e8', 0.6)],
+        [0.04, rgb('#2c5cc4', 0.3)],
+      ],
+      ART_DENSITY,
     );
   });
 

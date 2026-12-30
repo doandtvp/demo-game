@@ -85,15 +85,19 @@ function planClips(art: MobArt): ClipPlan[] {
   return plans;
 }
 
-type FramePainter = (raster: Raster, frame: number, t: number) => void;
+type FramePainter = (painter: Painter, frame: number, t: number) => void;
 
 /** Cách vẽ từng khung của một đoạn: loài dáng người đi qua bộ xương, loài khác tự vẽ. */
 function framePainter(id: ArtMobId, plan: ClipPlan, isLeader: boolean): FramePainter {
   const art = MOB_ART[id];
   const { centerX, groundY } = anchorOf(art);
-  const { draw } = art;
+  const poseAt = (t: number): MobPose => ({ ...RESTING_POSE, isLeader, ...plan.pose(t) });
+  const { paint, draw } = art;
+  if (paint) {
+    return (painter, _, t) => paint(painter, poseAt(t), centerX, groundY);
+  }
   if (draw) {
-    return (raster, _, t) => draw(raster, { ...RESTING_POSE, isLeader, ...plan.pose(t) }, centerX, groundY);
+    return (painter, _, t) => draw(new PaintedRaster(painter), poseAt(t), centerX, groundY);
   }
   const { look, clips } = art.rig!(isLeader, groundY);
   const isDying = plan.name === 'die';
@@ -103,8 +107,9 @@ function framePainter(id: ArtMobId, plan: ClipPlan, isLeader: boolean): FramePai
   const pose = isDying ? (t: number) => source.pose(Math.max(0, 0.25 - t)) : source.pose;
   const loop = isDying ? source.loop : plan.loop;
   const clip = { ...source, frameCount: CLIP_FRAME_COUNTS[plan.name], duration: plan.duration, loop, pose };
-  let paint: ReturnType<typeof clipPainter> | null = null;
-  return (raster, frame) => (paint ??= clipPainter(clip, look, centerX, groundY))(raster, frame);
+  let paintPose: ReturnType<typeof clipPainter> | null = null;
+  return (painter, frame) =>
+    (paintPose ??= clipPainter(clip, look, centerX, groundY))(new PaintedRaster(painter), frame);
 }
 
 /** Điểm chạm đất của con quái trong khung, tính ở cỡ gốc. */
@@ -149,7 +154,7 @@ export function bakeMobSheet(id: ArtMobId, rank: Rank, isStill = false): SheetJo
       const t = loop ? frame / frameCount : frame / (frameCount - 1);
       frames.push({
         paint: painter => {
-          paint(new PaintedRaster(painter, scale), frame, t);
+          paint(painter, frame, t);
           painter.endPart();
         },
         finish: pixels => {
@@ -170,6 +175,7 @@ export function bakeMobSheet(id: ArtMobId, rank: Rank, isStill = false): SheetJo
       frames.length,
       (painter, index) => frames[index].paint(painter),
       (pixels, index) => frames[index].finish(pixels),
+      scale,
     ),
     plan: { w, h, anchorX: centerX * scale, anchorY: groundY * scale + 0.5, clips },
   };

@@ -89,6 +89,8 @@ const ELDER_TREE = at(33);
 /** Bậc nhảy trên ngọn cổ thụ là sàn chòi; bậc bên trái là một cành ngang. */
 const TREEHOUSE_DECK = 10 * TILE;
 const BRANCH_TOP = 13 * TILE;
+/** Bậc nhảy trên nóc nhà Mộc Lão. */
+const ELDER_ROOF = 16 * TILE;
 const CLOTHESLINE = at(69.5);
 
 const objects: SceneObject[] = [
@@ -254,6 +256,16 @@ export const thanhVan: Landscape = {
     { x: at(23.4), y: GROUND - 84, tint: 0xe8ecec },
     { x: at(42.6), y: GROUND - 84, tint: 0xe8ecec },
     { x: at(58.2) - 1, y: GROUND - 86, tint: 0xb8b4b8 },
+  ],
+  critters: [
+    { kind: 'hen', x: at(12.6), y: GROUND, range: 40 },
+    { kind: 'chick', x: at(13.4), y: GROUND, range: 34 },
+    { kind: 'chick', x: at(11.6), y: GROUND, range: 38 },
+    { kind: 'chick', x: at(14), y: GROUND, range: 30 },
+    { kind: 'hen', x: at(64), y: GROUND, range: 46 },
+    // một con nằm trên nóc nhà Mộc Lão, một con ngủ ngoài hiên nhà Tô Linh
+    { kind: 'cat', x: at(19.4), y: ELDER_ROOF, range: 26 },
+    { kind: 'cat', x: at(41.4), y: GROUND, range: 0 },
   ],
   bodyTint: 0xfffaf0,
 };

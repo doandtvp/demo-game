@@ -7,7 +7,7 @@ import { bakeNow, drawAtlasFrame } from '../../packages/client/src/art/drawing/a
 import type { Atlas } from '../../packages/client/src/art/drawing/atlas';
 import { effectAnimation } from '../../packages/client/src/art/effects/effect-library';
 import type { EffectId } from '../../packages/client/src/art/effects/effect-library';
-import { drawPropSprites } from '../../packages/client/src/art/environment/prop-sprites';
+import { drawPaintedProps, drawPropSprites } from '../../packages/client/src/art/environment/prop-sprites';
 import { mobSheetNow } from '../../packages/client/src/art/mobs/mob-sheets';
 import type { ArtMobId } from '../../packages/client/src/art/mobs/mob-table';
 
@@ -73,7 +73,7 @@ const DRAWERS: Record<string, (id: string, rank: Rank) => void> = {
     addAtlasRow(id, atlas, 0, frameCount);
   },
   prop(id) {
-    for (const [name, source] of Object.entries(drawPropSprites())) {
+    for (const [name, source] of Object.entries({ ...drawPropSprites(), ...drawPaintedProps() })) {
       if (name.startsWith(id)) addRow(name, source.width, source.height, [context => context.drawImage(source, 0, 0)]);
     }
   },

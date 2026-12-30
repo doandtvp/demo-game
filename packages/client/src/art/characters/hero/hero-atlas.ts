@@ -6,7 +6,7 @@ import { HERO_CLIPS } from './hero-clips';
 import type { ClipName } from './hero-clips';
 import { bodyLookOf } from './hero-look';
 import type { HeroLook } from './hero-look';
-import { heroClipPainter } from './hero-painter';
+import { personClipPainter } from '../person/person-painter';
 
 export const HERO_FRAME = { w: 108, h: 94, anchorX: 52, anchorY: 78 };
 
@@ -14,7 +14,7 @@ export const HERO_FRAME = { w: 108, h: 94, anchorX: 52, anchorY: 78 };
 const STILL_MOMENT = 0.1;
 
 const paintClip = (clip: PoseClip, look: HeroLook, armed = true) =>
-  heroClipPainter(clip, bodyLookOf(look, armed), HERO_FRAME.anchorX, HERO_FRAME.anchorY);
+  personClipPainter(clip, bodyLookOf(look, armed), HERO_FRAME.anchorX, HERO_FRAME.anchorY);
 
 /** Một động tác của một bộ trang phục, nướng dần để đổi đồ hay gặp người lạ không bị khựng. */
 export function bakeHeroClip(look: HeroLook, clip: ClipName): BakeJob {

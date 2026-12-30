@@ -11,14 +11,10 @@ import { tonesOf } from './tones';
 const LINE_THINNESS = 0.8;
 
 export class PaintedRaster extends Raster {
-  constructor(
-    private painter: Painter,
-    /** Tinh anh, thủ lĩnh to hơn con thường bao nhiêu lần. */
-    private scale = 1,
-  ) {
+  constructor(private painter: Painter) {
     super(1, 1);
-    this.w = painter.w / scale;
-    this.h = painter.h / scale;
+    this.w = painter.w;
+    this.h = painter.h;
   }
   clear() {
     this.painter.clear();
@@ -34,38 +30,33 @@ export class PaintedRaster extends Raster {
     return this;
   }
   capsule(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number, ramp: Ramp) {
-    const { scale: k, painter } = this;
-    painter.capsule(x0 * k, y0 * k, Math.max(0.3, r0 * k), x1 * k, y1 * k, Math.max(0.3, r1 * k), tonesOf(ramp));
+    this.painter.capsule(x0, y0, Math.max(0.3, r0), x1, y1, Math.max(0.3, r1), tonesOf(ramp));
     return this;
   }
   ellipse(cx: number, cy: number, rx: number, ry: number, ramp: Ramp, rotation = 0) {
-    const { scale: k, painter } = this;
-    painter.ellipse(cx * k, cy * k, Math.max(0.3, rx * k), Math.max(0.3, ry * k), tonesOf(ramp), rotation);
+    this.painter.ellipse(cx, cy, Math.max(0.3, rx), Math.max(0.3, ry), tonesOf(ramp), rotation);
     return this;
   }
   polygon(points: number[], ramp: Ramp, edge = 1.6) {
-    const { scale: k, painter } = this;
-    const scaled = k === 1 ? points : points.map(value => value * k);
-    painter.plate(scaled, tonesOf(ramp), Math.max(0.8, edge * k * 1.5));
+    this.painter.plate(points, tonesOf(ramp), Math.max(0.8, edge * 1.5));
     return this;
   }
   line(x0: number, y0: number, x1: number, y1: number, color: number, thickness = 1) {
     const { density } = this.painter;
-    const k = this.scale * density;
-    const size = Math.max(1, Math.round(thickness * k * LINE_THINNESS));
-    const steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * k));
+    const size = Math.max(1, Math.round(thickness * density * LINE_THINNESS));
+    const steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * density));
     const shift = (size - density) / 2;
     for (let i = 0; i <= steps; i++) {
-      const px = Math.round((x0 + ((x1 - x0) * i) / steps) * k - shift);
-      const py = Math.round((y0 + ((y1 - y0) * i) / steps) * k - shift);
+      const px = Math.round((x0 + ((x1 - x0) * i) / steps) * density - shift);
+      const py = Math.round((y0 + ((y1 - y0) * i) / steps) * density - shift);
       this.fill(px, py, size, size, color);
     }
     return this;
   }
   box(x: number, y: number, w: number, h: number, color: number) {
-    const k = this.scale * this.painter.density;
-    const size = (length: number) => Math.max(1, Math.round(length * k));
-    this.fill(Math.round(x * k), Math.round(y * k), size(w), size(h), color);
+    const { density } = this.painter;
+    const size = (length: number) => Math.max(1, Math.round(length * density));
+    this.fill(Math.round(x * density), Math.round(y * density), size(w), size(h), color);
     return this;
   }
   dot(x: number, y: number, color: number) {

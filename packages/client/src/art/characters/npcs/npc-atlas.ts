@@ -5,6 +5,7 @@ import { ART_DENSITY } from '../../drawing/painter';
 import { PaintedRaster } from '../../drawing/painted-raster';
 import type { Atlas, BakeJob } from '../../drawing/atlas';
 import { clipPainter } from '../body';
+import { personClipPainter } from '../person/person-painter';
 import { caLoc } from './ca-loc';
 import { daiNguu } from './dai-nguu';
 import { giuDen } from './giu-den';
@@ -24,7 +25,10 @@ import { toLinh } from './to-linh';
 import { toMoc } from './to-moc';
 import { trucOng } from './truc-ong';
 
-export const NPC_FRAME = { w: 88, h: 70, anchorX: 44, anchorY: 62, frameCount: 40, duration: 4 };
+/** Vòng việc thường ngày: bao nhiêu khung, dài mấy giây. */
+export const NPC_FRAME = { w: 88, h: 70, anchorX: 44, anchorY: 62, frameCount: 56, duration: 4 };
+/** Đoạn chào khách nằm sau vòng thường ngày trong tấm hình; `turnFrames` khung đầu là lúc quay ra. */
+export const NPC_GREETING = { frameCount: 20, duration: 1.6, turnFrames: 5 };
 
 /** Thêm NPC mới: viết một file cạnh đây rồi ghi vào bảng này. */
 const NPC_ART: Record<Exclude<NpcId, 'su_ton'> | `su_ton_${SectId}`, NpcArt> = {
@@ -55,26 +59,34 @@ export const npcArtKey = (id: NpcId, classId: ClassId) =>
 
 const stills = new Map<string, Atlas>();
 
-/** Hình cử động của một người. frameCount nhỏ hơn bình thường là chỉ lấy mấy khung đầu. */
-export function bakeNpc(id: NpcArtKey, frameCount = NPC_FRAME.frameCount): BakeJob {
-  const { clip, look } = NPC_ART[id];
-  const { w, h, anchorX, anchorY, duration } = NPC_FRAME;
-  const paint = clipPainter(
-    { ...clip, frameCount: NPC_FRAME.frameCount, duration, loop: true },
-    look,
-    anchorX,
-    anchorY,
+/** Người này có biết chào khách không. */
+export const greetsVisitors = (id: NpcArtKey) => !!NPC_ART[id].greet;
+
+/** Hình cử động của một người, thêm đoạn chào nếu có. isStill: chỉ lấy khung đầu. */
+export function bakeNpc(id: NpcArtKey, isStill = false): BakeJob {
+  const { clip, look, style, greet } = NPC_ART[id];
+  const { w, h, anchorX, anchorY, frameCount, duration } = NPC_FRAME;
+  const everyday = { ...clip, frameCount, duration, loop: true };
+  if (!style) {
+    const paint = clipPainter(everyday, look, anchorX, anchorY);
+    return createPaintJob(w, h, isStill ? 1 : frameCount, (painter, frame) => {
+      paint(new PaintedRaster(painter), frame);
+      painter.endPart();
+    });
+  }
+  const paintEveryday = personClipPainter(everyday, look, anchorX, anchorY, style);
+  if (isStill || !greet) return createPaintJob(w, h, isStill ? 1 : frameCount, paintEveryday);
+  const greeting = { ...clip, frameCount: NPC_GREETING.frameCount, duration: NPC_GREETING.duration, loop: false };
+  const paintGreeting = personClipPainter({ ...greeting, pose: greet }, look, anchorX, anchorY, style);
+  return createPaintJob(w, h, frameCount + NPC_GREETING.frameCount, (painter, frame) =>
+    frame < frameCount ? paintEveryday(painter, frame) : paintGreeting(painter, frame - frameCount),
   );
-  return createPaintJob(w, h, frameCount, (painter, frame) => {
-    paint(new PaintedRaster(painter), frame);
-    painter.endPart();
-  });
 }
 /** Khung đứng yên đầu tiên, vẽ ngay được: cho chân dung và lúc chờ hình cử động. */
 export function npcStill(id: NpcArtKey): Atlas {
   let still = stills.get(id);
   if (!still) {
-    still = bakeNow(bakeNpc(id, 1));
+    still = bakeNow(bakeNpc(id, true));
     stills.set(id, still);
   }
   return still;

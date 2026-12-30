@@ -5,11 +5,16 @@ import { sinTurn } from '../../drawing/math';
 import type { Raster } from '../../drawing/raster';
 import { BASE_POSE } from '../pose';
 import type { Pose, PoseClip } from '../pose';
+import type { PersonStyle } from '../person/person-style';
 import type { BodyLook } from '../skeleton';
 
 export interface NpcArt {
   look: BodyLook;
   clip: Omit<PoseClip, 'frameCount' | 'duration' | 'loop'>;
+  /** Người đã vẽ lại bằng bút mới thì có dòng này. */
+  style?: PersonStyle;
+  /** Có khách lại gần thì dừng tay chào: từ thế nghỉ đầu vòng tới thế chào, rồi giữ thế ấy. */
+  greet?: PoseClip['pose'];
 }
 
 export const NPC_POSE: Pose = {
