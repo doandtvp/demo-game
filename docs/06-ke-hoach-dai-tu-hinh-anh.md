@@ -543,7 +543,28 @@ Mỗi giai đoạn một nhánh tách từ `develop`, xong thì gộp về `deve
 
 **Màn chơi đã chốt:** gỗ và cuộn lụa (mẫu A), riêng cụm máu, linh lực, kinh nghiệm là nét mực (mẫu C). Trên điện thoại các nút xếp hai vòng cung quanh nút đánh, các bảng gom sau một nút. Thiết lập có thêm rung nhẹ, chớp nhẹ.
 
-**Còn của giai đoạn 1:** chủ repo nghiệm thu. Chưa thử trên điện thoại thật, chưa thử chơi mạng (`check/online-ui`) và chưa cho bot chơi hết truyện trong trình duyệt (`check/browser-story`) từ khi đổi cách vẽ.
+**Giai đoạn 1 đã được chủ repo nghiệm thu (30/12/2026).** Còn nợ: chưa thử trên điện thoại thật, chưa thử chơi mạng (`check/online-ui`) và chưa cho bot chơi hết truyện trong trình duyệt (`check/browser-story`) từ khi đổi cách vẽ.
+
+### Giai đoạn 2, 30/12/2026
+
+**Đã xong, chờ nghiệm thu**
+
+- **Sáu phái sáu dáng:** thân hình, tóc, 24 kiểu áo (mỗi phái bốn kiểu, mỗi kiểu hai bậc), 48 vũ khí mỗi bậc một hình. Tô đen vẫn phân biệt được cả sáu ở mọi bậc.
+- **Phong thái riêng:** dáng chạy, thế thủ, trò hay làm lúc rảnh, dáng mệt khi gần cạn máu; đoạn nối khi khởi chạy, phanh, quay người, tiếp đất nặng; nét mặt đau, cười, chau mày.
+- **Ba mươi lăm chiêu** đúng bảng mục 8.2, mỗi phái một dấu mở chiêu thay vòng trận. Nhịp đánh thứ ba của mỗi phái có dáng khác hẳn. Kẻ trúng đòn mang vết thương theo phái, chạy cũng để lại dấu chân theo phái.
+- **Bốn mốc lớn:** lên cấp; đột phá Trúc Cơ (bệ ngọc và bốn cột trồi lên) và Kim Đan (chín luồng khí kết thành viên đan); mây kiếp và lúc thua kiếp; ngã xuống và hồi sinh.
+- Hình chiêu của phái nào chỉ tải khi có người của phái ấy trong cảnh.
+
+**Chưa đạt mục tiêu:** một bộ áo đủ động tác nặng khoảng 14–17 MB ở bậc cao, kế hoạch muốn không quá 9 MB. Đứng một mình thì cả phiên chơi vẫn nhẹ, nhưng nhiều người đứng cạnh nhau thì chưa đo.
+
+| Đo được sau giai đoạn 2                            | Kết quả                                                                                       |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `measure/memory`: bộ nhớ hình cao nhất, đi 12 vùng | 154 MB, cho phép 260                                                                          |
+| `measure/frame-rate`: tám chỗ nặng nhất, mức 99%   | 16,9 tới 17,0 ms; khựng lâu nhất một lần 99,9 ms ở Cổ Chiến Trường                            |
+| `check/rules`                                      | y hệt mốc đã lưu                                                                              |
+| `check/visuals`                                    | 36 cảnh diễn hết, không lỗi; khác mốc vì mốc lưu từ trước đại tu, đầu giai đoạn 3 lưu mốc mới |
+
+**Chưa thử ở giai đoạn 2:** điện thoại thật, chơi mạng (`check/online-ui`), màn điện thoại (`check/phone-screens`), bot chơi hết truyện trong trình duyệt (`check/browser-story`).
 
 ## Nguồn
 
