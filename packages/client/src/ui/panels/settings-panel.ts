@@ -47,6 +47,8 @@ export class SettingsPanel extends Panel {
           ],
           low => this.onClick(() => app.setLowEffects(low))(),
         ),
+        this.renderCalm('Rung màn hình', 'calmShake'),
+        this.renderCalm('Chớp sáng', 'calmFlash'),
         ...this.renderCloudSave(),
         ...(isTouch ? [] : this.renderKeyGuide()),
         this.renderLeave(),
@@ -54,6 +56,19 @@ export class SettingsPanel extends Panel {
     ];
   }
 
+  private renderCalm(label: string, setting: 'calmShake' | 'calmFlash') {
+    const { app } = this;
+    const change = (isCalm: boolean) =>
+      this.onClick(() => {
+        app[setting] = isCalm;
+        app.saveSettings();
+      })();
+    const options = [
+      { value: false, label: 'Đầy đủ' },
+      { value: true, label: 'Nhẹ' },
+    ];
+    return segmentedField(label, app[setting], options, change);
+  }
   private renderVolume(label: string, volume: number, onChange: (volume: number) => void) {
     return h(
       'label.field',

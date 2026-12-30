@@ -537,9 +537,13 @@ Mỗi giai đoạn một nhánh tách từ `develop`, xong thì gộp về `deve
 
 **Còn của giai đoạn 0:** viền sáng theo nguồn sáng, `view/compare`, `check/readability`. Máy chậm vào game vẫn mất khoảng 5 giây trước khi hiện bảng điều khiển, chưa tìm ra vì sao.
 
-**Lệch so với kế hoạch:** máy quay chưa lùi ra trước khi bung chiêu lớn, vì mức phóng phải chẵn cho hình không vỡ; thay bằng cú hích theo hướng đòn và cảnh tối lại. Nút giảm rung, giảm chớp để làm cùng màn chơi mới.
+**Lệch so với kế hoạch:** máy quay chưa lùi ra trước khi bung chiêu lớn, vì mức phóng phải chẵn cho hình không vỡ; thay bằng cú hích theo hướng đòn và cảnh tối lại.
 
-**Còn của giai đoạn 1:** màn chơi mới (gửi mẫu cho chủ repo chọn trước). Chưa thử trên điện thoại thật, chưa thử chơi mạng (`check/online-ui`) và chưa cho bot chơi hết truyện trong trình duyệt (`check/browser-story`) từ khi đổi cách vẽ.
+**Chủ repo duyệt lần một (30/12/2026):** ưng Hộ Thể, Vạn Kiếm, Ngự Kiếm, cảnh thôn. Cần sửa: Kiếm Khí Trảm nhọn như boomerang; Truy Ảnh, Kiếm Vực, Kiếm Đan còn đơn điệu; đòn thường như hất từ dưới lên; Lăng Vân chưa ra dáng; gà, mèo chưa thật. Đã sửa cả bảy chỗ, chờ duyệt lần hai.
+
+**Màn chơi đã chốt:** gỗ và cuộn lụa (mẫu A), riêng cụm máu, linh lực, kinh nghiệm là nét mực (mẫu C). Trên điện thoại các nút xếp hai vòng cung quanh nút đánh, các bảng gom sau một nút. Thiết lập có thêm rung nhẹ, chớp nhẹ.
+
+**Còn của giai đoạn 1:** chủ repo nghiệm thu. Chưa thử trên điện thoại thật, chưa thử chơi mạng (`check/online-ui`) và chưa cho bot chơi hết truyện trong trình duyệt (`check/browser-story`) từ khi đổi cách vẽ.
 
 ## Nguồn
 

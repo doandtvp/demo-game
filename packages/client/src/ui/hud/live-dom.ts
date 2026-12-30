@@ -21,6 +21,8 @@ export function setBar(element: HTMLElement, ratio: number) {
   if (shownValues.get(element) === transform) return;
   shownValues.set(element, transform);
   element.style.transform = transform;
+  // nét bút thì cắt ngắn chứ không co lại, nên CSS cần chính con số
+  element.style.setProperty('--ratio', String(Math.max(0, Math.min(1, ratio))));
 }
 
 /** Dãy chấm nhỏ thay cho con số: đợt quái, số mạng. */
@@ -55,13 +57,13 @@ export class Counter {
   }
 }
 
-/** Thanh máu, linh lực, exp: vệt sáng phía sau rút chậm hơn để thấy vừa mất bao nhiêu. */
+/** Thanh máu, linh lực: vệt sáng phía sau rút chậm hơn để thấy vừa mất bao nhiêu. */
 export class ValueBar {
   readonly element: HTMLElement;
   private trail = h('i.bar-trail');
   private fill = h('i');
   private label = h('span');
-  constructor(kind: 'hp' | 'mp' | 'xp') {
+  constructor(kind: 'hp' | 'mp') {
     this.element = h('div.bar.' + kind, {}, this.trail, this.fill, this.label);
   }
   set(ratio: number, text: string) {

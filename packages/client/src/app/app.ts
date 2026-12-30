@@ -34,6 +34,8 @@ interface Settings {
   lowEffects?: boolean;
   /** Tên cũ của lowEffects, trong bản lưu trước 0.5. */
   fxLow?: boolean;
+  calmShake?: boolean;
+  calmFlash?: boolean;
 }
 
 /** Nối lõi game với hình, tiếng, giao diện và mạng. */
@@ -68,6 +70,9 @@ export class App {
   saveSlot = 1;
   /** Giảm bớt hiệu ứng cho máy yếu. */
   lowEffects = false;
+  /** Người dễ chóng mặt, chói mắt: màn hình rung nhẹ, chớp mờ đi. */
+  calmShake = false;
+  calmFlash = false;
 
   constructor() {
     this.loadSettings();
@@ -165,13 +170,16 @@ export class App {
     }
   }
   private loadSettings() {
-    const { music = 0.5, effects = 0.7, lowEffects, fxLow } = storage.readJson<Settings>('settings') ?? {};
-    this.audio.setVolume(music, effects);
-    this.lowEffects = lowEffects ?? fxLow ?? false;
+    const saved = storage.readJson<Settings>('settings') ?? {};
+    this.audio.setVolume(saved.music ?? 0.5, saved.effects ?? 0.7);
+    this.lowEffects = saved.lowEffects ?? saved.fxLow ?? false;
+    this.calmShake = saved.calmShake ?? false;
+    this.calmFlash = saved.calmFlash ?? false;
   }
   saveSettings() {
     const { musicVolume: music, effectsVolume: effects } = this.audio;
-    storage.writeJson('settings', { music, effects, lowEffects: this.lowEffects } satisfies Settings);
+    const { lowEffects, calmShake, calmFlash } = this;
+    storage.writeJson('settings', { music, effects, lowEffects, calmShake, calmFlash } satisfies Settings);
   }
   setLowEffects(isLow: boolean) {
     this.lowEffects = isLow;

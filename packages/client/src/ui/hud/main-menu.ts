@@ -21,9 +21,17 @@ export class MainMenu {
     this.stats = panelItem('stats', 'Nhân vật', 'C');
     this.skills = panelItem('skills', 'Kỹ năng', 'K');
     const isOnline = !!ui.app.link;
+    // điện thoại chật chỗ: các bảng gom sau một nút, mở ra thành khay
+    const toggle = h(
+      'button.menu-toggle',
+      { onclick: () => this.element.classList.toggle('open'), 'aria-label': 'Các bảng' },
+      img(menuIcon('bag')),
+      img(menuIcon('close')),
+    );
     this.element = h(
       'div.main-menu',
       {},
+      isTouch && toggle,
       this.bag,
       this.stats,
       this.skills,
@@ -51,7 +59,13 @@ export class MainMenu {
 function menuItem(icon: MenuIcon, title: string, hotkey: string, onClick: () => void) {
   return h(
     'button.menu-item',
-    { onclick: onClick, 'aria-label': title },
+    {
+      onclick: (event: Event) => {
+        (event.currentTarget as HTMLElement).parentElement?.classList.remove('open');
+        onClick();
+      },
+      'aria-label': title,
+    },
     img(menuIcon(icon)),
     h('span', {}, title, isTouch || !hotkey ? null : h('kbd', {}, hotkey)),
   );

@@ -27,7 +27,7 @@ export class Minimap {
     private app: App,
     onClick: () => void,
   ) {
-    this.element = h('div.minimap', { onclick: onClick }, this.canvas, this.label);
+    this.element = h('div.minimap', { onclick: onClick }, this.label, this.canvas);
   }
 
   update(game: Game) {
@@ -42,7 +42,8 @@ export class Minimap {
     this.drawMobs(game);
     this.drawLandmarks(map);
     this.drawOtherPlayers();
-    this.drawDot(motion.x, motion.y, '#ffffff', 4);
+    this.drawDot(motion.x, motion.y + TILE / 4, '#2a1a14', 8);
+    this.drawDot(motion.x, motion.y, '#fff8e8', 4);
     this.updateLabel(game);
   }
 
@@ -69,28 +70,28 @@ export class Minimap {
       const { x, y } = mob.body;
       // Tả Sứ đang giả làm đồ vật thì chấm của hắn phải y như đồ giả
       if (!isHiding(mob) && (mob.rank === 2 || mob.def.boss)) {
-        this.drawDot(x, y, '#ff5a30', 6);
+        this.drawDot(x, y, '#e02c14', 7);
       } else if (mob.rank === 1) {
-        this.drawDot(x, y, '#ffb84d', 4);
+        this.drawDot(x, y, '#e07818', 5);
       } else {
-        this.drawDot(x, y, '#e0605a', 2);
+        this.drawDot(x, y, '#c8362c', 3);
       }
     }
   }
 
   private drawLandmarks(map: MapDef) {
     for (const { x, y } of map.portals) {
-      this.drawDot(x * TILE, y * TILE, '#8ad8ff', 4);
+      this.drawDot(x * TILE, y * TILE, '#2f86d8', 5);
     }
     for (const { kind, x, y } of map.props) {
       if (kind === 'board') {
-        this.drawDot(x * TILE, y * TILE, '#c9a070', 3);
+        this.drawDot(x * TILE, y * TILE, '#9a6a30', 4);
       }
     }
     const { waypoint } = this.app;
     const isBlinkOn = Math.floor(performance.now() / BLINK_MS) % 2 === 1;
     if (waypoint && isBlinkOn) {
-      this.drawDot(waypoint.x * TILE, waypoint.y * TILE, '#ffd24a', 5);
+      this.drawDot(waypoint.x * TILE, waypoint.y * TILE, '#e88c1c', 6);
     }
   }
 
@@ -99,7 +100,7 @@ export class Minimap {
     if (!game) return;
     for (const { x, y, partyId } of game.remotePlayers.values()) {
       const isPartyMate = !!partyId && partyId === game.partyId;
-      this.drawDot(x, y, isPartyMate ? '#7dff9a' : '#a9c8ff', 3);
+      this.drawDot(x, y, isPartyMate ? '#1f9a48' : '#4c6cc8', 3);
     }
   }
 
@@ -120,7 +121,8 @@ function drawTerrain({ tiles }: MapDef) {
     const isSolid = cell === 1;
     const column = index % tiles.w;
     const row = Math.floor(index / tiles.w);
-    context.fillStyle = isSolid ? '#8a6238' : '#e2c88c';
+    const isSurface = !tiles.cells[index - tiles.w];
+    context.fillStyle = isSolid && !isSurface ? '#3a2a22' : '#4f8038';
     context.fillRect(column * TILE_PIXELS, row * TILE_PIXELS, TILE_PIXELS, isSolid ? TILE_PIXELS : 1);
   });
   return canvas;

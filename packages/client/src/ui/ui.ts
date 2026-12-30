@@ -13,6 +13,7 @@ import { Toasts } from './notices/toasts';
 import type { PanelId } from './panels/panel';
 import { renderPanelFrame } from './panels/panel-frame';
 import { createPanels } from './panels/panels';
+import { applyHudSkin } from './hud-skin';
 import { applySkin } from './skin';
 import { Social } from './social/social';
 import { TitleScreen } from './title/title-screen';
@@ -38,6 +39,7 @@ export class Ui {
 
   constructor(public app: App) {
     applySkin();
+    applyHudSkin();
     this.hud = new Hud(this);
     this.panels = createPanels(this);
     this.social = new Social(this);

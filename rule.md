@@ -138,7 +138,7 @@ Khai mã mới trong `core/types.ts` trước, rồi chạy `npm run typecheck`:
 
 - Mọi hình do code vẽ, không thêm file ảnh. Phong cách: điểm ảnh vẽ tay, viền mực, màu mỗi vùng lấy từ `palettes.ts`.
 - Giao diện: khung gỗ, giấy, nút vẽ tay; ưu tiên **biểu tượng, ít chữ**. Tránh thẻ bo góc, chuyển màu, bóng mờ kiểu trang web, emoji.
-- `ui/skin.ts` vẽ, CSS chỉ xếp chỗ và chuyển động. Mỗi vùng giao diện một file CSS; thứ tự trong `index.css` có ý nghĩa.
+- `ui/skin.ts` (bảng, nút) và `ui/hud-skin.ts` (màn chơi) vẽ, CSS chỉ xếp chỗ và chuyển động. Mỗi vùng giao diện một file CSS; thứ tự trong `index.css` có ý nghĩa.
 - Bảng nào cũng phải dùng được bằng bàn phím, chuột và ngón tay, và vừa màn hình 390 × 844, 844 × 390.
 - Vẽ bản đồ có hạt giống cố định: thêm bớt một lần gọi số ngẫu nhiên ở giữa là đổi hết cảnh phía sau. Chi tiết mới thì vẽ sau cùng.
 - Trong `BodyPainter.paint` và các hàm vẽ quái, thứ tự gọi là thứ tự lớp trước sau.

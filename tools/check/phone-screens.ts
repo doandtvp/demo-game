@@ -21,24 +21,27 @@ const findOverlaps = (page: Page) =>
     const selectors = ['.player-info .bar', '.player-name span', '.wealth', '.minimap', '.quest-text'].concat(
       '.main-menu',
       '.joystick',
-      '.action-bar',
     );
     const boxes = selectors.map(selector => ({
       selector,
       box: document.querySelector(selector)!.getBoundingClientRect(),
     }));
+    // các nút xếp vòng cung nên khung vuông của chúng chờm nhau là thường, chỉ xét với những phần khác
+    const slots = [...document.querySelectorAll('.action-bar .slot')]
+      .map(slot => ({ selector: `nút ${slot.getAttribute('aria-label')}`, box: slot.getBoundingClientRect() }))
+      .filter(({ box }) => box.width > 0);
     const isOverlapping = (a: DOMRect, b: DOMRect) =>
       Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
       Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
     return boxes.flatMap((first, index) =>
-      boxes
-        .slice(index + 1)
+      [...boxes.slice(index + 1), ...slots]
         .filter(second => isOverlapping(first.box, second.box))
         .map(second => `${first.selector} đè ${second.selector}`),
     );
   });
 
 async function openMap(page: Page) {
+  await page.locator('.menu-toggle').tap();
   await page.locator('.menu-item[aria-label="Bản đồ"]').tap();
   await page.waitForTimeout(400);
 }

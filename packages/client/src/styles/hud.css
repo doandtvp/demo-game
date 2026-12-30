@@ -17,74 +17,73 @@
 
 .player-card {
   position: absolute;
-  left: 8px;
-  top: 6px;
+  left: 10px;
+  top: 8px;
   display: flex;
   cursor: pointer;
 }
 
 .portrait-frame {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: 100px;
+  height: 100px;
   z-index: 1;
 }
 
 .portrait {
   position: absolute;
-  inset: 11px;
+  inset: 12px;
   border-radius: 50%;
   overflow: hidden;
-  background: linear-gradient(#6fa8b8, #d8e4b8);
 }
 
 .portrait img {
-  width: 134px;
-  margin: -19px 0 0 -37px;
+  width: 122px;
+  margin: -14px 0 0 -30px;
 }
 
 .portrait-ring {
   position: absolute;
   inset: 0;
-  background: var(--skin-ring);
+  background: var(--hud-ring) 0/100% 100%;
 }
 
 .level-badge {
   position: absolute;
-  left: 50%;
-  bottom: -7px;
-  translate: -50%;
-  min-width: 34px;
-  height: 24px;
-  border: 1px solid #0000;
-  border-image: var(--skin-button) 12 fill/8px;
-  font-size: 16px;
-  line-height: 19px;
+  right: 0;
+  bottom: 2px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 4px;
+  background: var(--hud-seal) 0/100% 100%;
+  font-size: 19px;
+  line-height: 34px;
   text-align: center;
-  color: var(--gold);
+  text-shadow: none;
+  color: #fff4e4;
 }
 
 .player-info {
-  width: 226px;
-  margin: 3px 0 0 -4px;
+  width: 258px;
+  margin: 2px 0 0 6px;
 }
 
 .player-name {
   display: flex;
   gap: 9px;
   align-items: baseline;
-  padding-left: 12px;
+  padding-left: 6px;
   white-space: nowrap;
 }
 
 .player-name b {
-  font-size: 19px;
+  font-size: 21px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .player-name span {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--gold);
 }
 
@@ -118,31 +117,84 @@
   text-align: center;
 }
 
-.bar.mp {
-  width: 88%;
-  height: 20px;
+/* Máu, linh lực là nét bút: mất bao nhiêu thì nét ngắn lại bấy nhiêu, lộ vệt mực khô phía sau. */
+.player-info .bar {
+  width: 248px;
+  height: 26px;
+  margin: 0;
+  border: 0;
+  background: var(--hud-hp-ghost) 0/100% 100%;
 }
 
-.bar.mp i {
-  background: linear-gradient(#8ac8ff 0 20%, #3a7cd8 20% 70%, #2753a4 70%);
+.player-info .bar i {
+  inset: 0;
+  transform: none !important;
+  clip-path: inset(0 calc((1 - var(--ratio, 1)) * 100%) 0 0);
+  transition: clip-path 0.16s ease-out;
+  background: var(--hud-hp) 0/100% 100%;
 }
 
-.bar.mp span {
-  line-height: 17px;
+.player-info .bar i.bar-trail {
+  background: var(--hud-hp) 0/100% 100% !important;
+  filter: sepia(1) brightness(1.7);
+  transition: clip-path 0.55s 0.22s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-.bar.xp {
-  width: 76%;
-  height: 16px;
+.player-info .bar span {
+  padding-left: 16px;
+  font-size: 16px;
+  line-height: 25px;
+  text-align: left;
 }
 
-.bar.xp i {
-  background: linear-gradient(#ffe89a 0 30%, #e0a52c 30%);
+.player-info .bar.mp {
+  width: 200px;
+  height: 22px;
+  margin-top: 1px;
+  background-image: var(--hud-mp-ghost);
 }
 
-.bar.xp span {
-  line-height: 13px;
-  font-size: 12px;
+.player-info .bar.mp i,
+.player-info .bar.mp i.bar-trail {
+  background-image: var(--hud-mp) !important;
+}
+
+.player-info .bar.mp span {
+  font-size: 15px;
+  line-height: 21px;
+}
+
+/* Kinh nghiệm là một sợi vàng chạy hết đáy màn hình. */
+.exp-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: #1c0f0ab0;
+  pointer-events: auto;
+}
+
+.exp-line i {
+  position: absolute;
+  inset: 1px 0 0;
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
+  background: linear-gradient(#fff0b0 40%, #e8ac34 40%);
+}
+
+.exp-line span {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.exp-line:hover span {
+  opacity: 1;
 }
 
 .wealth,
@@ -154,7 +206,7 @@
 
 .wealth {
   gap: 13px;
-  padding-left: 10px;
+  padding-left: 6px;
   margin-top: 3px;
   font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
@@ -170,50 +222,89 @@
 
 .hud-right {
   position: absolute;
-  right: 8px;
-  top: 8px;
-  width: 250px;
+  right: 12px;
+  top: 12px;
+  width: 262px;
   display: grid;
-  gap: 4px;
+  gap: 8px;
   justify-items: end;
 }
 
+/* Bản đồ nhỏ là cuộn lụa treo giữa hai trục gỗ. */
 .minimap {
   position: relative;
-  width: 172px;
-  height: 102px;
-  padding: 9px;
-  border: 1px solid #0000;
-  border-image: var(--skin-slot) 12 fill/12px;
+  width: 190px;
+  padding: 6px 12px 10px;
+  background: var(--hud-silk) 0/100% 100%;
   cursor: pointer;
 }
 
+.minimap:before,
+.minimap:after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  height: 16px;
+  border: 0 solid #0000;
+  border-width: 0 16px;
+  border-image: var(--hud-rod) 0 8 fill/0 16px;
+}
+
+.minimap:before {
+  top: -9px;
+}
+
+.minimap:after {
+  bottom: -9px;
+}
+
 .minimap canvas {
-  width: 152px;
-  height: 75px;
+  width: 166px;
+  height: 82px;
   display: block;
+  margin: auto;
   image-rendering: pixelated;
 }
 
 .minimap span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -11px;
+  display: block;
+  margin-bottom: 1px;
   text-align: center;
   font-weight: 700;
+  line-height: 1.25;
+  text-shadow: none;
+  color: #5a2c18;
 }
 
+/* Việc đang làm viết trên dải giấy, chữ mực nên không cần viền. */
 .quest-tracker {
   display: flex;
-  gap: 8px;
-  align-items: flex-start;
+  gap: 6px;
+  align-items: center;
   width: 100%;
-  margin-top: 12px;
-  padding: 5px 0 0 12px;
+  margin-top: 8px;
+  padding: 7px 12px 8px 16px;
+  border: 0 solid #0000;
+  border-image: var(--hud-strip) 8 fill/16px;
+  text-shadow: none;
+}
+
+/* gọn hai dòng, chạm vào thì mở hết */
+.quest-tracker:not(.full) p:not(.quest-tip) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.quest-tracker:not(.full) .quest-tip {
+  display: none !important;
 }
 
 .quest-tracker .quest-text {
+  pointer-events: auto;
+  cursor: pointer;
   flex: 1;
   order: 1;
   min-width: 0;
@@ -223,19 +314,20 @@
   display: block;
   font-size: 19px;
   line-height: 1.15;
-  color: var(--gold);
+  color: #7c2c14;
 }
 
 .quest-tracker.ready b {
-  color: var(--jade);
+  color: #1f6b3a;
 }
 
 .quest-tracker p {
   line-height: 1.2;
+  color: #40291a;
 }
 
 .quest-tracker .quest-tip {
-  color: #f3dfb6;
+  color: #74502f;
   font-size: 15px;
 }
 
@@ -262,21 +354,22 @@
 .quest-progress {
   height: 6px;
   margin: 4px 0 2px;
-  background: var(--ink);
+  background: #5a3a24;
   padding: 1px;
 }
 
 .quest-progress i {
   display: block;
   height: 100%;
-  background: var(--gold);
+  background: #e8ac34;
   transform-origin: left;
 }
 
 .bounty-line {
   display: none;
   width: 100%;
-  padding: 0 52px 0 12px;
+  padding: 0 12px;
+  text-align: right;
   color: #ffc48a;
 }
 
@@ -501,31 +594,39 @@
   opacity: 1;
 }
 
+/* Các bảng là những thẻ gỗ treo dọc mép phải. */
 .main-menu {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
+  right: 12px;
+  bottom: 92px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
+  flex-flow: column wrap-reverse;
+  align-content: flex-start;
+  gap: 5px;
+  max-height: calc(100% - 336px);
+  min-height: 100px;
 }
 
 .menu-item {
   position: relative;
-  width: 46px;
+  width: 50px;
   height: 46px;
+  background: var(--hud-tag) 0/100% 100%;
 }
 
 .menu-item img {
-  width: 44px;
-  height: 44px;
-  margin: 1px;
-  filter: drop-shadow(0 2px 0 #1c0f0a88);
+  width: 38px;
+  height: 38px;
+  margin: 3px 6px;
   transition: transform 0.13s cubic-bezier(0.3, 1.8, 0.6, 1);
 }
 
+.menu-toggle {
+  display: none;
+}
+
 .menu-item:hover img {
-  transform: translateY(-5px);
+  transform: scale(1.12);
 }
 
 .menu-item:active img {
@@ -534,15 +635,15 @@
 
 .menu-item span {
   position: absolute;
-  left: 0;
-  bottom: 100%;
-  margin-bottom: 9px;
+  right: 100%;
+  top: 7px;
+  margin-right: 6px;
   padding: 2px 16px 4px;
   background: var(--skin-ink-short) 0/100% 100%;
   white-space: nowrap;
   font-weight: 700;
   opacity: 0;
-  transform: translateY(5px);
+  transform: translateX(6px);
   transition: 0.12s;
   pointer-events: none;
 }
@@ -590,6 +691,7 @@
   pointer-events: none;
 }
 
-.hud.behind-modal :is(.main-menu, .action-bar) * {
-  pointer-events: none;
+/* nút ẩn mà còn đó thì vẫn nuốt cú chạm vào bảng phía sau */
+.hud.behind-modal :is(.main-menu, .action-bar) {
+  visibility: hidden;
 }

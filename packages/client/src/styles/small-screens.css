@@ -1,9 +1,6 @@
 /* Màn hình nhỏ, màn hình rất lớn và người dùng tắt chuyển động. */
 
 @media (max-width: 1180px) {
-  .main-menu {
-    width: 190px;
-  }
   .chat-box {
     bottom: 114px;
   }

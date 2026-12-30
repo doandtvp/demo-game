@@ -8,6 +8,8 @@ const LOOK_UP = { range: 260, spaceBelow: 46 };
 const EYE_HEIGHT = 34;
 /** Màn hình dọc: đứng sát đáy bản đồ mà không nâng đất lên chừng này thì hàng nút trên cùng che mất chân và bóng. */
 const BUTTONS_SHARE = 0.23;
+/** Người chơi chọn rung nhẹ thì còn bấy nhiêu phần. */
+const CALM_SHAKE = 0.3;
 
 /** Máy quay: đuổi theo người chơi, nhìn trước theo hướng chạy, rung và giật khi có va chạm. */
 export class CameraRig {
@@ -28,12 +30,15 @@ export class CameraRig {
     this.lookAhead = 0;
     this.lookUp = 0;
   }
+  private get shakiness() {
+    return this.scene.app.calmShake ? CALM_SHAKE : 1;
+  }
   shake(strength: number) {
-    this.trauma = Math.min(1, Math.max(this.trauma, strength));
+    this.trauma = Math.min(1, Math.max(this.trauma, strength * this.shakiness));
   }
   recoil(x: number, y = 0) {
-    this.recoilX = x;
-    this.recoilY = y;
+    this.recoilX = x * this.shakiness;
+    this.recoilY = y * this.shakiness;
   }
   punchZoom(amount: number) {
     this.zoomKick = Math.max(this.zoomKick, amount);

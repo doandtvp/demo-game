@@ -42,11 +42,13 @@ export class Hud {
     };
     this.parts = [];
     this.farmChip = new FarmChip(ui);
-    const playerCard = part(new PlayerCard(() => ui.togglePanel('stats')));
+    const playerCard = new PlayerCard(() => ui.togglePanel('stats'));
+    this.parts.push(playerCard);
     const minimap = part(new Minimap(app, () => ui.togglePanel('map')));
     // thứ tự dưới đây cũng là thứ tự mà CSS dựa vào để dời các thanh tránh nhau
     this.element.replaceChildren(
-      playerCard,
+      playerCard.element,
+      playerCard.expLine,
       h('div.hud-right', {}, minimap, part(new QuestTracker(app)), part(new BountyLine())),
       part(new DungeonBar()),
       part(new BossBar()),

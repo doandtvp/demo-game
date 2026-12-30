@@ -25,7 +25,14 @@ export class QuestTracker {
       'div.quest-tracker',
       {},
       this.goButton,
-      h('div.quest-text', {}, this.title, this.objective, this.progressBar, this.tip),
+      h(
+        'div.quest-text',
+        { onclick: () => this.element.classList.toggle('full') },
+        this.title,
+        this.objective,
+        this.progressBar,
+        this.tip,
+      ),
     );
   }
 

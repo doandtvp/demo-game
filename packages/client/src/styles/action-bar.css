@@ -8,72 +8,79 @@
   top: 108px;
 }
 
+/* Mọi nút nằm trên một tấm gỗ, mỗi nút một ô lõm. */
 .action-bar {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  bottom: 14px;
   transform: translateX(-50%);
   display: flex;
-  gap: 4px;
-  align-items: flex-end;
+  gap: 6px;
+  align-items: center;
+  padding: 11px 30px 13px;
+  border: 0 solid #0000;
+  border-image: var(--hud-plank) 14 fill/28px;
 }
 
 .slot {
   position: relative;
-  width: 54px;
-  height: 54px;
-  border: 1px solid #0000;
-  border-image: var(--skin-slot) 12 fill/12px;
+  width: 62px;
+  height: 62px;
+  background: var(--hud-well-wood) 0/100% 100%;
   touch-action: none;
 }
 
 .slot > img {
   position: absolute;
-  inset: 7px;
-  width: 38px;
-  height: 38px;
+  inset: 11px;
+  width: 40px;
+  height: 40px;
   image-rendering: pixelated;
 }
 
-.slot.skill-slot > img {
-  inset: 4px;
-  width: 44px;
-  height: 44px;
+.slot.skill-slot {
+  background-image: var(--hud-well);
 }
 
+.slot.skill-slot > img {
+  inset: 7px;
+  width: 48px;
+  height: 48px;
+}
+
+/* Ba chiêu đầu, ba chiêu sau, rồi thần thông: đúng thứ tự học và thứ tự phím. */
 .skill-slots {
-  display: grid;
-  grid-template-columns: repeat(3, 54px);
-  gap: 4px;
+  display: contents;
 }
 
 .action-bar:not(.touch) .slot {
+  order: 4;
   grid-area: auto !important;
 }
 
-/* Thần thông Kim Đan đứng cột riêng, giữa hai hàng chiêu. */
-.action-bar:not(.touch) .slot.core-slot {
-  grid-area: 1/4/3/5 !important;
-  align-self: center;
+.action-bar:not(.touch) .slot.potion-slot {
+  order: 0;
+}
+
+.action-bar:not(.touch) .slot.skill-slot {
+  order: 2;
+}
+
+.action-bar:not(.touch) .slot.skill-slot:nth-child(n + 4) {
+  order: 1;
+}
+
+.action-bar:not(.touch) .slot.skill-slot.core-slot {
+  order: 3;
 }
 
 .hud:not(.has-two-skill-rows) .skill-slots .slot:nth-child(-n + 3) {
   display: none;
 }
 
-.slot.potion-slot {
-  width: 46px;
-  height: 46px;
-}
-
-.slot.potion-slot > img {
-  width: 30px;
-  height: 30px;
-}
-
 .slot .cooldown {
   position: absolute;
-  inset: 6px;
+  inset: 7px;
   background: conic-gradient(#0000 calc((1 - var(--cooldown, 0)) * 360deg), #0d0604c8 0);
 }
 
@@ -84,29 +91,30 @@
   place-items: center;
   text-decoration: none;
   font-weight: 700;
-  font-size: 20px;
+  font-size: 22px;
 }
 
 .slot kbd {
   position: absolute;
-  left: 5px;
-  top: 3px;
+  right: 5px;
+  bottom: 1px;
 }
 
 .slot em {
   position: absolute;
-  right: 5px;
-  bottom: 2px;
+  left: 8px;
+  bottom: 5px;
   font: 700 14px/1 Grenze;
   white-space: nowrap;
 }
 
 /* Số bình còn lại phải đọc được giữa trận nên to hơn số linh lực của ô chiêu. */
 .slot.potion-slot em {
-  min-width: 38px;
-  font-size: 24px;
+  left: 9px;
+  top: 3px;
+  bottom: auto;
+  font-size: 21px;
   line-height: normal;
-  text-align: right;
 }
 
 .slot.potion-slot u:not(:empty) ~ em {
@@ -118,7 +126,8 @@
 }
 
 .slot.on {
-  border-image-source: var(--skin-slot-active);
+  background-image: var(--hud-well);
+  filter: brightness(1.25);
 }
 
 .slot:hover {
@@ -223,28 +232,21 @@
 
 .joystick {
   position: absolute;
-  left: 22px;
-  bottom: 22px;
-  width: 132px;
-  height: 132px;
+  left: 18px;
+  bottom: 30px;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
-  background: #1c0f0a66;
-  box-shadow:
-    inset 0 0 0 3px #1c0f0a,
-    inset 0 0 0 7px #a8763acc;
+  background: var(--hud-stick) 0/100% 100%;
+  opacity: 0.92;
   touch-action: none;
 }
 
 .joystick i {
   position: absolute;
-  left: 36px;
-  top: 36px;
+  left: 40px;
+  top: 40px;
   width: 60px;
   height: 60px;
-  border-radius: 50%;
-  background: #cf9c50;
-  box-shadow:
-    inset 0 0 0 3px #1c0f0a,
-    inset 0 6px 0 3px #ffe3a0,
-    inset 0 -6px 0 3px #8a5a1c;
+  background: var(--hud-knob) 0/100% 100%;
 }

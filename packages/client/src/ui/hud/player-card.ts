@@ -3,7 +3,7 @@ import type { Character, Game } from '@ctl/shared';
 import { miscIcon } from '../../art/icons/misc-icon';
 import { formatNumber, h, img } from '../dom';
 import { heroPortrait, robeTierOf } from '../hero-portrait';
-import { Counter, setText, ValueBar } from './live-dom';
+import { Counter, ValueBar, setBar, setText } from './live-dom';
 
 /** Góc trái trên: chân dung, cấp, sinh lực, linh lực, exp và tài sản. */
 export class PlayerCard {
@@ -15,12 +15,16 @@ export class PlayerCard {
   private realm = h('span');
   private hp = new ValueBar('hp');
   private mp = new ValueBar('mp');
-  private exp = new ValueBar('xp');
+  /** Sợi kinh nghiệm dưới đáy màn hình, đặt ngoài thẻ. */
+  readonly expLine: HTMLElement;
+  private expFill = h('i');
+  private expText = h('span');
   private gold = new Counter();
   private stones = new Counter();
   private power = new Counter('Chiến lực');
 
   constructor(onClick: () => void) {
+    this.expLine = h('div.exp-line', {}, this.expFill, this.expText);
     this.element = h(
       'div.player-card',
       { onclick: onClick },
@@ -31,7 +35,6 @@ export class PlayerCard {
         h('div.player-name', {}, this.name, this.realm),
         this.hp.element,
         this.mp.element,
-        this.exp.element,
         h(
           'div.wealth',
           {},
@@ -51,7 +54,8 @@ export class PlayerCard {
     setText(this.realm, cultivationTitle(character));
     this.hp.set(hp / stats.hp, `${formatNumber(Math.ceil(hp))} / ${formatNumber(stats.hp)}`);
     this.mp.set(mp / stats.mp, `${formatNumber(mp)} / ${formatNumber(stats.mp)}`);
-    this.exp.set(expRatio, `${Math.floor(expRatio * 100)}%`);
+    setBar(this.expFill, expRatio);
+    setText(this.expText, `Kinh nghiệm ${Math.floor(expRatio * 100)}%`);
     this.gold.set(character.gold);
     this.stones.set(character.stones);
     this.power.set(combatPower(character));
