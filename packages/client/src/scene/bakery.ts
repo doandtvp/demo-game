@@ -85,11 +85,15 @@ export class Bakery {
       },
     };
   }
-  private takeNext(): Ticket | undefined {
+  private get mostUrgent(): Ticket | undefined {
     const [first] = this.queue;
-    if (!first) return undefined;
-    const next = this.queue.reduce((best, ticket) => (ticket.priority < best.priority ? ticket : best), first);
-    this.queue.splice(this.queue.indexOf(next), 1);
+    return first && this.queue.reduce((best, ticket) => (ticket.priority < best.priority ? ticket : best), first);
+  }
+  private takeNext(): Ticket | undefined {
+    const next = this.mostUrgent;
+    if (next) {
+      this.queue.splice(this.queue.indexOf(next), 1);
+    }
     return next;
   }
   /** Chia đều: ai ít việc nhất nhận trước. */
@@ -97,6 +101,8 @@ export class Bakery {
     while (this.queue.length) {
       const [bench] = [...this.benches].sort((a, b) => a.tickets.length - b.tickets.length);
       if (!bench || bench.tickets.length >= TICKETS_PER_BENCH) return;
+      // thứ chưa cần ngay thì chỉ giao khi luồng rảnh hẳn, kẻo cảnh trước mắt tới sau phải đứng chờ cả hàng
+      if (bench.tickets.length && this.mostUrgent!.priority >= PRIORITY.later) return;
       const ticket = this.takeNext()!;
       bench.tickets.push(ticket);
       const request: WorkerRequest = { id: ticket.id, order: ticket.order };

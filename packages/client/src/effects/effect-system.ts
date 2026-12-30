@@ -39,7 +39,17 @@ export interface EffectOptions {
   follow?: () => { x: number; y: number };
   /** Bị hút về một điểm sau khi tung ra. */
   homeTo?: () => { x: number; y: number };
+  /** Bay vòng bầu dục quanh chỗ đặt. shrink là lúc hết giờ vòng còn bấy nhiêu phần. */
+  orbit?: Orbit;
   onDone?: () => void;
+}
+export interface Orbit {
+  radiusX: number;
+  radiusY: number;
+  /** Góc lúc đầu, và góc quét mỗi giây. */
+  angle: number;
+  speed: number;
+  shrink?: number;
 }
 export interface BurstOptions extends EffectOptions {
   lift?: number;
@@ -71,6 +81,7 @@ interface Particle {
   toFrame: number;
   follow?: EffectOptions['follow'];
   homeTo?: EffectOptions['homeTo'];
+  orbit?: Orbit;
   onDone?: () => void;
   floorY: number;
 }
@@ -106,6 +117,7 @@ function createParticle(
     toFrame: options.toFrame ?? anim?.frameCount ?? 1,
     follow: options.follow,
     homeTo: options.homeTo,
+    orbit: options.orbit,
     onDone: options.onDone,
     floorY: Infinity,
   };
@@ -159,7 +171,7 @@ export class EffectSystem {
       this.freeImages.set(image.depth, [image]);
     }
     particle.onDone?.();
-    particle.follow = particle.homeTo = particle.onDone = undefined;
+    particle.follow = particle.homeTo = particle.orbit = particle.onDone = undefined;
     particle.animation = null;
     this.freeParticles.push(particle);
   }
@@ -299,6 +311,16 @@ function fadeAlpha(fade: EffectOptions['fade'], progress: number): number {
   }
 }
 
+const NO_OFFSET = { x: 0, y: 0 };
+/** Dùng lại một chỗ chứa cho mọi hạt, khỏi cấp phát mỗi khung hình. */
+const orbitSpot = { x: 0, y: 0 };
+function orbitOffset({ radiusX, radiusY, angle, speed, shrink = 1 }: Orbit, age: number, progress: number) {
+  const reach = 1 + (shrink - 1) * progress * progress;
+  orbitSpot.x = Math.cos(angle + speed * age) * radiusX * reach;
+  orbitSpot.y = Math.sin(angle + speed * age) * radiusY * reach;
+  return orbitSpot;
+}
+
 function drawParticle(particle: Particle) {
   const { image, age, duration, animation } = particle;
   if (image.visible !== age >= 0) {
@@ -308,8 +330,9 @@ function drawParticle(particle: Particle) {
   const progress = Math.min(1, age / duration);
   const anchor = particle.follow?.() ?? { x: 0, y: 0 };
   const scale = 1 + (particle.endScale - 1) * progress;
+  const swing = particle.orbit ? orbitOffset(particle.orbit, age, progress) : NO_OFFSET;
   image
-    .setPosition(anchor.x + particle.x, anchor.y + particle.y)
+    .setPosition(anchor.x + particle.x + swing.x, anchor.y + particle.y + swing.y)
     .setScale(particle.scaleX * scale, particle.scaleY * scale)
     .setRotation(particle.rotation)
     .setAlpha(particle.alpha * fadeAlpha(particle.fade, progress));

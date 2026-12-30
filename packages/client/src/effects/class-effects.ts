@@ -40,24 +40,43 @@ interface ClassEffects {
 }
 
 export const CLASS_EFFECTS: Record<ClassId, ClassEffects> = {
-  // nhát thứ ba quét một vòng lớn
+  // bổ chéo, đâm thẳng, rồi bật lên bổ dọc tới tận đất
   kiem: {
     color: SKY,
     guard: { bubble: 0xffffff, orbiter: 'orbitingSword', spark: SKY },
     wound: 'slashBloom',
-    swing(spells, { combo, origin, face, isMine, onGround }) {
-      if (combo !== 2) return;
+    swing(spells, { combo, origin, follow, face, isMine, onGround }) {
+      const { effects, after, pressGrass } = spells.stage;
       const { x, y } = origin;
       const alpha = isMine ? 1 : 0.6;
-      spells.stage.effects.play('swordSweep', x + face * 10, y - 17, {
+      if (combo === 1) {
+        effects.play('swordThrust', face * 12, -17, {
+          follow,
+          scaleX: face,
+          scale: 0.86,
+          delay: 0.08,
+          depth: 34,
+          alpha,
+        });
+        return;
+      }
+      if (combo !== 2) return;
+      effects.play('swordSweep', x + face * 13, y - 20, {
         tint: 0xcdf0ff,
         scaleX: face,
-        delay: 0.09,
+        scale: 1.06,
+        rotation: face * 0.35,
+        delay: 0.13,
         alpha,
       });
-      if (isMine && onGround) {
-        spells.dust(x + face * 4, y, -face);
-      }
+      if (!isMine || !onGround) return;
+      after(200, () => {
+        const landX = x + face * 34;
+        effects.play('swordImpact', landX, y + 1, { scale: 0.46, duration: 0.3, depth: 40 });
+        effects.play('groundScar', landX, y + 2, { tint: SKY, scale: 0.8, depth: 9 });
+        spells.dust(landX, y, face, 0.9);
+        pressGrass(landX, y, 34, face);
+      });
     },
   },
   // linh quang lóe ở đầu trượng

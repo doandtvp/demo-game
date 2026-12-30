@@ -22,27 +22,71 @@ export const SWORD_STOPS: ColorStops = [
   [0.05, rgb('#203e98', 0.3)],
 ];
 
-/** Kiếm khí: trăng khuyết sắc mép, phía sau là những sợi khí thẳng bị kéo dài ra. */
+/**
+ * Kiếm khí: một vách kiếm quang cao và mỏng, gần như dựng đứng, hai đầu tan vào không khí chứ không nhọn.
+ * Phía sau có hai lớp dư ảnh mảnh và những sợi khí kéo thẳng.
+ */
 export const swordWaveEffect = () =>
-  createPixelAnimation({ w: 84, h: 84, frameCount: 12, duration: 0.4, loop: true }, (frame, i) => {
+  createPixelAnimation({ w: 96, h: 112, frameCount: 12, duration: 0.4, loop: true }, (frame, i) => {
     const t = i / 12;
     paintField(
       frame,
       (x, y) => {
-        const v = (y - 42) / 38;
+        const v = (y - 56) / 53;
         const room = 1 - v * v;
         if (room <= 0) return 0;
-        const behind = 72 - v * v * 34 - x;
+        const behind = 86 - v * v * 17 - x;
         if (behind < -0.6) return 0;
-        const thickness = 1 + 13 * room ** 1.15;
+        // càng về hai đầu càng rách, nên không thành mũi nhọn
+        const isTorn = noise(y * 0.42, behind * 0.12 - t * 6, 1 << 20, 6) < (1 - room) * 1.05 - 0.22;
+        const thickness = 0.8 + 8.4 * room ** 0.7;
         const across = behind / thickness;
-        const crescent = across < 1 ? 1.06 - across * 0.74 - (across > 0.72 ? ditherAt(x * 2, y * 2) * 0.2 : 0) : 0;
-        // sợi khí: mỗi hàng ngang dài ngắn khác nhau, chạy lùi dần về đuôi
-        const row = Math.floor(y * 1.4);
-        const length = 12 + 44 * room * hash2d(row, 5);
-        const streak = hash2d(row, 9) > 0.42 && across > 0.5 ? 1 - behind / length : 0;
-        const flicker = 0.5 + 0.5 * Math.sin((behind * 0.13 - t + hash2d(row, 3)) * Math.PI * 2);
-        return Math.max(crescent, streak * (0.22 + flicker * 0.3));
+        const blade = across < 1 && !isTorn ? (1.08 - across * 0.78) * Math.min(1, 0.5 + room) : 0;
+        let echo = 0;
+        for (const [gap, strength] of [
+          [13, 0.5],
+          [22, 0.34],
+        ]) {
+          const width = 1.5 * room;
+          const distance = Math.abs(behind - gap * (0.62 + room * 0.38));
+          const isBroken = noise(y * 0.3 + gap, t * 4, 1 << 20, 4) < 0.34;
+          echo = Math.max(echo, distance < width && !isBroken ? strength * (1.1 - distance / width) * room : 0);
+        }
+        const row = Math.floor(y * 1.3);
+        const length = 14 + 58 * room * hash2d(row, 5);
+        const streak = hash2d(row, 9) > 0.56 && across > 0.6 ? 1 - behind / length : 0;
+        const flicker = 0.5 + 0.5 * Math.sin((behind * 0.11 - t + hash2d(row, 3)) * Math.PI * 2);
+        return Math.max(blade, echo, streak * room * (0.16 + flicker * 0.26));
+      },
+      SWORD_STOPS,
+      ART_DENSITY,
+    );
+  });
+
+/** Nhát đâm: một tia sáng thẳng băng phóng ra trước, khí rẽ thành hai cánh dọc theo tia. Điểm đặt là tay cầm. */
+export const swordThrustEffect = () =>
+  createPixelAnimation({ w: 118, h: 36, frameCount: 12, duration: 0.26, originX: 0.06 }, (frame, i) => {
+    const t = i / 11;
+    const reach = smooth(t * 3.4) * 108;
+    const leave = smooth((t - 0.32) / 0.68);
+    paintField(
+      frame,
+      (x, y) => {
+        const along = x - 7;
+        if (along < 0 || along > reach) return 0;
+        const u = along / 108;
+        const aside = Math.abs(y - 18);
+        // thân tia: dày ở giữa, thon hẳn về mũi, tan dần từ chuôi ra mũi
+        const half = 3.6 * (1 - leave) * Math.min(1, u * 5) * (1 - u) ** 0.55 + 0.35;
+        const body = u > leave * 0.86 ? 1.12 - aside / half : 0;
+        // hai cánh khí rẽ ra phía sau
+        const wing = [0.34, 0.58].reduce((most, at) => {
+          const back = at - u;
+          const spread = 2.4 + back * 58 * (0.5 + t);
+          const near = back > 0 && back < 0.2 ? 0.78 - Math.abs(aside - spread) / 1.5 - back * 2.2 : 0;
+          return Math.max(most, near * (1 - leave));
+        }, 0);
+        return Math.max(body, wing);
       },
       SWORD_STOPS,
       ART_DENSITY,
@@ -144,6 +188,13 @@ function drawRisingMotes(pixels: Uint32Array, w: number, t: number, { centerX, b
 export const orbitingSwordEffect = () =>
   createSolidAnimation({ w: 18, h: 44, frameCount: 1, duration: 1, loop: true }, (_, solid) => {
     drawSword(solid, { tipX: 9, tipY: 42, angle: DOWN, length: 39, width: 2 }, SPIRIT_SWORD);
+    solid.outline(0.6);
+  });
+
+/** Tiểu kiếm vàng quây quanh kim đan, và mọc lên từ đất nứt. */
+export const goldenDaggerEffect = () =>
+  createSolidAnimation({ w: 18, h: 44, frameCount: 1, duration: 1, loop: true }, (_, solid) => {
+    drawSword(solid, { tipX: 9, tipY: 42, angle: DOWN, length: 39, width: 2.1 }, GOLDEN_SWORD);
     solid.outline(0.6);
   });
 

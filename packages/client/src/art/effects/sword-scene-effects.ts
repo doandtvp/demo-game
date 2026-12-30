@@ -1,7 +1,7 @@
 /** Cảnh quanh chiêu của Kiếm Tu: dấu mở chiêu, mây mở, nét mực, mặt gương, kim đan và đất vỡ dưới kiếm. */
 import { rgb } from '../drawing/colors';
 import { ditherAt } from '../drawing/dither';
-import { clamp01, hash2d, noise, smooth, TAU } from '../drawing/math';
+import { clamp01, hash2d, lerp, noise, smooth, TAU } from '../drawing/math';
 import { ART_DENSITY } from '../drawing/painter';
 import { NEUTRAL_STOPS, paintField } from './color-field';
 import type { ColorStops } from './color-field';
@@ -173,6 +173,44 @@ export const inkStrokeEffect = () =>
         ART_DENSITY,
       );
     }
+  });
+
+/** Mực tóe: một vệt loang ở giữa, giọt mực văng ra xung quanh rồi rút lại. */
+export const inkSplashEffect = () =>
+  createPixelAnimation({ w: 84, h: 64, frameCount: 14, duration: 0.55 }, (frame, i) => {
+    const t = i / 13;
+    const spread = smooth(t * 3);
+    const dry = smooth((t - 0.4) / 0.6);
+    const drops = Array.from({ length: 22 }, (_, k) => {
+      const angle = (k / 22) * TAU + hash2d(k, 3);
+      const reach = spread * (12 + hash2d(k, 5) * 27);
+      return {
+        x: 42 + Math.cos(angle) * reach,
+        y: 32 + Math.sin(angle) * reach * 0.72 + t * t * 7,
+        radius: (0.9 + hash2d(k, 7) * 2.4) * (1 - dry),
+      };
+    });
+    paintField(
+      frame,
+      (x, y) => {
+        const dx = (x - 42) / (15 * spread + 0.1);
+        const dy = (y - 32) / (9.5 * spread + 0.1);
+        const angle = Math.atan2(dy, dx);
+        const ragged = 0.7 + noise((angle / TAU + 0.5) * 11, 2, 11) * 0.62;
+        const blot = ragged - Math.hypot(dx, dy);
+        const bristle = noise(x * 0.24, y * 0.9) * 0.5;
+        let heat = blot > 0 ? 0.42 + blot - dry * (0.7 + bristle) : 0;
+        for (const drop of drops) {
+          const inside = drop.radius - Math.hypot(x - drop.x, y - drop.y);
+          if (inside > 0) {
+            heat = Math.max(heat, 0.5 + inside * 0.2);
+          }
+        }
+        return heat;
+      },
+      INK_STOPS,
+      ART_DENSITY,
+    );
   });
 
 /** Vết chém nở muộn: sợi sáng căng ngang, phình ra rồi vỡ thành mảnh thẳng. */
@@ -375,3 +413,127 @@ export const goldenCoreEffect = () =>
       ART_DENSITY,
     );
   });
+
+/** Màn sáng dựng quanh vành kiếm vực: những dải sáng dọc cao thấp, đậm ở chân, tan dần lên trên. */
+export const lightCurtainEffect = () =>
+  createPixelAnimation({ w: 236, h: 112, frameCount: 1, duration: 1, loop: true, originY: 1 }, frame => {
+    paintField(
+      frame,
+      (x, y) => {
+        const u = (x - 118) / 116;
+        if (Math.abs(u) >= 1) return 0;
+        // màn uốn theo vành bầu dục nên hai bên dày hơn ở giữa
+        const foot = 90 + Math.sqrt(1 - u * u) * 20;
+        const lift = foot - y;
+        if (lift < 0) return 0;
+        const angle = Math.asin(u);
+        const column = Math.floor(angle * 40);
+        const height = 34 + hash2d(column, 4) * 46 + noise(angle * 3 + 8, 2) * 22;
+        const isLine = hash2d(column, 11) > 0.42;
+        return lift < height && isLine ? 0.46 * (1 - lift / height) ** 1.3 + (lift < 1.4 ? 0.3 : 0) : 0;
+      },
+      [
+        [0.62, rgb('#ffffff', 0.9)],
+        [0.36, rgb('#c4f0ff', 0.5)],
+        [0.22, rgb('#8ad4ff', 0.34)],
+        [0.1, rgb('#6cbcf4', 0.2)],
+        [0.03, rgb('#6cbcf4', 0.1)],
+      ],
+      ART_DENSITY,
+    );
+  });
+
+/** Cột sáng rọi từ trời xuống theo đường kiếm rơi. Không màu, nơi gọi tự nhuốm. */
+export const skyRayEffect = () =>
+  createPixelAnimation({ w: 64, h: 230, frameCount: 1, duration: 1, loop: true, originY: 1 }, frame => {
+    paintField(
+      frame,
+      (x, y) => {
+        const aside = Math.abs(x - 32) / (12 + (y / 230) * 18);
+        if (aside > 1) return 0;
+        const line = hash2d(Math.floor(x * 0.8), 6) * 0.34;
+        return (1 - aside) * (0.3 + line) * Math.min(1, y / 60 + 0.15);
+      },
+      NEUTRAL_STOPS.map(([threshold, color]) => [threshold * 0.72, color] as const),
+      ART_DENSITY,
+    );
+  });
+
+/** Trận đồ kiếm đan: ba vòng, tám cung, mỗi cung một mũi kiếm; quay chậm sau lưng người. */
+export const goldenArrayEffect = () =>
+  createPixelAnimation({ w: 124, h: 124, frameCount: 1, duration: 1, loop: true }, frame => {
+    paintField(
+      frame,
+      (x, y) => {
+        const dx = x - 62;
+        const dy = y - 62;
+        const distance = Math.hypot(dx, dy);
+        const angle = (Math.atan2(dy, dx) / TAU + 1) * 8;
+        const inArc = (angle % 1) - 0.5;
+        const aside = Math.abs(inArc) * (TAU / 8) * distance;
+        const near = (radius: number, width: number) => 1 - Math.abs(distance - radius) / width;
+        const rings = Math.max(near(59, 1.1), near(55.5, 0.6) * 0.7, near(38, 0.8) * 0.9, near(20, 0.8) * 0.8);
+        // mũi kiếm: từ vòng giữa thon dần ra vòng ngoài
+        const along = (distance - 38) / 15;
+        const blade = along > 0 && along < 1 ? 1.05 - aside / (2.6 * (1 - along) + 0.1) : 0;
+        // vạch quái: ba nét ngắn giữa hai vòng trong, nét liền nét đứt xen nhau
+        const sector = Math.floor(angle) % 8;
+        const bar = Math.floor((distance - 23) / 4.6);
+        const isBar = bar >= 0 && bar < 3 && (distance - 23) % 4.6 < 2 && aside < 5.4;
+        const isSplit = ((sector >> bar) & 1) === 1 && aside < 1.2;
+        const petal =
+          distance < 17 ? 0.5 - Math.abs(Math.sin((angle / 8) * TAU * 3)) * 0.5 - Math.abs(distance - 10) * 0.05 : 0;
+        return Math.max(rings, blade * 0.9, isBar && !isSplit ? 0.58 : 0, petal);
+      },
+      GOLDEN_STOPS,
+      ART_DENSITY,
+    );
+  });
+
+const CRACK = { w: 250, h: 44, y: 20 };
+/** Đất nứt từ chân kiếm lan ra: khe sáng vàng rẽ nhánh, nguội dần thành vết than. */
+export const goldenCrackEffect = () => {
+  const branches = Array.from({ length: 11 }, (_, k) => {
+    const side = k % 2 ? 1 : -1;
+    const slope = (hash2d(k, 4) - 0.5) * 0.42;
+    return { side, slope, from: hash2d(k, 6) * 34 * (k > 3 ? 1 : 0), length: 44 + hash2d(k, 8) * 76, seed: k * 7 };
+  });
+  return createPixelAnimation(
+    { w: CRACK.w, h: CRACK.h, frameCount: 16, duration: 1.7, originY: CRACK.y / CRACK.h },
+    (frame, i) => {
+      const t = i / 15;
+      const grown = smooth(t * 7);
+      const cooling = smooth((t - 0.2) / 0.8);
+      paintField(
+        frame,
+        (x, y) => {
+          let heat = 0;
+          for (const { side, slope, from, length, seed } of branches) {
+            const along = (x - CRACK.w / 2) * side - from;
+            if (along < 0 || along > length * grown) continue;
+            const part = along / length;
+            // nét gãy khúc: cứ bảy đơn vị đổi hướng một lần
+            const bend = along / 7;
+            const step = Math.floor(bend);
+            const jag = lerp(hash2d(step, seed), hash2d(step + 1, seed), bend - step) - 0.5;
+            const middle = CRACK.y + (along + from) * slope + jag * 7 * Math.min(1, along / 10);
+            const half = 1.25 * (1 - part) + 0.25;
+            const across = Math.abs(y - middle) / half;
+            if (across < 2) {
+              heat = Math.max(heat, (1.1 - across * 0.5) * (1 - part * 0.35));
+            }
+          }
+          return heat * (1 - cooling * 0.86);
+        },
+        [
+          [0.8, rgb('#fffbe0')],
+          [0.6, rgb('#ffd668', 0.98)],
+          [0.42, rgb('#f0862c', 0.94)],
+          [0.26, rgb('#8c3418', 0.86)],
+          [0.1, rgb('#2c1a1c', 0.7)],
+        ],
+        ART_DENSITY,
+      );
+    },
+  );
+};

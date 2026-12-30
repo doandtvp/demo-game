@@ -24,7 +24,7 @@ export interface ShotLook {
 }
 export const SHOT_LOOKS: Record<Shot['kind'], ShotLook> = {
   orb: { effect: 'spiritOrb', trailColor: VIOLET, hitColor: VIOLET, origin: [0.62, 0.5] },
-  slash: { effect: 'swordWave', trailColor: SKY, scale: 0.86, origin: [0.84, 0.5], trail: trailSwordWave },
+  slash: { effect: 'swordWave', trailColor: SKY, scale: 0.8, origin: [0.88, 0.5], trail: trailSwordWave },
   fire: { effect: 'fireball', trailColor: 0xff8a38, origin: [0.68, 0.5] },
   venom: { effect: 'venomShot', trailColor: 0xa0f060, hitColor: 0xa0f060, origin: [0.63, 0.5] },
   gust: { effect: 'gust', trailColor: 0xa894e8, rotates: false, offsetY: 9, origin: [0.75, 0.93] },
